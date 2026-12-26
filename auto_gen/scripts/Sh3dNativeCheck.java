@@ -1,4 +1,5 @@
 import com.eteks.sweethome3d.SweetHome3D;
+import com.eteks.sweethome3d.j3d.PhotoRenderer;
 import com.eteks.sweethome3d.model.*;
 import com.eteks.sweethome3d.swing.PlanComponent;
 import java.awt.*;
@@ -8,19 +9,20 @@ import java.lang.reflect.Constructor;
 import javax.imageio.ImageIO;
 
 /**
- * Native Sweet Home 3D verification & optional 2D PlanComponent renderer.
- * Loads a .sh3d file using SweetHome3D's own HomeRecorder (preferXmlEntry=true),
- * verifies that no entries were marked repaired/damaged, checks room winding,
- * and optionally renders the 2D floor plan view to a PNG file.
+ * Native Sweet Home 3D verification & optional 2D PlanComponent / 3D PhotoRenderer exporter.
  */
 public class Sh3dNativeCheck {
     public static void main(String[] args) throws Exception {
         if (args.length < 1) {
-            System.err.println("Usage: Sh3dNativeCheck <path-to.sh3d> [optional-output.png]");
+            System.err.println("Usage: Sh3dNativeCheck <path-to.sh3d> [2d-output.png] [3d-top.png] [3d-interior.png]");
             System.exit(2);
         }
         String sh3dPath = args[0];
-        String pngOut = args.length >= 2 ? args[1] : null;
+        String pngOut = args.length >= 2 && !args[1].equals("-") ? args[1] : null;
+        String png3dTop = args.length >= 3 && !args[2].equals("-") ? args[2] : null;
+        String png3dInt = args.length >= 4 && !args[3].equals("-") ? args[3] : null;
+        String png3dGauben = args.length >= 5 && !args[4].equals("-") ? args[4] : null;
+        String png3dRoof = args.length >= 6 && !args[5].equals("-") ? args[5] : null;
 
         Constructor<SweetHome3D> ctor = SweetHome3D.class.getDeclaredConstructor();
         ctor.setAccessible(true);
@@ -28,9 +30,13 @@ public class Sh3dNativeCheck {
         Home home = app.getHomeRecorder().readHome(sh3dPath);
 
         int joinedWalls = 0;
+        int slopedWalls = 0;
         for (Wall w : home.getWalls()) {
             if (w.getWallAtStart() != null || w.getWallAtEnd() != null) {
                 joinedWalls++;
+            }
+            if (w.getHeightAtEnd() != null && !w.getHeightAtEnd().equals(w.getHeight())) {
+                slopedWalls++;
             }
         }
 
@@ -47,10 +53,11 @@ public class Sh3dNativeCheck {
         System.out.println("[OK] Native SweetHome3D load succeeded: " + sh3dPath);
         System.out.println("     Version         : " + home.getVersion());
         System.out.println("     Repaired        : " + home.isRepaired());
-        System.out.println("     Walls           : " + home.getWalls().size() + " (joined: " + joinedWalls + ")");
+        System.out.println("     Walls           : " + home.getWalls().size()
+            + " (joined: " + joinedWalls + ", sloped: " + slopedWalls + ")");
         System.out.println("     Rooms           : " + home.getRooms().size());
         System.out.println("     Doors & Windows : " + doorWinCount);
-        System.out.println("     Fixtures        : " + fixtureCount);
+        System.out.println("     Fixtures/DFF    : " + fixtureCount);
         System.out.println("     Polylines       : " + home.getPolylines().size());
         System.out.println("     Labels          : " + home.getLabels().size());
 
@@ -67,27 +74,103 @@ public class Sh3dNativeCheck {
 
         if (pngOut != null && !pngOut.isBlank()) {
             UserPreferences prefs = app.getUserPreferences();
-            PlanComponent planComp = new PlanComponent(home, prefs, null);
-            planComp.setScale(0.9f);
-            Dimension pref = planComp.getPreferredSize();
-            planComp.setSize(pref);
-            BufferedImage img = new BufferedImage(pref.width, pref.height, BufferedImage.TYPE_INT_ARGB);
-            Graphics2D g2 = img.createGraphics();
-            // Trigger async 3D top-down silhouette calculation and wait briefly
-            planComp.paint(g2);
-            Thread.sleep(1500);
-            g2.setColor(Color.WHITE);
-            g2.fillRect(0, 0, pref.width, pref.height);
-            planComp.paint(g2);
-            g2.dispose();
+            EventQueue.invokeAndWait(() -> {
+                PlanComponent planComp = new PlanComponent(home, prefs, null);
+                planComp.setScale(0.9f);
+                Dimension pref = planComp.getPreferredSize();
+                planComp.setSize(pref);
+                BufferedImage img0 = new BufferedImage(pref.width, pref.height, BufferedImage.TYPE_INT_ARGB);
+                Graphics2D g0 = img0.createGraphics();
+                planComp.paint(g0);
+                g0.dispose();
+            });
+            Thread.sleep(1800);
+            EventQueue.invokeAndWait(() -> {
+                try {
+                    PlanComponent planComp = new PlanComponent(home, prefs, null);
+                    planComp.setScale(0.9f);
+                    Dimension pref = planComp.getPreferredSize();
+                    planComp.setSize(pref);
+                    BufferedImage img = new BufferedImage(pref.width, pref.height, BufferedImage.TYPE_INT_ARGB);
+                    Graphics2D g2 = img.createGraphics();
+                    g2.setColor(Color.WHITE);
+                    g2.fillRect(0, 0, pref.width, pref.height);
+                    planComp.paint(g2);
+                    g2.dispose();
+                    File outFile = new File(pngOut);
+                    if (outFile.getParentFile() != null) {
+                        outFile.getParentFile().mkdirs();
+                    }
+                    ImageIO.write(img, "png", outFile);
+                    System.out.println("[OK] Rendered native 2D plan: " + outFile.getAbsolutePath()
+                        + " (" + pref.width + "x" + pref.height + ")");
+                } catch (Exception ex) {
+                    throw new RuntimeException(ex);
+                }
+            });
+        }
 
-            File outFile = new File(pngOut);
-            if (outFile.getParentFile() != null) {
-                outFile.getParentFile().mkdirs();
+        if (png3dTop != null) {
+            // Cutaway bird's-eye view: hide interior ceiling shells so rooms & furniture are visible from above,
+            // while keeping all 6 copper Schleppgauben and 7 DFF skylights visible!
+            for (HomePieceOfFurniture f : home.getFurniture()) {
+                if (f.getName() != null && f.getName().startsWith("Decke & Dachschräge")) {
+                    f.setVisible(false);
+                }
             }
-            ImageIO.write(img, "png", outFile);
-            System.out.println("[OK] Rendered native Sweet Home 3D 2D plan: " + outFile.getAbsolutePath()
-                + " (" + pref.width + "x" + pref.height + ")");
+            PhotoRenderer rendererTop = new PhotoRenderer(home, PhotoRenderer.Quality.LOW);
+            BufferedImage imgTop = new BufferedImage(900, 620, BufferedImage.TYPE_INT_RGB);
+            rendererTop.render(imgTop, home.getTopCamera(), null);
+            rendererTop.dispose();
+            for (HomePieceOfFurniture f : home.getFurniture()) {
+                if (f.getName() != null && f.getName().startsWith("Decke & Dachschräge")) {
+                    f.setVisible(true);
+                }
+            }
+            File fTop = new File(png3dTop);
+            if (fTop.getParentFile() != null) fTop.getParentFile().mkdirs();
+            ImageIO.write(imgTop, "png", fTop);
+            System.out.println("[OK] Rendered 3D bird's-eye cutaway view: " + fTop.getAbsolutePath());
+        }
+
+        if (png3dInt != null || png3dGauben != null) {
+            PhotoRenderer rendererInt = new PhotoRenderer(home, PhotoRenderer.Quality.LOW);
+            if (png3dInt != null) {
+                BufferedImage imgInt = new BufferedImage(900, 620, BufferedImage.TYPE_INT_RGB);
+                rendererInt.render(imgInt, home.getObserverCamera(), null);
+                File fInt = new File(png3dInt);
+                if (fInt.getParentFile() != null) fInt.getParentFile().mkdirs();
+                ImageIO.write(imgInt, "png", fInt);
+                System.out.println("[OK] Rendered 3D interior view (Wohnen/Küche/Cosima): " + fInt.getAbsolutePath());
+            }
+            if (png3dGauben != null) {
+                // Inside Schlafen looking South at BOTH Schleppgauben, Gaubenwangen, 40.36° Dachschräge & DFF openings
+                ObserverCamera camGauben = new ObserverCamera(
+                    700f, 825f, 145f,
+                    0f, (float) Math.toRadians(-4.0), (float) Math.toRadians(86.0)
+                );
+                BufferedImage imgG = new BufferedImage(900, 620, BufferedImage.TYPE_INT_RGB);
+                rendererInt.render(imgG, camGauben, null);
+                File fG = new File(png3dGauben);
+                if (fG.getParentFile() != null) fG.getParentFile().mkdirs();
+                ImageIO.write(imgG, "png", fG);
+                System.out.println("[OK] Rendered 3D Gauben & Dachschräge interior view: " + fG.getAbsolutePath());
+            }
+            rendererInt.dispose();
+        }
+
+        if (png3dRoof != null) {
+            for (Level lvl : home.getLevels()) {
+                lvl.setViewable(true);
+            }
+            PhotoRenderer rendererRoof = new PhotoRenderer(home, PhotoRenderer.Quality.LOW);
+            BufferedImage imgRoof = new BufferedImage(900, 620, BufferedImage.TYPE_INT_RGB);
+            rendererRoof.render(imgRoof, home.getTopCamera(), null);
+            rendererRoof.dispose();
+            File fRoof = new File(png3dRoof);
+            if (fRoof.getParentFile() != null) fRoof.getParentFile().mkdirs();
+            ImageIO.write(imgRoof, "png", fRoof);
+            System.out.println("[OK] Rendered 3D exterior roof & Gauben view: " + fRoof.getAbsolutePath());
         }
 
         System.exit(hasErrors ? 1 : 0);

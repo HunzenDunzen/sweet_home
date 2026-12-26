@@ -5,11 +5,14 @@ from __future__ import annotations
 
 import argparse
 import math
+import sys
 from pathlib import Path
 from typing import Any
 
 import pymupdf
-import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from auto_gen.yaml_to_sh3d import load_merged_plan
 
 
 def polygon_area_m2(points: list[list[float]]) -> float:
@@ -113,8 +116,11 @@ def render_overlay(
             shape.draw_rect(pymupdf.Rect(p0, p1))
             shape.finish(color=(0.6, 0.0, 0.8), width=1.3, dashes="[3 2] 0")
 
-        # 6. Fixtures (magenta)
-        for fx in plan.get("fixtures", []):
+        # 6. Fixtures & grouped furniture (magenta / cyan)
+        all_fx: list[dict[str, Any]] = list(plan.get("fixtures", []))
+        for grp in plan.get("furniture_groups", []):
+            all_fx.extend(grp.get("items", []))
+        for fx in all_fx:
             cx, cy = float(fx["x"]), float(fx["y"])
             w_cm, d_cm = float(fx["width"]), float(fx["depth"])
             ang = round(float(fx.get("angle_deg", 0.0))) % 180
@@ -147,8 +153,7 @@ def main(argv: list[str] | None = None) -> int:
 
     yaml_path = Path(args.yaml_input)
     project_root = Path(__file__).resolve().parent.parent
-    with yaml_path.open("r", encoding="utf-8") as f:
-        plan = yaml.safe_load(f)
+    plan = load_merged_plan(yaml_path)
 
     if args.pdf:
         pdf_path = Path(args.pdf)

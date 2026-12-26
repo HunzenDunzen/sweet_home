@@ -1,0 +1,348 @@
+# Küchenplanung Familie Haupt (Clemensstr. 73, DG)
+# Extrahiert aus: plans/Installationsplan Küche Familie Haupt.pdf (Seiten 1 & 2, Maßstab 1:48 / 1:47)
+
+metadata:
+  name: "Küche Familie Haupt – Schüller SAA Salona"
+  source_pdf: "plans/Installationsplan Küche Familie Haupt.pdf"
+  reference: "Renate Denk-Haupt - MU11235 (Küchenheld München, KPS.MAX, 28.07.2026)"
+  room: "Wohnen / Essen / Kochen"
+  units: "cm"
+  manufacturer: "Schüller 2026"
+  program: "SAA Salona"
+  front:
+    code: "K102L"
+    description: "Weiß matt AFP (Anti-Fingerprint)"
+    color_hex: "#F3F2EE"
+    shininess: 0.06
+  handle:
+    code: "410"
+    description: "Bügelgriff Bronzefarben dunkel"
+    color_hex: "#4A3B31"
+    shininess: 0.45
+  worktop:
+    code: "Dekton REM"
+    description: "Cosentino Dekton REM (Natural Collection, K072 / 5558 Rem)"
+    texture: "dekton_rem"
+    color_hex: "#EAE4D8"
+    shininess: 0.14
+    thickness_cm: 4.0
+    work_height_cm: 94.0
+  plinth:
+    height_cm: 10.0
+    color_hex: "#E5E3DD"
+
+  # Bezugswände im DG-Grundriss-Koordinatensystem (cm):
+  # Wand 4 = Ostwand innen (x = 1756.0 cm)
+  # Wand 6 = Terrassenwand Süd innen (y = 567.7 cm)
+  # Wand 5 = Südwand Quergiebel innen (y = 1268.0 cm)
+  anchor:
+    east_wall_x: 1756.0
+    north_wall_y: 567.7
+
+installations:
+  note: "Wasseranschlüsse im Sockelbereich verlegen (max. Bodenabstand 7 cm)."
+  island_plumbing_axis_from_east_wall_cm: 230.0
+  island_connections:
+    - { type: "kaltwasser_gs", dist_from_plan_south_mm: 3850 }
+    - { type: "abfluss", dist_from_plan_south_mm: 3750 }
+    - { type: "warmwasser", dist_from_plan_south_mm: 3650 }
+    - { type: "gsm_16a", dist_from_plan_south_mm: 3190 }
+    - { type: "steckdose_insel_1", dist_from_plan_south_mm: 3120 }
+    - { type: "steckdose_insel_2", dist_from_plan_south_mm: 3050 }
+  wall_4_connections:
+    - { type: "dreifachsteckdose_horizontal", dist_mm: 1600, height_mm: 1250 }
+    - { type: "doppelsteckdose_horizontal_1", dist_mm: 2200, height_mm: 1250 }
+    - { type: "herdanschluss", dist_mm: 3200, height_mm: 300 }
+    - { type: "doppelsteckdose_horizontal_2", dist_mm: 4150, height_mm: 1250 }
+    - { type: "steckdose_kuehlschrank_1", dist_mm: 4700, height_mm: 2450 }
+    - { type: "steckdose_kuehlschrank_2", dist_mm: 4770, height_mm: 2450 }
+    - { type: "backofen_16a", dist_mm: 5300, height_mm: 1200 }
+    - { type: "steckdose_mikrowelle", dist_mm: 5370, height_mm: 1250 }
+
+furniture_groups:
+  - id: group_kueche_wandzeile
+    name: "Schüller Küche – Wandzeile Ost (SAA Salona)"
+    items:
+      - id: kueche_passleiste_nord
+        kind: kitchen_tall_filler
+        label: "Passleiste Nord 5 cm"
+        room: "Wohnen / Essen / Kochen"
+        x: 1726.75
+        y: 570.2
+        width: 5.0
+        depth: 58.5
+        height: 238.0
+        elevation: 0.0
+        angle_deg: 90
+        front_color_hex: "#F3F2EE"
+        plinth_color_hex: "#E5E3DD"
+
+      - id: kueche_hs_30_apotheker
+        kind: kitchen_tall_cabinet
+        label: "Hochschrank 30 cm (Apotheker/Vorrat)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1726.75
+        y: 587.7
+        width: 30.0
+        depth: 58.5
+        height: 238.0
+        elevation: 0.0
+        angle_deg: 90
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+        plinth_color_hex: "#E5E3DD"
+
+      - id: kueche_hs_60_vorrat
+        kind: kitchen_tall_cabinet
+        label: "Hochschrank 60 cm (Vorrat)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1726.75
+        y: 632.7
+        width: 60.0
+        depth: 58.5
+        height: 238.0
+        elevation: 0.0
+        angle_deg: 90
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+        plinth_color_hex: "#E5E3DD"
+
+      - id: kueche_hs_60_backofen
+        kind: kitchen_tall_oven
+        label: "Geräte-Hochschrank 60 cm (Backofen & Kompaktgerät)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1726.75
+        y: 692.7
+        width: 60.0
+        depth: 58.5
+        height: 238.0
+        elevation: 0.0
+        angle_deg: 90
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+        plinth_color_hex: "#E5E3DD"
+
+      - id: kueche_hs_75_kuehlschrank
+        kind: kitchen_tall_cabinet
+        label: "Kühl-/Gefrier-Hochschrank 75 cm (inkl. Wangen)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1726.75
+        y: 760.95
+        width: 76.5
+        depth: 58.5
+        height: 238.0
+        elevation: 0.0
+        angle_deg: 90
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+        plinth_color_hex: "#E5E3DD"
+
+      - id: kueche_us_80_1
+        kind: kitchen_base_drawers
+        label: "Auszugs-Unterschrank 80 cm (Taj Mahal AP)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1726.0
+        y: 839.2
+        width: 80.0
+        depth: 60.0
+        height: 94.0
+        elevation: 0.0
+        angle_deg: 90
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+        worktop_texture: "dekton_rem"
+        worktop_color_hex: "#EAE4D8"
+        plinth_color_hex: "#E5E3DD"
+
+      - id: kueche_us_80_kochfeld
+        kind: kitchen_base_cooktop
+        label: "Kochstellen-Unterschrank 80 cm (Induktionskochfeld)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1726.0
+        y: 919.2
+        width: 80.0
+        depth: 60.0
+        height: 94.0
+        elevation: 0.0
+        angle_deg: 90
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+        worktop_texture: "dekton_rem"
+        worktop_color_hex: "#EAE4D8"
+        plinth_color_hex: "#E5E3DD"
+
+      - id: kueche_us_80_3
+        kind: kitchen_base_drawers
+        label: "Auszugs-Unterschrank 80 cm (Taj Mahal AP)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1726.0
+        y: 999.2
+        width: 80.0
+        depth: 60.0
+        height: 94.0
+        elevation: 0.0
+        angle_deg: 90
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+        worktop_texture: "dekton_rem"
+        worktop_color_hex: "#EAE4D8"
+        plinth_color_hex: "#E5E3DD"
+
+      - id: kueche_us_80_4
+        kind: kitchen_base_drawers
+        label: "Auszugs-Unterschrank 80 cm Süd (inkl. Wange)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1726.0
+        y: 1080.0
+        width: 81.6
+        depth: 60.0
+        height: 94.0
+        elevation: 0.0
+        angle_deg: 90
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+        worktop_texture: "dekton_rem"
+        worktop_color_hex: "#EAE4D8"
+        plinth_color_hex: "#E5E3DD"
+
+      - id: kueche_os_glas_1
+        kind: kitchen_upper_glass
+        label: "Rahmenglas-Oberschrank 80 cm (2×40)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1737.5
+        y: 839.2
+        width: 80.0
+        depth: 37.0
+        height: 90.5
+        elevation: 147.5
+        angle_deg: 90
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+
+      - id: kueche_os_glas_2
+        kind: kitchen_upper_glass
+        label: "Rahmenglas-Oberschrank 80 cm (2×40)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1737.5
+        y: 919.2
+        width: 80.0
+        depth: 37.0
+        height: 90.5
+        elevation: 147.5
+        angle_deg: 90
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+
+      - id: kueche_os_glas_3
+        kind: kitchen_upper_glass
+        label: "Rahmenglas-Oberschrank 80 cm (2×40)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1737.5
+        y: 999.2
+        width: 80.0
+        depth: 37.0
+        height: 90.5
+        elevation: 147.5
+        angle_deg: 90
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+
+      - id: kueche_aufsatz_80
+        kind: kitchen_countertop_cabinet
+        label: "Aufsatzschrank 80 cm mit Glas-Oberteil"
+        room: "Wohnen / Essen / Kochen"
+        x: 1737.5
+        y: 1080.0
+        width: 81.6
+        depth: 37.0
+        height: 144.0
+        elevation: 94.0
+        angle_deg: 90
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+
+  - id: group_kueche_insel
+    name: "Schüller Küche – Spüleninsel mit Sitztheke (203×119 cm)"
+    items:
+      - id: kueche_insel_us_60_nord
+        kind: kitchen_base_drawers
+        label: "Insel-Unterschrank Nord 60 cm"
+        room: "Wohnen / Essen / Kochen"
+        x: 1563.25
+        y: 787.5
+        width: 61.6
+        depth: 58.5
+        height: 94.0
+        elevation: 0.0
+        angle_deg: 270
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+        worktop_texture: "dekton_rem"
+        worktop_color_hex: "#EAE4D8"
+        plinth_color_hex: "#E5E3DD"
+
+      - id: kueche_insel_spuele_80
+        kind: kitchen_island_sink
+        label: "Insel-Spülenschrank 80 cm mit Unterbauspüle & Armatur"
+        room: "Wohnen / Essen / Kochen"
+        x: 1563.25
+        y: 858.3
+        width: 80.0
+        depth: 58.5
+        height: 124.0
+        elevation: 0.0
+        angle_deg: 270
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+        worktop_texture: "dekton_rem"
+        worktop_color_hex: "#EAE4D8"
+        plinth_color_hex: "#E5E3DD"
+
+      - id: kueche_insel_gsm_60
+        kind: kitchen_base_dishwasher
+        label: "Vollintegrierter Geschirrspüler GSM 60 cm (16A)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1563.25
+        y: 929.1
+        width: 61.6
+        depth: 58.5
+        height: 94.0
+        elevation: 0.0
+        angle_deg: 270
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+        worktop_texture: "dekton_rem"
+        worktop_color_hex: "#EAE4D8"
+        plinth_color_hex: "#E5E3DD"
+
+      - id: kueche_insel_rueck_80
+        kind: kitchen_base_cabinet
+        label: "Insel-Rückseitenschrank 80 cm (inkl. Installationsschacht)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1504.0
+        y: 797.5
+        width: 81.6
+        depth: 60.0
+        height: 94.0
+        elevation: 0.0
+        angle_deg: 90
+        front_color_hex: "#F3F2EE"
+        handle_color_hex: "#4A3B31"
+        worktop_texture: "dekton_rem"
+        worktop_color_hex: "#EAE4D8"
+        plinth_color_hex: "#E5E3DD"
+
+      - id: kueche_insel_theke_120
+        kind: kitchen_island_overhang
+        label: "Insel-Sitztheke 120 cm (Taj Mahal Überstand & Wange)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1504.0
+        y: 899.1
+        width: 121.6
+        depth: 60.0
+        height: 94.0
+        elevation: 0.0
+        angle_deg: 90
+        front_color_hex: "#F3F2EE"
+        worktop_texture: "dekton_rem"
+        worktop_color_hex: "#EAE4D8"

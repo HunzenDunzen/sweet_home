@@ -1,11 +1,10 @@
-"""Convert a 2D floorplan YAML file into a Sweet Home 3D (.sh3d) archive and validate Home.xml."""
+"""Convert a floorplan & roof-slope YAML file into a Sweet Home 3D (.sh3d) archive and validate Home.xml."""
 
 from __future__ import annotations
 
 import argparse
 import base64
 import hashlib
-import io
 import math
 import struct
 import zipfile
@@ -17,7 +16,27 @@ from typing import Any
 import yaml
 from lxml import etree
 
-DEFAULT_WALL_HEIGHT_CM = 250.0
+from .models_3d import (
+    build_cosima_module_obj,
+    build_dormer_exterior_obj,
+    build_exterior_main_roof_obj,
+    build_kitchen_unit_obj,
+    build_room_ceiling_obj,
+    build_tv_58_inch_obj,
+    build_wooden_sideboard_obj,
+    compute_dormer_roof_intersection_y,
+)
+from .textures import (
+    generate_ceramic_tile_png,
+    generate_dekton_rem_png,
+    generate_herringbone_oak_with_fries_png,
+    generate_oak_wood_png,
+    generate_petrol_corduroy_png,
+    generate_terrace_wood_deck_png,
+)
+
+DEFAULT_WALL_HEIGHT_CM = 257.0
+RAL_9016_HEX = "F1F0EA"
 DEFAULT_FURNITURE_JAR_PATHS = [
     Path(r"C:\tools\Sweet Home 3D\lib\Furniture.jar"),
     Path(r"C:\Program Files\Sweet Home 3D\lib\Furniture.jar"),
@@ -49,6 +68,7 @@ class CatalogTemplate:
     cut_out_shape: str | None = None
     model_rotation: str | None = None
     sashes: tuple[SashSpec, ...] = ()
+    paintable_materials: tuple[str, ...] = ()
     movable: bool = False
 
 
@@ -65,6 +85,7 @@ DOOR_WINDOW_TEMPLATES: dict[str, CatalogTemplate] = {
         wall_distance_ratio=1.0 / 14.5,
         cut_out_shape="M0,0 v1 h1 v-1 z",
         sashes=(SashSpec(5.0 / 91.5, 8.5 / 14.5, 81.5 / 91.5, 0.0, -90.0),),
+        paintable_materials=("white",),
     ),
     "front_door": CatalogTemplate(
         catalog_id="eTeks#frontDoor",
@@ -77,14 +98,15 @@ DOOR_WINDOW_TEMPLATES: dict[str, CatalogTemplate] = {
         wall_distance_ratio=0.0,
         cut_out_shape="M0,0 v1 h1 v-1 z",
         sashes=(SashSpec(5.0 / 101.5, 18.0 / 23.0, 91.5 / 101.5, 0.0, -90.0),),
+        paintable_materials=("white", "flgrey"),
     ),
     "terrace_double_door": CatalogTemplate(
         catalog_id="eTeks#doubleFrenchWindow126x200",
         name="Terrassentür",
         resource_stem="doubleFrenchWindow126x200",
-        default_height=210.0,
+        default_height=221.0,
         default_depth=34.0,
-        default_elevation=0.0,
+        default_elevation=12.0,
         is_door_or_window=True,
         wall_thickness_ratio=25.0 / 34.0,
         wall_distance_ratio=0.0,
@@ -93,6 +115,7 @@ DOOR_WINDOW_TEMPLATES: dict[str, CatalogTemplate] = {
             SashSpec(2.0 / 132.0, 25.0 / 34.0, 63.5 / 132.0, 0.0, -90.0),
             SashSpec(130.0 / 132.0, 25.0 / 34.0, 63.5 / 132.0, 180.0, 270.0),
         ),
+        paintable_materials=("white",),
     ),
     "double_window": CatalogTemplate(
         catalog_id="eTeks#doubleWindow126x163",
@@ -100,7 +123,7 @@ DOOR_WINDOW_TEMPLATES: dict[str, CatalogTemplate] = {
         resource_stem="doubleWindow126x163",
         default_height=135.0,
         default_depth=34.0,
-        default_elevation=85.0,
+        default_elevation=98.0,
         is_door_or_window=True,
         wall_thickness_ratio=25.0 / 34.0,
         wall_distance_ratio=0.0,
@@ -109,18 +132,20 @@ DOOR_WINDOW_TEMPLATES: dict[str, CatalogTemplate] = {
             SashSpec(2.0 / 132.0, 25.0 / 34.0, 63.5 / 132.0, 0.0, -90.0),
             SashSpec(130.0 / 132.0, 25.0 / 34.0, 63.5 / 132.0, 180.0, 270.0),
         ),
+        paintable_materials=("white",),
     ),
     "atelier_window": CatalogTemplate(
         catalog_id="eTeks#sliderWindow126x200",
         name="Atelierfenster",
         resource_stem="sliderWindow126x200",
-        default_height=160.0,
+        default_height=145.0,
         default_depth=31.5,
-        default_elevation=60.0,
+        default_elevation=83.0,
         is_door_or_window=True,
         wall_thickness_ratio=25.0 / 31.5,
         wall_distance_ratio=0.0,
         cut_out_shape="M0,0 v1 h1 v-1 z",
+        paintable_materials=("white",),
     ),
 }
 
@@ -198,6 +223,7 @@ FIXTURE_TEMPLATES: dict[str, CatalogTemplate] = {
         resource_stem="slidingDoors",
         default_height=240.0,
         default_depth=56.0,
+        paintable_materials=("white",),
         movable=True,
     ),
 }
@@ -205,11 +231,12 @@ FIXTURE_TEMPLATES: dict[str, CatalogTemplate] = {
 
 @dataclass
 class AssetBundler:
-    """Packs OBJ models and PNG icons from Furniture.jar (with procedural fallback) into .sh3d."""
+    """Packs OBJ models, PNG icons, and generated floor textures into .sh3d."""
 
     furniture_jar: Path | None
     entries: dict[str, bytes] = field(default_factory=dict)
     _stem_cache: dict[str, tuple[str, str, int]] = field(default_factory=dict)
+    _bytes_cache: dict[bytes, str] = field(default_factory=dict, repr=False)
     _jar_zip: zipfile.ZipFile | None = field(default=None, init=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -223,6 +250,16 @@ class AssetBundler:
         if self._jar_zip is not None:
             self._jar_zip.close()
             self._jar_zip = None
+
+    def register_raw(self, raw_bytes: bytes) -> str:
+        """Register arbitrary binary content (such as a PNG floor texture) and return its entry ID."""
+        digest = hashlib.sha1(raw_bytes).digest()
+        if digest in self._bytes_cache:
+            return self._bytes_cache[digest]
+        entry_name = str(len(self.entries) + 1)
+        self.entries[entry_name] = raw_bytes
+        self._bytes_cache[digest] = entry_name
+        return entry_name
 
     def register(self, resource_stem: str) -> tuple[str, str, int]:
         """Return (icon_entry_name, model_entry_name, model_size_bytes)."""
@@ -243,10 +280,8 @@ class AssetBundler:
             icon_bytes = _make_fallback_png()
             model_bytes = _make_fallback_box_obj()
 
-        icon_name = str(len(self.entries) + 1)
-        self.entries[icon_name] = icon_bytes
-        model_name = str(len(self.entries) + 1)
-        self.entries[model_name] = model_bytes
+        icon_name = self.register_raw(icon_bytes)
+        model_name = self.register_raw(model_bytes)
 
         result = (icon_name, model_name, len(model_bytes))
         self._stem_cache[resource_stem] = result
@@ -267,14 +302,115 @@ def _make_fallback_box_obj() -> bytes:
         "# Procedural unit box fallback\n"
         "v -0.5 -0.5 -0.5\nv 0.5 -0.5 -0.5\nv 0.5 0.5 -0.5\nv -0.5 0.5 -0.5\n"
         "v -0.5 -0.5 0.5\nv 0.5 -0.5 0.5\nv 0.5 0.5 0.5\nv -0.5 0.5 0.5\n"
+        "usemtl white\n"
         "f 1 4 3 2\nf 5 6 7 8\nf 1 2 6 5\nf 2 3 7 6\nf 3 4 8 7\nf 4 1 5 8\n"
     )
     return obj.encode("ascii")
 
 
+def _make_skylight_dff_obj(
+    width_cm: float = 70.0,
+    sloped_len_cm: float = 119.0,
+    pitch_deg: float = 40.36,
+) -> tuple[bytes, float, float, float, float, float]:
+    """Create a pre-tilted 3D roof skylight OBJ (RAL 9016 frame + transparent glass pane).
+
+    Baking the roof pitch directly into the OBJ mesh ensures:
+      1. Exact 1:1 horizontal 2D plan footprint (~70 x 93.5 cm) matching the CAD DFF box.
+      2. Unambiguous 3D slope orientation (at angle=0: North/-Z is ridge/high, South/+Z is eaves/low;
+         at angle=pi: South/+Z is ridge/high, North/-Z is eaves/low).
+      3. Built-in Sweet Home 3D `glasstransparent` material for clear skylight glass in 2D & 3D.
+
+    Returns (obj_bytes, obj_width, obj_depth, obj_height, mid_y, mid_z).
+    """
+    theta = math.radians(pitch_deg)
+    cos_t = math.cos(theta)
+    sin_t = math.sin(theta)
+
+    # Frame protrudes 4.0 cm below inner ceiling line (visible inside room) and 1.5 cm above
+    n_in = -4.0
+    n_out = 1.5
+    rim = 5.5  # cm frame width
+
+    hx_out = width_cm / 2.0
+    hx_in = max(5.0, hx_out - rim)
+    hs_out = sloped_len_cm / 2.0
+    hs_in = max(5.0, hs_out - rim)
+
+    def pt(x: float, s: float, n: float) -> tuple[float, float, float]:
+        # s in [-hs..+hs] runs down-slope (+Z at angle=0); n is outward roof normal (+Y/+Z)
+        y = -s * sin_t + n * cos_t
+        z = s * cos_t + n * sin_t
+        return (x, y, z)
+
+    # 8 outer frame vertices (1..8) and 8 inner opening vertices (9..16)
+    verts: list[tuple[float, float, float]] = [
+        # Outer bottom (n_in): 1..4 (ridge-left, ridge-right, eaves-right, eaves-left)
+        pt(-hx_out, -hs_out, n_in),
+        pt(hx_out, -hs_out, n_in),
+        pt(hx_out, hs_out, n_in),
+        pt(-hx_out, hs_out, n_in),
+        # Outer top (n_out): 5..8
+        pt(-hx_out, -hs_out, n_out),
+        pt(hx_out, -hs_out, n_out),
+        pt(hx_out, hs_out, n_out),
+        pt(-hx_out, hs_out, n_out),
+        # Inner bottom (n_in): 9..12
+        pt(-hx_in, -hs_in, n_in),
+        pt(hx_in, -hs_in, n_in),
+        pt(hx_in, hs_in, n_in),
+        pt(-hx_in, hs_in, n_in),
+        # Inner top (n_out): 13..16
+        pt(-hx_in, -hs_in, n_out),
+        pt(hx_in, -hs_in, n_out),
+        pt(hx_in, hs_in, n_out),
+        pt(-hx_in, hs_in, n_out),
+    ]
+    n_glass = 0.5 * (n_in + n_out)
+    glass_verts = [
+        pt(-hx_in, -hs_in, n_glass),
+        pt(hx_in, -hs_in, n_glass),
+        pt(hx_in, hs_in, n_glass),
+        pt(-hx_in, hs_in, n_glass),
+    ]
+    all_verts = verts + glass_verts
+
+    ys = [v[1] for v in all_verts]
+    zs = [v[2] for v in all_verts]
+    min_y, max_y = min(ys), max(ys)
+    min_z, max_z = min(zs), max(zs)
+    obj_width = width_cm
+    obj_depth = max_z - min_z
+    obj_height = max_y - min_y
+    mid_y = 0.5 * (min_y + max_y)
+    mid_z = 0.5 * (min_z + max_z)
+
+    v_lines = "\n".join(f"v {vx:.4f} {vy:.4f} {vz:.4f}" for vx, vy, vz in verts)
+    gv_lines = "\n".join(f"v {vx:.4f} {vy:.4f} {vz:.4f}" for vx, vy, vz in glass_verts)
+
+    obj = (
+        "# Sloped roof skylight (DFF) with RAL 9016 frame and transparent glass pane\n"
+        "g frame\nusemtl white\n"
+        f"{v_lines}\n"
+        # Outer 4 perimeter faces
+        "f 1 5 6 2\nf 2 6 7 3\nf 3 7 8 4\nf 4 8 5 1\n"
+        # Inner 4 reveal faces
+        "f 9 10 14 13\nf 10 11 15 14\nf 11 12 16 15\nf 12 9 13 16\n"
+        # Outer roof-side rim (5..8 to 13..16)
+        "f 5 13 14 6\nf 6 14 15 7\nf 7 15 16 8\nf 8 16 13 5\n"
+        # Inner room-side rim (1..4 to 9..12)
+        "f 1 2 10 9\nf 2 3 11 10\nf 3 4 12 11\nf 4 1 9 12\n"
+        # Double-sided glass pane
+        "g sweethome3d_window_pane\nusemtl glasstransparent\n"
+        f"{gv_lines}\n"
+        "f 17 18 19 20\nf 20 19 18 17\n"
+    )
+    return (obj.encode("ascii"), obj_width, obj_depth, obj_height, mid_y, mid_z)
+
+
 def _make_fallback_png() -> bytes:
     width, height = 16, 16
-    raw_rows = b"".join(b"\x00" + (b"\xd8\xd8\xd8\xff" * width) for _ in range(height))
+    raw_rows = b"".join(b"\x00" + (b"\xf1\xf0\xea\xff" * width) for _ in range(height))
 
     def chunk(tag: bytes, data: bytes) -> bytes:
         crc = zlib.crc32(tag + data) & 0xFFFFFFFF
@@ -284,13 +420,20 @@ def _make_fallback_png() -> bytes:
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw_rows)) + chunk(b"IEND", b"")
 
 
-def _fmt(val: float) -> str:
-    return f"{float(val):.4f}".rstrip("0").rstrip(".") if "." in f"{float(val):.4f}" else f"{float(val):.1f}"
-
-
 def _fmt_float(val: float) -> str:
     s = f"{float(val):.6f}".rstrip("0")
     return s + "0" if s.endswith(".") else s
+
+
+def _normalize_hex(hex_str: str | None, prefix: str = "FF", default_rgb: str = RAL_9016_HEX) -> str:
+    if not hex_str:
+        return prefix + default_rgb
+    cleaned = hex_str.strip().lstrip("#").upper()
+    if len(cleaned) == 6:
+        return prefix + cleaned
+    if len(cleaned) == 8:
+        return prefix + cleaned[2:]
+    return prefix + default_rgb
 
 
 def find_furniture_jar(explicit_path: Path | None = None) -> Path | None:
@@ -302,34 +445,72 @@ def find_furniture_jar(explicit_path: Path | None = None) -> Path | None:
     return None
 
 
-def compute_wall_connections(walls: list[dict[str, Any]], tol: float = 0.25) -> dict[tuple[str, str], str]:
-    """Compute symmetric 1-to-1 wallAtStart / wallAtEnd pairs at shared vertices.
+def load_merged_plan(
+    yaml_path: Path,
+    extra_includes: list[Path] | None = None,
+) -> dict[str, Any]:
+    """Load a main floorplan YAML and recursively merge all modular YAML files from `includes:` and CLI `--include`."""
+    yaml_path = Path(yaml_path).resolve()
+    with yaml_path.open("r", encoding="utf-8") as f:
+        plan: dict[str, Any] = yaml.safe_load(f) or {}
 
-    Excludes thick chimney/shaft blocks (thickness >= 32 cm unless stairwell masonry)
-    so thin 15 cm drywall partitions don't get distorted miter cuts against 60 cm chimneys.
-    """
+    list_keys = ("walls", "doors", "windows", "roof_windows", "dormers", "rooms", "fixtures", "furniture_groups")
+    visited: set[Path] = {yaml_path}
+
+    def _merge_file(inc_file: Path) -> None:
+        resolved = inc_file.resolve()
+        if resolved in visited:
+            return
+        visited.add(resolved)
+        with resolved.open("r", encoding="utf-8") as f:
+            sub: dict[str, Any] = yaml.safe_load(f) or {}
+        # Recursively resolve nested includes first (e.g. furniture_living_room.yaml -> couch_cosima.yaml)
+        for nested in sub.get("includes", []) or []:
+            np_path = Path(nested)
+            if not np_path.is_absolute():
+                np_path = resolved.parent / np_path
+            _merge_file(np_path)
+        for k in list_keys:
+            if sub.get(k):
+                plan.setdefault(k, []).extend(sub[k])
+
+    for inc in plan.get("includes", []) or []:
+        inc_p = Path(inc)
+        if not inc_p.is_absolute():
+            inc_p = yaml_path.parent / inc_p
+        _merge_file(inc_p)
+    if extra_includes:
+        for ep in extra_includes:
+            _merge_file(Path(ep))
+
+    return plan
+
+
+def compute_wall_connections(walls: list[dict[str, Any]], tol: float = 0.25) -> dict[tuple[str, str], str]:
+    """Compute symmetric 1-to-1 wallAtStart / wallAtEnd pairs at shared vertices."""
     eligible = [w for w in walls if w.get("kind") not in ("chimney", "shaft")]
-    endpoints: list[tuple[str, str, float, float, float, float, float]] = []
+    endpoints: list[tuple[str, str, float, float, float, float]] = []
     for w in eligible:
         wid = w["id"]
         x1, y1, x2, y2 = float(w["x_start"]), float(w["y_start"]), float(w["x_end"]), float(w["y_end"])
         th = float(w["thickness"])
-        ang = math.atan2(y2 - y1, x2 - x1)
-        endpoints.append((wid, "start", x1, y1, ang, th, math.hypot(x2 - x1, y2 - y1)))
-        endpoints.append((wid, "end", x2, y2, ang + math.pi, th, math.hypot(x2 - x1, y2 - y1)))
+        h_s = float(w.get("height", DEFAULT_WALL_HEIGHT_CM))
+        h_e = float(w.get("height_at_end", h_s))
+        endpoints.append((wid, "start", x1, y1, th, h_s))
+        endpoints.append((wid, "end", x2, y2, th, h_e))
 
     candidate_pairs: list[tuple[float, int, int]] = []
     for i in range(len(endpoints)):
-        w1, s1, x1, y1, a1, th1, _ = endpoints[i]
+        w1, s1, x1, y1, th1, h1 = endpoints[i]
         for j in range(i + 1, len(endpoints)):
-            w2, s2, x2, y2, a2, th2, _ = endpoints[j]
+            w2, s2, x2, y2, th2, h2 = endpoints[j]
             if w1 == w2:
                 continue
             dist = math.hypot(x2 - x1, y2 - y1)
             if dist <= tol:
-                # Prefer matching thickness and clean 90°/180° junctions
-                th_diff = abs(th1 - th2)
-                candidate_pairs.append((th_diff * 10.0 + dist, i, j))
+                # Prefer matching wall height and thickness at shared corners/splits
+                score = abs(h1 - h2) * 2.0 + abs(th1 - th2) * 5.0 + dist
+                candidate_pairs.append((score, i, j))
 
     candidate_pairs.sort(key=lambda item: item[0])
     paired: dict[tuple[str, str], str] = {}
@@ -348,11 +529,6 @@ def compute_wall_connections(walls: list[dict[str, Any]], tol: float = 0.25) -> 
 
 
 def resolve_door_transform(door: dict[str, Any]) -> tuple[float, bool]:
-    """Return (angle_radians, model_mirrored) in Sweet Home 3D's clockwise plan system.
-
-    Base orientation (angle=0, mirrored=False):
-      Horizontal wall, door swings South (+Y), hinge on West (-X).
-    """
     orient = door.get("wall_orientation", "horizontal").lower()
     swing = door.get("swing_towards", "south").lower()
     hinge = door.get("hinge", "west").lower()
@@ -371,29 +547,43 @@ def resolve_window_angle(win: dict[str, Any]) -> float:
     orient = win.get("wall_orientation", "horizontal").lower()
     facing = win.get("facing", "south").lower()
     if orient == "horizontal":
-        # Facing north means outside is -Y, room interior (sash swing) is +Y (angle=0)
         return 0.0 if facing == "north" else math.pi
     return math.pi / 2.0 if facing == "east" else 3.0 * math.pi / 2.0
-
-
-def floor_color_for_material(material: str | None) -> str:
-    if not material:
-        return "00E5D3B3"
-    m = material.lower()
-    if "fliese" in m:
-        return "00DCE3E6"
-    if "holzrost" in m:
-        return "00C29B6B"
-    return "00E5CAA4"
 
 
 def build_home_xml(
     plan: dict[str, Any],
     bundler: AssetBundler,
     home_name: str = "Grundriss_DG.sh3d",
-    wall_height: float = DEFAULT_WALL_HEIGHT_CM,
+    wall_height: float | None = None,
 ) -> etree._Element:
     """Construct the Sweet Home 3D <home> XML tree strictly following SweetHome3D.dtd element ordering."""
+    roof_cfg = plan.get("roof_geometry", {})
+    surfaces = plan.get("surfaces", {})
+    if wall_height is None:
+        wall_height = float(roof_cfg.get("flur_suspended_ceiling_cm", DEFAULT_WALL_HEIGHT_CM))
+
+    wall_surf = surfaces.get("walls", {})
+    wall_color_00 = _normalize_hex(wall_surf.get("color_hex"), prefix="00", default_rgb=RAL_9016_HEX)
+    wall_shininess = _fmt_float(float(wall_surf.get("shininess", 0.02)))
+
+    ceil_surf = surfaces.get("ceilings", {})
+    ceil_color_00 = _normalize_hex(ceil_surf.get("color_hex"), prefix="00", default_rgb=RAL_9016_HEX)
+
+    door_surf = surfaces.get("doors_and_frames", {})
+    door_default_hex = door_surf.get("color_hex", f"#{RAL_9016_HEX}")
+    door_shininess = _fmt_float(float(door_surf.get("shininess", 0.18)))
+
+    win_surf = surfaces.get("windows", {})
+    win_shininess = _fmt_float(float(win_surf.get("shininess", 0.2)))
+
+    floor_cfg = surfaces.get("floor_default", {})
+    stave_w = float(floor_cfg.get("stave_width_cm", 10.0))
+    stave_l = float(floor_cfg.get("stave_length_cm", 50.0))
+    fries_w = float(floor_cfg.get("fries_width_cm", 14.0))
+    inlay_w = float(floor_cfg.get("inlay_width_cm", 1.5))
+    hb_rot_90 = int(floor_cfg.get("herringbone_rotation_deg", 90)) % 180 == 90
+
     walls = plan.get("walls", [])
     all_xs = [float(w["x_start"]) for w in walls] + [float(w["x_end"]) for w in walls] or [0.0, 1000.0]
     all_ys = [float(w["y_start"]) for w in walls] + [float(w["y_end"]) for w in walls] or [0.0, 1000.0]
@@ -405,6 +595,7 @@ def build_home_xml(
         version="7400",
         name=home_name,
         camera="topCamera",
+        selectedLevel="level_dg",
         wallHeight=_fmt_float(wall_height),
     )
 
@@ -416,13 +607,13 @@ def build_home_xml(
     etree.SubElement(
         home,
         "environment",
-        groundColor="00B0B0B0",
-        skyColor="00CCE4FC",
-        lightColor="00D0D0D0",
-        ceillingLightColor="00D0D0D0",
+        groundColor="00B8B8B4",
+        skyColor="00D4E8FA",
+        lightColor="00DCDCDC",
+        ceillingLightColor="00DCDCDC",
         wallsAlpha="0.0",
-        photoWidth="800",
-        photoHeight="600",
+        photoWidth="1024",
+        photoHeight="768",
         photoAspectRatio="VIEW_3D_RATIO",
         photoQuality="0",
         videoWidth="640",
@@ -444,17 +635,19 @@ def build_home_xml(
     )
 
     # 4. (camera | observerCamera)*
+    # Wide-angle observerCamera in SE corner of Wohnen looking WNW across the entire open living/kitchen space:
+    # Left: Oak Sideboard + 58" TV & Petrol-Cord Cosima Sofa | Center: Kaminofen + Türe G + Dachschräge + DFFs | Right: Schüller Kitchen (Dekton REM)
     etree.SubElement(
         home,
         "observerCamera",
         attribute="observerCamera",
         lens="PINHOLE",
-        x=_fmt_float(cx),
-        y=_fmt_float(cy),
-        z="170.0",
-        yaw="0.0",
-        pitch="0.2",
-        fieldOfView=_fmt_float(math.radians(63.0)),
+        x="1715.0",
+        y="1235.0",
+        z="155.0",
+        yaw=_fmt_float(math.radians(131.0)),
+        pitch=_fmt_float(math.radians(3.0)),
+        fieldOfView=_fmt_float(math.radians(88.0)),
     )
     etree.SubElement(
         home,
@@ -462,14 +655,53 @@ def build_home_xml(
         attribute="topCamera",
         lens="PINHOLE",
         x=_fmt_float(cx),
-        y=_fmt_float(max(all_ys) + 650.0),
-        z="1450.0",
+        y=_fmt_float(max(all_ys) + 750.0),
+        z="1550.0",
         yaw=_fmt_float(math.pi),
-        pitch=_fmt_float(math.radians(50.0)),
+        pitch=_fmt_float(math.radians(52.0)),
         fieldOfView=_fmt_float(math.radians(63.0)),
     )
 
-    # 5. (pieceOfFurniture | doorOrWindow)*  -- MUST precede wall* per SweetHome3D.dtd!
+    # 4b. level* (Dachgeschoss 2D/3D base + 3D Dachschrägen & Gauben + toggleable exterior Ziegeldach)
+    roof_lvl_elev = 98.0
+    etree.SubElement(
+        home,
+        "level",
+        id="level_dg",
+        name="Dachgeschoss",
+        elevation="0.0",
+        floorThickness="24.0",
+        height="466.0",
+        elevationIndex="0",
+        visible="true",
+        viewable="true",
+    )
+    etree.SubElement(
+        home,
+        "level",
+        id="level_ceilings",
+        name="Dachschrägen & Gauben (3D)",
+        elevation=_fmt_float(roof_lvl_elev),
+        floorThickness="1.0",
+        height="395.0",
+        elevationIndex="1",
+        visible="true",
+        viewable="true",
+    )
+    etree.SubElement(
+        home,
+        "level",
+        id="level_outer_roof",
+        name="Ziegeldach Außenhaut (einblendbar)",
+        elevation=_fmt_float(roof_lvl_elev),
+        floorThickness="1.0",
+        height="435.0",
+        elevationIndex="2",
+        visible="true",
+        viewable="false",
+    )
+
+    # 5. (pieceOfFurniture | doorOrWindow)* -- MUST precede wall* per SweetHome3D.dtd!
     for door in plan.get("doors", []):
         tpl = DOOR_WINDOW_TEMPLATES.get(door.get("kind", "interior_door"), DOOR_WINDOW_TEMPLATES["interior_door"])
         icon_id, model_id, model_size = bundler.register(tpl.resource_stem)
@@ -477,16 +709,17 @@ def build_home_xml(
 
         wall_th = float(door.get("wall_thickness", 15.0))
         depth = wall_th / tpl.wall_thickness_ratio
-        # Offset center perpendicular to wall so cutout [wallDistance .. wallDistance + wallThickness] centers on wall
         local_y_offset = (0.5 - (tpl.wall_distance_ratio + tpl.wall_thickness_ratio / 2.0)) * depth
         dx = -math.sin(angle) * local_y_offset
         dy = math.cos(angle) * local_y_offset
 
         height = float(door.get("height", tpl.default_height))
         elevation = float(door.get("elevation", tpl.default_elevation))
+        door_color_ff = _normalize_hex(door.get("color_hex", door_default_hex), prefix="FF")
 
         attrs: dict[str, str] = {
             "id": str(door["id"]),
+            "level": "level_dg",
             "catalogId": tpl.catalog_id,
             "name": str(door.get("label", tpl.name)),
             "creator": "eTeks",
@@ -511,6 +744,7 @@ def build_home_xml(
         }
         if mirrored:
             attrs["modelMirrored"] = "true"
+        # Note: SweetHome3D.dtd child order for doorOrWindow is (sash*, property*, textStyle?, texture?, material*, transformation*)
         el = etree.SubElement(home, "doorOrWindow", **attrs)
         for sash in tpl.sashes:
             etree.SubElement(
@@ -522,6 +756,8 @@ def build_home_xml(
                 startAngle=_fmt_float(math.radians(sash.start_angle_deg)),
                 endAngle=_fmt_float(math.radians(sash.end_angle_deg)),
             )
+        for mat_name in tpl.paintable_materials:
+            etree.SubElement(el, "material", name=mat_name, color=door_color_ff, shininess=door_shininess)
 
     for win in plan.get("windows", []):
         tpl = DOOR_WINDOW_TEMPLATES.get(win.get("kind", "double_window"), DOOR_WINDOW_TEMPLATES["double_window"])
@@ -536,9 +772,16 @@ def build_home_xml(
 
         height = float(win.get("height", tpl.default_height))
         elevation = float(win.get("elevation", tpl.default_elevation))
+        default_win_hex = (
+            win_surf.get("atelier_steel_color_hex", "#383E42")
+            if win.get("kind") == "atelier_window"
+            else win_surf.get("gauben_color_hex", f"#{RAL_9016_HEX}")
+        )
+        win_color_ff = _normalize_hex(win.get("color_hex", default_win_hex), prefix="FF")
 
         attrs = {
             "id": str(win["id"]),
+            "level": "level_dg",
             "catalogId": tpl.catalog_id,
             "name": str(win.get("label", tpl.name)),
             "creator": "eTeks",
@@ -572,15 +815,384 @@ def build_home_xml(
                 startAngle=_fmt_float(math.radians(sash.start_angle_deg)),
                 endAngle=_fmt_float(math.radians(sash.end_angle_deg)),
             )
+        for mat_name in tpl.paintable_materials:
+            etree.SubElement(el, "material", name=mat_name, color=win_color_ff, shininess=win_shininess)
 
-    for fx in plan.get("fixtures", []):
-        tpl = FIXTURE_TEMPLATES.get(fx.get("kind", "radiator"), FIXTURE_TEMPLATES["radiator"])
-        icon_id, model_id, model_size = bundler.register(tpl.resource_stem)
+    # Sloped 3D roof windows (DFF 69 x 119 cm) when center_elevation & pitch_deg are provided
+    dff_items = [rw for rw in plan.get("roof_windows", []) if "center_elevation" in rw]
+    if dff_items:
+        dff_icon_id = bundler.register_raw(_make_fallback_png())
+        ral9016_ff = _normalize_hex(door_default_hex, prefix="FF")
+        dff_mesh_cache: dict[tuple[float, float, float], tuple[str, int, float, float, float, float, float]] = {}
+        for rw in dff_items:
+            rw_w = float(rw["width"])
+            sloped_len = float(rw.get("sloped_length", 119.0))
+            pitch_deg = float(rw.get("pitch_deg", 40.36))
+            mesh_key = (round(rw_w, 2), round(sloped_len, 2), round(pitch_deg, 2))
+            if mesh_key not in dff_mesh_cache:
+                obj_bytes, ow, od, oh, mid_y, mid_z = _make_skylight_dff_obj(rw_w, sloped_len, pitch_deg)
+                mid_id = bundler.register_raw(obj_bytes)
+                dff_mesh_cache[mesh_key] = (mid_id, len(obj_bytes), ow, od, oh, mid_y, mid_z)
+            dff_model_id, dff_model_size, ow, od, oh, mid_y, mid_z = dff_mesh_cache[mesh_key]
+
+            side = str(rw.get("slope_side", "south")).lower()
+            # South slope tilts down toward +Y (angle=0); North slope tilts down toward -Y (angle=pi)
+            rw_angle = 0.0 if side == "south" else math.pi
+            y_pos = float(rw["y"]) + (mid_z if side == "south" else -mid_z)
+            elev_bottom = max(0.0, float(rw["center_elevation"]) + mid_y - oh / 2.0)
+            dff_el = etree.SubElement(
+                home,
+                "pieceOfFurniture",
+                id=f"skylight_{rw['id']}",
+                level="level_ceilings",
+                name=f"{rw.get('label', 'DFF')} ({rw.get('room', '')})".strip(),
+                model=dff_model_id,
+                icon=dff_icon_id,
+                modelSize=str(dff_model_size),
+                x=_fmt_float(float(rw["x"])),
+                y=_fmt_float(y_pos),
+                elevation=_fmt_float(elev_bottom - roof_lvl_elev),
+                angle=_fmt_float(rw_angle),
+                width=_fmt_float(ow),
+                depth=_fmt_float(od),
+                height=_fmt_float(oh),
+                movable="false",
+            )
+            etree.SubElement(dff_el, "material", name="white", color=ral9016_ff, shininess=door_shininess)
+
+    # 3D Schleppgauben (copper-clad 10° dormer roofs + fascia + triangular exterior cheeks)
+    dormer_list = plan.get("dormers", [])
+    arch_icon_id = bundler.register_raw(_make_fallback_png())
+    cu_color_ff = _normalize_hex(roof_cfg.get("dormer_copper_color_hex", "#6B584C"), prefix="FF")
+    ceil_white_ff = _normalize_hex(ceil_surf.get("color_hex", f"#{RAL_9016_HEX}"), prefix="FF")
+    tile_color_ff = _normalize_hex(roof_cfg.get("roof_tile_color_hex", "#8E4A3B"), prefix="FF")
+
+    for d in dormer_list:
+        d_mesh = build_dormer_exterior_obj(d, roof_cfg)
+        if d_mesh is None:
+            continue
+        raw_obj, dcx, dcy, d_min_z, dw, dd, dh = d_mesh
+        d_mid = bundler.register_raw(raw_obj)
+        d_el = etree.SubElement(
+            home,
+            "pieceOfFurniture",
+            id=f"gaube_ext_{d['id']}",
+            level="level_ceilings",
+            name=f"Schleppgaube CU ({d.get('room', d['id'])})",
+            creator="Architektur 3D-Gaube",
+            model=d_mid,
+            icon=arch_icon_id,
+            modelSize=str(len(raw_obj)),
+            x=_fmt_float(dcx),
+            y=_fmt_float(dcy),
+            elevation=_fmt_float(d_min_z - roof_lvl_elev),
+            angle="0.0",
+            width=_fmt_float(dw),
+            depth=_fmt_float(dd),
+            height=_fmt_float(dh),
+            movable="false",
+        )
+        etree.SubElement(d_el, "material", name="bronze", color=cu_color_ff, shininess="0.32")
+
+    # 3D Interior Room Ceilings (40.36° Dachschrägen + 10° Gaubendecken + inner Gaubenwangen + DFF cutouts + 257/265 flat ceilings)
+    for r in plan.get("rooms", []):
+        c_mesh = build_room_ceiling_obj(r, roof_cfg, dormer_list, plan.get("roof_windows", []))
+        if c_mesh is None:
+            continue
+        raw_obj, rcx, rcy, r_min_z, rw_w, rw_d, rw_h = c_mesh
+        c_mid = bundler.register_raw(raw_obj)
+        c_el = etree.SubElement(
+            home,
+            "pieceOfFurniture",
+            id=f"ceiling_{r['id']}",
+            level="level_ceilings",
+            name=f"Decke & Dachschräge ({r['name']})",
+            creator="Architektur 3D-Decke",
+            model=c_mid,
+            icon=arch_icon_id,
+            modelSize=str(len(raw_obj)),
+            x=_fmt_float(rcx),
+            y=_fmt_float(rcy),
+            elevation=_fmt_float(r_min_z - roof_lvl_elev),
+            angle="0.0",
+            width=_fmt_float(rw_w),
+            depth=_fmt_float(rw_d),
+            height=_fmt_float(rw_h),
+            backFaceShown="false",
+            movable="false",
+        )
+        etree.SubElement(c_el, "material", name="white", color=ceil_white_ff, shininess="0.02")
+
+    # Toggleable 3D Exterior Tiled Roof (Frankfurter Pfanne + Quergiebel) on level_outer_roof (viewable=false by default)
+    outer_roof_mesh = build_exterior_main_roof_obj(plan)
+    if outer_roof_mesh is not None:
+        raw_obj, ocx, ocy, o_min_z, ow, od, oh = outer_roof_mesh
+        o_mid = bundler.register_raw(raw_obj)
+        o_el = etree.SubElement(
+            home,
+            "pieceOfFurniture",
+            id="outer_main_roof",
+            level="level_outer_roof",
+            name="Hauptdach & Quergiebel (Frankfurter Pfanne)",
+            creator="Architektur 3D-Dachhaut",
+            model=o_mid,
+            icon=arch_icon_id,
+            modelSize=str(len(raw_obj)),
+            x=_fmt_float(ocx),
+            y=_fmt_float(ocy),
+            elevation=_fmt_float(o_min_z - roof_lvl_elev),
+            angle="0.0",
+            width=_fmt_float(ow),
+            depth=_fmt_float(od),
+            height=_fmt_float(oh),
+            movable="false",
+        )
+        etree.SubElement(o_el, "material", name="redbrick", color=tile_color_ff, shininess="0.12")
+
+    # Invisible omnidirectional room light sources on level_ceilings (world Z = 215 cm, below all 238..466 cm ceilings)
+    # Needed because <room ceilingVisible="false"> disables PhotoRenderer's automatic room lights!
+    light_icon_id, light_model_id, light_model_size = bundler.register("lightSource")
+    room_lights: list[tuple[str, str, float, float, float, float]] = [
+        ("light_kind2", "Raumlicht Kind 2", 185.0, 580.0, 215.0, 0.30),
+        ("light_bad", "Raumlicht Bad", 520.0, 500.0, 215.0, 0.28),
+        ("light_wc", "Raumlicht WC", 1110.0, 535.0, 210.0, 0.22),
+        ("light_arbeiten", "Raumlicht priv. Arbeiten", 1310.0, 515.0, 215.0, 0.28),
+        ("light_flur_w", "Raumlicht Flur West", 590.0, 710.0, 225.0, 0.25),
+        ("light_flur_e", "Raumlicht Flur Ost", 1060.0, 710.0, 225.0, 0.25),
+        ("light_kind1", "Raumlicht Kind 1", 240.0, 990.0, 220.0, 0.32),
+        ("light_schlafen_w", "Raumlicht Schlafen West", 600.0, 1000.0, 220.0, 0.28),
+        ("light_schlafen_e", "Raumlicht Schlafen Ost", 830.0, 1000.0, 220.0, 0.28),
+        ("light_wohnen_sofa", "Raumlicht Wohnbereich", 1220.0, 1060.0, 225.0, 0.30),
+        ("light_wohnen_mitte", "Raumlicht Essbereich", 1420.0, 960.0, 240.0, 0.30),
+        ("light_wohnen_kueche", "Raumlicht Küche", 1600.0, 790.0, 235.0, 0.30),
+    ]
+    for lid, lname, lx, ly, lz_world, lpow in room_lights:
+        l_el = etree.SubElement(
+            home,
+            "light",
+            id=lid,
+            level="level_ceilings",
+            catalogId="eTeks#lightSource",
+            name=lname,
+            creator="eTeks",
+            model=light_model_id,
+            icon=light_icon_id,
+            modelSize=str(light_model_size),
+            x=_fmt_float(lx),
+            y=_fmt_float(ly),
+            elevation=_fmt_float(lz_world - roof_lvl_elev),
+            width="25.0",
+            depth="25.0",
+            height="25.0",
+            power=_fmt_float(lpow),
+            movable="true",
+        )
+        etree.SubElement(l_el, "lightSource", x="0.5", y="0.5", z="0.5", color="00FAF6EE", diameter="0.5")
+
+    custom_icon_id: str | None = None
+    custom_mesh_cache: dict[tuple[str, float, float, float], tuple[str, int]] = {}
+    material_tex_cache: dict[str, tuple[str, float, float]] = {}
+
+    def _get_custom_icon() -> str:
+        nonlocal custom_icon_id
+        if custom_icon_id is None:
+            custom_icon_id = bundler.register_raw(_make_fallback_png())
+        return custom_icon_id
+
+    def _get_material_tex(tex_key: str) -> tuple[str, float, float]:
+        if tex_key not in material_tex_cache:
+            if tex_key == "dekton_rem":
+                png_b, tw, th = generate_dekton_rem_png()
+            elif tex_key == "petrol_corduroy":
+                png_b, tw, th = generate_petrol_corduroy_png()
+            elif tex_key == "oak_wood":
+                png_b, tw, th = generate_oak_wood_png()
+            else:
+                raise ValueError(f"Unknown custom material texture key: {tex_key}")
+            material_tex_cache[tex_key] = (bundler.register_raw(png_b), tw, th)
+        return material_tex_cache[tex_key]
+
+    def _emit_furniture_item(parent_el: etree._Element, fx: dict[str, Any]) -> None:
+        kind = str(fx.get("kind", "radiator"))
         angle = math.radians(float(fx.get("angle_deg", 0.0)))
-        height = float(fx.get("height", tpl.default_height))
-        elevation = float(fx.get("elevation", tpl.default_elevation))
+        width_val = float(fx["width"])
+        elevation = float(fx.get("elevation", 0.0))
+
+        if kind in ("cosima_corner_large_left", "cosima_corner_large_right"):
+            side = "left" if kind.endswith("_left") else "right"
+            depth_val = float(fx.get("depth", 123.0))
+            height_val = float(fx.get("height", 66.0))
+            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_cosima_module_obj(side=side, width=width_val, depth=depth_val, height=height_val)
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", f"Cosima Eckmodul Gross ({side})")),
+                creator="Bolia (procedural)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            fab_hex = _normalize_hex(fx.get("fabric_color_hex", "#1D5E69"), prefix="FF")
+            seam_hex = _normalize_hex(fx.get("seam_color_hex", "#123F47"), prefix="FF")
+            mat_fab = etree.SubElement(fx_el, "material", name="navy_blue", color=fab_hex, shininess="0.05")
+            if fx.get("fabric_texture") == "petrol_corduroy":
+                t_id, tw, th = _get_material_tex("petrol_corduroy")
+                etree.SubElement(
+                    mat_fab,
+                    "texture",
+                    name="Cord-Stoff Petrol",
+                    width=_fmt_float(tw),
+                    height=_fmt_float(th),
+                    image=t_id,
+                )
+            etree.SubElement(fx_el, "material", name="dkblue", color=seam_hex, shininess="0.02")
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF1E2022", shininess="0.1")
+            return
+
+        if kind.startswith("kitchen_"):
+            depth_val = float(fx.get("depth", 58.5))
+            height_val = float(fx.get("height", 94.0))
+            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_kitchen_unit_obj(kind=kind, width=width_val, depth=depth_val, height=height_val)
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", kind)),
+                creator="Schüller SAA Salona (procedural)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            front_ff = _normalize_hex(fx.get("front_color_hex", "#F3F2EE"), prefix="FF")
+            handle_ff = _normalize_hex(fx.get("handle_color_hex", "#4A3B31"), prefix="FF")
+            worktop_ff = _normalize_hex(fx.get("worktop_color_hex", "#EAE4D8"), prefix="FF")
+            plinth_ff = _normalize_hex(fx.get("plinth_color_hex", "#E5E3DD"), prefix="FF")
+            etree.SubElement(fx_el, "material", name="white", color=front_ff, shininess="0.06")
+            etree.SubElement(fx_el, "material", name="bronze", color=handle_ff, shininess="0.45")
+            mat_wt = etree.SubElement(fx_el, "material", name="sand_stone", color=worktop_ff, shininess="0.14")
+            if fx.get("worktop_texture", "dekton_rem") == "dekton_rem":
+                t_id, tw, th = _get_material_tex("dekton_rem")
+                etree.SubElement(
+                    mat_wt,
+                    "texture",
+                    name="Dekton REM",
+                    width=_fmt_float(tw),
+                    height=_fmt_float(th),
+                    image=t_id,
+                )
+            etree.SubElement(fx_el, "material", name="bone", color=plinth_ff, shininess="0.05")
+            etree.SubElement(fx_el, "material", name="black", color="FF1A1C1E", shininess="0.55")
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF2C3136", shininess="0.65")
+            etree.SubElement(fx_el, "material", name="silver", color="FFBFC2C6", shininess="0.5")
+            return
+
+        if kind == "wooden_sideboard":
+            depth_val = float(fx.get("depth", 44.0))
+            height_val = float(fx.get("height", 58.0))
+            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_wooden_sideboard_obj(width=width_val, depth=depth_val, height=height_val)
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Holz-Sideboard Eiche")),
+                creator="Wohnzimmer 3D",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            wood_ff = _normalize_hex(fx.get("wood_color_hex", "#B28656"), prefix="FF")
+            mat_wood = etree.SubElement(fx_el, "material", name="tan", color=wood_ff, shininess="0.16")
+            if fx.get("wood_texture", "oak_wood") == "oak_wood":
+                t_id, tw, th = _get_material_tex("oak_wood")
+                etree.SubElement(
+                    mat_wood,
+                    "texture",
+                    name="Eiche massiv",
+                    width=_fmt_float(tw),
+                    height=_fmt_float(th),
+                    image=t_id,
+                )
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF222426", shininess="0.25")
+            return
+
+        if kind == "tv_58_inch":
+            depth_val = float(fx.get("depth", 22.0))
+            height_val = float(fx.get("height", 79.5))
+            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_tv_58_inch_obj(width=width_val, depth=depth_val, height=height_val)
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "58-Zoll-Fernseher")),
+                creator="Wohnzimmer 3D",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF24272A", shininess="0.3")
+            etree.SubElement(fx_el, "material", name="black", color="FF0D0F12", shininess="0.85")
+            return
+
+        tpl = FIXTURE_TEMPLATES.get(kind, FIXTURE_TEMPLATES["radiator"])
+        icon_id, model_id, model_size = bundler.register(tpl.resource_stem)
+        height_val = float(fx.get("height", tpl.default_height))
+        elev_val = float(fx.get("elevation", tpl.default_elevation))
         attrs = {
             "id": str(fx["id"]),
+            "level": "level_dg",
             "catalogId": tpl.catalog_id,
             "name": str(fx.get("label", tpl.name)),
             "creator": "eTeks",
@@ -590,50 +1202,80 @@ def build_home_xml(
             "modelSize": str(model_size),
             "x": _fmt_float(float(fx["x"])),
             "y": _fmt_float(float(fx["y"])),
-            "elevation": _fmt_float(elevation),
+            "elevation": _fmt_float(elev_val),
             "angle": _fmt_float(angle),
-            "width": _fmt_float(float(fx["width"])),
+            "width": _fmt_float(width_val),
             "depth": _fmt_float(float(fx.get("depth", tpl.default_depth))),
-            "height": _fmt_float(height),
+            "height": _fmt_float(height_val),
             "movable": "true" if tpl.movable else "false",
         }
         if tpl.model_rotation:
             attrs["modelRotation"] = tpl.model_rotation
-        etree.SubElement(home, "pieceOfFurniture", **attrs)
+        fx_el = etree.SubElement(parent_el, "pieceOfFurniture", **attrs)
+        if tpl.paintable_materials:
+            fx_color_ff = _normalize_hex(fx.get("color_hex", door_default_hex), prefix="FF")
+            for mat_name in tpl.paintable_materials:
+                etree.SubElement(fx_el, "material", name=mat_name, color=fx_color_ff, shininess=door_shininess)
 
-    # 6. wall*
+    for fx in plan.get("fixtures", []):
+        _emit_furniture_item(home, fx)
+
+    for grp in plan.get("furniture_groups", []):
+        grp_items = grp.get("items", [])
+        if not grp_items:
+            continue
+        grp_el = etree.SubElement(
+            home,
+            "furnitureGroup",
+            id=str(grp["id"]),
+            level="level_dg",
+            name=str(grp.get("name", grp["id"])),
+            movable="true",
+        )
+        for item in grp_items:
+            _emit_furniture_item(grp_el, item)
+
+    # 6. wall* (painted white RAL 9016 + sloped height / heightAtEnd)
     connections = compute_wall_connections(walls)
     for w in walls:
         wid = str(w["id"])
-        w_attrs: dict[str, str] = {
-            "id": wid,
-        }
+        w_attrs: dict[str, str] = {"id": wid, "level": "level_dg"}
         if (wid, "start") in connections:
             w_attrs["wallAtStart"] = connections[(wid, "start")]
         if (wid, "end") in connections:
             w_attrs["wallAtEnd"] = connections[(wid, "end")]
+        h_start = float(w.get("height", wall_height))
+        h_end = float(w.get("height_at_end", h_start))
         w_attrs.update(
             {
                 "xStart": _fmt_float(float(w["x_start"])),
                 "yStart": _fmt_float(float(w["y_start"])),
                 "xEnd": _fmt_float(float(w["x_end"])),
                 "yEnd": _fmt_float(float(w["y_end"])),
-                "height": _fmt_float(float(w.get("height", wall_height))),
+                "height": _fmt_float(h_start),
                 "thickness": _fmt_float(float(w["thickness"])),
                 "pattern": "hatchUp",
+                "topColor": wall_color_00,
+                "leftSideColor": wall_color_00,
+                "leftSideShininess": wall_shininess,
+                "rightSideColor": wall_color_00,
+                "rightSideShininess": wall_shininess,
             }
         )
-        if "height_at_end" in w:
-            w_attrs["heightAtEnd"] = _fmt_float(float(w["height_at_end"]))
+        if abs(h_end - h_start) > 0.05:
+            w_attrs["heightAtEnd"] = _fmt_float(h_end)
         etree.SubElement(home, "wall", **w_attrs)
 
-    # 7. room*
+    # 7. room* (with Parkett Fischgrät mit Fries Eiche massiv texture + sloped/flat/open ceiling)
     default_label_offsets: dict[str, tuple[float, float]] = {
         "Bad": (-25.0, 20.0),
         "WC": (0.0, 35.0),
         "Flur": (0.0, 12.0),
         "Wohnen / Essen / Kochen": (95.0, 85.0),
     }
+    terrace_tex_cache: tuple[str, float, float] | None = None
+    tile_tex_cache: tuple[str, float, float] | None = None
+
     for r in plan.get("rooms", []):
         rname = str(r["name"])
         dx_lbl, dy_lbl = default_label_offsets.get(rname, (0.0, 0.0))
@@ -641,10 +1283,12 @@ def build_home_xml(
         ny_off = float(r.get("name_y_offset", dy_lbl - 14.0))
         ax_off = float(r.get("area_x_offset", dx_lbl))
         ay_off = float(r.get("area_y_offset", dy_lbl + 14.0))
+
         room_el = etree.SubElement(
             home,
             "room",
             id=str(r["id"]),
+            level="level_dg",
             name=rname,
             nameXOffset=_fmt_float(nx_off),
             nameYOffset=_fmt_float(ny_off),
@@ -652,16 +1296,73 @@ def build_home_xml(
             areaXOffset=_fmt_float(ax_off),
             areaYOffset=_fmt_float(ay_off),
             floorVisible="true",
-            floorColor=floor_color_for_material(r.get("floor_material")),
-            ceilingVisible="true",
+            floorShininess="0.12",
+            ceilingVisible="false",
+            ceilingColor=ceil_color_00,
+            ceilingShininess="0.02",
             ceilingFlat="true",
         )
+        # Child order per SweetHome3D.dtd: (property*, textStyle?, textStyle?, texture?, texture?, point+)
         etree.SubElement(room_el, "textStyle", attribute="nameStyle", fontSize="22.0", bold="true")
         etree.SubElement(room_el, "textStyle", attribute="areaStyle", fontSize="16.0")
-        for pt in r["points"]:
+
+        fmat = str(r.get("floor_material", "Parkett Fischgrät mit Fries, Eiche massiv")).lower()
+        pts = r["points"]
+        if "holzrost" in fmat:
+            if terrace_tex_cache is None:
+                png_b, tw, th = generate_terrace_wood_deck_png()
+                terrace_tex_cache = (bundler.register_raw(png_b), tw, th)
+            img_id, tw, th = terrace_tex_cache
+            etree.SubElement(
+                room_el,
+                "texture",
+                attribute="floorTexture",
+                name="Holzrost Dachterrasse",
+                width=_fmt_float(tw),
+                height=_fmt_float(th),
+                fittingArea="false",
+                image=img_id,
+            )
+        elif "fliese" in fmat:
+            if tile_tex_cache is None:
+                png_b, tw, th = generate_ceramic_tile_png()
+                tile_tex_cache = (bundler.register_raw(png_b), tw, th)
+            img_id, tw, th = tile_tex_cache
+            etree.SubElement(
+                room_el,
+                "texture",
+                attribute="floorTexture",
+                name="Feinsteinzeug Fliese",
+                width=_fmt_float(tw),
+                height=_fmt_float(th),
+                fittingArea="false",
+                image=img_id,
+            )
+        else:
+            png_b, bbox_w, bbox_h = generate_herringbone_oak_with_fries_png(
+                points=pts,
+                stave_w_cm=stave_w,
+                stave_l_cm=stave_l,
+                fries_w_cm=fries_w,
+                inlay_w_cm=inlay_w,
+                rotate_90=hb_rot_90,
+            )
+            img_id = bundler.register_raw(png_b)
+            etree.SubElement(
+                room_el,
+                "texture",
+                attribute="floorTexture",
+                name="Parkett Fischgrät mit Fries Eiche massiv",
+                width=_fmt_float(bbox_w),
+                height=_fmt_float(bbox_h),
+                fittingArea="true",
+                image=img_id,
+            )
+
+        for pt in pts:
             etree.SubElement(room_el, "point", x=_fmt_float(float(pt[0])), y=_fmt_float(float(pt[1])))
 
-    # 8. polyline* (2D dashed markings for roof windows / DFF while heights & roofs are ignored)
+    # 8. polyline* (2D dashed markings for roof windows / DFF & Gaubenwangen projection lines)
     for rw in plan.get("roof_windows", []):
         rx, ry = float(rw["x"]), float(rw["y"])
         rw_w, rw_d = float(rw["width"]), float(rw["depth"])
@@ -669,6 +1370,7 @@ def build_home_xml(
             home,
             "polyline",
             id=f"poly_{rw['id']}",
+            level="level_dg",
             thickness="1.5",
             dashStyle="DASH",
             color="FF555555",
@@ -682,12 +1384,40 @@ def build_home_xml(
         ):
             etree.SubElement(poly_el, "point", x=_fmt_float(px), y=_fmt_float(py))
 
+    # 2D dashed Gaubenwangen projection lines matching CAD floorplan
+    room_by_name = {str(r["name"]): r for r in plan.get("rooms", [])}
+    for d in dormer_list:
+        yk = float(d["y_kneewall_inner"])
+        yi = compute_dormer_roof_intersection_y(d, roof_cfg, outer=False)
+        r_obj = room_by_name.get(str(d.get("room", "")))
+        if r_obj and "ceiling_cap_cm" in r_obj:
+            cap_v = float(r_obj["ceiling_cap_cm"])
+            apex_v = float(roof_cfg.get("apex_theoretical_cm", 470.5))
+            mtan_v = float(roof_cfg.get("main_slope_tan", 0.85))
+            ry_v = float(roof_cfg.get("ridge_y", 785.0))
+            y_cap = ry_v - (apex_v - cap_v) / mtan_v if str(d.get("side", "north")).lower() == "north" else ry_v + (apex_v - cap_v) / mtan_v
+            yi = min(yi, y_cap) if str(d.get("side", "north")).lower() == "north" else max(yi, y_cap)
+        for side_lbl, gx in (("l", float(d["x_inner_left"])), ("r", float(d["x_inner_right"]))):
+            gp_el = etree.SubElement(
+                home,
+                "polyline",
+                id=f"poly_{d['id']}_{side_lbl}",
+                level="level_dg",
+                thickness="1.0",
+                dashStyle="DASH",
+                color="FF777777",
+                closedPath="false",
+            )
+            etree.SubElement(gp_el, "point", x=_fmt_float(gx), y=_fmt_float(yk))
+            etree.SubElement(gp_el, "point", x=_fmt_float(gx), y=_fmt_float(yi))
+
     # 9. label* (DFF labels)
     for rw in plan.get("roof_windows", []):
         lbl_el = etree.SubElement(
             home,
             "label",
             id=f"lbl_{rw['id']}",
+            level="level_dg",
             x=_fmt_float(float(rw["x"])),
             y=_fmt_float(float(rw["y"])),
             color="FF555555",
@@ -741,16 +1471,22 @@ def validate_home_xml(
     # 2. Semantic & geometric validation
     wall_els = doc.findall("wall")
     room_els = doc.findall("room")
-    dow_els = doc.findall("doorOrWindow")
-    furn_els = doc.findall("pieceOfFurniture")
+    dow_els = doc.findall(".//doorOrWindow")
+    furn_els = doc.findall(".//pieceOfFurniture")
+    group_els = doc.findall(".//furnitureGroup")
     poly_els = doc.findall("polyline")
     lbl_els = doc.findall("label")
+    tex_els = doc.findall(".//texture")
 
+    sloped_walls = sum(1 for w in wall_els if w.get("heightAtEnd") is not None)
     counts = {
         "walls": len(wall_els),
+        "sloped_walls": sloped_walls,
         "rooms": len(room_els),
         "doors_and_windows": len(dow_els),
         "furniture": len(furn_els),
+        "furniture_groups": len(group_els),
+        "textures": len(tex_els),
         "polylines": len(poly_els),
         "labels": len(lbl_els),
     }
@@ -762,15 +1498,16 @@ def validate_home_xml(
         x1, y1 = float(w.get("xStart", "nan")), float(w.get("yStart", "nan"))
         x2, y2 = float(w.get("xEnd", "nan")), float(w.get("yEnd", "nan"))
         th = float(w.get("thickness", "nan"))
+        h1 = float(w.get("height", "nan"))
+        h2 = float(w.get("heightAtEnd", str(h1)))
         length = math.hypot(x2 - x1, y2 - y1)
-        if not all(math.isfinite(v) for v in (x1, y1, x2, y2, th)):
-            errors.append(f"Wall {wid} has non-finite coordinates.")
+        if not all(math.isfinite(v) for v in (x1, y1, x2, y2, th, h1, h2)):
+            errors.append(f"Wall {wid} has non-finite coordinates or heights.")
         if length <= 0.1:
             errors.append(f"Wall {wid} has zero/tiny length ({length:.3f} cm).")
-        if th <= 0.0:
-            errors.append(f"Wall {wid} has non-positive thickness ({th}).")
+        if th <= 0.0 or h1 <= 0.0 or h2 <= 0.0:
+            errors.append(f"Wall {wid} has non-positive thickness/height ({th}, {h1}, {h2}).")
 
-    # Verify wallAtStart / wallAtEnd symmetry and geometrical proximity
     for wid, w in wall_by_id.items():
         for attr, wx, wy in (
             ("wallAtStart", float(w.get("xStart", "0")), float(w.get("yStart", "0"))),
@@ -788,7 +1525,6 @@ def validate_home_xml(
                 if min_dist > 1.0:
                     errors.append(f"Wall {wid} {attr}='{ref_id}' endpoints are {min_dist:.2f} cm apart.")
 
-    # Verify rooms have >= 3 points and positive area
     for r in room_els:
         rid = r.get("id", "<unnamed>")
         pts = [(float(p.get("x", "0")), float(p.get("y", "0"))) for p in r.findall("point")]
@@ -802,7 +1538,12 @@ def validate_home_xml(
         if abs(shoelace) < 100.0:
             errors.append(f"Room {rid} has degenerate area ({abs(shoelace)/20000:.4f} m²).")
 
-    # Verify doors/windows sit on a wall and asset references match bundled entries
+    if bundled_entries is not None:
+        for tex in tex_els:
+            img_ref = tex.get("image")
+            if img_ref and img_ref not in bundled_entries:
+                errors.append(f"Texture '{tex.get('name')}' references missing ZIP image entry '{img_ref}'.")
+
     for el in [*dow_els, *furn_els]:
         eid = el.get("id", el.get("name", "?"))
         for dim_attr in ("width", "depth", "height"):
@@ -825,7 +1566,6 @@ def validate_home_xml(
     for d in dow_els:
         did = d.get("id", "?")
         dx, dy = float(d.get("x", "0")), float(d.get("y", "0"))
-        # Distance to nearest wall centerline
         best_dist = float("inf")
         for w in wall_els:
             x1, y1 = float(w.get("xStart", "0")), float(w.get("yStart", "0"))
@@ -853,17 +1593,17 @@ def convert_yaml_to_sh3d(
     sh3d_path: Path | None = None,
     xml_out_path: Path | None = None,
     furniture_jar: Path | None = None,
-    wall_height: float = DEFAULT_WALL_HEIGHT_CM,
+    wall_height: float | None = None,
+    extra_includes: list[Path] | None = None,
 ) -> tuple[Path, Path, ValidationReport]:
-    """Convert a floorplan YAML file into Home.xml + .sh3d and validate the XML intermediate format."""
+    """Convert a floorplan YAML file (plus included modular YAMLs) into Home.xml + .sh3d and validate."""
     yaml_path = Path(yaml_path)
     if sh3d_path is None:
         sh3d_path = yaml_path.with_suffix(".sh3d")
     if xml_out_path is None:
         xml_out_path = yaml_path.with_suffix(".Home.xml")
 
-    with yaml_path.open("r", encoding="utf-8") as f:
-        plan = yaml.safe_load(f)
+    plan = load_merged_plan(yaml_path, extra_includes=extra_includes)
 
     jar = find_furniture_jar(furniture_jar)
     bundler = AssetBundler(jar)
@@ -876,17 +1616,14 @@ def convert_yaml_to_sh3d(
         )
         xml_bytes = serialize_home_xml(home_el)
 
-        # Save intermediate Home.xml for direct inspection
         xml_out_path.parent.mkdir(parents=True, exist_ok=True)
         xml_out_path.write_bytes(xml_bytes)
 
-        # Validate intermediate XML against SweetHome3D.dtd + semantic rules
         report = validate_home_xml(xml_bytes, bundled_entries=bundler.entries)
         if not report.ok:
             err_msg = "\n  - ".join(report.errors)
             raise ValueError(f"Home.xml validation failed:\n  - {err_msg}")
 
-        # Package .sh3d ZIP archive (Home.xml + ContentDigests + embedded OBJ/PNG entries)
         sh3d_path.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(sh3d_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
             zf.writestr("Home.xml", xml_bytes)
@@ -901,7 +1638,7 @@ def convert_yaml_to_sh3d(
 
 def cli_main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Convert a 2D floorplan YAML file to Sweet Home 3D (.sh3d) and validate Home.xml."
+        description="Convert a floorplan & roof-slope YAML file to Sweet Home 3D (.sh3d) and validate Home.xml."
     )
     parser.add_argument(
         "yaml_input",
@@ -912,10 +1649,16 @@ def cli_main(argv: list[str] | None = None) -> int:
     parser.add_argument("-o", "--output", default=None, help="Output .sh3d path (default: alongside YAML)")
     parser.add_argument("--xml-output", default=None, help="Intermediate Home.xml output path")
     parser.add_argument(
+        "--include",
+        action="append",
+        default=[],
+        help="Additional modular YAML file(s) to merge (on top of YAML `includes:`)",
+    )
+    parser.add_argument(
         "--wall-height",
         type=float,
-        default=DEFAULT_WALL_HEIGHT_CM,
-        help=f"Uniform default wall height in cm while heights are ignored (default: {DEFAULT_WALL_HEIGHT_CM})",
+        default=None,
+        help="Override fallback flat wall/ceiling height in cm (default: from YAML roof_geometry or 257 cm)",
     )
     parser.add_argument("--check-only", action="store_true", help="Validate an existing Home.xml without writing .sh3d")
 
@@ -935,20 +1678,23 @@ def cli_main(argv: list[str] | None = None) -> int:
 
     sh3d_out = Path(args.output) if args.output else None
     xml_out = Path(args.xml_output) if args.xml_output else None
+    extra_inc = [Path(p) for p in args.include] if args.include else None
     sh3d_file, xml_file, rep = convert_yaml_to_sh3d(
         yaml_path=in_path,
         sh3d_path=sh3d_out,
         xml_out_path=xml_out,
         wall_height=args.wall_height,
+        extra_includes=extra_inc,
     )
 
     print(f"[OK] Intermediate XML written & validated: {xml_file}")
     print(f"     DTD validation     : {'PASSED' if rep.dtd_valid else 'FAILED'}")
     print(f"     Semantic validation: {'PASSED' if rep.semantic_valid else 'FAILED'}")
     print(
-        f"     Elements           : {rep.counts['walls']} walls, {rep.counts['rooms']} rooms, "
-        f"{rep.counts['doors_and_windows']} doors/windows, {rep.counts['furniture']} fixtures, "
-        f"{rep.counts['polylines']} roof-window markings"
+        f"     Elements           : {rep.counts['walls']} walls ({rep.counts['sloped_walls']} sloped), "
+        f"{rep.counts['rooms']} rooms, {rep.counts['doors_and_windows']} doors/windows, "
+        f"{rep.counts['furniture']} furniture/fixtures ({rep.counts['furniture_groups']} groups), "
+        f"{rep.counts['textures']} floor textures"
     )
     for w in rep.warnings:
         print(f"     Warning: {w}")

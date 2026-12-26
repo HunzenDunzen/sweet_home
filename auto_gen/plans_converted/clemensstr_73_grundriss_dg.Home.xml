@@ -1,146 +1,509 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<home version="7400" name="clemensstr_73_grundriss_dg.sh3d" camera="topCamera" wallHeight="250.0">
+<home version="7400" name="clemensstr_73_grundriss_dg.sh3d" camera="topCamera" selectedLevel="level_dg" wallHeight="257.0">
   <furnitureVisibleProperty name="NAME"/>
   <furnitureVisibleProperty name="WIDTH"/>
   <furnitureVisibleProperty name="DEPTH"/>
   <furnitureVisibleProperty name="HEIGHT"/>
   <furnitureVisibleProperty name="VISIBLE"/>
-  <environment groundColor="00B0B0B0" skyColor="00CCE4FC" lightColor="00D0D0D0" ceillingLightColor="00D0D0D0" wallsAlpha="0.0" photoWidth="800" photoHeight="600" photoAspectRatio="VIEW_3D_RATIO" photoQuality="0" videoWidth="640" videoAspectRatio="RATIO_4_3" videoQuality="0" videoFrameRate="25"/>
+  <environment groundColor="00B8B8B4" skyColor="00D4E8FA" lightColor="00DCDCDC" ceillingLightColor="00DCDCDC" wallsAlpha="0.0" photoWidth="1024" photoHeight="768" photoAspectRatio="VIEW_3D_RATIO" photoQuality="0" videoWidth="640" videoAspectRatio="RATIO_4_3" videoQuality="0" videoFrameRate="25"/>
   <compass x="-100.0" y="50.0" diameter="100.0" northDirection="0.0" timeZone="Europe/Berlin" visible="true"/>
-  <observerCamera attribute="observerCamera" lens="PINHOLE" x="893.0" y="654.0" z="170.0" yaw="0.0" pitch="0.2" fieldOfView="1.099557"/>
-  <camera attribute="topCamera" lens="PINHOLE" x="893.0" y="1933.0" z="1450.0" yaw="3.141593" pitch="0.872665" fieldOfView="1.099557"/>
-  <doorOrWindow id="door_bestand" catalogId="eTeks#frontDoor" name="Türe Bestand (Wohnungseingang)" creator="eTeks" license="GNU GPL / CC-BY" model="2" icon="1" modelSize="25202" x="972.9" y="639.166667" elevation="0.0" angle="0.0" width="90.0" depth="38.333333" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.782609" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
+  <observerCamera attribute="observerCamera" lens="PINHOLE" x="1715.0" y="1235.0" z="155.0" yaw="2.286381" pitch="0.05236" fieldOfView="1.53589"/>
+  <camera attribute="topCamera" lens="PINHOLE" x="893.0" y="2033.0" z="1550.0" yaw="3.141593" pitch="0.907571" fieldOfView="1.099557"/>
+  <level id="level_dg" name="Dachgeschoss" elevation="0.0" floorThickness="24.0" height="466.0" elevationIndex="0" visible="true" viewable="true"/>
+  <level id="level_ceilings" name="Dachschrägen &amp; Gauben (3D)" elevation="98.0" floorThickness="1.0" height="395.0" elevationIndex="1" visible="true" viewable="true"/>
+  <level id="level_outer_roof" name="Ziegeldach Außenhaut (einblendbar)" elevation="98.0" floorThickness="1.0" height="435.0" elevationIndex="2" visible="true" viewable="false"/>
+  <doorOrWindow id="door_bestand" level="level_dg" catalogId="eTeks#frontDoor" name="Türe Bestand (Wohnungseingang)" creator="eTeks" license="GNU GPL / CC-BY" model="2" icon="1" modelSize="25202" x="972.9" y="639.166667" elevation="0.0" angle="0.0" width="90.0" depth="38.333333" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.782609" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
     <sash xAxis="0.049261" yAxis="0.782609" width="0.901478" startAngle="0.0" endAngle="-1.570796"/>
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
+    <material name="flgrey" color="FFF1F0EA" shininess="0.18"/>
   </doorOrWindow>
-  <doorOrWindow id="door_a" catalogId="eTeks#door" name="Türe A" creator="eTeks" license="GNU GPL / CC-BY" model="4" icon="3" modelSize="14894" x="398.7" y="777.9" elevation="0.0" angle="0.0" width="88.5" depth="29.0" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.517241" wallDistance="0.068966" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true" modelMirrored="true">
+  <doorOrWindow id="door_a" level="level_dg" catalogId="eTeks#door" name="Türe A" creator="eTeks" license="GNU GPL / CC-BY" model="4" icon="3" modelSize="14894" x="398.7" y="777.9" elevation="0.0" angle="0.0" width="88.5" depth="29.0" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.517241" wallDistance="0.068966" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true" modelMirrored="true">
     <sash xAxis="0.054645" yAxis="0.586207" width="0.89071" startAngle="0.0" endAngle="-1.570796"/>
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
   </doorOrWindow>
-  <doorOrWindow id="door_b" catalogId="eTeks#door" name="Türe B" creator="eTeks" license="GNU GPL / CC-BY" model="4" icon="3" modelSize="14894" x="718.9" y="777.9" elevation="0.0" angle="0.0" width="102.0" depth="29.0" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.517241" wallDistance="0.068966" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
+  <doorOrWindow id="door_b" level="level_dg" catalogId="eTeks#door" name="Türe B" creator="eTeks" license="GNU GPL / CC-BY" model="4" icon="3" modelSize="14894" x="718.9" y="777.9" elevation="0.0" angle="0.0" width="102.0" depth="29.0" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.517241" wallDistance="0.068966" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
     <sash xAxis="0.054645" yAxis="0.586207" width="0.89071" startAngle="0.0" endAngle="-1.570796"/>
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
   </doorOrWindow>
-  <doorOrWindow id="door_c" catalogId="eTeks#door" name="Türe C" creator="eTeks" license="GNU GPL / CC-BY" model="4" icon="3" modelSize="14894" x="1234.7" y="640.2" elevation="0.0" angle="3.141593" width="88.0" depth="29.0" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.517241" wallDistance="0.068966" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true" modelMirrored="true">
+  <doorOrWindow id="door_c" level="level_dg" catalogId="eTeks#door" name="Türe C" creator="eTeks" license="GNU GPL / CC-BY" model="4" icon="3" modelSize="14894" x="1234.7" y="640.2" elevation="0.0" angle="3.141593" width="88.0" depth="29.0" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.517241" wallDistance="0.068966" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true" modelMirrored="true">
     <sash xAxis="0.054645" yAxis="0.586207" width="0.89071" startAngle="0.0" endAngle="-1.570796"/>
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
   </doorOrWindow>
-  <doorOrWindow id="door_d" catalogId="eTeks#door" name="Türe D" creator="eTeks" license="GNU GPL / CC-BY" model="4" icon="3" modelSize="14894" x="535.4" y="641.7" elevation="0.0" angle="3.141593" width="88.5" depth="29.0" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.517241" wallDistance="0.068966" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
+  <doorOrWindow id="door_d" level="level_dg" catalogId="eTeks#door" name="Türe D" creator="eTeks" license="GNU GPL / CC-BY" model="4" icon="3" modelSize="14894" x="535.4" y="641.7" elevation="0.0" angle="3.141593" width="88.5" depth="29.0" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.517241" wallDistance="0.068966" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
     <sash xAxis="0.054645" yAxis="0.586207" width="0.89071" startAngle="0.0" endAngle="-1.570796"/>
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
   </doorOrWindow>
-  <doorOrWindow id="door_e" catalogId="eTeks#door" name="Türe E" creator="eTeks" license="GNU GPL / CC-BY" model="4" icon="3" modelSize="14894" x="1109.6" y="640.2" elevation="0.0" angle="3.141593" width="76.0" depth="29.0" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.517241" wallDistance="0.068966" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
+  <doorOrWindow id="door_e" level="level_dg" catalogId="eTeks#door" name="Türe E" creator="eTeks" license="GNU GPL / CC-BY" model="4" icon="3" modelSize="14894" x="1109.6" y="640.2" elevation="0.0" angle="3.141593" width="76.0" depth="29.0" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.517241" wallDistance="0.068966" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
     <sash xAxis="0.054645" yAxis="0.586207" width="0.89071" startAngle="0.0" endAngle="-1.570796"/>
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
   </doorOrWindow>
-  <doorOrWindow id="door_f" catalogId="eTeks#door" name="Türe F" creator="eTeks" license="GNU GPL / CC-BY" model="4" icon="3" modelSize="14894" x="315.6" y="709.6" elevation="0.0" angle="1.570796" width="88.5" depth="29.0" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.517241" wallDistance="0.068966" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true" modelMirrored="true">
+  <doorOrWindow id="door_f" level="level_dg" catalogId="eTeks#door" name="Türe F" creator="eTeks" license="GNU GPL / CC-BY" model="4" icon="3" modelSize="14894" x="315.6" y="709.6" elevation="0.0" angle="1.570796" width="88.5" depth="29.0" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.517241" wallDistance="0.068966" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true" modelMirrored="true">
     <sash xAxis="0.054645" yAxis="0.586207" width="0.89071" startAngle="0.0" endAngle="-1.570796"/>
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
   </doorOrWindow>
-  <doorOrWindow id="door_g" catalogId="eTeks#door" name="Türe G" creator="eTeks" license="GNU GPL / CC-BY" model="4" icon="3" modelSize="14894" x="1311.3" y="711.0" elevation="0.0" angle="4.712389" width="88.0" depth="29.0" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.517241" wallDistance="0.068966" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true" modelMirrored="true">
+  <doorOrWindow id="door_g" level="level_dg" catalogId="eTeks#door" name="Türe G" creator="eTeks" license="GNU GPL / CC-BY" model="4" icon="3" modelSize="14894" x="1311.3" y="711.0" elevation="0.0" angle="4.712389" width="88.0" depth="29.0" height="208.5" movable="false" dropOnTopElevation="-0.004796" wallThickness="0.517241" wallDistance="0.068966" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true" modelMirrored="true">
     <sash xAxis="0.054645" yAxis="0.586207" width="0.89071" startAngle="0.0" endAngle="-1.570796"/>
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
   </doorOrWindow>
-  <doorOrWindow id="door_terrasse" catalogId="eTeks#doubleFrenchWindow126x200" name="Terrassentür" creator="eTeks" license="GNU GPL / CC-BY" model="6" icon="5" modelSize="14090" x="1583.4" y="562.9" elevation="0.0" angle="0.0" width="197.7" depth="20.4" height="210.0" movable="false" dropOnTopElevation="-0.004762" wallThickness="0.735294" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
+  <doorOrWindow id="door_terrasse" level="level_dg" catalogId="eTeks#doubleFrenchWindow126x200" name="Terrassentür" creator="eTeks" license="GNU GPL / CC-BY" model="6" icon="5" modelSize="14090" x="1583.4" y="562.9" elevation="12.0" angle="0.0" width="197.7" depth="20.4" height="221.0" movable="false" dropOnTopElevation="-0.004525" wallThickness="0.735294" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
     <sash xAxis="0.015152" yAxis="0.735294" width="0.481061" startAngle="0.0" endAngle="-1.570796"/>
     <sash xAxis="0.984848" yAxis="0.735294" width="0.481061" startAngle="3.141593" endAngle="4.712389"/>
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
   </doorOrWindow>
-  <doorOrWindow id="win_kind2_north" catalogId="eTeks#doubleWindow126x163" name="Gaubenfenster Kind 2" creator="eTeks" license="GNU GPL / CC-BY" model="8" icon="7" modelSize="14401" x="222.4" y="330.9" elevation="85.0" angle="0.0" width="101.0" depth="34.0" height="135.0" movable="false" dropOnTopElevation="-0.007407" wallThickness="0.735294" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
+  <doorOrWindow id="win_kind2_north" level="level_dg" catalogId="eTeks#doubleWindow126x163" name="Gaubenfenster Kind 2" creator="eTeks" license="GNU GPL / CC-BY" model="8" icon="7" modelSize="14401" x="222.4" y="330.9" elevation="98.0" angle="0.0" width="101.0" depth="34.0" height="135.0" movable="false" dropOnTopElevation="-0.007407" wallThickness="0.735294" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
     <sash xAxis="0.015152" yAxis="0.735294" width="0.481061" startAngle="0.0" endAngle="-1.570796"/>
     <sash xAxis="0.984848" yAxis="0.735294" width="0.481061" startAngle="3.141593" endAngle="4.712389"/>
+    <material name="white" color="FFF1F0EA" shininess="0.2"/>
   </doorOrWindow>
-  <doorOrWindow id="win_bad_north" catalogId="eTeks#doubleWindow126x163" name="Gaubenfenster Bad" creator="eTeks" license="GNU GPL / CC-BY" model="8" icon="7" modelSize="14401" x="480.8" y="330.9" elevation="85.0" angle="0.0" width="101.0" depth="34.0" height="135.0" movable="false" dropOnTopElevation="-0.007407" wallThickness="0.735294" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
+  <doorOrWindow id="win_bad_north" level="level_dg" catalogId="eTeks#doubleWindow126x163" name="Gaubenfenster Bad" creator="eTeks" license="GNU GPL / CC-BY" model="8" icon="7" modelSize="14401" x="480.8" y="330.9" elevation="98.0" angle="0.0" width="101.0" depth="34.0" height="135.0" movable="false" dropOnTopElevation="-0.007407" wallThickness="0.735294" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
     <sash xAxis="0.015152" yAxis="0.735294" width="0.481061" startAngle="0.0" endAngle="-1.570796"/>
     <sash xAxis="0.984848" yAxis="0.735294" width="0.481061" startAngle="3.141593" endAngle="4.712389"/>
+    <material name="white" color="FFF1F0EA" shininess="0.2"/>
   </doorOrWindow>
-  <doorOrWindow id="win_arbeiten_north" catalogId="eTeks#doubleWindow126x163" name="Gaubenfenster priv. Arbeiten" creator="eTeks" license="GNU GPL / CC-BY" model="8" icon="7" modelSize="14401" x="1306.6" y="324.7" elevation="85.0" angle="0.0" width="101.0" depth="34.0" height="135.0" movable="false" dropOnTopElevation="-0.007407" wallThickness="0.735294" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
+  <doorOrWindow id="win_arbeiten_north" level="level_dg" catalogId="eTeks#doubleWindow126x163" name="Gaubenfenster priv. Arbeiten" creator="eTeks" license="GNU GPL / CC-BY" model="8" icon="7" modelSize="14401" x="1306.6" y="324.7" elevation="98.0" angle="0.0" width="101.0" depth="34.0" height="135.0" movable="false" dropOnTopElevation="-0.007407" wallThickness="0.735294" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
     <sash xAxis="0.015152" yAxis="0.735294" width="0.481061" startAngle="0.0" endAngle="-1.570796"/>
     <sash xAxis="0.984848" yAxis="0.735294" width="0.481061" startAngle="3.141593" endAngle="4.712389"/>
+    <material name="white" color="FFF1F0EA" shininess="0.2"/>
   </doorOrWindow>
-  <doorOrWindow id="win_kind1_south" catalogId="eTeks#doubleWindow126x163" name="Gaubenfenster Kind 1" creator="eTeks" license="GNU GPL / CC-BY" model="8" icon="7" modelSize="14401" x="235.0" y="1243.7" elevation="85.0" angle="3.141593" width="101.0" depth="34.0" height="135.0" movable="false" dropOnTopElevation="-0.007407" wallThickness="0.735294" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
+  <doorOrWindow id="win_kind1_south" level="level_dg" catalogId="eTeks#doubleWindow126x163" name="Gaubenfenster Kind 1" creator="eTeks" license="GNU GPL / CC-BY" model="8" icon="7" modelSize="14401" x="235.0" y="1243.7" elevation="98.0" angle="3.141593" width="101.0" depth="34.0" height="135.0" movable="false" dropOnTopElevation="-0.007407" wallThickness="0.735294" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
     <sash xAxis="0.015152" yAxis="0.735294" width="0.481061" startAngle="0.0" endAngle="-1.570796"/>
     <sash xAxis="0.984848" yAxis="0.735294" width="0.481061" startAngle="3.141593" endAngle="4.712389"/>
+    <material name="white" color="FFF1F0EA" shininess="0.2"/>
   </doorOrWindow>
-  <doorOrWindow id="win_schlafen_west" catalogId="eTeks#doubleWindow126x163" name="Gaubenfenster Schlafen West" creator="eTeks" license="GNU GPL / CC-BY" model="8" icon="7" modelSize="14401" x="582.2" y="1243.7" elevation="85.0" angle="3.141593" width="101.0" depth="34.0" height="135.0" movable="false" dropOnTopElevation="-0.007407" wallThickness="0.735294" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
+  <doorOrWindow id="win_schlafen_west" level="level_dg" catalogId="eTeks#doubleWindow126x163" name="Gaubenfenster Schlafen West" creator="eTeks" license="GNU GPL / CC-BY" model="8" icon="7" modelSize="14401" x="582.2" y="1243.7" elevation="98.0" angle="3.141593" width="101.0" depth="34.0" height="135.0" movable="false" dropOnTopElevation="-0.007407" wallThickness="0.735294" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
     <sash xAxis="0.015152" yAxis="0.735294" width="0.481061" startAngle="0.0" endAngle="-1.570796"/>
     <sash xAxis="0.984848" yAxis="0.735294" width="0.481061" startAngle="3.141593" endAngle="4.712389"/>
+    <material name="white" color="FFF1F0EA" shininess="0.2"/>
   </doorOrWindow>
-  <doorOrWindow id="win_schlafen_east" catalogId="eTeks#doubleWindow126x163" name="Gaubenfenster Schlafen Ost" creator="eTeks" license="GNU GPL / CC-BY" model="8" icon="7" modelSize="14401" x="816.8" y="1243.7" elevation="85.0" angle="3.141593" width="101.0" depth="34.0" height="135.0" movable="false" dropOnTopElevation="-0.007407" wallThickness="0.735294" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
+  <doorOrWindow id="win_schlafen_east" level="level_dg" catalogId="eTeks#doubleWindow126x163" name="Gaubenfenster Schlafen Ost" creator="eTeks" license="GNU GPL / CC-BY" model="8" icon="7" modelSize="14401" x="816.8" y="1243.7" elevation="98.0" angle="3.141593" width="101.0" depth="34.0" height="135.0" movable="false" dropOnTopElevation="-0.007407" wallThickness="0.735294" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
     <sash xAxis="0.015152" yAxis="0.735294" width="0.481061" startAngle="0.0" endAngle="-1.570796"/>
     <sash xAxis="0.984848" yAxis="0.735294" width="0.481061" startAngle="3.141593" endAngle="4.712389"/>
+    <material name="white" color="FFF1F0EA" shininess="0.2"/>
   </doorOrWindow>
-  <doorOrWindow id="win_atelier_south" catalogId="eTeks#sliderWindow126x200" name="Atelierfenster (Stahlkonstruktion Fa. Jansen)" creator="eTeks" license="GNU GPL / CC-BY" model="10" icon="9" modelSize="8409" x="1384.1" y="1279.1" elevation="60.0" angle="3.141593" width="300.2" depth="37.8" height="160.0" movable="false" dropOnTopElevation="-0.00625" wallThickness="0.793651" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true"/>
-  <pieceOfFurniture id="fix_bad_wanne" catalogId="eTeks#fittedBath" name="Badewanne" creator="eTeks" license="GNU GPL / CC-BY" model="12" icon="11" modelSize="92316" x="628.7" y="415.6" elevation="0.0" angle="0.0" width="170.0" depth="70.0" height="60.0" movable="false" modelRotation="0 0 -1 0 1 0 1 0 0"/>
-  <pieceOfFurniture id="fix_bad_dusche" catalogId="eTeks#shower" name="Dusche 100x100" creator="eTeks" license="GNU GPL / CC-BY" model="14" icon="13" modelSize="22545" x="645.7" y="582.5" elevation="0.0" angle="0.0" width="100.0" depth="100.0" height="210.0" movable="false"/>
-  <pieceOfFurniture id="fix_bad_wc" catalogId="eTeks#toiletUnit" name="WC Bad" creator="eTeks" license="GNU GPL / CC-BY" model="16" icon="15" modelSize="131287" x="416.0" y="401.0" elevation="0.0" angle="1.570796" width="38.0" depth="56.0" height="62.0" movable="false"/>
-  <pieceOfFurniture id="fix_bad_waschtisch" catalogId="eTeks#washbasin" name="Waschtisch Bad" creator="eTeks" license="GNU GPL / CC-BY" model="18" icon="17" modelSize="252150" x="415.0" y="497.7" elevation="0.0" angle="1.570796" width="90.0" depth="48.0" height="85.0" movable="false"/>
-  <pieceOfFurniture id="fix_bad_wm_wt" catalogId="eTeks#clothesWasher" name="WM / WT" creator="eTeks" license="GNU GPL / CC-BY" model="20" icon="19" modelSize="25937" x="419.9" y="601.6" elevation="0.0" angle="0.0" width="60.0" depth="60.0" height="85.0" movable="false"/>
-  <pieceOfFurniture id="fix_bad_handtuch_hk" catalogId="eTeks#electricRadiator" name="Handtuch-Heizkörper B=70cm" creator="eTeks" license="GNU GPL / CC-BY" model="22" icon="21" modelSize="7849" x="704.2" y="492.2" elevation="80.0" angle="1.570796" width="70.0" depth="8.0" height="120.0" movable="false"/>
-  <pieceOfFurniture id="fix_wc_toilet" catalogId="eTeks#toiletUnit" name="WC" creator="eTeks" license="GNU GPL / CC-BY" model="16" icon="15" modelSize="131287" x="1109.4" y="440.2" elevation="0.0" angle="0.0" width="38.0" depth="56.0" height="62.0" movable="false"/>
-  <pieceOfFurniture id="fix_wc_sink" catalogId="eTeks#washbasin" name="Handwaschbecken WC" creator="eTeks" license="GNU GPL / CC-BY" model="18" icon="17" modelSize="252150" x="1069.0" y="524.6" elevation="0.0" angle="1.570796" width="36.0" depth="22.0" height="85.0" movable="false"/>
-  <pieceOfFurniture id="fix_wc_handtuch_hk" catalogId="eTeks#electricRadiator" name="Handtuch-Heizkörper B=50cm" creator="eTeks" license="GNU GPL / CC-BY" model="22" icon="21" modelSize="7849" x="1148.4" y="510.5" elevation="80.0" angle="1.570796" width="50.0" depth="8.0" height="120.0" movable="false"/>
-  <pieceOfFurniture id="fix_kaminofen" catalogId="eTeks#fireplace" name="Kaminofen" creator="eTeks" license="GNU GPL / CC-BY" model="24" icon="23" modelSize="15126" x="1273.2" y="870.2" elevation="0.0" angle="0.0" width="58.1" depth="58.1" height="115.0" movable="false"/>
-  <pieceOfFurniture id="fix_schiebetuerschrank" catalogId="eTeks#slidingDoors" name="Schiebetürschrank" creator="eTeks" license="GNU GPL / CC-BY" model="26" icon="25" modelSize="7167" x="1063.5" y="822.9" elevation="0.0" angle="0.0" width="137.0" depth="56.4" height="240.0" movable="true"/>
-  <pieceOfFurniture id="fix_hk_kind2" catalogId="eTeks#hotWaterRadiator" name="Heizkörper B=1,10m" creator="eTeks" license="GNU GPL / CC-BY" model="28" icon="27" modelSize="349484" x="223.4" y="343.9" elevation="10.0" angle="0.0" width="110.0" depth="10.0" height="80.0" movable="false"/>
-  <pieceOfFurniture id="fix_hk_arbeiten" catalogId="eTeks#hotWaterRadiator" name="Heizkörper B=1,10m" creator="eTeks" license="GNU GPL / CC-BY" model="28" icon="27" modelSize="349484" x="1301.6" y="343.9" elevation="10.0" angle="0.0" width="110.0" depth="10.0" height="80.0" movable="false"/>
-  <pieceOfFurniture id="fix_hk_terrasse_stufe" catalogId="eTeks#hotWaterRadiator" name="Heizkörper als Stufe B=2,00m" creator="eTeks" license="GNU GPL / CC-BY" model="28" icon="27" modelSize="349484" x="1575.0" y="579.2" elevation="0.0" angle="3.141593" width="190.2" depth="22.1" height="12.0" movable="false"/>
-  <pieceOfFurniture id="fix_hk_kind1" catalogId="eTeks#hotWaterRadiator" name="Heizkörper B=1,10m" creator="eTeks" license="GNU GPL / CC-BY" model="28" icon="27" modelSize="349484" x="236.5" y="1226.1" elevation="10.0" angle="3.141593" width="110.0" depth="10.0" height="80.0" movable="false"/>
-  <pieceOfFurniture id="fix_hk_schlafen_w" catalogId="eTeks#hotWaterRadiator" name="Heizkörper B=1,10m" creator="eTeks" license="GNU GPL / CC-BY" model="28" icon="27" modelSize="349484" x="583.4" y="1226.1" elevation="10.0" angle="3.141593" width="110.0" depth="10.0" height="80.0" movable="false"/>
-  <pieceOfFurniture id="fix_hk_schlafen_e" catalogId="eTeks#hotWaterRadiator" name="Heizkörper B=1,10m" creator="eTeks" license="GNU GPL / CC-BY" model="28" icon="27" modelSize="349484" x="817.9" y="1226.1" elevation="10.0" angle="3.141593" width="110.0" depth="10.0" height="80.0" movable="false"/>
-  <pieceOfFurniture id="fix_hk_atelier" catalogId="eTeks#hotWaterRadiator" name="Heizkörper B=2,60m" creator="eTeks" license="GNU GPL / CC-BY" model="28" icon="27" modelSize="349484" x="1384.3" y="1248.3" elevation="10.0" angle="3.141593" width="260.0" depth="12.6" height="80.0" movable="false"/>
-  <wall id="w_ext_west" wallAtStart="w_nw_1" wallAtEnd="w_sw_1" xStart="15.0" yStart="339.3" xEnd="15.0" yEnd="1229.7" height="250.0" thickness="30.0" pattern="hatchUp"/>
-  <wall id="w_ext_east" wallAtStart="w_terrasse_north" wallAtEnd="w_se_south" xStart="1771.0" yStart="315.0" xEnd="1771.0" yEnd="1283.0" height="250.0" thickness="30.0" pattern="hatchUp"/>
-  <wall id="w_stair_north" wallAtStart="w_stair_west_top" wallAtEnd="w_stair_east_top" xStart="733.0" yStart="25.0" xEnd="1053.0" yEnd="25.0" height="250.0" thickness="50.0" pattern="hatchUp"/>
-  <wall id="w_stair_west_top" wallAtStart="w_stair_north" xStart="733.0" yStart="25.0" xEnd="733.0" yEnd="339.5" height="250.0" thickness="50.0" pattern="hatchUp"/>
-  <wall id="w_stair_west_low" wallAtStart="w_nw_3" wallAtEnd="w_stair_south" xStart="743.0" yStart="339.5" xEnd="743.0" yEnd="635.0" height="250.0" thickness="30.0" pattern="hatchUp"/>
-  <wall id="w_stair_east_top" wallAtStart="w_stair_north" xStart="1053.0" yStart="25.0" xEnd="1053.0" yEnd="338.6" height="250.0" thickness="50.0" pattern="hatchUp"/>
-  <wall id="w_stair_east_low" wallAtStart="w_ne_wc" wallAtEnd="w_stair_south" xStart="1043.0" yStart="338.6" xEnd="1043.0" yEnd="635.0" height="250.0" thickness="30.0" pattern="hatchUp"/>
-  <wall id="w_stair_south" wallAtStart="w_stair_west_low" wallAtEnd="w_stair_east_low" xStart="743.0" yStart="635.0" xEnd="1043.0" yEnd="635.0" height="250.0" thickness="30.0" pattern="hatchUp"/>
-  <wall id="w_nw_1" wallAtStart="w_ext_west" wallAtEnd="w_nw_gaube1_l" xStart="15.0" yStart="339.3" xEnd="152.4" yEnd="339.3" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_nw_gaube1_l" wallAtStart="w_nw_1" wallAtEnd="w_nw_gaube1_f" xStart="152.4" yStart="339.3" xEnd="152.4" yEnd="326.4" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_nw_gaube1_f" wallAtStart="w_nw_gaube1_l" wallAtEnd="w_nw_gaube1_r" xStart="152.4" yStart="326.4" xEnd="292.4" yEnd="326.4" height="250.0" thickness="25.0" pattern="hatchUp"/>
-  <wall id="w_nw_gaube1_r" wallAtStart="w_nw_gaube1_f" wallAtEnd="w_nw_2" xStart="292.4" yStart="326.4" xEnd="292.4" yEnd="339.2" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_nw_2" wallAtStart="w_nw_gaube1_r" wallAtEnd="w_nw_gaube2_l" xStart="292.4" yStart="339.2" xEnd="410.8" yEnd="339.2" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_nw_gaube2_l" wallAtStart="w_nw_2" wallAtEnd="w_nw_gaube2_f" xStart="410.8" yStart="339.2" xEnd="410.8" yEnd="326.4" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_nw_gaube2_f" wallAtStart="w_nw_gaube2_l" wallAtEnd="w_nw_gaube2_r" xStart="410.8" yStart="326.4" xEnd="550.8" yEnd="326.4" height="250.0" thickness="25.0" pattern="hatchUp"/>
-  <wall id="w_nw_gaube2_r" wallAtStart="w_nw_gaube2_f" wallAtEnd="w_nw_3" xStart="550.8" yStart="326.4" xEnd="550.8" yEnd="339.5" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_nw_3" wallAtStart="w_nw_gaube2_r" wallAtEnd="w_stair_west_low" xStart="550.8" yStart="339.5" xEnd="743.0" yEnd="339.5" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_ne_wc" wallAtStart="w_stair_east_low" wallAtEnd="w_ne_gaube3_l" xStart="1043.0" yStart="338.6" xEnd="1236.6" yEnd="338.6" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_wc_vorwand" xStart="1043.0" yStart="383.6" xEnd="1168.2" yEnd="383.6" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_ne_gaube3_l" wallAtStart="w_ne_wc" wallAtEnd="w_ne_gaube3_f" xStart="1236.6" yStart="338.6" xEnd="1236.6" yEnd="320.2" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_ne_gaube3_f" wallAtStart="w_ne_gaube3_l" wallAtEnd="w_ne_gaube3_r" xStart="1236.6" yStart="320.2" xEnd="1376.6" yEnd="320.2" height="250.0" thickness="25.0" pattern="hatchUp"/>
-  <wall id="w_ne_gaube3_r" wallAtStart="w_ne_gaube3_f" wallAtEnd="w_ne_arb" xStart="1376.6" yStart="320.2" xEnd="1376.6" yEnd="339.1" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_ne_arb" wallAtStart="w_ne_gaube3_r" xStart="1376.6" yStart="339.1" xEnd="1463.5" yEnd="339.1" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_terrasse_north" wallAtStart="w_arb_terrasse" wallAtEnd="w_ext_east" xStart="1463.5" yStart="315.0" xEnd="1771.0" yEnd="315.0" height="250.0" thickness="30.0" pattern="hatchUp"/>
-  <wall id="w_terrasse_east" xStart="1689.5" yStart="315.0" xEnd="1689.5" yEnd="560.2" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_sw_1" wallAtStart="w_ext_west" wallAtEnd="w_sw_gaube4_l" xStart="15.0" yStart="1229.7" xEnd="164.9" yEnd="1229.7" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_sw_gaube4_l" wallAtStart="w_sw_1" wallAtEnd="w_sw_gaube4_f" xStart="164.9" yStart="1229.7" xEnd="164.9" yEnd="1248.2" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_sw_gaube4_f" wallAtStart="w_sw_gaube4_l" wallAtEnd="w_sw_gaube4_r" xStart="164.9" yStart="1248.2" xEnd="305.0" yEnd="1248.2" height="250.0" thickness="25.0" pattern="hatchUp"/>
-  <wall id="w_sw_gaube4_r" wallAtStart="w_sw_gaube4_f" wallAtEnd="w_sw_2" xStart="305.0" yStart="1248.2" xEnd="305.0" yEnd="1229.8" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_sw_2" wallAtStart="w_sw_gaube4_r" wallAtEnd="w_sw_gaube5_l" xStart="305.0" yStart="1229.8" xEnd="512.2" yEnd="1229.8" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_sw_gaube5_l" wallAtStart="w_sw_2" wallAtEnd="w_sw_gaube5_f" xStart="512.2" yStart="1229.8" xEnd="512.2" yEnd="1248.2" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_sw_gaube5_f" wallAtStart="w_sw_gaube5_l" wallAtEnd="w_sw_gaube5_r" xStart="512.2" yStart="1248.2" xEnd="652.2" yEnd="1248.2" height="250.0" thickness="25.0" pattern="hatchUp"/>
-  <wall id="w_sw_gaube5_r" wallAtStart="w_sw_gaube5_f" wallAtEnd="w_sw_3" xStart="652.2" yStart="1248.2" xEnd="652.2" yEnd="1229.7" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_sw_3" wallAtStart="w_sw_gaube5_r" wallAtEnd="w_sw_gaube6_l" xStart="652.2" yStart="1229.7" xEnd="746.8" yEnd="1229.7" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_sw_gaube6_l" wallAtStart="w_sw_3" wallAtEnd="w_sw_gaube6_f" xStart="746.8" yStart="1229.7" xEnd="746.8" yEnd="1248.2" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_sw_gaube6_f" wallAtStart="w_sw_gaube6_l" wallAtEnd="w_sw_gaube6_r" xStart="746.8" yStart="1248.2" xEnd="886.8" yEnd="1248.2" height="250.0" thickness="25.0" pattern="hatchUp"/>
-  <wall id="w_sw_gaube6_r" wallAtStart="w_sw_gaube6_f" wallAtEnd="w_sw_4" xStart="886.8" yStart="1248.2" xEnd="886.8" yEnd="1229.8" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_sw_4" wallAtStart="w_sw_gaube6_r" xStart="886.8" yStart="1229.8" xEnd="990.0" yEnd="1229.8" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_se_south" wallAtStart="w_schlafen_wohnen" wallAtEnd="w_ext_east" xStart="990.0" yStart="1283.0" xEnd="1771.0" yEnd="1283.0" height="250.0" thickness="30.0" pattern="hatchUp"/>
-  <wall id="w_kind2_bad" xStart="378.5" yStart="339.2" xEnd="378.5" yEnd="532.8" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_chimney_west" xStart="350.4" yStart="532.8" xEnd="350.4" yEnd="639.2" height="250.0" thickness="60.0" pattern="hatchUp"/>
-  <wall id="w_kind2_flur" wallAtEnd="w_kind2_kind1" xStart="320.6" yStart="639.2" xEnd="320.6" yEnd="790.4" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_kind2_kind1" wallAtEnd="w_kind2_flur" xStart="15.0" yStart="790.4" xEnd="320.6" yEnd="790.4" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_bad_flur_door" xStart="320.6" yStart="646.7" xEnd="585.0" yEnd="646.7" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_bad_flur_thin" xStart="585.0" yStart="642.9" xEnd="743.0" yEnd="642.9" height="250.0" thickness="7.5" pattern="hatchUp"/>
-  <wall id="w_bad_shaft" xStart="711.9" yStart="532.4" xEnd="711.9" yEnd="639.2" height="250.0" thickness="32.2" pattern="hatchUp"/>
-  <wall id="w_spine_west" xStart="320.6" yStart="772.9" xEnd="890.0" yEnd="772.9" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_spine_mid" xStart="890.0" yStart="782.4" xEnd="1159.4" yEnd="782.4" height="250.0" thickness="24.0" pattern="hatchUp"/>
-  <wall id="w_chimney_center" xStart="1159.4" yStart="800.3" xEnd="1306.3" yEnd="800.3" height="250.0" thickness="60.0" pattern="hatchUp"/>
-  <wall id="w_kind1_schlafen" xStart="472.5" yStart="772.9" xEnd="472.5" yEnd="1229.8" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_schlafen_wohnen" wallAtEnd="w_se_south" xStart="990.0" yStart="782.4" xEnd="990.0" yEnd="1283.0" height="250.0" thickness="10.0" pattern="hatchUp"/>
-  <wall id="w_wc_arbeiten" xStart="1168.2" yStart="338.6" xEnd="1168.2" yEnd="645.2" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_wc_arb_flur" xStart="1043.0" yStart="645.2" xEnd="1285.0" yEnd="645.2" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_arb_elv_flur" xStart="1285.0" yStart="642.4" xEnd="1403.9" yEnd="642.4" height="250.0" thickness="20.5" pattern="hatchUp"/>
-  <wall id="w_chimney_east" xStart="1433.9" yStart="529.8" xEnd="1433.9" yEnd="663.8" height="250.0" thickness="60.0" pattern="hatchUp"/>
-  <wall id="w_arb_terrasse" wallAtStart="w_terrasse_north" wallAtEnd="w_terrasse_south" xStart="1463.5" yStart="315.0" xEnd="1463.5" yEnd="560.2" height="250.0" thickness="18.5" pattern="hatchUp"/>
-  <wall id="w_terrasse_south" wallAtStart="w_arb_terrasse" xStart="1463.5" yStart="560.2" xEnd="1771.0" yEnd="560.2" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <wall id="w_flur_wohnen" xStart="1306.3" yStart="642.4" xEnd="1306.3" yEnd="830.3" height="250.0" thickness="15.0" pattern="hatchUp"/>
-  <room id="room_kind2" name="Kind 2" nameXOffset="0.0" nameYOffset="-14.0" areaVisible="true" areaXOffset="0.0" areaYOffset="14.0" floorVisible="true" floorColor="00E5CAA4" ceilingVisible="true" ceilingFlat="true">
+  <doorOrWindow id="win_atelier_south" level="level_dg" catalogId="eTeks#sliderWindow126x200" name="Atelierfenster (Stahlkonstruktion Fa. Jansen)" creator="eTeks" license="GNU GPL / CC-BY" model="10" icon="9" modelSize="8409" x="1384.1" y="1279.1" elevation="83.0" angle="3.141593" width="300.2" depth="37.8" height="145.0" movable="false" dropOnTopElevation="-0.006897" wallThickness="0.793651" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
+    <material name="white" color="FF383E42" shininess="0.2"/>
+  </doorOrWindow>
+  <pieceOfFurniture id="skylight_dff_kind2" level="level_ceilings" name="DFF (Kind 2)" model="12" icon="11" modelSize="913" x="166.4" y="719.409485" elevation="274.520546" angle="3.141593" width="70.0" depth="94.238615" height="81.253931" movable="false">
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="skylight_dff_kind1_west" level="level_ceilings" name="DFF (Kind 1)" model="12" icon="11" modelSize="913" x="166.1" y="875.390515" elevation="253.420546" angle="0.0" width="70.0" depth="94.238615" height="81.253931" movable="false">
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="skylight_dff_kind1_east" level="level_ceilings" name="DFF (Kind 1)" model="12" icon="11" modelSize="913" x="347.4" y="875.390515" elevation="253.420546" angle="0.0" width="70.0" depth="94.238615" height="81.253931" movable="false">
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="skylight_dff_schlafen_west" level="level_ceilings" name="DFF (Schlafen)" model="12" icon="11" modelSize="913" x="602.6" y="878.590515" elevation="250.720546" angle="0.0" width="70.0" depth="94.238615" height="81.253931" movable="false">
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="skylight_dff_schlafen_east" level="level_ceilings" name="DFF (Schlafen)" model="12" icon="11" modelSize="913" x="867.9" y="876.390515" elevation="252.520546" angle="0.0" width="70.0" depth="94.238615" height="81.253931" movable="false">
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="skylight_dff_wohnen_west" level="level_ceilings" name="DFF (Wohnen / Essen / Kochen)" model="12" icon="11" modelSize="913" x="1520.2" y="716.009485" elevation="271.620546" angle="3.141593" width="70.0" depth="94.238615" height="81.253931" movable="false">
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="skylight_dff_wohnen_east" level="level_ceilings" name="DFF (Wohnen / Essen / Kochen)" model="12" icon="11" modelSize="913" x="1611.2" y="716.009485" elevation="271.620546" angle="3.141593" width="70.0" depth="94.238615" height="81.253931" movable="false">
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="gaube_ext_gaube_kind2" level="level_ceilings" name="Schleppgaube CU (Kind 2)" creator="Architektur 3D-Gaube" model="13" icon="11" modelSize="6961" x="222.4" y="418.961669" elevation="4.182473" angle="0.0" width="183.0" depth="222.123338" height="202.112922" movable="false">
+    <material name="bronze" color="FF6B584C" shininess="0.32"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="gaube_ext_gaube_bad" level="level_ceilings" name="Schleppgaube CU (Bad)" creator="Architektur 3D-Gaube" model="14" icon="11" modelSize="6959" x="480.8" y="418.961669" elevation="4.182473" angle="0.0" width="183.0" depth="222.123338" height="202.112922" movable="false">
+    <material name="bronze" color="FF6B584C" shininess="0.32"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="gaube_ext_gaube_arbeiten" level="level_ceilings" name="Schleppgaube CU (priv. Arbeiten)" creator="Architektur 3D-Gaube" model="15" icon="11" modelSize="7156" x="1306.6" y="416.673062" elevation="0.020701" angle="0.0" width="183.0" depth="229.946124" height="207.654063" movable="false">
+    <material name="bronze" color="FF6B584C" shininess="0.32"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="gaube_ext_gaube_kind1" level="level_ceilings" name="Schleppgaube CU (Kind 1)" creator="Architektur 3D-Gaube" model="16" icon="11" modelSize="7153" x="235.0" y="1152.73633" elevation="1.094707" angle="0.0" width="183.0" depth="227.927341" height="206.224091" movable="false">
+    <material name="bronze" color="FF6B584C" shininess="0.32"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="gaube_ext_gaube_schlafen_west" level="level_ceilings" name="Schleppgaube CU (Schlafen)" creator="Architektur 3D-Gaube" model="17" icon="11" modelSize="7161" x="582.2" y="1152.73633" elevation="1.094707" angle="0.0" width="183.0" depth="227.927341" height="206.224091" movable="false">
+    <material name="bronze" color="FF6B584C" shininess="0.32"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="gaube_ext_gaube_schlafen_ost" level="level_ceilings" name="Schleppgaube CU (Schlafen)" creator="Architektur 3D-Gaube" model="18" icon="11" modelSize="7160" x="816.8" y="1152.73633" elevation="1.094707" angle="0.0" width="183.0" depth="227.927341" height="206.224091" movable="false">
+    <material name="bronze" color="FF6B584C" shininess="0.32"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="ceiling_room_kind2" level="level_ceilings" name="Decke &amp; Dachschräge (Kind 2)" creator="Architektur 3D-Decke" model="19" icon="11" modelSize="6447" x="200.5" y="560.9" elevation="-0.055" angle="0.0" width="341.0" depth="444.0" height="368.055" backFaceShown="false" movable="false">
+    <material name="white" color="FFF1F0EA" shininess="0.02"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="ceiling_room_bad" level="level_ceilings" name="Decke &amp; Dachschräge (Bad)" creator="Architektur 3D-Decke" model="20" icon="11" modelSize="4608" x="554.2" y="489.05" elevation="-0.055" angle="0.0" width="347.6" depth="300.3" height="159.055" backFaceShown="false" movable="false">
+    <material name="white" color="FFF1F0EA" shininess="0.02"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="ceiling_room_wc" level="level_ceilings" name="Decke &amp; Dachschräge (WC)" creator="Architektur 3D-Decke" model="21" icon="11" modelSize="187" x="1109.35" y="514.45" elevation="37.685" angle="0.0" width="102.7" depth="246.7" height="209.695" backFaceShown="false" movable="false">
+    <material name="white" color="FFF1F0EA" shininess="0.02"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="ceiling_room_arbeiten" level="level_ceilings" name="Decke &amp; Dachschräge (priv. Arbeiten)" creator="Architektur 3D-Decke" model="22" icon="11" modelSize="3637" x="1315.0" y="485.25" elevation="-0.565" angle="0.0" width="278.6" depth="305.1" height="247.945" backFaceShown="false" movable="false">
+    <material name="white" color="FFF1F0EA" shininess="0.02"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="ceiling_room_kind1" level="level_ceilings" name="Decke &amp; Dachschräge (Kind 1)" creator="Architektur 3D-Decke" model="23" icon="11" modelSize="6539" x="247.5" y="1008.05" elevation="0.795" angle="0.0" width="435.0" depth="455.3" height="367.205" backFaceShown="false" movable="false">
+    <material name="white" color="FFF1F0EA" shininess="0.02"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="ceiling_room_schlafen" level="level_ceilings" name="Decke &amp; Dachschräge (Schlafen)" creator="Architektur 3D-Decke" model="24" icon="11" modelSize="12817" x="732.5" y="1008.05" elevation="0.795" angle="0.0" width="505.0" depth="455.3" height="367.205" backFaceShown="false" movable="false">
+    <material name="white" color="FFF1F0EA" shininess="0.02"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="ceiling_room_flur" level="level_ceilings" name="Decke &amp; Dachschräge (Flur)" creator="Architektur 3D-Decke" model="25" icon="11" modelSize="2774" x="813.45" y="708.55" elevation="159.0" angle="0.0" width="970.7" depth="123.7" height="2.0" backFaceShown="false" movable="false">
+    <material name="white" color="FFF1F0EA" shininess="0.02"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="ceiling_room_wohnen" level="level_ceilings" name="Decke &amp; Dachschräge (Wohnen / Essen / Kochen)" creator="Architektur 3D-Decke" model="26" icon="11" modelSize="10766" x="1375.5" y="917.85" elevation="166.97" angle="0.0" width="761.0" depth="700.3" height="201.03" backFaceShown="false" movable="false">
+    <material name="white" color="FFF1F0EA" shininess="0.02"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="outer_main_roof" level="level_outer_roof" name="Hauptdach &amp; Quergiebel (Frankfurter Pfanne)" creator="Architektur 3D-Dachhaut" model="27" icon="11" modelSize="127156" x="893.0" y="811.0" elevation="25.175558" angle="0.0" width="1786.0" depth="974.0" height="397.85" movable="false">
+    <material name="redbrick" color="FF8E4A3B" shininess="0.12"/>
+  </pieceOfFurniture>
+  <light id="light_kind2" level="level_ceilings" catalogId="eTeks#lightSource" name="Raumlicht Kind 2" creator="eTeks" model="29" icon="28" modelSize="1375" x="185.0" y="580.0" elevation="117.0" width="25.0" depth="25.0" height="25.0" power="0.3" movable="true">
+    <lightSource x="0.5" y="0.5" z="0.5" color="00FAF6EE" diameter="0.5"/>
+  </light>
+  <light id="light_bad" level="level_ceilings" catalogId="eTeks#lightSource" name="Raumlicht Bad" creator="eTeks" model="29" icon="28" modelSize="1375" x="520.0" y="500.0" elevation="117.0" width="25.0" depth="25.0" height="25.0" power="0.28" movable="true">
+    <lightSource x="0.5" y="0.5" z="0.5" color="00FAF6EE" diameter="0.5"/>
+  </light>
+  <light id="light_wc" level="level_ceilings" catalogId="eTeks#lightSource" name="Raumlicht WC" creator="eTeks" model="29" icon="28" modelSize="1375" x="1110.0" y="535.0" elevation="112.0" width="25.0" depth="25.0" height="25.0" power="0.22" movable="true">
+    <lightSource x="0.5" y="0.5" z="0.5" color="00FAF6EE" diameter="0.5"/>
+  </light>
+  <light id="light_arbeiten" level="level_ceilings" catalogId="eTeks#lightSource" name="Raumlicht priv. Arbeiten" creator="eTeks" model="29" icon="28" modelSize="1375" x="1310.0" y="515.0" elevation="117.0" width="25.0" depth="25.0" height="25.0" power="0.28" movable="true">
+    <lightSource x="0.5" y="0.5" z="0.5" color="00FAF6EE" diameter="0.5"/>
+  </light>
+  <light id="light_flur_w" level="level_ceilings" catalogId="eTeks#lightSource" name="Raumlicht Flur West" creator="eTeks" model="29" icon="28" modelSize="1375" x="590.0" y="710.0" elevation="127.0" width="25.0" depth="25.0" height="25.0" power="0.25" movable="true">
+    <lightSource x="0.5" y="0.5" z="0.5" color="00FAF6EE" diameter="0.5"/>
+  </light>
+  <light id="light_flur_e" level="level_ceilings" catalogId="eTeks#lightSource" name="Raumlicht Flur Ost" creator="eTeks" model="29" icon="28" modelSize="1375" x="1060.0" y="710.0" elevation="127.0" width="25.0" depth="25.0" height="25.0" power="0.25" movable="true">
+    <lightSource x="0.5" y="0.5" z="0.5" color="00FAF6EE" diameter="0.5"/>
+  </light>
+  <light id="light_kind1" level="level_ceilings" catalogId="eTeks#lightSource" name="Raumlicht Kind 1" creator="eTeks" model="29" icon="28" modelSize="1375" x="240.0" y="990.0" elevation="122.0" width="25.0" depth="25.0" height="25.0" power="0.32" movable="true">
+    <lightSource x="0.5" y="0.5" z="0.5" color="00FAF6EE" diameter="0.5"/>
+  </light>
+  <light id="light_schlafen_w" level="level_ceilings" catalogId="eTeks#lightSource" name="Raumlicht Schlafen West" creator="eTeks" model="29" icon="28" modelSize="1375" x="600.0" y="1000.0" elevation="122.0" width="25.0" depth="25.0" height="25.0" power="0.28" movable="true">
+    <lightSource x="0.5" y="0.5" z="0.5" color="00FAF6EE" diameter="0.5"/>
+  </light>
+  <light id="light_schlafen_e" level="level_ceilings" catalogId="eTeks#lightSource" name="Raumlicht Schlafen Ost" creator="eTeks" model="29" icon="28" modelSize="1375" x="830.0" y="1000.0" elevation="122.0" width="25.0" depth="25.0" height="25.0" power="0.28" movable="true">
+    <lightSource x="0.5" y="0.5" z="0.5" color="00FAF6EE" diameter="0.5"/>
+  </light>
+  <light id="light_wohnen_sofa" level="level_ceilings" catalogId="eTeks#lightSource" name="Raumlicht Wohnbereich" creator="eTeks" model="29" icon="28" modelSize="1375" x="1220.0" y="1060.0" elevation="127.0" width="25.0" depth="25.0" height="25.0" power="0.3" movable="true">
+    <lightSource x="0.5" y="0.5" z="0.5" color="00FAF6EE" diameter="0.5"/>
+  </light>
+  <light id="light_wohnen_mitte" level="level_ceilings" catalogId="eTeks#lightSource" name="Raumlicht Essbereich" creator="eTeks" model="29" icon="28" modelSize="1375" x="1420.0" y="960.0" elevation="142.0" width="25.0" depth="25.0" height="25.0" power="0.3" movable="true">
+    <lightSource x="0.5" y="0.5" z="0.5" color="00FAF6EE" diameter="0.5"/>
+  </light>
+  <light id="light_wohnen_kueche" level="level_ceilings" catalogId="eTeks#lightSource" name="Raumlicht Küche" creator="eTeks" model="29" icon="28" modelSize="1375" x="1600.0" y="790.0" elevation="137.0" width="25.0" depth="25.0" height="25.0" power="0.3" movable="true">
+    <lightSource x="0.5" y="0.5" z="0.5" color="00FAF6EE" diameter="0.5"/>
+  </light>
+  <pieceOfFurniture id="fix_bad_wanne" level="level_dg" catalogId="eTeks#fittedBath" name="Badewanne" creator="eTeks" license="GNU GPL / CC-BY" model="31" icon="30" modelSize="92316" x="628.7" y="415.6" elevation="0.0" angle="0.0" width="170.0" depth="70.0" height="60.0" movable="false" modelRotation="0 0 -1 0 1 0 1 0 0"/>
+  <pieceOfFurniture id="fix_bad_dusche" level="level_dg" catalogId="eTeks#shower" name="Dusche 100x100" creator="eTeks" license="GNU GPL / CC-BY" model="33" icon="32" modelSize="22545" x="645.7" y="582.5" elevation="0.0" angle="0.0" width="100.0" depth="100.0" height="210.0" movable="false"/>
+  <pieceOfFurniture id="fix_bad_wc" level="level_dg" catalogId="eTeks#toiletUnit" name="WC Bad" creator="eTeks" license="GNU GPL / CC-BY" model="35" icon="34" modelSize="131287" x="416.0" y="401.0" elevation="0.0" angle="4.712389" width="38.0" depth="56.0" height="62.0" movable="false"/>
+  <pieceOfFurniture id="fix_bad_waschtisch" level="level_dg" catalogId="eTeks#washbasin" name="Waschtisch Bad" creator="eTeks" license="GNU GPL / CC-BY" model="37" icon="36" modelSize="252150" x="415.0" y="497.7" elevation="0.0" angle="4.712389" width="90.0" depth="48.0" height="85.0" movable="false"/>
+  <pieceOfFurniture id="fix_bad_wm_wt" level="level_dg" catalogId="eTeks#clothesWasher" name="WM / WT" creator="eTeks" license="GNU GPL / CC-BY" model="39" icon="38" modelSize="25937" x="419.9" y="601.6" elevation="0.0" angle="0.0" width="60.0" depth="60.0" height="85.0" movable="false"/>
+  <pieceOfFurniture id="fix_bad_handtuch_hk" level="level_dg" catalogId="eTeks#electricRadiator" name="Handtuch-Heizkörper B=70cm" creator="eTeks" license="GNU GPL / CC-BY" model="41" icon="40" modelSize="7849" x="704.2" y="492.2" elevation="80.0" angle="1.570796" width="70.0" depth="8.0" height="120.0" movable="false"/>
+  <pieceOfFurniture id="fix_wc_toilet" level="level_dg" catalogId="eTeks#toiletUnit" name="WC" creator="eTeks" license="GNU GPL / CC-BY" model="35" icon="34" modelSize="131287" x="1109.4" y="440.2" elevation="0.0" angle="0.0" width="38.0" depth="56.0" height="62.0" movable="false"/>
+  <pieceOfFurniture id="fix_wc_sink" level="level_dg" catalogId="eTeks#washbasin" name="Handwaschbecken WC" creator="eTeks" license="GNU GPL / CC-BY" model="37" icon="36" modelSize="252150" x="1069.0" y="524.6" elevation="0.0" angle="1.570796" width="36.0" depth="22.0" height="85.0" movable="false"/>
+  <pieceOfFurniture id="fix_wc_handtuch_hk" level="level_dg" catalogId="eTeks#electricRadiator" name="Handtuch-Heizkörper B=50cm" creator="eTeks" license="GNU GPL / CC-BY" model="41" icon="40" modelSize="7849" x="1148.4" y="510.5" elevation="80.0" angle="1.570796" width="50.0" depth="8.0" height="120.0" movable="false"/>
+  <pieceOfFurniture id="fix_kaminofen" level="level_dg" catalogId="eTeks#fireplace" name="Kaminofen" creator="eTeks" license="GNU GPL / CC-BY" model="43" icon="42" modelSize="15126" x="1273.2" y="870.2" elevation="0.0" angle="0.0" width="58.1" depth="58.1" height="115.0" movable="false"/>
+  <pieceOfFurniture id="fix_schiebetuerschrank" level="level_dg" catalogId="eTeks#slidingDoors" name="Schiebetürschrank" creator="eTeks" license="GNU GPL / CC-BY" model="45" icon="44" modelSize="7167" x="1063.5" y="822.9" elevation="0.0" angle="0.0" width="137.0" depth="56.4" height="240.0" movable="true">
+    <material name="white" color="FFF1F0EA" shininess="0.18"/>
+  </pieceOfFurniture>
+  <pieceOfFurniture id="fix_hk_kind2" level="level_dg" catalogId="eTeks#hotWaterRadiator" name="Heizkörper B=1,10m" creator="eTeks" license="GNU GPL / CC-BY" model="47" icon="46" modelSize="349484" x="223.4" y="343.9" elevation="10.0" angle="0.0" width="110.0" depth="10.0" height="80.0" movable="false"/>
+  <pieceOfFurniture id="fix_hk_arbeiten" level="level_dg" catalogId="eTeks#hotWaterRadiator" name="Heizkörper B=1,10m" creator="eTeks" license="GNU GPL / CC-BY" model="47" icon="46" modelSize="349484" x="1301.6" y="343.9" elevation="10.0" angle="0.0" width="110.0" depth="10.0" height="80.0" movable="false"/>
+  <pieceOfFurniture id="fix_hk_terrasse_stufe" level="level_dg" catalogId="eTeks#hotWaterRadiator" name="Heizkörper als Stufe B=2,00m" creator="eTeks" license="GNU GPL / CC-BY" model="47" icon="46" modelSize="349484" x="1575.0" y="579.2" elevation="0.0" angle="3.141593" width="190.2" depth="22.1" height="12.0" movable="false"/>
+  <pieceOfFurniture id="fix_hk_kind1" level="level_dg" catalogId="eTeks#hotWaterRadiator" name="Heizkörper B=1,10m" creator="eTeks" license="GNU GPL / CC-BY" model="47" icon="46" modelSize="349484" x="236.5" y="1226.1" elevation="10.0" angle="3.141593" width="110.0" depth="10.0" height="80.0" movable="false"/>
+  <pieceOfFurniture id="fix_hk_schlafen_w" level="level_dg" catalogId="eTeks#hotWaterRadiator" name="Heizkörper B=1,10m" creator="eTeks" license="GNU GPL / CC-BY" model="47" icon="46" modelSize="349484" x="583.4" y="1226.1" elevation="10.0" angle="3.141593" width="110.0" depth="10.0" height="80.0" movable="false"/>
+  <pieceOfFurniture id="fix_hk_schlafen_e" level="level_dg" catalogId="eTeks#hotWaterRadiator" name="Heizkörper B=1,10m" creator="eTeks" license="GNU GPL / CC-BY" model="47" icon="46" modelSize="349484" x="817.9" y="1226.1" elevation="10.0" angle="3.141593" width="110.0" depth="10.0" height="80.0" movable="false"/>
+  <pieceOfFurniture id="fix_hk_atelier" level="level_dg" catalogId="eTeks#hotWaterRadiator" name="Heizkörper B=2,60m" creator="eTeks" license="GNU GPL / CC-BY" model="47" icon="46" modelSize="349484" x="1384.3" y="1248.3" elevation="2.0" angle="3.141593" width="260.0" depth="12.6" height="80.0" movable="false"/>
+  <furnitureGroup id="group_kueche_wandzeile" level="level_dg" name="Schüller Küche – Wandzeile Ost (SAA Salona)" movable="true">
+    <pieceOfFurniture id="kueche_passleiste_nord" level="level_dg" name="Passleiste Nord 5 cm" creator="Schüller SAA Salona (procedural)" model="48" icon="11" modelSize="615" x="1726.75" y="570.2" elevation="0.0" angle="1.570796" width="5.0" depth="58.5" height="238.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_hs_30_apotheker" level="level_dg" name="Hochschrank 30 cm (Apotheker/Vorrat)" creator="Schüller SAA Salona (procedural)" model="50" icon="11" modelSize="2321" x="1726.75" y="587.7" elevation="0.0" angle="1.570796" width="30.0" depth="58.5" height="238.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_hs_60_vorrat" level="level_dg" name="Hochschrank 60 cm (Vorrat)" creator="Schüller SAA Salona (procedural)" model="51" icon="11" modelSize="3125" x="1726.75" y="632.7" elevation="0.0" angle="1.570796" width="60.0" depth="58.5" height="238.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_hs_60_backofen" level="level_dg" name="Geräte-Hochschrank 60 cm (Backofen &amp; Kompaktgerät)" creator="Schüller SAA Salona (procedural)" model="52" icon="11" modelSize="5330" x="1726.75" y="692.7" elevation="0.0" angle="1.570796" width="60.0" depth="58.5" height="238.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_hs_75_kuehlschrank" level="level_dg" name="Kühl-/Gefrier-Hochschrank 75 cm (inkl. Wangen)" creator="Schüller SAA Salona (procedural)" model="53" icon="11" modelSize="3125" x="1726.75" y="760.95" elevation="0.0" angle="1.570796" width="76.5" depth="58.5" height="238.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_us_80_1" level="level_dg" name="Auszugs-Unterschrank 80 cm (Taj Mahal AP)" creator="Schüller SAA Salona (procedural)" model="54" icon="11" modelSize="4279" x="1726.0" y="839.2" elevation="0.0" angle="1.570796" width="80.0" depth="60.0" height="94.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_us_80_kochfeld" level="level_dg" name="Kochstellen-Unterschrank 80 cm (Induktionskochfeld)" creator="Schüller SAA Salona (procedural)" model="55" icon="11" modelSize="4922" x="1726.0" y="919.2" elevation="0.0" angle="1.570796" width="80.0" depth="60.0" height="94.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_us_80_3" level="level_dg" name="Auszugs-Unterschrank 80 cm (Taj Mahal AP)" creator="Schüller SAA Salona (procedural)" model="54" icon="11" modelSize="4279" x="1726.0" y="999.2" elevation="0.0" angle="1.570796" width="80.0" depth="60.0" height="94.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_us_80_4" level="level_dg" name="Auszugs-Unterschrank 80 cm Süd (inkl. Wange)" creator="Schüller SAA Salona (procedural)" model="56" icon="11" modelSize="4279" x="1726.0" y="1080.0" elevation="0.0" angle="1.570796" width="81.6" depth="60.0" height="94.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_os_glas_1" level="level_dg" name="Rahmenglas-Oberschrank 80 cm (2×40)" creator="Schüller SAA Salona (procedural)" model="57" icon="11" modelSize="5401" x="1737.5" y="839.2" elevation="147.5" angle="1.570796" width="80.0" depth="37.0" height="90.5" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_os_glas_2" level="level_dg" name="Rahmenglas-Oberschrank 80 cm (2×40)" creator="Schüller SAA Salona (procedural)" model="57" icon="11" modelSize="5401" x="1737.5" y="919.2" elevation="147.5" angle="1.570796" width="80.0" depth="37.0" height="90.5" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_os_glas_3" level="level_dg" name="Rahmenglas-Oberschrank 80 cm (2×40)" creator="Schüller SAA Salona (procedural)" model="57" icon="11" modelSize="5401" x="1737.5" y="999.2" elevation="147.5" angle="1.570796" width="80.0" depth="37.0" height="90.5" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_aufsatz_80" level="level_dg" name="Aufsatzschrank 80 cm mit Glas-Oberteil" creator="Schüller SAA Salona (procedural)" model="58" icon="11" modelSize="8181" x="1737.5" y="1080.0" elevation="94.0" angle="1.570796" width="81.6" depth="37.0" height="144.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+  </furnitureGroup>
+  <furnitureGroup id="group_kueche_insel" level="level_dg" name="Schüller Küche – Spüleninsel mit Sitztheke (203×119 cm)" movable="true">
+    <pieceOfFurniture id="kueche_insel_us_60_nord" level="level_dg" name="Insel-Unterschrank Nord 60 cm" creator="Schüller SAA Salona (procedural)" model="59" icon="11" modelSize="4279" x="1563.25" y="787.5" elevation="0.0" angle="4.712389" width="61.6" depth="58.5" height="94.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_insel_spuele_80" level="level_dg" name="Insel-Spülenschrank 80 cm mit Unterbauspüle &amp; Armatur" creator="Schüller SAA Salona (procedural)" model="60" icon="11" modelSize="7653" x="1563.25" y="858.3" elevation="0.0" angle="4.712389" width="80.0" depth="58.5" height="124.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_insel_gsm_60" level="level_dg" name="Vollintegrierter Geschirrspüler GSM 60 cm (16A)" creator="Schüller SAA Salona (procedural)" model="61" icon="11" modelSize="2059" x="1563.25" y="929.1" elevation="0.0" angle="4.712389" width="61.6" depth="58.5" height="94.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_insel_rueck_80" level="level_dg" name="Insel-Rückseitenschrank 80 cm (inkl. Installationsschacht)" creator="Schüller SAA Salona (procedural)" model="62" icon="11" modelSize="3096" x="1504.0" y="797.5" elevation="0.0" angle="1.570796" width="81.6" depth="60.0" height="94.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_insel_theke_120" level="level_dg" name="Insel-Sitztheke 120 cm (Taj Mahal Überstand &amp; Wange)" creator="Schüller SAA Salona (procedural)" model="63" icon="11" modelSize="941" x="1504.0" y="899.1" elevation="0.0" angle="1.570796" width="121.6" depth="60.0" height="94.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FF4A3B31" shininess="0.45"/>
+      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
+        <texture name="Dekton REM" width="140.0" height="140.0" image="49"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+  </furnitureGroup>
+  <furnitureGroup id="group_couch_cosima" level="level_dg" name="Bolia Cosima Sofa – Cord Petrol (306×123×66 cm)" movable="true">
+    <pieceOfFurniture id="cosima_eckmodul_gross_rechts" level="level_dg" name="Cosima Eckmodul - Gross (rechts, Cord Petrol, 153×123×66)" creator="Bolia (procedural)" model="64" icon="11" modelSize="3243" x="1056.5" y="944.5" elevation="0.0" angle="4.712389" width="153.0" depth="123.0" height="66.0" movable="true">
+      <material name="navy_blue" color="FF144852" shininess="0.05">
+        <texture name="Cord-Stoff Petrol" width="24.0" height="24.0" image="65"/>
+      </material>
+      <material name="dkblue" color="FF0D3037" shininess="0.02"/>
+      <material name="charcoal" color="FF1E2022" shininess="0.1"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="cosima_eckmodul_gross_links" level="level_dg" name="Cosima Eckmodul - Gross (links, Cord Petrol, 153×123×66)" creator="Bolia (procedural)" model="66" icon="11" modelSize="3257" x="1056.5" y="1097.5" elevation="0.0" angle="4.712389" width="153.0" depth="123.0" height="66.0" movable="true">
+      <material name="navy_blue" color="FF144852" shininess="0.05">
+        <texture name="Cord-Stoff Petrol" width="24.0" height="24.0" image="65"/>
+      </material>
+      <material name="dkblue" color="FF0D3037" shininess="0.02"/>
+      <material name="charcoal" color="FF1E2022" shininess="0.1"/>
+    </pieceOfFurniture>
+  </furnitureGroup>
+  <furnitureGroup id="group_living_tv_sideboard" level="level_dg" name="Wohnzimmer – Holz-Sideboard Eiche massiv mit 58-Zoll-TV" movable="true">
+    <pieceOfFurniture id="living_wooden_sideboard" level="level_dg" name="Holz-Sideboard Eiche massiv (175×44×58 cm)" creator="Wohnzimmer 3D" model="67" icon="11" modelSize="6405" x="1132.0" y="1246.0" elevation="0.0" angle="3.141593" width="175.0" depth="44.0" height="58.0" movable="true">
+      <material name="tan" color="FFB28656" shininess="0.16">
+        <texture name="Eiche massiv" width="80.0" height="80.0" image="68"/>
+      </material>
+      <material name="charcoal" color="FF222426" shininess="0.25"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="living_tv_58_inch" level="level_dg" name="58-Zoll-Fernseher (16:9 4K, 129,8×79,5 cm)" creator="Wohnzimmer 3D" model="69" icon="11" modelSize="1465" x="1132.0" y="1245.0" elevation="58.0" angle="3.141593" width="129.8" depth="22.0" height="79.5" movable="true">
+      <material name="charcoal" color="FF24272A" shininess="0.3"/>
+      <material name="black" color="FF0D0F12" shininess="0.85"/>
+    </pieceOfFurniture>
+  </furnitureGroup>
+  <wall id="w_ext_west_n" level="level_dg" wallAtStart="w_nw_1" wallAtEnd="w_ext_west_s" xStart="15.0" yStart="339.3" xEnd="15.0" yEnd="785.0" height="98.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="466.0"/>
+  <wall id="w_ext_west_s" level="level_dg" wallAtStart="w_ext_west_n" wallAtEnd="w_sw_1" xStart="15.0" yStart="785.0" xEnd="15.0" yEnd="1229.7" height="466.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="98.0"/>
+  <wall id="w_ext_east_terrasse" level="level_dg" wallAtStart="w_terrasse_north" wallAtEnd="w_ext_east_n" xStart="1771.0" yStart="315.0" xEnd="1771.0" yEnd="560.2" height="110.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="286.0"/>
+  <wall id="w_ext_east_n" level="level_dg" wallAtStart="w_ext_east_terrasse" wallAtEnd="w_ext_east_mid" xStart="1771.0" yStart="560.2" xEnd="1771.0" yEnd="785.0" height="286.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="466.0"/>
+  <wall id="w_ext_east_mid" level="level_dg" wallAtStart="w_ext_east_n" wallAtEnd="w_ext_east_s" xStart="1771.0" yStart="785.0" xEnd="1771.0" yEnd="1026.8" height="466.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="265.0"/>
+  <wall id="w_ext_east_s" level="level_dg" wallAtStart="w_ext_east_mid" wallAtEnd="w_se_south" xStart="1771.0" yStart="1026.8" xEnd="1771.0" yEnd="1283.0" height="265.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_stair_north" level="level_dg" wallAtStart="w_stair_west_top" wallAtEnd="w_stair_east_top" xStart="733.0" yStart="25.0" xEnd="1053.0" yEnd="25.0" height="330.0" thickness="50.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_stair_west_top" level="level_dg" wallAtStart="w_stair_north" xStart="733.0" yStart="25.0" xEnd="733.0" yEnd="339.5" height="330.0" thickness="50.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_stair_west_low" level="level_dg" wallAtStart="w_nw_3" wallAtEnd="w_stair_south" xStart="743.0" yStart="339.5" xEnd="743.0" yEnd="635.0" height="330.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="343.0"/>
+  <wall id="w_stair_east_top" level="level_dg" wallAtStart="w_stair_north" xStart="1053.0" yStart="25.0" xEnd="1053.0" yEnd="338.6" height="330.0" thickness="50.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_stair_east_low" level="level_dg" wallAtStart="w_ne_wc" wallAtEnd="w_stair_south" xStart="1043.0" yStart="338.6" xEnd="1043.0" yEnd="635.0" height="330.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="343.0"/>
+  <wall id="w_stair_south" level="level_dg" wallAtStart="w_stair_west_low" wallAtEnd="w_stair_east_low" xStart="743.0" yStart="635.0" xEnd="1043.0" yEnd="635.0" height="343.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_nw_1" level="level_dg" wallAtStart="w_ext_west_n" wallAtEnd="w_nw_gaube1_l" xStart="15.0" yStart="339.3" xEnd="152.4" yEnd="339.3" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_nw_gaube1_l" level="level_dg" wallAtStart="w_nw_1" wallAtEnd="w_nw_gaube1_f" xStart="152.4" yStart="339.3" xEnd="152.4" yEnd="326.4" height="240.3" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="238.0"/>
+  <wall id="w_nw_gaube1_f" level="level_dg" wallAtStart="w_nw_gaube1_l" wallAtEnd="w_nw_gaube1_r" xStart="152.4" yStart="326.4" xEnd="292.4" yEnd="326.4" height="238.0" thickness="25.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_nw_gaube1_r" level="level_dg" wallAtStart="w_nw_gaube1_f" wallAtEnd="w_nw_2" xStart="292.4" yStart="326.4" xEnd="292.4" yEnd="339.2" height="238.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="240.3"/>
+  <wall id="w_nw_2" level="level_dg" wallAtStart="w_nw_gaube1_r" wallAtEnd="w_nw_gaube2_l" xStart="292.4" yStart="339.2" xEnd="410.8" yEnd="339.2" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_nw_gaube2_l" level="level_dg" wallAtStart="w_nw_2" wallAtEnd="w_nw_gaube2_f" xStart="410.8" yStart="339.2" xEnd="410.8" yEnd="326.4" height="240.3" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="238.0"/>
+  <wall id="w_nw_gaube2_f" level="level_dg" wallAtStart="w_nw_gaube2_l" wallAtEnd="w_nw_gaube2_r" xStart="410.8" yStart="326.4" xEnd="550.8" yEnd="326.4" height="238.0" thickness="25.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_nw_gaube2_r" level="level_dg" wallAtStart="w_nw_gaube2_f" wallAtEnd="w_nw_3" xStart="550.8" yStart="326.4" xEnd="550.8" yEnd="339.5" height="238.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="240.3"/>
+  <wall id="w_nw_3" level="level_dg" wallAtStart="w_nw_gaube2_r" wallAtEnd="w_stair_west_low" xStart="550.8" yStart="339.5" xEnd="743.0" yEnd="339.5" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_ne_wc" level="level_dg" wallAtStart="w_stair_east_low" wallAtEnd="w_ne_gaube3_l" xStart="1043.0" yStart="338.6" xEnd="1236.6" yEnd="338.6" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_wc_vorwand" level="level_dg" xStart="1043.0" yStart="383.6" xEnd="1168.2" yEnd="383.6" height="129.3" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_ne_gaube3_l" level="level_dg" wallAtStart="w_ne_wc" wallAtEnd="w_ne_gaube3_f" xStart="1236.6" yStart="338.6" xEnd="1236.6" yEnd="320.2" height="241.2" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="238.0"/>
+  <wall id="w_ne_gaube3_f" level="level_dg" wallAtStart="w_ne_gaube3_l" wallAtEnd="w_ne_gaube3_r" xStart="1236.6" yStart="320.2" xEnd="1376.6" yEnd="320.2" height="238.0" thickness="25.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_ne_gaube3_r" level="level_dg" wallAtStart="w_ne_gaube3_f" wallAtEnd="w_ne_arb" xStart="1376.6" yStart="320.2" xEnd="1376.6" yEnd="339.1" height="238.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="241.3"/>
+  <wall id="w_ne_arb" level="level_dg" wallAtStart="w_ne_gaube3_r" xStart="1376.6" yStart="339.1" xEnd="1463.5" yEnd="339.1" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_terrasse_north" level="level_dg" wallAtStart="w_arb_terrasse" wallAtEnd="w_ext_east_terrasse" xStart="1463.5" yStart="315.0" xEnd="1771.0" yEnd="315.0" height="110.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_terrasse_east" level="level_dg" xStart="1689.5" yStart="315.0" xEnd="1689.5" yEnd="560.2" height="110.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="286.0"/>
+  <wall id="w_sw_1" level="level_dg" wallAtStart="w_ext_west_s" wallAtEnd="w_sw_gaube4_l" xStart="15.0" yStart="1229.7" xEnd="164.9" yEnd="1229.7" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_sw_gaube4_l" level="level_dg" wallAtStart="w_sw_1" wallAtEnd="w_sw_gaube4_f" xStart="164.9" yStart="1229.7" xEnd="164.9" yEnd="1248.2" height="241.3" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="238.0"/>
+  <wall id="w_sw_gaube4_f" level="level_dg" wallAtStart="w_sw_gaube4_l" wallAtEnd="w_sw_gaube4_r" xStart="164.9" yStart="1248.2" xEnd="305.0" yEnd="1248.2" height="238.0" thickness="25.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_sw_gaube4_r" level="level_dg" wallAtStart="w_sw_gaube4_f" wallAtEnd="w_sw_2" xStart="305.0" yStart="1248.2" xEnd="305.0" yEnd="1229.8" height="238.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="241.2"/>
+  <wall id="w_sw_2" level="level_dg" wallAtStart="w_sw_gaube4_r" wallAtEnd="w_sw_gaube5_l" xStart="305.0" yStart="1229.8" xEnd="512.2" yEnd="1229.8" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_sw_gaube5_l" level="level_dg" wallAtStart="w_sw_2" wallAtEnd="w_sw_gaube5_f" xStart="512.2" yStart="1229.8" xEnd="512.2" yEnd="1248.2" height="241.2" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="238.0"/>
+  <wall id="w_sw_gaube5_f" level="level_dg" wallAtStart="w_sw_gaube5_l" wallAtEnd="w_sw_gaube5_r" xStart="512.2" yStart="1248.2" xEnd="652.2" yEnd="1248.2" height="238.0" thickness="25.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_sw_gaube5_r" level="level_dg" wallAtStart="w_sw_gaube5_f" wallAtEnd="w_sw_3" xStart="652.2" yStart="1248.2" xEnd="652.2" yEnd="1229.7" height="238.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="241.3"/>
+  <wall id="w_sw_3" level="level_dg" wallAtStart="w_sw_gaube5_r" wallAtEnd="w_sw_gaube6_l" xStart="652.2" yStart="1229.7" xEnd="746.8" yEnd="1229.7" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_sw_gaube6_l" level="level_dg" wallAtStart="w_sw_3" wallAtEnd="w_sw_gaube6_f" xStart="746.8" yStart="1229.7" xEnd="746.8" yEnd="1248.2" height="241.3" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="238.0"/>
+  <wall id="w_sw_gaube6_f" level="level_dg" wallAtStart="w_sw_gaube6_l" wallAtEnd="w_sw_gaube6_r" xStart="746.8" yStart="1248.2" xEnd="886.8" yEnd="1248.2" height="238.0" thickness="25.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_sw_gaube6_r" level="level_dg" wallAtStart="w_sw_gaube6_f" wallAtEnd="w_sw_4" xStart="886.8" yStart="1248.2" xEnd="886.8" yEnd="1229.8" height="238.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="241.2"/>
+  <wall id="w_sw_4" level="level_dg" wallAtStart="w_sw_gaube6_r" xStart="886.8" yStart="1229.8" xEnd="990.0" yEnd="1229.8" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_se_south" level="level_dg" wallAtStart="w_schlafen_wohnen_s" wallAtEnd="w_ext_east_s" xStart="990.0" yStart="1283.0" xEnd="1771.0" yEnd="1283.0" height="265.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_kind2_bad" level="level_dg" xStart="378.5" yStart="339.2" xEnd="378.5" yEnd="532.8" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="256.1"/>
+  <wall id="w_chimney_west" level="level_dg" xStart="350.4" yStart="532.8" xEnd="350.4" yEnd="639.2" height="256.1" thickness="60.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="346.6"/>
+  <wall id="w_kind2_flur" level="level_dg" wallAtEnd="w_kind2_kind1" xStart="320.6" yStart="639.2" xEnd="320.6" yEnd="790.4" height="346.6" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="466.0"/>
+  <wall id="w_kind2_kind1" level="level_dg" wallAtEnd="w_kind2_flur" xStart="15.0" yStart="790.4" xEnd="320.6" yEnd="790.4" height="466.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_bad_flur_door" level="level_dg" xStart="320.6" yStart="646.7" xEnd="585.0" yEnd="646.7" height="359.5" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_bad_flur_thin" level="level_dg" xStart="585.0" yStart="642.9" xEnd="743.0" yEnd="642.9" height="353.0" thickness="7.5" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_bad_shaft" level="level_dg" xStart="711.9" yStart="532.4" xEnd="711.9" yEnd="639.2" height="257.0" thickness="32.2" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_spine_west" level="level_dg" xStart="320.6" yStart="772.9" xEnd="890.0" yEnd="772.9" height="460.2" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_spine_mid" level="level_dg" xStart="890.0" yStart="782.4" xEnd="1159.4" yEnd="782.4" height="466.0" thickness="24.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_chimney_center" level="level_dg" xStart="1159.4" yStart="800.3" xEnd="1306.3" yEnd="800.3" height="457.5" thickness="60.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_kind1_schlafen_n" level="level_dg" wallAtEnd="w_kind1_schlafen" xStart="472.5" yStart="772.9" xEnd="472.5" yEnd="785.0" height="460.2" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="466.0"/>
+  <wall id="w_kind1_schlafen" level="level_dg" wallAtStart="w_kind1_schlafen_n" xStart="472.5" yStart="785.0" xEnd="472.5" yEnd="1229.8" height="466.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="94.0"/>
+  <wall id="w_schlafen_wohnen_n" level="level_dg" wallAtEnd="w_schlafen_wohnen_s" xStart="990.0" yStart="782.4" xEnd="990.0" yEnd="1026.8" height="466.0" thickness="10.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="265.0"/>
+  <wall id="w_schlafen_wohnen_s" level="level_dg" wallAtStart="w_schlafen_wohnen_n" wallAtEnd="w_se_south" xStart="990.0" yStart="1026.8" xEnd="990.0" yEnd="1283.0" height="265.0" thickness="10.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_wc_arbeiten" level="level_dg" xStart="1168.2" yStart="338.6" xEnd="1168.2" yEnd="645.2" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="358.5"/>
+  <wall id="w_wc_arb_flur" level="level_dg" xStart="1043.0" yStart="645.2" xEnd="1285.0" yEnd="645.2" height="358.5" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_arb_elv_flur" level="level_dg" xStart="1285.0" yStart="642.4" xEnd="1403.9" yEnd="642.4" height="358.5" thickness="20.5" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_chimney_east" level="level_dg" xStart="1433.9" yStart="529.8" xEnd="1433.9" yEnd="663.8" height="253.6" thickness="60.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="367.5"/>
+  <wall id="w_arb_terrasse" level="level_dg" wallAtStart="w_terrasse_north" wallAtEnd="w_terrasse_south" xStart="1463.5" yStart="315.0" xEnd="1463.5" yEnd="560.2" height="110.0" thickness="18.5" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="286.0"/>
+  <wall id="w_terrasse_south" level="level_dg" wallAtStart="w_arb_terrasse" xStart="1463.5" yStart="560.2" xEnd="1771.0" yEnd="560.2" height="286.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_flur_wohnen_n" level="level_dg" wallAtEnd="w_flur_wohnen_s" xStart="1306.3" yStart="642.4" xEnd="1306.3" yEnd="785.0" height="358.5" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="466.0"/>
+  <wall id="w_flur_wohnen_s" level="level_dg" wallAtStart="w_flur_wohnen_n" xStart="1306.3" yStart="785.0" xEnd="1306.3" yEnd="830.3" height="466.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="432.0"/>
+  <room id="room_kind2" level="level_dg" name="Kind 2" nameXOffset="0.0" nameYOffset="-14.0" areaVisible="true" areaXOffset="0.0" areaYOffset="14.0" floorVisible="true" floorShininess="0.12" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.02" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
+    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="341.0" height="444.0" fittingArea="true" image="70"/>
     <point x="30.0" y="346.8"/>
     <point x="159.9" y="346.8"/>
     <point x="159.9" y="338.9"/>
@@ -154,9 +517,10 @@
     <point x="313.1" y="782.9"/>
     <point x="30.0" y="782.9"/>
   </room>
-  <room id="room_bad" name="Bad" nameXOffset="-25.0" nameYOffset="6.0" areaVisible="true" areaXOffset="-25.0" areaYOffset="34.0" floorVisible="true" floorColor="00DCE3E6" ceilingVisible="true" ceilingFlat="true">
+  <room id="room_bad" level="level_dg" name="Bad" nameXOffset="-25.0" nameYOffset="6.0" areaVisible="true" areaXOffset="-25.0" areaYOffset="34.0" floorVisible="true" floorShininess="0.12" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.02" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
+    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="347.6" height="300.3" fittingArea="true" image="71"/>
     <point x="386.0" y="346.7"/>
     <point x="418.3" y="346.7"/>
     <point x="418.3" y="338.9"/>
@@ -170,17 +534,19 @@
     <point x="380.4" y="532.8"/>
     <point x="386.0" y="532.8"/>
   </room>
-  <room id="room_wc" name="WC" nameXOffset="0.0" nameYOffset="21.0" areaVisible="true" areaXOffset="0.0" areaYOffset="49.0" floorVisible="true" floorColor="00DCE3E6" ceilingVisible="true" ceilingFlat="true">
+  <room id="room_wc" level="level_dg" name="WC" nameXOffset="0.0" nameYOffset="21.0" areaVisible="true" areaXOffset="0.0" areaYOffset="49.0" floorVisible="true" floorShininess="0.12" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.02" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
+    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="102.7" height="246.7" fittingArea="true" image="72"/>
     <point x="1058.0" y="391.1"/>
     <point x="1160.7" y="391.1"/>
     <point x="1160.7" y="637.8"/>
     <point x="1058.0" y="637.8"/>
   </room>
-  <room id="room_arbeiten" name="priv. Arbeiten" nameXOffset="0.0" nameYOffset="-14.0" areaVisible="true" areaXOffset="0.0" areaYOffset="14.0" floorVisible="true" floorColor="00E5CAA4" ceilingVisible="true" ceilingFlat="true">
+  <room id="room_arbeiten" level="level_dg" name="priv. Arbeiten" nameXOffset="0.0" nameYOffset="-14.0" areaVisible="true" areaXOffset="0.0" areaYOffset="14.0" floorVisible="true" floorShininess="0.12" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.02" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
+    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="278.6" height="305.1" fittingArea="true" image="73"/>
     <point x="1175.7" y="346.1"/>
     <point x="1244.1" y="346.1"/>
     <point x="1244.1" y="332.7"/>
@@ -194,17 +560,19 @@
     <point x="1285.0" y="637.8"/>
     <point x="1175.7" y="637.8"/>
   </room>
-  <room id="room_terrasse" name="Terrasse" nameXOffset="0.0" nameYOffset="-14.0" areaVisible="true" areaXOffset="0.0" areaYOffset="14.0" floorVisible="true" floorColor="00C29B6B" ceilingVisible="true" ceilingFlat="true">
+  <room id="room_terrasse" level="level_dg" name="Terrasse" nameXOffset="0.0" nameYOffset="-14.0" areaVisible="true" areaXOffset="0.0" areaYOffset="14.0" floorVisible="true" floorShininess="0.12" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.02" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
+    <texture attribute="floorTexture" name="Holzrost Dachterrasse" width="60.0" height="60.0" fittingArea="false" image="74"/>
     <point x="1472.8" y="330.0"/>
     <point x="1682.0" y="330.0"/>
     <point x="1682.0" y="552.7"/>
     <point x="1472.8" y="552.7"/>
   </room>
-  <room id="room_kind1" name="Kind 1" nameXOffset="0.0" nameYOffset="-14.0" areaVisible="true" areaXOffset="0.0" areaYOffset="14.0" floorVisible="true" floorColor="00E5CAA4" ceilingVisible="true" ceilingFlat="true">
+  <room id="room_kind1" level="level_dg" name="Kind 1" nameXOffset="0.0" nameYOffset="-14.0" areaVisible="true" areaXOffset="0.0" areaYOffset="14.0" floorVisible="true" floorShininess="0.12" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.02" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
+    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="435.0" height="455.3" fittingArea="true" image="75"/>
     <point x="30.0" y="797.9"/>
     <point x="328.4" y="797.9"/>
     <point x="328.4" y="780.4"/>
@@ -216,9 +584,10 @@
     <point x="172.5" y="1222.2"/>
     <point x="30.0" y="1222.2"/>
   </room>
-  <room id="room_schlafen" name="Schlafen" nameXOffset="0.0" nameYOffset="-14.0" areaVisible="true" areaXOffset="0.0" areaYOffset="14.0" floorVisible="true" floorColor="00E5CAA4" ceilingVisible="true" ceilingFlat="true">
+  <room id="room_schlafen" level="level_dg" name="Schlafen" nameXOffset="0.0" nameYOffset="-14.0" areaVisible="true" areaXOffset="0.0" areaYOffset="14.0" floorVisible="true" floorShininess="0.12" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.02" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
+    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="505.0" height="455.3" fittingArea="true" image="76"/>
     <point x="480.0" y="780.4"/>
     <point x="890.0" y="780.4"/>
     <point x="890.0" y="794.4"/>
@@ -234,9 +603,10 @@
     <point x="519.7" y="1222.3"/>
     <point x="480.0" y="1222.3"/>
   </room>
-  <room id="room_flur" name="Flur" nameXOffset="0.0" nameYOffset="-2.0" areaVisible="true" areaXOffset="0.0" areaYOffset="26.0" floorVisible="true" floorColor="00E5CAA4" ceilingVisible="true" ceilingFlat="true">
+  <room id="room_flur" level="level_dg" name="Flur" nameXOffset="0.0" nameYOffset="-2.0" areaVisible="true" areaXOffset="0.0" areaYOffset="26.0" floorVisible="true" floorShininess="0.12" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.02" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
+    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="970.7" height="123.7" fittingArea="true" image="77"/>
     <point x="328.1" y="654.2"/>
     <point x="585.0" y="654.2"/>
     <point x="585.0" y="646.7"/>
@@ -252,89 +622,142 @@
     <point x="890.0" y="765.4"/>
     <point x="328.1" y="765.4"/>
   </room>
-  <room id="room_wohnen" name="Wohnen / Essen / Kochen" nameXOffset="95.0" nameYOffset="71.0" areaVisible="true" areaXOffset="95.0" areaYOffset="99.0" floorVisible="true" floorColor="00E5CAA4" ceilingVisible="true" ceilingFlat="true">
+  <room id="room_wohnen" level="level_dg" name="Wohnen / Essen / Kochen" nameXOffset="95.0" nameYOffset="71.0" areaVisible="true" areaXOffset="95.0" areaYOffset="99.0" floorVisible="true" floorShininess="0.12" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.02" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
+    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="761.0" height="700.3" fittingArea="true" image="78"/>
     <point x="1463.9" y="567.7"/>
     <point x="1756.0" y="567.7"/>
+    <point x="1756.0" y="785.0"/>
+    <point x="1756.0" y="1026.8"/>
     <point x="1756.0" y="1268.0"/>
     <point x="995.0" y="1268.0"/>
+    <point x="995.0" y="1026.8"/>
     <point x="995.0" y="794.4"/>
     <point x="1159.4" y="794.4"/>
     <point x="1159.4" y="830.3"/>
     <point x="1313.8" y="830.3"/>
+    <point x="1313.8" y="785.0"/>
     <point x="1313.8" y="652.7"/>
     <point x="1403.9" y="652.7"/>
     <point x="1403.9" y="663.8"/>
     <point x="1463.9" y="663.8"/>
   </room>
-  <polyline id="poly_dff_kind2" thickness="1.5" dashStyle="DASH" color="FF555555" closedPath="true">
+  <polyline id="poly_dff_kind2" level="level_dg" thickness="1.5" dashStyle="DASH" color="FF555555" closedPath="true">
     <point x="131.4" y="671.85"/>
     <point x="201.4" y="671.85"/>
     <point x="201.4" y="765.35"/>
     <point x="131.4" y="765.35"/>
   </polyline>
-  <polyline id="poly_dff_kind1_west" thickness="1.5" dashStyle="DASH" color="FF555555" closedPath="true">
+  <polyline id="poly_dff_kind1_west" level="level_dg" thickness="1.5" dashStyle="DASH" color="FF555555" closedPath="true">
     <point x="131.1" y="829.45"/>
     <point x="201.1" y="829.45"/>
     <point x="201.1" y="922.95"/>
     <point x="131.1" y="922.95"/>
   </polyline>
-  <polyline id="poly_dff_kind1_east" thickness="1.5" dashStyle="DASH" color="FF555555" closedPath="true">
+  <polyline id="poly_dff_kind1_east" level="level_dg" thickness="1.5" dashStyle="DASH" color="FF555555" closedPath="true">
     <point x="312.4" y="829.45"/>
     <point x="382.4" y="829.45"/>
     <point x="382.4" y="922.95"/>
     <point x="312.4" y="922.95"/>
   </polyline>
-  <polyline id="poly_dff_schlafen_west" thickness="1.5" dashStyle="DASH" color="FF555555" closedPath="true">
+  <polyline id="poly_dff_schlafen_west" level="level_dg" thickness="1.5" dashStyle="DASH" color="FF555555" closedPath="true">
     <point x="567.6" y="832.65"/>
     <point x="637.6" y="832.65"/>
     <point x="637.6" y="926.15"/>
     <point x="567.6" y="926.15"/>
   </polyline>
-  <polyline id="poly_dff_schlafen_east" thickness="1.5" dashStyle="DASH" color="FF555555" closedPath="true">
+  <polyline id="poly_dff_schlafen_east" level="level_dg" thickness="1.5" dashStyle="DASH" color="FF555555" closedPath="true">
     <point x="832.9" y="830.45"/>
     <point x="902.9" y="830.45"/>
     <point x="902.9" y="923.95"/>
     <point x="832.9" y="923.95"/>
   </polyline>
-  <polyline id="poly_dff_wohnen_west" thickness="1.5" dashStyle="DASH" color="FF555555" closedPath="true">
+  <polyline id="poly_dff_wohnen_west" level="level_dg" thickness="1.5" dashStyle="DASH" color="FF555555" closedPath="true">
     <point x="1485.2" y="668.45"/>
     <point x="1555.2" y="668.45"/>
     <point x="1555.2" y="761.95"/>
     <point x="1485.2" y="761.95"/>
   </polyline>
-  <polyline id="poly_dff_wohnen_east" thickness="1.5" dashStyle="DASH" color="FF555555" closedPath="true">
+  <polyline id="poly_dff_wohnen_east" level="level_dg" thickness="1.5" dashStyle="DASH" color="FF555555" closedPath="true">
     <point x="1576.2" y="668.45"/>
     <point x="1646.2" y="668.45"/>
     <point x="1646.2" y="761.95"/>
     <point x="1576.2" y="761.95"/>
   </polyline>
-  <label id="lbl_dff_kind2" x="166.4" y="718.6" color="FF555555">
+  <polyline id="poly_gaube_kind2_l" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="159.9" y="346.8"/>
+    <point x="159.9" y="556.639164"/>
+  </polyline>
+  <polyline id="poly_gaube_kind2_r" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="284.9" y="346.8"/>
+    <point x="284.9" y="556.639164"/>
+  </polyline>
+  <polyline id="poly_gaube_bad_l" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="418.3" y="346.8"/>
+    <point x="418.3" y="533.823529"/>
+  </polyline>
+  <polyline id="poly_gaube_bad_r" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="543.3" y="346.8"/>
+    <point x="543.3" y="533.823529"/>
+  </polyline>
+  <polyline id="poly_gaube_arbeiten_l" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="1244.1" y="346.4"/>
+    <point x="1244.1" y="558.26195"/>
+  </polyline>
+  <polyline id="poly_gaube_arbeiten_r" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="1369.1" y="346.4"/>
+    <point x="1369.1" y="558.26195"/>
+  </polyline>
+  <polyline id="poly_gaube_kind1_l" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="172.5" y="1222.3"/>
+    <point x="172.5" y="1012.156833"/>
+  </polyline>
+  <polyline id="poly_gaube_kind1_r" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="297.5" y="1222.3"/>
+    <point x="297.5" y="1012.156833"/>
+  </polyline>
+  <polyline id="poly_gaube_schlafen_west_l" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="519.7" y="1222.3"/>
+    <point x="519.7" y="1012.156833"/>
+  </polyline>
+  <polyline id="poly_gaube_schlafen_west_r" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="644.7" y="1222.3"/>
+    <point x="644.7" y="1012.156833"/>
+  </polyline>
+  <polyline id="poly_gaube_schlafen_ost_l" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="754.3" y="1222.3"/>
+    <point x="754.3" y="1012.156833"/>
+  </polyline>
+  <polyline id="poly_gaube_schlafen_ost_r" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="879.3" y="1222.3"/>
+    <point x="879.3" y="1012.156833"/>
+  </polyline>
+  <label id="lbl_dff_kind2" level="level_dg" x="166.4" y="718.6" color="FF555555">
     <textStyle fontSize="16.0"/>
     <text>DFF</text>
   </label>
-  <label id="lbl_dff_kind1_west" x="166.1" y="876.2" color="FF555555">
+  <label id="lbl_dff_kind1_west" level="level_dg" x="166.1" y="876.2" color="FF555555">
     <textStyle fontSize="16.0"/>
     <text>DFF</text>
   </label>
-  <label id="lbl_dff_kind1_east" x="347.4" y="876.2" color="FF555555">
+  <label id="lbl_dff_kind1_east" level="level_dg" x="347.4" y="876.2" color="FF555555">
     <textStyle fontSize="16.0"/>
     <text>DFF</text>
   </label>
-  <label id="lbl_dff_schlafen_west" x="602.6" y="879.4" color="FF555555">
+  <label id="lbl_dff_schlafen_west" level="level_dg" x="602.6" y="879.4" color="FF555555">
     <textStyle fontSize="16.0"/>
     <text>DFF</text>
   </label>
-  <label id="lbl_dff_schlafen_east" x="867.9" y="877.2" color="FF555555">
+  <label id="lbl_dff_schlafen_east" level="level_dg" x="867.9" y="877.2" color="FF555555">
     <textStyle fontSize="16.0"/>
     <text>DFF</text>
   </label>
-  <label id="lbl_dff_wohnen_west" x="1520.2" y="715.2" color="FF555555">
+  <label id="lbl_dff_wohnen_west" level="level_dg" x="1520.2" y="715.2" color="FF555555">
     <textStyle fontSize="16.0"/>
     <text>DFF</text>
   </label>
-  <label id="lbl_dff_wohnen_east" x="1611.2" y="715.2" color="FF555555">
+  <label id="lbl_dff_wohnen_east" level="level_dg" x="1611.2" y="715.2" color="FF555555">
     <textStyle fontSize="16.0"/>
     <text>DFF</text>
   </label>

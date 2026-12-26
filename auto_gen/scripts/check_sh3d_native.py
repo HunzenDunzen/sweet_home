@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Control script: verify a .sh3d file using Sweet Home 3D's native Java engine and optionally render its 2D plan."""
+"""Control script: verify a .sh3d file using Sweet Home 3D's native Java engine and optionally render 2D/3D views."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def find_java_exe(explicit: str | None) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Load a .sh3d file directly via Sweet Home 3D's Java library and optionally render its 2D plan."
+        description="Load a .sh3d file directly via Sweet Home 3D's Java library and optionally render 2D/3D views."
     )
     parser.add_argument(
         "sh3d_input",
@@ -68,7 +68,12 @@ def main(argv: list[str] | None = None) -> int:
         nargs="?",
         const="AUTO",
         default=None,
-        help="Render native Sweet Home 3D 2D PlanComponent to PNG (default path: <sh3d>.plan.png if flag given)",
+        help="Render native Sweet Home 3D 2D PlanComponent to PNG (default: <sh3d>.sh3d_plan.png)",
+    )
+    parser.add_argument(
+        "--render-3d",
+        action="store_true",
+        help="Also render 3D bird's-eye and interior PNG views using Sweet Home 3D PhotoRenderer",
     )
     parser.add_argument("--sh3d-dir", default=None, help="Sweet Home 3D installation directory")
     parser.add_argument("--java", default=None, help="Path to Java 11+ executable")
@@ -86,27 +91,39 @@ def main(argv: list[str] | None = None) -> int:
     j3d_dir = lib_dir / "java3d-1.6"
     if not j3d_dir.is_dir():
         j3d_dir = lib_dir / "java3d-1.5"
+    yafaray_dir = lib_dir / "yafaray"
 
     sep = ";" if os.name == "nt" else ":"
     classpath = f"{lib_dir / '*'}{sep}{j3d_dir / '*'}"
+    lib_paths = f"{j3d_dir}{sep}{yafaray_dir}" if yafaray_dir.is_dir() else str(j3d_dir)
 
-    cmd = [
-        str(java_exe),
-        "--enable-native-access=ALL-UNNAMED",
-        f"-Djava.library.path={j3d_dir}",
-        "-cp",
-        classpath,
-        str(java_src),
-        str(sh3d_file),
-    ]
-
+    png_2d = "-"
     if args.render_png is not None:
-        png_path = (
+        png_2d = str(
             sh3d_file.with_suffix(".sh3d_plan.png")
             if args.render_png == "AUTO"
             else Path(args.render_png).resolve()
         )
-        cmd.append(str(png_path))
+
+    png_3d_top = str(sh3d_file.with_suffix(".sh3d_3d_top.png")) if args.render_3d else "-"
+    png_3d_int = str(sh3d_file.with_suffix(".sh3d_3d_interior.png")) if args.render_3d else "-"
+    png_3d_gauben = str(sh3d_file.with_suffix(".sh3d_3d_gauben.png")) if args.render_3d else "-"
+    png_3d_roof = str(sh3d_file.with_suffix(".sh3d_3d_roof.png")) if args.render_3d else "-"
+
+    cmd = [
+        str(java_exe),
+        "--enable-native-access=ALL-UNNAMED",
+        f"-Djava.library.path={lib_paths}",
+        "-cp",
+        classpath,
+        str(java_src),
+        str(sh3d_file),
+        png_2d,
+        png_3d_top,
+        png_3d_int,
+        png_3d_gauben,
+        png_3d_roof,
+    ]
 
     proc = subprocess.run(cmd, check=False)
     return proc.returncode
