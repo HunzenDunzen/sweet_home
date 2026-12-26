@@ -1,0 +1,1031 @@
+# Grundriss-Extraktion (2D-Koordinaten in cm, ohne Höhen und ohne Schlafgalerien)
+# Quelle: plans/Clemensstr. 73  Grundriss DG 9.9.2026 (2).pdf (Maßstab 1:50)
+# Koordinatensystem: Ursprung (0, 0) oben links (Nord-West), +X nach rechts (Ost), +Y nach unten (Süd)
+
+metadata:
+  name: Clemensstr. 73 - Grundriss DG (9.9.2026)
+  source_pdf: plans/Clemensstr. 73  Grundriss DG 9.9.2026 (2).pdf
+  unit: cm
+  scale: '1:50'
+  pdf_transform:
+    pt_to_cm: 1.76388889
+    origin_pt: [99.153114, 32.638561]
+    origin_cm_raw: [174.895077, 57.570796]
+  notes:
+  - Höhen und Dachschrägen sind gemäß Vorgabe vorerst ignoriert (reine 2D-Grundrisskoordinaten).
+  - Schlafgalerien (in Kind 2 und Kind 1) sind gemäß Vorgabe ignoriert.
+  - Wandkoordinaten beschreiben die Wandmittelachse (x_start, y_start -> x_end, y_end) mit Wandstärke thickness
+    in cm.
+walls:
+- id: w_ext_west
+  x_start: 15.0
+  y_start: 339.3
+  x_end: 15.0
+  y_end: 1229.7
+  thickness: 30.0
+  kind: exterior_masonry
+  comment: Außenwand West (Mauerwerk 30cm)
+- id: w_ext_east
+  x_start: 1771.0
+  y_start: 315.0
+  x_end: 1771.0
+  y_end: 1283.0
+  thickness: 30.0
+  kind: exterior_masonry
+  comment: Außenwand Ost zum beheizten Nebengebäude (Mauerwerk 30cm)
+- id: w_stair_north
+  x_start: 733.0
+  y_start: 25.0
+  x_end: 1053.0
+  y_end: 25.0
+  thickness: 50.0
+  kind: stairwell_masonry
+  comment: Treppenhaus Nordwand
+- id: w_stair_west_top
+  x_start: 733.0
+  y_start: 25.0
+  x_end: 733.0
+  y_end: 339.5
+  thickness: 50.0
+  kind: stairwell_masonry
+  comment: Treppenhaus Westwand außen
+- id: w_stair_west_low
+  x_start: 743.0
+  y_start: 339.5
+  x_end: 743.0
+  y_end: 635.0
+  thickness: 30.0
+  kind: stairwell_masonry
+  comment: Treppenhaus Westwand zum Bad
+- id: w_stair_east_top
+  x_start: 1053.0
+  y_start: 25.0
+  x_end: 1053.0
+  y_end: 338.6
+  thickness: 50.0
+  kind: stairwell_masonry
+  comment: Treppenhaus Ostwand außen
+- id: w_stair_east_low
+  x_start: 1043.0
+  y_start: 338.6
+  x_end: 1043.0
+  y_end: 635.0
+  thickness: 30.0
+  kind: stairwell_masonry
+  comment: Treppenhaus Ostwand zum WC
+- id: w_stair_south
+  x_start: 743.0
+  y_start: 635.0
+  x_end: 1043.0
+  y_end: 635.0
+  thickness: 30.0
+  kind: stairwell_masonry
+  comment: Treppenhaus Südwand zum Flur (mit Wohnungseingangstür; alte Tür links vermauert)
+- id: w_nw_1
+  x_start: 15.0
+  y_start: 339.3
+  x_end: 152.4
+  y_end: 339.3
+  thickness: 15.0
+  kind: exterior_kneewall
+  comment: Nordwand Kind 2 links der Gaube
+- id: w_nw_gaube1_l
+  x_start: 152.4
+  y_start: 339.3
+  x_end: 152.4
+  y_end: 326.4
+  thickness: 15.0
+  kind: dormer_cheek
+  comment: Gaube Kind 2 Wange links
+- id: w_nw_gaube1_f
+  x_start: 152.4
+  y_start: 326.4
+  x_end: 292.4
+  y_end: 326.4
+  thickness: 25.0
+  kind: dormer_front
+  comment: Gaube Kind 2 Frontwand
+- id: w_nw_gaube1_r
+  x_start: 292.4
+  y_start: 326.4
+  x_end: 292.4
+  y_end: 339.2
+  thickness: 15.0
+  kind: dormer_cheek
+  comment: Gaube Kind 2 Wange rechts
+- id: w_nw_2
+  x_start: 292.4
+  y_start: 339.2
+  x_end: 410.8
+  y_end: 339.2
+  thickness: 15.0
+  kind: exterior_kneewall
+  comment: Nordwand zwischen Gaube Kind 2 und Gaube Bad
+- id: w_nw_gaube2_l
+  x_start: 410.8
+  y_start: 339.2
+  x_end: 410.8
+  y_end: 326.4
+  thickness: 15.0
+  kind: dormer_cheek
+  comment: Gaube Bad Wange links
+- id: w_nw_gaube2_f
+  x_start: 410.8
+  y_start: 326.4
+  x_end: 550.8
+  y_end: 326.4
+  thickness: 25.0
+  kind: dormer_front
+  comment: Gaube Bad Frontwand
+- id: w_nw_gaube2_r
+  x_start: 550.8
+  y_start: 326.4
+  x_end: 550.8
+  y_end: 339.5
+  thickness: 15.0
+  kind: dormer_cheek
+  comment: Gaube Bad Wange rechts
+- id: w_nw_3
+  x_start: 550.8
+  y_start: 339.5
+  x_end: 743.0
+  y_end: 339.5
+  thickness: 15.0
+  kind: exterior_kneewall
+  comment: Nordwand Bad rechts der Gaube
+- id: w_ne_wc
+  x_start: 1043.0
+  y_start: 338.6
+  x_end: 1236.6
+  y_end: 338.6
+  thickness: 15.0
+  kind: exterior_kneewall
+  comment: Nordwand WC und priv. Arbeiten links der Gaube
+- id: w_wc_vorwand
+  x_start: 1043.0
+  y_start: 383.6
+  x_end: 1168.2
+  y_end: 383.6
+  thickness: 15.0
+  kind: sanitary_wall
+  comment: Vorwandinstallation WC
+- id: w_ne_gaube3_l
+  x_start: 1236.6
+  y_start: 338.6
+  x_end: 1236.6
+  y_end: 320.2
+  thickness: 15.0
+  kind: dormer_cheek
+  comment: Gaube priv. Arbeiten Wange links
+- id: w_ne_gaube3_f
+  x_start: 1236.6
+  y_start: 320.2
+  x_end: 1376.6
+  y_end: 320.2
+  thickness: 25.0
+  kind: dormer_front
+  comment: Gaube priv. Arbeiten Frontwand
+- id: w_ne_gaube3_r
+  x_start: 1376.6
+  y_start: 320.2
+  x_end: 1376.6
+  y_end: 339.1
+  thickness: 15.0
+  kind: dormer_cheek
+  comment: Gaube priv. Arbeiten Wange rechts
+- id: w_ne_arb
+  x_start: 1376.6
+  y_start: 339.1
+  x_end: 1463.5
+  y_end: 339.1
+  thickness: 15.0
+  kind: exterior_kneewall
+  comment: Nordwand priv. Arbeiten rechts der Gaube
+- id: w_terrasse_north
+  x_start: 1463.5
+  y_start: 315.0
+  x_end: 1771.0
+  y_end: 315.0
+  thickness: 30.0
+  kind: terrace_parapet
+  comment: Brüstung Dachterrasse Nord
+- id: w_terrasse_east
+  x_start: 1689.5
+  y_start: 315.0
+  x_end: 1689.5
+  y_end: 560.2
+  thickness: 15.0
+  kind: exterior_insulated
+  comment: Terrassenwand Ost mit Holzverkleidung
+- id: w_sw_1
+  x_start: 15.0
+  y_start: 1229.7
+  x_end: 164.9
+  y_end: 1229.7
+  thickness: 15.0
+  kind: exterior_kneewall
+  comment: Südwand Kind 1 links der Gaube
+- id: w_sw_gaube4_l
+  x_start: 164.9
+  y_start: 1229.7
+  x_end: 164.9
+  y_end: 1248.2
+  thickness: 15.0
+  kind: dormer_cheek
+  comment: Gaube Kind 1 Wange links
+- id: w_sw_gaube4_f
+  x_start: 164.9
+  y_start: 1248.2
+  x_end: 305.0
+  y_end: 1248.2
+  thickness: 25.0
+  kind: dormer_front
+  comment: Gaube Kind 1 Frontwand
+- id: w_sw_gaube4_r
+  x_start: 305.0
+  y_start: 1248.2
+  x_end: 305.0
+  y_end: 1229.8
+  thickness: 15.0
+  kind: dormer_cheek
+  comment: Gaube Kind 1 Wange rechts
+- id: w_sw_2
+  x_start: 305.0
+  y_start: 1229.8
+  x_end: 512.2
+  y_end: 1229.8
+  thickness: 15.0
+  kind: exterior_kneewall
+  comment: Südwand zwischen Gaube Kind 1 und Gaube Schlafen West
+- id: w_sw_gaube5_l
+  x_start: 512.2
+  y_start: 1229.8
+  x_end: 512.2
+  y_end: 1248.2
+  thickness: 15.0
+  kind: dormer_cheek
+  comment: Gaube Schlafen West Wange links
+- id: w_sw_gaube5_f
+  x_start: 512.2
+  y_start: 1248.2
+  x_end: 652.2
+  y_end: 1248.2
+  thickness: 25.0
+  kind: dormer_front
+  comment: Gaube Schlafen West Frontwand
+- id: w_sw_gaube5_r
+  x_start: 652.2
+  y_start: 1248.2
+  x_end: 652.2
+  y_end: 1229.7
+  thickness: 15.0
+  kind: dormer_cheek
+  comment: Gaube Schlafen West Wange rechts
+- id: w_sw_3
+  x_start: 652.2
+  y_start: 1229.7
+  x_end: 746.8
+  y_end: 1229.7
+  thickness: 15.0
+  kind: exterior_kneewall
+  comment: Südwand zwischen den beiden Gauben in Schlafen
+- id: w_sw_gaube6_l
+  x_start: 746.8
+  y_start: 1229.7
+  x_end: 746.8
+  y_end: 1248.2
+  thickness: 15.0
+  kind: dormer_cheek
+  comment: Gaube Schlafen Ost Wange links
+- id: w_sw_gaube6_f
+  x_start: 746.8
+  y_start: 1248.2
+  x_end: 886.8
+  y_end: 1248.2
+  thickness: 25.0
+  kind: dormer_front
+  comment: Gaube Schlafen Ost Frontwand
+- id: w_sw_gaube6_r
+  x_start: 886.8
+  y_start: 1248.2
+  x_end: 886.8
+  y_end: 1229.8
+  thickness: 15.0
+  kind: dormer_cheek
+  comment: Gaube Schlafen Ost Wange rechts
+- id: w_sw_4
+  x_start: 886.8
+  y_start: 1229.8
+  x_end: 990.0
+  y_end: 1229.8
+  thickness: 15.0
+  kind: exterior_kneewall
+  comment: Südwand Schlafen rechts bis Mittelmauer
+- id: w_se_south
+  x_start: 990.0
+  y_start: 1283.0
+  x_end: 1771.0
+  y_end: 1283.0
+  thickness: 30.0
+  kind: exterior_masonry
+  comment: Südwand Quergiebel Wohnen/Essen/Kochen mit 3m Atelierfenster
+- id: w_kind2_bad
+  x_start: 378.5
+  y_start: 339.2
+  x_end: 378.5
+  y_end: 532.8
+  thickness: 15.0
+  kind: interior_drywall
+  comment: Trennwand Kind 2 / Bad
+- id: w_chimney_west
+  x_start: 350.4
+  y_start: 532.8
+  x_end: 350.4
+  y_end: 639.2
+  thickness: 60.0
+  kind: chimney
+  comment: Kaminblock zwischen Kind 2 und Bad (60x106cm)
+- id: w_kind2_flur
+  x_start: 320.6
+  y_start: 639.2
+  x_end: 320.6
+  y_end: 790.4
+  thickness: 15.0
+  kind: interior_drywall
+  comment: Wand Kind 2 / Flur (mit Türe F)
+- id: w_kind2_kind1
+  x_start: 15.0
+  y_start: 790.4
+  x_end: 320.6
+  y_end: 790.4
+  thickness: 15.0
+  kind: interior_drywall
+  comment: Trennwand Kind 2 / Kind 1
+- id: w_bad_flur_door
+  x_start: 320.6
+  y_start: 646.7
+  x_end: 585.0
+  y_end: 646.7
+  thickness: 15.0
+  kind: interior_drywall
+  comment: Wand Bad / Flur (mit Türe D)
+- id: w_bad_flur_thin
+  x_start: 585.0
+  y_start: 642.9
+  x_end: 743.0
+  y_end: 642.9
+  thickness: 7.5
+  kind: interior_drywall
+  comment: Dünne Wand unter Dusche (Wandstärke 7,5cm lt. Plan für Flurbreite >= 1096mm)
+- id: w_bad_shaft
+  x_start: 711.9
+  y_start: 532.4
+  x_end: 711.9
+  y_end: 639.2
+  thickness: 32.2
+  kind: shaft
+  comment: Installationsschacht HLS/DD im Bad
+- id: w_spine_west
+  x_start: 320.6
+  y_start: 772.9
+  x_end: 890.0
+  y_end: 772.9
+  thickness: 15.0
+  kind: interior_drywall
+  comment: Flurwand Süd zu Kind 1 & Schlafen (mit Türe A und Türe B)
+- id: w_spine_mid
+  x_start: 890.0
+  y_start: 782.4
+  x_end: 1159.4
+  y_end: 782.4
+  thickness: 24.0
+  kind: interior_masonry
+  comment: Bestands-Mittelwand zwischen Flur und Schlafbereich/Schiebetürschrank
+- id: w_chimney_center
+  x_start: 1159.4
+  y_start: 800.3
+  x_end: 1306.3
+  y_end: 800.3
+  thickness: 60.0
+  kind: chimney
+  comment: Zentraler 3-zügiger Kaminblock beim Kaminofen (147x60cm)
+- id: w_kind1_schlafen
+  x_start: 472.5
+  y_start: 772.9
+  x_end: 472.5
+  y_end: 1229.8
+  thickness: 15.0
+  kind: interior_drywall
+  comment: Trennwand Kind 1 / Schlafen
+- id: w_schlafen_wohnen
+  x_start: 990.0
+  y_start: 782.4
+  x_end: 990.0
+  y_end: 1283.0
+  thickness: 10.0
+  kind: interior_masonry
+  comment: Mauerwerk Trennwand Schlafen / Wohnen
+- id: w_wc_arbeiten
+  x_start: 1168.2
+  y_start: 338.6
+  x_end: 1168.2
+  y_end: 645.2
+  thickness: 15.0
+  kind: interior_drywall
+  comment: Trennwand WC / priv. Arbeiten
+- id: w_wc_arb_flur
+  x_start: 1043.0
+  y_start: 645.2
+  x_end: 1285.0
+  y_end: 645.2
+  thickness: 15.0
+  kind: interior_drywall
+  comment: Wand WC & priv. Arbeiten zum Flur (mit Türe E und Türe C)
+- id: w_arb_elv_flur
+  x_start: 1285.0
+  y_start: 642.4
+  x_end: 1403.9
+  y_end: 642.4
+  thickness: 20.5
+  kind: interior_drywall
+  comment: Verstärkte Wand mit Elektroverteiler El. V (Wandstärke 20,5cm)
+- id: w_chimney_east
+  x_start: 1433.9
+  y_start: 529.8
+  x_end: 1433.9
+  y_end: 663.8
+  thickness: 60.0
+  kind: chimney
+  comment: 3-zügiger Kaminblock priv. Arbeiten / Wohnen (60x134cm)
+- id: w_arb_terrasse
+  x_start: 1463.5
+  y_start: 315.0
+  x_end: 1463.5
+  y_end: 560.2
+  thickness: 18.5
+  kind: exterior_insulated
+  comment: Gedämmte Terrassenwange zu priv. Arbeiten
+- id: w_terrasse_south
+  x_start: 1463.5
+  y_start: 560.2
+  x_end: 1771.0
+  y_end: 560.2
+  thickness: 15.0
+  kind: exterior_insulated
+  comment: Terrassenwand Süd zu Wohnen/Essen/Kochen (mit Terrassentür)
+- id: w_flur_wohnen
+  x_start: 1306.3
+  y_start: 642.4
+  x_end: 1306.3
+  y_end: 830.3
+  thickness: 15.0
+  kind: interior_drywall
+  comment: Trennwand Flur / Wohnen (mit Türe G)
+doors:
+- id: door_bestand
+  label: Türe Bestand (Wohnungseingang)
+  kind: front_door
+  x: 972.9
+  y: 635.0
+  width: 90.0
+  wall_thickness: 30.0
+  wall_orientation: horizontal
+  hinge: west
+  swing_towards: south
+  connects:
+  - Treppenhaus
+  - Flur
+- id: door_a
+  label: Türe A
+  kind: interior_door
+  x: 398.7
+  y: 772.9
+  width: 88.5
+  wall_thickness: 15.0
+  wall_orientation: horizontal
+  hinge: east
+  swing_towards: south
+  connects:
+  - Flur
+  - Kind 1
+- id: door_b
+  label: Türe B
+  kind: interior_door
+  x: 718.9
+  y: 772.9
+  width: 102.0
+  wall_thickness: 15.0
+  wall_orientation: horizontal
+  hinge: west
+  swing_towards: south
+  connects:
+  - Flur
+  - Schlafen
+- id: door_c
+  label: Türe C
+  kind: interior_door
+  x: 1234.7
+  y: 645.2
+  width: 88.0
+  wall_thickness: 15.0
+  wall_orientation: horizontal
+  hinge: west
+  swing_towards: north
+  connects:
+  - Flur
+  - priv. Arbeiten
+- id: door_d
+  label: Türe D
+  kind: interior_door
+  x: 535.4
+  y: 646.7
+  width: 88.5
+  wall_thickness: 15.0
+  wall_orientation: horizontal
+  hinge: east
+  swing_towards: north
+  connects:
+  - Flur
+  - Bad
+- id: door_e
+  label: Türe E
+  kind: interior_door
+  x: 1109.6
+  y: 645.2
+  width: 76.0
+  wall_thickness: 15.0
+  wall_orientation: horizontal
+  hinge: east
+  swing_towards: north
+  connects:
+  - Flur
+  - WC
+- id: door_f
+  label: Türe F
+  kind: interior_door
+  x: 320.6
+  y: 709.6
+  width: 88.5
+  wall_thickness: 15.0
+  wall_orientation: vertical
+  hinge: south
+  swing_towards: west
+  connects:
+  - Flur
+  - Kind 2
+- id: door_g
+  label: Türe G
+  kind: interior_door
+  x: 1306.3
+  y: 711.0
+  width: 88.0
+  wall_thickness: 15.0
+  wall_orientation: vertical
+  hinge: north
+  swing_towards: east
+  connects:
+  - Flur
+  - Wohnen / Essen / Kochen
+- id: door_terrasse
+  label: Terrassentür
+  kind: terrace_double_door
+  x: 1583.4
+  y: 560.2
+  width: 197.7
+  wall_thickness: 15.0
+  wall_orientation: horizontal
+  hinge: double
+  swing_towards: south
+  connects:
+  - Terrasse
+  - Wohnen / Essen / Kochen
+windows:
+- id: win_kind2_north
+  label: Gaubenfenster Kind 2
+  kind: double_window
+  room: Kind 2
+  x: 222.4
+  y: 326.4
+  width: 101.0
+  wall_thickness: 25.0
+  wall_orientation: horizontal
+  facing: north
+- id: win_bad_north
+  label: Gaubenfenster Bad
+  kind: double_window
+  room: Bad
+  x: 480.8
+  y: 326.4
+  width: 101.0
+  wall_thickness: 25.0
+  wall_orientation: horizontal
+  facing: north
+- id: win_arbeiten_north
+  label: Gaubenfenster priv. Arbeiten
+  kind: double_window
+  room: priv. Arbeiten
+  x: 1306.6
+  y: 320.2
+  width: 101.0
+  wall_thickness: 25.0
+  wall_orientation: horizontal
+  facing: north
+- id: win_kind1_south
+  label: Gaubenfenster Kind 1
+  kind: double_window
+  room: Kind 1
+  x: 235.0
+  y: 1248.2
+  width: 101.0
+  wall_thickness: 25.0
+  wall_orientation: horizontal
+  facing: south
+- id: win_schlafen_west
+  label: Gaubenfenster Schlafen West
+  kind: double_window
+  room: Schlafen
+  x: 582.2
+  y: 1248.2
+  width: 101.0
+  wall_thickness: 25.0
+  wall_orientation: horizontal
+  facing: south
+- id: win_schlafen_east
+  label: Gaubenfenster Schlafen Ost
+  kind: double_window
+  room: Schlafen
+  x: 816.8
+  y: 1248.2
+  width: 101.0
+  wall_thickness: 25.0
+  wall_orientation: horizontal
+  facing: south
+- id: win_atelier_south
+  label: Atelierfenster (Stahlkonstruktion Fa. Jansen)
+  kind: atelier_window
+  room: Wohnen / Essen / Kochen
+  x: 1384.1
+  y: 1283.0
+  width: 300.2
+  wall_thickness: 30.0
+  wall_orientation: horizontal
+  facing: south
+roof_windows:
+- id: dff_kind2
+  label: DFF
+  room: Kind 2
+  x: 166.4
+  y: 718.6
+  width: 70.0
+  depth: 93.5
+- id: dff_kind1_west
+  label: DFF
+  room: Kind 1
+  x: 166.1
+  y: 876.2
+  width: 70.0
+  depth: 93.5
+- id: dff_kind1_east
+  label: DFF
+  room: Kind 1
+  x: 347.4
+  y: 876.2
+  width: 70.0
+  depth: 93.5
+- id: dff_schlafen_west
+  label: DFF
+  room: Schlafen
+  x: 602.6
+  y: 879.4
+  width: 70.0
+  depth: 93.5
+- id: dff_schlafen_east
+  label: DFF
+  room: Schlafen
+  x: 867.9
+  y: 877.2
+  width: 70.0
+  depth: 93.5
+- id: dff_wohnen_west
+  label: DFF
+  room: Wohnen / Essen / Kochen
+  x: 1520.2
+  y: 715.2
+  width: 70.0
+  depth: 93.5
+- id: dff_wohnen_east
+  label: DFF
+  room: Wohnen / Essen / Kochen
+  x: 1611.2
+  y: 715.2
+  width: 70.0
+  depth: 93.5
+rooms:
+- id: room_kind2
+  name: Kind 2
+  floor_material: Parkett Eiche (Fischgrät mit Fries)
+  area_plan_living_m2: 12.7
+  area_plan_floor_m2: 13.8
+  points:
+  - [30.0, 346.8]
+  - [159.9, 346.8]
+  - [159.9, 338.9]
+  - [284.9, 338.9]
+  - [284.9, 346.7]
+  - [371.0, 346.7]
+  - [371.0, 532.8]
+  - [320.4, 532.8]
+  - [320.4, 639.2]
+  - [313.1, 639.2]
+  - [313.1, 782.9]
+  - [30.0, 782.9]
+- id: room_bad
+  name: Bad
+  floor_material: Fliese mit elektr. Fußbodenheizung
+  area_plan_living_m2: 8.3
+  area_plan_floor_m2: 9.5
+  points:
+  - [386.0, 346.7]
+  - [418.3, 346.7]
+  - [418.3, 338.9]
+  - [543.3, 338.9]
+  - [543.3, 347.0]
+  - [728.0, 347.0]
+  - [728.0, 532.4]
+  - [695.8, 532.4]
+  - [695.8, 639.2]
+  - [380.4, 639.2]
+  - [380.4, 532.8]
+  - [386.0, 532.8]
+- id: room_wc
+  name: WC
+  floor_material: Fliese
+  area_plan_living_m2: 1.7
+  points:
+  - [1058.0, 391.1]
+  - [1160.7, 391.1]
+  - [1160.7, 637.8]
+  - [1058.0, 637.8]
+- id: room_arbeiten
+  name: priv. Arbeiten
+  floor_material: Parkett Eiche (Fischgrät mit Fries)
+  area_plan_living_m2: 7.0
+  area_plan_floor_m2: 8.0
+  points:
+  - [1175.7, 346.1]
+  - [1244.1, 346.1]
+  - [1244.1, 332.7]
+  - [1369.1, 332.7]
+  - [1369.1, 346.6]
+  - [1454.3, 346.6]
+  - [1454.3, 529.8]
+  - [1403.9, 529.8]
+  - [1403.9, 632.1]
+  - [1285.0, 632.1]
+  - [1285.0, 637.8]
+  - [1175.7, 637.8]
+- id: room_terrasse
+  name: Terrasse
+  floor_material: Holzrost
+  area_plan_living_m2: 2.3
+  area_plan_floor_m2: 4.5
+  points:
+  - [1472.8, 330.0]
+  - [1682.0, 330.0]
+  - [1682.0, 552.7]
+  - [1472.8, 552.7]
+- id: room_kind1
+  name: Kind 1
+  floor_material: Parkett Eiche (Fischgrät mit Fries)
+  area_plan_living_m2: 17.1
+  area_plan_floor_m2: 19.1
+  points:
+  - [30.0, 797.9]
+  - [328.4, 797.9]
+  - [328.4, 780.4]
+  - [465.0, 780.4]
+  - [465.0, 1222.3]
+  - [297.5, 1222.3]
+  - [297.5, 1235.7]
+  - [172.5, 1235.7]
+  - [172.5, 1222.2]
+  - [30.0, 1222.2]
+- id: room_schlafen
+  name: Schlafen
+  floor_material: Parkett Eiche (Fischgrät mit Fries)
+  area_plan_living_m2: 19.7
+  area_plan_floor_m2: 21.1
+  points:
+  - [480.0, 780.4]
+  - [890.0, 780.4]
+  - [890.0, 794.4]
+  - [985.0, 794.4]
+  - [985.0, 1222.3]
+  - [879.3, 1222.3]
+  - [879.3, 1235.7]
+  - [754.3, 1235.7]
+  - [754.3, 1222.2]
+  - [644.7, 1222.2]
+  - [644.7, 1235.7]
+  - [519.7, 1235.7]
+  - [519.7, 1222.3]
+  - [480.0, 1222.3]
+- id: room_flur
+  name: Flur
+  floor_material: Parkett Eiche (Fischgrät mit Fries)
+  area_plan_living_m2: 13.9
+  points:
+  - [328.1, 654.2]
+  - [585.0, 654.2]
+  - [585.0, 646.7]
+  - [728.0, 646.7]
+  - [728.0, 650.0]
+  - [1058.0, 650.0]
+  - [1058.0, 652.7]
+  - [1298.8, 652.7]
+  - [1298.8, 770.3]
+  - [1159.4, 770.3]
+  - [1159.4, 770.4]
+  - [890.0, 770.4]
+  - [890.0, 765.4]
+  - [328.1, 765.4]
+- id: room_wohnen
+  name: Wohnen / Essen / Kochen
+  floor_material: Parkett Eiche (Fischgrät mit Fries)
+  area_plan_living_m2: 41.2
+  points:
+  - [1463.9, 567.7]
+  - [1756.0, 567.7]
+  - [1756.0, 1268.0]
+  - [995.0, 1268.0]
+  - [995.0, 794.4]
+  - [1159.4, 794.4]
+  - [1159.4, 830.3]
+  - [1313.8, 830.3]
+  - [1313.8, 652.7]
+  - [1403.9, 652.7]
+  - [1403.9, 663.8]
+  - [1463.9, 663.8]
+fixtures:
+- id: fix_bad_wanne
+  kind: bathtub
+  label: Badewanne
+  room: Bad
+  x: 628.7
+  y: 415.6
+  width: 170.0
+  depth: 70.0
+  angle_deg: 0
+- id: fix_bad_dusche
+  kind: shower
+  label: Dusche 100x100
+  room: Bad
+  x: 645.7
+  y: 582.5
+  width: 100.0
+  depth: 100.0
+  angle_deg: 0
+- id: fix_bad_wc
+  kind: toilet
+  label: WC Bad
+  room: Bad
+  x: 416.0
+  y: 401.0
+  width: 38.0
+  depth: 56.0
+  angle_deg: 90
+- id: fix_bad_waschtisch
+  kind: washbasin
+  label: Waschtisch Bad
+  room: Bad
+  x: 415.0
+  y: 497.7
+  width: 90.0
+  depth: 48.0
+  angle_deg: 90
+- id: fix_bad_wm_wt
+  kind: washer_dryer
+  label: WM / WT
+  room: Bad
+  x: 419.9
+  y: 601.6
+  width: 60.0
+  depth: 60.0
+  angle_deg: 0
+- id: fix_bad_handtuch_hk
+  kind: towel_radiator
+  label: Handtuch-Heizkörper B=70cm
+  room: Bad
+  x: 704.2
+  y: 492.2
+  width: 70.0
+  depth: 8.0
+  angle_deg: 90
+- id: fix_wc_toilet
+  kind: toilet
+  label: WC
+  room: WC
+  x: 1109.4
+  y: 440.2
+  width: 38.0
+  depth: 56.0
+  angle_deg: 0
+- id: fix_wc_sink
+  kind: washbasin
+  label: Handwaschbecken WC
+  room: WC
+  x: 1069.0
+  y: 524.6
+  width: 36.0
+  depth: 22.0
+  angle_deg: 90
+- id: fix_wc_handtuch_hk
+  kind: towel_radiator
+  label: Handtuch-Heizkörper B=50cm
+  room: WC
+  x: 1148.4
+  y: 510.5
+  width: 50.0
+  depth: 8.0
+  angle_deg: 90
+- id: fix_kaminofen
+  kind: wood_stove
+  label: Kaminofen
+  room: Wohnen / Essen / Kochen
+  x: 1273.2
+  y: 870.2
+  width: 58.1
+  depth: 58.1
+  angle_deg: 0
+- id: fix_schiebetuerschrank
+  kind: wardrobe
+  label: Schiebetürschrank
+  room: Wohnen / Essen / Kochen
+  x: 1063.5
+  y: 822.9
+  width: 137.0
+  depth: 56.4
+  angle_deg: 0
+- id: fix_hk_kind2
+  kind: radiator
+  label: Heizkörper B=1,10m
+  room: Kind 2
+  x: 223.4
+  y: 343.9
+  width: 110.0
+  depth: 10.0
+  angle_deg: 0
+- id: fix_hk_arbeiten
+  kind: radiator
+  label: Heizkörper B=1,10m
+  room: priv. Arbeiten
+  x: 1301.6
+  y: 343.9
+  width: 110.0
+  depth: 10.0
+  angle_deg: 0
+- id: fix_hk_terrasse_stufe
+  kind: radiator_step
+  label: Heizkörper als Stufe B=2,00m
+  room: Wohnen / Essen / Kochen
+  x: 1575.0
+  y: 579.2
+  width: 190.2
+  depth: 22.1
+  angle_deg: 180
+- id: fix_hk_kind1
+  kind: radiator
+  label: Heizkörper B=1,10m
+  room: Kind 1
+  x: 236.5
+  y: 1226.1
+  width: 110.0
+  depth: 10.0
+  angle_deg: 180
+- id: fix_hk_schlafen_w
+  kind: radiator
+  label: Heizkörper B=1,10m
+  room: Schlafen
+  x: 583.4
+  y: 1226.1
+  width: 110.0
+  depth: 10.0
+  angle_deg: 180
+- id: fix_hk_schlafen_e
+  kind: radiator
+  label: Heizkörper B=1,10m
+  room: Schlafen
+  x: 817.9
+  y: 1226.1
+  width: 110.0
+  depth: 10.0
+  angle_deg: 180
+- id: fix_hk_atelier
+  kind: radiator
+  label: Heizkörper B=2,60m
+  room: Wohnen / Essen / Kochen
+  x: 1384.3
+  y: 1248.3
+  width: 260.0
+  depth: 12.6
+  angle_deg: 180
