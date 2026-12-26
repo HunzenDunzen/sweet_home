@@ -1,0 +1,119 @@
+# Innenraum-Renderings – Übersicht (`Clemensstr. 73 – Dachgeschoss`)
+
+ Vollständige visuelle Raumübersicht aller Innenräume des Dachgeschosses aus dem automatisch generierten Sweet-Home-3D-Modell ([`plans_converted/clemensstr_73_grundriss_dg.sh3d`](plans_converted/clemensstr_73_grundriss_dg.sh3d)).
+
+Alle Aufnahmen werden reproduzierbar direkt über den nativen Raytracer (`PhotoRenderer` / Sunflow) von Sweet Home 3D erzeugt:
+
+```powershell
+uv run python scripts/check_sh3d_native.py plans_converted/clemensstr_73_grundriss_dg.sh3d --render-interior-dir
+```
+
+---
+
+## Raumübersicht
+
+| Nr. | Raum / Perspektive | Datei | Deckengeometrie | Zentrale Ausstattung, Materialien & Beleuchtung |
+|---:|---|---|---|---|
+| **01** | **Wohnen / Essen / Kochen – Gesamtansicht** | [`01_wohnen_gesamt.png`](plans_converted/renders_interior/01_wohnen_gesamt.png) | 40,36°-Giebelschräge (First `466 cm`) + waagrechte Decke **`295 cm`** (Quergiebel Süd & über Couch/Regal) | IKEA `SKOGSTA` Esstisch (`235×100 cm`), Bolia `Cosima` Sofa (Cord Petrol), Einbau-Bücherregal weiß stumpfmatt (`H=295 cm`), `LEDA Corna PS` Kaminofen, Schüller-Küche mit Insel, Eiche-Fischgrätparkett mit Fries |
+| **02** | **Küche & Spüleninsel – Cosentino `Dekton REM`** | [`02_kueche_dekton_rem.png`](plans_converted/renders_interior/02_kueche_dekton_rem.png) | Übergang 40,36°-Dachschräge Nord zu waagrechter Decke `295 cm` (`y = 991,5 cm`) | Schüller `SAA Salona` Weiß matt mit Messinggriffen, Arbeitsplatte & **50 cm hohe Nischenrückwand (`H = 94–144 cm`) in Cosentino `Dekton REM`**, Spüleninsel mit 2× `MID.YOU` Barhockern (`Webstoff Braun / Eisen`) & 2× Insel-Pendelleuchten |
+| **03** | **Wohn- & Esszimmer – 2,00 m Jansen-Atelierfenster (`4×6`)** | [`03_wohnzimmer_atelierfenster.png`](plans_converted/renders_interior/03_wohnzimmer_atelierfenster.png) | Erhöhte waagrechte Quergiebel- & Sofadecke auf **`295,0 cm`** | **`3,00 × 2,00 m` Jansen-Stahl-Atelierfenster mit `4 × 6` (= 24) rechteckigen Fensterelementen** (`BRH = 83 cm`, `OK = 283 cm`), Kermi `X2 Plan` Heizkörper, `SKOGSTA` Esstisch + Pendelleuchte `Ma-ZE`, Eiche-Sideboard mit 58"-TV, `Cosima` Sofa |
+| **04** | **Schlafen – Doppel-Schleppgaube Süd** | [`04_schlafen_gauben.png`](plans_converted/renders_interior/04_schlafen_gauben.png) | 40,36°-Hauptdachschräge (`460 → 98 cm`) + 2× 10°-Schleppgauben (`238 cm`) & 2× DFF | Beide Süd-Schleppgauben mit Gaubenwangen, 2× Kermi `X2 Plan` Heizkörper, 4× Gaubenstrahler `System Dot 28`, Fischgrätparkett Eiche massiv mit umlaufendem Fries |
+| **05** | **Kind 1 – Schleppgaube Süd & Dachflächenfenster** | [`05_kind1.png`](plans_converted/renders_interior/05_kind1.png) | 40,36°-Hauptdachschräge (`460 → 98 cm`) + 10°-Schleppgaube Süd & 2× DFF | Süd-Schleppgaube mit Kermi `X2 Plan` Heizkörper, 2× `System Dot 28` Gaubenstrahler, 2× geneigte Dachflächenfenster (`69×119 cm`), Fischgrätparkett mit Fries (ohne Schlafgalerie) |
+| **06** | **Kind 2 – Schleppgaube Nord & 48V-Stromschiene** | [`06_kind2.png`](plans_converted/renders_interior/06_kind2.png) | 40,36°-Hauptdachschräge (`466 → 98 cm`) + 10°-Schleppgaube Nord & 1× DFF | Nord-Schleppgaube mit Kermi `X2 Plan` Heizkörper, `System Dot 28` Gaubenstrahler, 48V-Aufbauschiene `St-ST6` mit `De_Li-SP_M26_LO` Spots, Fischgrätparkett mit Fries |
+| **07** | **Bad – `Chicco Greige` Fliesen, Wanne & Dusche** | [`07_bad.png`](plans_converted/renders_interior/07_bad.png) | Abgehängte GK-Decke `257 cm` + 40,36°-Schräge Nord & 10°-Schleppgaube (`238 cm`) | Feinsteinzeug **41zero42 `Chicco Greige` (`30×30×0,9 cm`)**, Badewanne (`170×70 cm`), um 90° gedrehte Dusche (`100×100 cm`) mit `Dot 28 Wet`, Waschtisch mit Spiegelleuchte, WC, WM/WT |
+| **08** | **Flur – Einbaustrahler-Achse & Messing-Lichtvoute** | [`08_flur.png`](plans_converted/renders_interior/08_flur.png) | Feuerhemmende waagrechte GK-Decke auf **`257,0 cm`** | `10×` deckenbündige Downlights `De_Li-EN_RD` (Paare `DG-A-A2..A6`), durchlaufende **Messing-Lichtvoute `Wi-VO_GI-ME`** entlang der Südwand, RAL-9016-Innentüren, Fischgrätparkett mit Fries |
+| **09** | **priv. Arbeiten – Schleppgaube Nord & Stromschiene** | [`09_arbeiten.png`](plans_converted/renders_interior/09_arbeiten.png) | 40,36°-Hauptdachschräge (`352 → 98 cm`) + 10°-Schleppgaube Nord (`238 cm`) | Nord-Schleppgaube mit Kermi `X2 Plan` Heizkörper, `2× System Dot 28` Gaubenstrahler, 48V-Schiene `St-ST6` mit `3×` Spots, gedämmte Terrassenwange Ost, Fischgrätparkett mit Fries |
+| **10** | **WC – `Chicco Greige` Fliesen & Vorwand unter Schräge** | [`10_wc.png`](plans_converted/renders_interior/10_wc.png) | 40,36°-Dachschräge Nord (`352 → 129,3 cm` an Vorwand) | Feinsteinzeug **41zero42 `Chicco Greige` (`30×30×0,9 cm`)**, Vorwandinstallation (`H = 129,3 cm`) mit WC, Handwaschbecken mit Spiegelleuchte (`h = 1,80 m`) & Wandleuchte `Vi-QU MINI` |
+
+---
+
+## 1. Wohnen / Essen / Kochen – Gesamtansicht (`SO → NW`)
+
+Blick aus der Süd-Ost-Ecke am Atelierfenster diagonal durch den offenen Wohn-, Ess- und Kochbereich: vorne rechts der **IKEA `SKOGSTA` Esstisch (`235 × 100 cm`, Akazie/schwarz)** unter der Pendelleuchte `Ma-ZE`, links das **Bolia `Cosima` Sofa in Petrol-Cord** und das bis unter die auf **`295,0 cm`** erhöhte waagrechte Decke reichende **stumpfmatte Einbau-Bücherregal** (bis `2,30 m` offene Regalfächer, darüber `2,30–2,95 m` grifflose Klappen), mittig der gusseiserne **`LEDA Corna PS` Kaminofen** am Kaminblock und rechts die **Schüller-Küche mit Spüleninsel** unter der hohen 40,36°-Giebelschräge (`466 cm`) mit zwei Dachflächenfenstern.
+
+![01 – Wohnen / Essen / Kochen Gesamtansicht](plans_converted/renders_interior/01_wohnen_gesamt.png)
+
+---
+
+## 2. Küche & Spüleninsel – Cosentino `Dekton REM` Arbeitsplatte & 50 cm Rückwand (`W → OSO`)
+
+Detailansicht der Küche (`plans_converted/kueche_familie_haupt.yaml`):
+- **Arbeitsplatten & Nischenrückwand**: Sowohl die Insel- und Zeilen-Arbeitsplatte (`H = 94,0 cm`) als auch die **50 cm hohe Wand-Nischenrückwand (`321,6 × 50,0 cm`, `H = 94,0–144,0 cm`)** hinter der Unterschrankzeile sind durchgehend mit der Naturstein-/Sinterstein-Textur **Cosentino `Dekton REM`** (cremeweißer Alabasterfond mit verzweigter braun-taupefarbener und gold-kupferner Marmoräderung) ausgeführt.
+- **Fronten & Beschläge**: Schüller `SAA Salona` Weiß matt (`K102L`) ohne Oberschränke und ohne Aufsatz-Gerätegarage, ausgestattet mit **gebürsteten Messinggriffen**, freistehender Spüleninsel, **2× `MID.YOU` Barhockern (`Webstoff Braun / Eisen`)** und zwei Pendelleuchten über der Insel.
+
+![02 – Küche mit Cosentino Dekton REM Arbeitsplatte & 50 cm Nischenrückwand](plans_converted/renders_interior/02_kueche_dekton_rem.png)
+
+---
+
+## 3. Wohn- & Esszimmer – 2,00 m Jansen-Atelierfenster (`4 × 6`) & erhöhte Decke (`NNO → SSW`)
+
+Blick vom Übergang Küche/Kaminofen Richtung Südfassade:
+- **Atelierfenster (`win_atelier_south`)**: Nach oben auf **`2,00 m` Höhe** vergrößertes **Jansen-Stahl-Atelierfenster (`300,2 × 200,0 cm`, `BRH = 83,0 cm`, Sturzoberkante `283,0 cm`)** mit **`4 × 6` (= 24) rechteckigen Fensterelementen** in anthrazitfarbenen Stahlprofilen (`#383E42`).
+- **Erhöhte waagrechte Decke (`295,0 cm`)**: Passend zur neuen Fensteroberkante (`283,0 cm` + `12,0 cm` Sturzspiegel) liegen sowohl die Quergiebeldecke (`y ≥ 991,5 cm`) als auch die waagrechte Decke über Couch und Bücherregal (`x ≤ 1313,8 cm`) auf **`295,0 cm`**.
+- **Möblierung**: Davor der **IKEA `SKOGSTA` Esstisch** mit 6 Stühlen und Kermi `X2 Plan` Heizkörper (`B = 260 cm`), rechts das **Eiche-Massivholz-Sideboard mit 58-Zoll-TV** und das **Bolia `Cosima` Sofa** (Cord Petrol).
+
+![03 – Wohnzimmer mit 2,00 m Jansen-Atelierfenster (4x6) und 295 cm Decke](plans_converted/renders_interior/03_wohnzimmer_atelierfenster.png)
+
+---
+
+## 4. Schlafen – Doppel-Schleppgaube Süd & Dachschräge (`N → S`)
+
+Blick von der Flurtür (`Türe B`) nach Süden auf die **40,36°-Hauptdachschräge** mit den zwei geneigten Dachflächenfenstern (`DFF`) sowie beide **10°-Schleppgauben** (`H = 238,0 cm`) inklusive dreieckiger innerer Gaubenwangen, `Kermi therm-x2 Plan-Vmulti` Heizkörpern und `System Dot 28` Deckeneinbaustrahlern.
+
+![04 – Schlafen mit beiden Süd-Schleppgauben](plans_converted/renders_interior/04_schlafen_gauben.png)
+
+---
+
+## 5. Kind 1 – Schleppgaube Süd & Dachflächenfenster (`NNO → SSW`)
+
+Blick von `Türe A` in `Kind 1` (`18,87 m²` Bodenfläche, ohne Schlafgalerie): 40,36°-Dachschräge bis zum `98 cm` Kniestock, Süd-Schleppgaube mit zweiflügeligem RAL-9016-Fenster, `Kermi X2 Plan` Heizkörper, `System Dot 28` Gaubenspots, zwei Dachflächenfenstern und um 90° gedrehtem Eiche-Fischgrätparkett mit umlaufendem Fries.
+
+![05 – Kind 1 mit Schleppgaube Süd und DFF](plans_converted/renders_interior/05_kind1.png)
+
+---
+
+## 6. Kind 2 – Schleppgaube Nord & 48V-Stromschiene (`SSO → NNW`)
+
+Blick aus dem Firstbereich von `Kind 2` (`13,60 m²` Bodenfläche, ohne Schlafgalerie) Richtung Nord-Schleppgaube: oben an der 40,36°-Dachschräge die weiße **48V-Aufbau-Stromschiene `St-ST6`** mit drei zylindrischen Strahlern `De_Li-SP_M26_LO` (`DG-G-A1`), links das Nord-Dachflächenfenster, hinten die Gaube mit `Kermi X2 Plan` Heizkörper.
+
+![06 – Kind 2 mit Schleppgaube Nord und 48V-Stromschiene](plans_converted/renders_interior/06_kind2.png)
+
+---
+
+## 7. Bad – `Chicco Greige` Fliesen (`30×30`), Wanne, gedrehte Dusche & Gaube (`SSO → NNW`)
+
+Blick vom Badeingang (`Türe D`) über den mit **41zero42 `Chicco Greige` (`30 × 30 × 0,9 cm`)** gefliesten Boden: links WM/WT, **Waschtisch mit Spiegelleuchte (`h = 1,80 m`)** und **WC**, geradeaus die Nord-Schleppgaube (`238 cm`), rechts die **Badewanne (`170 × 70 cm`)** unter der 40,36°-Dachschräge sowie vorne rechts die um 90° gegen den Uhrzeigersinn gedrehte **Walk-in-Dusche (`100 × 100 cm`)** mit `System Dot 28 Wet` Einbaustrahler.
+
+![07 – Bad mit Chicco Greige Fliesen, Wanne, Dusche und Gaube](plans_converted/renders_interior/07_bad.png)
+
+---
+
+## 8. Flur – Downlight-Achse & Messing-Lichtvoute (`W → O`)
+
+Blick von `Türe F` (`Kind 2`) durch den `9,7 m` langen Flur Richtung Glastür / `Türe G` zum Wohnbereich: waagrechte Brandschutz-Unterdecke auf **`257,0 cm`** mit paarweise angeordneten Einbaustrahlern **`De_Li-EN_RD` (`DG-A-A2..A6`)**, rechts entlang der gesamten Südwand die warme **Messing-Lichtvoute `Wi-VO_GI-ME` (`DG-A-B1`)**, links und rechts die lackierten **RAL-9016-Türen** und am Boden Eiche-Fischgrätparkett mit Fries.
+
+![08 – Flur mit Einbaustrahlern und Messing-Lichtvoute](plans_converted/renders_interior/08_flur.png)
+
+---
+
+## 9. priv. Arbeiten – Schleppgaube Nord & Stromschiene (`SSW → NNO`)
+
+Blick von `Türe C` in das Arbeitszimmer (`priv. Arbeiten`, `7,68 m²`): 40,36°-Dachschräge mit 48V-Stromschiene **`St-ST6` (`DG-C-A1`)**, Nord-Schleppgaube mit zweiflügeligem Fenster, `System Dot 28` Gaubenstrahlern und `Kermi X2 Plan` Heizkörper sowie rechts die gedämmte Wandwange zur Dachterrasse.
+
+![09 – priv. Arbeiten mit Nord-Gaube und Stromschiene](plans_converted/renders_interior/09_arbeiten.png)
+
+---
+
+## 10. WC – `Chicco Greige` Fliesen & Vorwand unter Dachschräge (`S → N`)
+
+Blick von `Türe E` in das Gäste-WC (`2,53 m²`): Bodenfliesen **41zero42 `Chicco Greige` (`30 × 30 × 0,9 cm`)**, links das Handwaschbecken mit Spiegelleuchte (`h = 1,80 m`) und Handtuch-Heizkörper, stirnseitig die `129,3 cm` hohe Vorwandinstallation mit WC unter der 40,36°-Nord-Dachschräge, beleuchtet durch die Wandleuchte `Vi-QU MINI` über der Tür.
+
+![10 – WC mit Chicco Greige Fliesen und Vorwand unter Dachschräge](plans_converted/renders_interior/10_wc.png)
+
+---
+
+## Ergänzende Gesamtansichten (Vogelperspektive & Dach)
+
+| 3D-Vogelperspektive (Cutaway ohne Dachhaut) | 3D-Außenansicht (Ziegeldach, Quergiebel & 6 Kupfer-Schleppgauben) |
+|---|---|
+| ![3D-Vogelperspektive](plans_converted/clemensstr_73_grundriss_dg.sh3d_3d_top.png) | ![3D-Außenansicht Dach](plans_converted/clemensstr_73_grundriss_dg.sh3d_3d_roof.png) |

@@ -205,6 +205,20 @@ furniture_groups:
         worktop_color_hex: "#EAE4D8"
         plinth_color_hex: "#E5E3DD"
 
+      - id: kueche_nischenrueckwand_dekton_rem
+        kind: kitchen_backsplash
+        label: "Nischenrückwand Cosentino Dekton REM (321,6×50,0 cm, H=94–144 cm)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1755.1
+        y: 960.0
+        width: 321.6
+        depth: 1.8
+        height: 50.0
+        elevation: 94.0
+        angle_deg: 90
+        worktop_texture: "dekton_rem"
+        worktop_color_hex: "#EAE4D8"
+
   - id: group_kueche_insel
     name: "Schüller Küche – Spüleninsel mit Sitztheke (203×119 cm)"
     items:

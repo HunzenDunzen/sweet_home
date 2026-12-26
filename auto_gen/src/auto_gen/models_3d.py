@@ -540,6 +540,11 @@ def build_kitchen_unit_obj(
         b.add_box("faucet", "bronze", -1.2, 1.2, counter_y + 20.0, counter_y + 26.0, tap_z + 12.5, tap_z + 15.0)
         return b.to_bytes()
 
+    if kind == "kitchen_backsplash":
+        # 50 cm high Cosentino Dekton REM wall backsplash slab behind the base-cabinet worktop
+        b.add_box("backsplash", "sand_stone", -hx, hx, 0.0, height, -hz, hz)
+        return b.to_bytes()
+
     if kind == "kitchen_island_overhang":
         # Open breakfast bar overhang: 4 cm Taj Mahal top + waterfall side cheek (+X = outer South end at angle=90) + back panel (-Z)
         cab_top = height - ap_h
@@ -1530,6 +1535,68 @@ def build_sloped_beam_bapi_obj(
     b.add_box("sweethome3d_window_pane", "glasstransparent", x_world - 0.15, x_world + 0.15, zm_low, zm_low + 0.2, ym - 0.15, ym + 0.15)
 
     return _finalize_world_mesh(b)
+
+
+def build_atelier_window_obj(
+    width: float = 300.2,
+    depth: float = 30.0,
+    height: float = 200.0,
+    cols: int = 4,
+    rows: int = 6,
+) -> bytes:
+    """Build a 3D industrial Jansen steel Atelierfenster with `cols x rows` (4x6 = 24) rectangular glass panes.
+
+    Width is divided into `cols` (4) horizontal columns (~75 cm wide) and height into `rows` (6) vertical rows
+    (~33.3 cm high), producing 24 landscape-rectangular loft glazing elements in slim anthracite steel profiles.
+    """
+    b = ObjBuilder(f"Jansen Steel Atelierfenster {cols}x{rows} ({width}x{depth}x{height} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+
+    outer_w = 3.8  # outer steel perimeter frame face width
+    mullion_w = 2.8  # vertical main post width (3 posts -> 4 columns)
+    transom_h = 2.0  # horizontal steel muntin bar height (5 bars -> 6 rows)
+    frame_z = min(3.4, hz)
+
+    # 1. Bottom steel/stone window sill reveal spanning full wall depth [-hz..+hz] so bbox depth == wall thickness
+    sill_h = 1.8
+    b.add_box("sill_plate", "charcoal", -hx, hx, 0.0, sill_h, -hz, hz)
+    # Top lintel reveal anchor across [-hz..+hz]
+    b.add_box("top_anchor", "charcoal", -hx, hx, height - 0.8, height, -hz, hz)
+
+    # 2. Outer Jansen steel perimeter frame (left, right, bottom rail, top rail)
+    b.add_box("frame_left", "charcoal", -hx, -hx + outer_w, sill_h, height - 0.8, -frame_z, frame_z)
+    b.add_box("frame_right", "charcoal", hx - outer_w, hx, sill_h, height - 0.8, -frame_z, frame_z)
+    b.add_box("frame_bot", "charcoal", -hx + outer_w, hx - outer_w, sill_h, outer_w, -frame_z, frame_z)
+    b.add_box("frame_top", "charcoal", -hx + outer_w, hx - outer_w, height - outer_w, height - 0.8, -frame_z, frame_z)
+
+    ix0, ix1 = -hx + outer_w, hx - outer_w
+    iy0, iy1 = outer_w, height - outer_w
+    clear_w = ix1 - ix0
+    clear_h = iy1 - iy0
+
+    col_pitch = (clear_w - (cols - 1) * mullion_w) / max(1, cols)
+    row_pitch = (clear_h - (rows - 1) * transom_h) / max(1, rows)
+
+    # 3. Vertical Jansen steel mullions (cols - 1 = 3 posts -> 4 columns)
+    for c in range(1, cols):
+        mx0 = ix0 + c * col_pitch + (c - 1) * mullion_w
+        b.add_box("mullion_v", "charcoal", mx0, mx0 + mullion_w, iy0, iy1, -frame_z * 0.88, frame_z * 0.88)
+
+    # 4. Horizontal Jansen steel transoms (rows - 1 = 5 bars -> 6 rows) & 4x6 = 24 clear glass panes
+    for c in range(cols):
+        cx0 = ix0 + c * (col_pitch + mullion_w)
+        cx1 = cx0 + col_pitch
+        for r in range(rows):
+            ry0 = iy0 + r * (row_pitch + transom_h)
+            ry1 = ry0 + row_pitch
+            if r > 0:
+                ty0 = ry0 - transom_h
+                b.add_box("transom_h", "charcoal", cx0, cx1, ty0, ry0, -frame_z * 0.72, frame_z * 0.72)
+            # Clear rectangular glass pane
+            b.add_box("sweethome3d_window_pane", "glasstransparent", cx0, cx1, ry0, ry1, -0.55, 0.55)
+
+    return b.to_bytes()
 
 
 def _point_in_polygon(x: float, y: float, poly: list[tuple[float, float]]) -> bool:

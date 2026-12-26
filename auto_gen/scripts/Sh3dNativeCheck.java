@@ -23,6 +23,7 @@ public class Sh3dNativeCheck {
         String png3dInt = args.length >= 4 && !args[3].equals("-") ? args[3] : null;
         String png3dGauben = args.length >= 5 && !args[4].equals("-") ? args[4] : null;
         String png3dRoof = args.length >= 6 && !args[5].equals("-") ? args[5] : null;
+        String interiorDir = args.length >= 7 && !args[6].equals("-") ? args[6] : null;
 
         Constructor<SweetHome3D> ctor = SweetHome3D.class.getDeclaredConstructor();
         ctor.setAccessible(true);
@@ -133,7 +134,7 @@ public class Sh3dNativeCheck {
             System.out.println("[OK] Rendered 3D bird's-eye cutaway view: " + fTop.getAbsolutePath());
         }
 
-        if (png3dInt != null || png3dGauben != null) {
+        if (png3dInt != null || png3dGauben != null || interiorDir != null) {
             PhotoRenderer rendererInt = new PhotoRenderer(home, PhotoRenderer.Quality.LOW);
             if (png3dInt != null) {
                 BufferedImage imgInt = new BufferedImage(900, 620, BufferedImage.TYPE_INT_RGB);
@@ -147,7 +148,7 @@ public class Sh3dNativeCheck {
                 // Inside Schlafen looking South at BOTH Schleppgauben, Gaubenwangen, 40.36° Dachschräge & DFF openings
                 ObserverCamera camGauben = new ObserverCamera(
                     700f, 825f, 145f,
-                    0f, (float) Math.toRadians(-4.0), (float) Math.toRadians(86.0)
+                    0f, (float) Math.toRadians(-3.0), (float) Math.toRadians(86.0)
                 );
                 BufferedImage imgG = new BufferedImage(900, 620, BufferedImage.TYPE_INT_RGB);
                 rendererInt.render(imgG, camGauben, null);
@@ -155,6 +156,38 @@ public class Sh3dNativeCheck {
                 if (fG.getParentFile() != null) fG.getParentFile().mkdirs();
                 ImageIO.write(imgG, "png", fG);
                 System.out.println("[OK] Rendered 3D Gauben & Dachschräge interior view: " + fG.getAbsolutePath());
+            }
+            if (interiorDir != null) {
+                File dir = new File(interiorDir);
+                dir.mkdirs();
+                Object[][] views = new Object[][] {
+                    {"01_wohnen_gesamt.png", 1722f, 1242f, 158f, 132.0, 2.0, 92.0},
+                    {"02_kueche_dekton_rem.png", 1355f, 1020f, 152f, 247.0, 4.0, 84.0},
+                    {"03_wohnzimmer_atelierfenster.png", 1380f, 815f, 152f, 12.0, 1.5, 88.0},
+                    {"04_schlafen_gauben.png", 700f, 825f, 145f, 0.0, -3.0, 86.0},
+                    {"05_kind1.png", 355f, 820f, 142f, 21.0, -1.0, 86.0},
+                    {"06_kind2.png", 265f, 745f, 142f, 169.0, -1.0, 86.0},
+                    {"07_bad.png", 575f, 618f, 145f, 156.0, 4.0, 88.0},
+                    {"08_flur.png", 355f, 709f, 145f, 270.0, 1.0, 84.0},
+                    {"09_arbeiten.png", 1260f, 618f, 145f, 193.0, 1.0, 86.0},
+                    {"10_wc.png", 1118f, 622f, 142f, 173.0, 6.0, 92.0},
+                };
+                for (Object[] v : views) {
+                    String fname = (String) v[0];
+                    ObserverCamera cam = new ObserverCamera(
+                        (Float) v[1],
+                        (Float) v[2],
+                        (Float) v[3],
+                        (float) Math.toRadians((Double) v[4]),
+                        (float) Math.toRadians((Double) v[5]),
+                        (float) Math.toRadians((Double) v[6])
+                    );
+                    BufferedImage imgV = new BufferedImage(900, 620, BufferedImage.TYPE_INT_RGB);
+                    rendererInt.render(imgV, cam, null);
+                    File outF = new File(dir, fname);
+                    ImageIO.write(imgV, "png", outF);
+                    System.out.println("[OK] Rendered interior gallery view: " + outF.getAbsolutePath());
+                }
             }
             rendererInt.dispose();
         }

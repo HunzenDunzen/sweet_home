@@ -25,7 +25,7 @@ Sweet Home 3D Archiv (plans_converted/*.sh3d)
   - **Hauptdach**: **40,36°** Dachneigung (`tan = 0,85`), Firstachse bei `y = 785,0 cm`, lichte Höhe **466,0 cm**, Kniestock / Abseiten **98,0 cm** (`Schnitt A-A`, `B-B`, `C-C`).
   - **6 Schleppgauben mit Kupferverkleidung** (3 Nord, 3 Süd): **10,0°** Dachneigung, lichte Frontwandhöhe **238,0 cm**, Gaubenfenster `BRH = 98,0 cm`, `H = 135,0 cm`, innen mit exakt verschnittenen weißen **10°-Gaubendecken** und hängenden dreieckigen **Gaubenwangen** bis in die 40,36°-Dachschräge (`Detailplan Nr. 7 - Gaube`), außen mit `32,1 cm` starkem Stehfalz-Kupferdach, Frontblende und dreieckigen Kupferwangen.
   - **Flur & Bad Süd**: Feuerhemmende abgehängte GK-Unterdecke auf **257,0 cm** (`Schnitt B-B`).
-  - **Quergiebel & abgehängte Decke (`Wohnen / Essen / Kochen`)**: 40,36°-Schräge über Ess-/Kochbereich vom First bis `y = 1026,8 cm`, ab dort im Quergiebel Süd waagerechte Decke auf **265,0 cm** (`Schnitt C-C`); zusätzlich über **Couch und Bücherregal** (`x ≤ 1313,8 cm`, gemäß `VK abgeh. Decke` im Grundriss) durchgehend **waagrechte Decke auf 265,0 cm** mit vertikaler weißer Stirnwand zur hohen Giebelschräge; 3 m Jansen-Stahl-Atelierfenster (`BRH = 83,0 cm`, `H = 145,0 cm`).
+  - **Quergiebel & abgehängte Decke (`Wohnen / Essen / Kochen`)**: 40,36°-Schräge über dem nördlichen Kochbereich vom First bis `y = 991,5 cm`, ab dort im Quergiebel Süd erhöhte waagerechte Decke auf **295,0 cm**; zusätzlich über **Couch und Bücherregal** (`x ≤ 1313,8 cm`, gemäß `VK abgeh. Decke` im Grundriss) durchgehend **waagrechte Decke auf 295,0 cm** mit vertikaler weißer Stirnwand zur hohen Giebelschräge; nach oben auf **2,00 m Höhe** vergrößertes **3,00 m × 2,00 m Jansen-Stahl-Atelierfenster mit `4 × 6` (= 24) rechteckigen Fensterelementen** (`BRH = 83,0 cm`, `OK = 283,0 cm`).
   - **Dachterrasse**: Brüstung Nord **110,0 cm**, Terrassentür `BRH = 12,0 cm` (über Stufenkonvektor), `H = 221,0 cm`.
   - **7 Dachflächenfenster (`DFF`)**: Geneigte 3D-Oberlichter (`69 × 119 cm` in der 40,36°-Dachschräge, `70 × 93,5 cm` in der 2D-Projektion) mit echten 3D-Deckenlaibungen, RAL-9016-Rahmen und Klarglas.
 - **Oberflächen & Materialien**:
@@ -34,8 +34,8 @@ Sweet Home 3D Archiv (plans_converted/*.sh3d)
   - **Boden**: **Parkett Fischgrät mit Fries, Eiche massiv (um 90° gedrehtes Verlegemuster)** – raumgenau berechnete Texturen mit umlaufendem 14 cm Eichenfries entlang aller Wände/Gauben, 1,5 cm dunkler Räuchereiche-Ader und 45°-Fischgrätstäben (`10 × 50 cm`); in **Bad und WC** Feinsteinzeugfliesen **41zero42 `Chicco Greige` (`30 × 30 × 0,9 cm`)** mit feinem mineralischem Körnchen-Effekt; Terrasse mit Holzrost.
   - **Heizkörper & Kaminofen**: Alle Raum- und Stufenheizkörper in prozeduraler **Kermi `therm-x2 Plan-Vmulti`**-Designoptik (glatte seidenglänzende RAL-9016-Planfront mit Schattenfuge, Seitenblenden, oberem Luftaustrittsgitter, Thermostatkopf und Mittenanschluss); Kaminofen als **LEDA `Corna PS`** (mattschwarzer Gusseisen-Kaminofen `38 × 38 × 152,5 cm` mit 3-seitiger Panoramaverglasung, Ø 130 mm Rauchrohranschluss in den Kaminblock und transparenter Glas-Funkenschutzplatte).
 - **Modulare Einrichtung & Küchenplanung (`includes:`, rekursiv aufgelöst)**:
-  - **Küche (`plans_converted/kueche_familie_haupt.yaml`)**: Maßstabsgetreu aus `plans/Installationsplan Küche Familie Haupt.pdf` extrahierte **Schüller 2026 `SAA Salona`**-Küche (Front `K102L Weiß matt AFP`, **Bügelgriffe aus gebürstetem Messing** `#D4AA46`), mit prozeduraler **Cosentino `Dekton REM`**-Arbeitsplattentextur (Arbeitshöhe `94 cm`), Ost-Wandzeile (Hochschrankblock Nord + offene Unterschrankzeile ohne Oberschränke und ohne Aufsatz-Gerätegarage unter der Dachschräge) sowie freistehender **Spüleninsel mit Sitztheke** (`203,2 × 118,5 × 94,0 cm`) inklusive **2× `MID.YOU` Barhockern (`Webstoff Braun / Eisen`, Art.-Nr. `002381037301`)**.
-  - **Wohnzimmer (`plans_converted/furniture_living_room.yaml`)**: Bindet modular **`plans_converted/couch_cosima.yaml`** (**Bolia `Cosima Eckmodul - Gross`**, Kombi aus linkem und rechtem Modul à `153 × 123 × 66 cm` = `306 × 123 × 66 cm`, bezogen mit **Cord-Stoff in Petrol** `#144852`) ein und ergänzt das raumhohe **Einbau-Bücherregal in Weiß stumpfmatt (`164 × 61 × 265 cm`, bis `2,30 m` offenes Bücherregal, darüber grifflose Klappen bündig bis zur `2,65 m`-Decke)**, ein **Eiche-Massivholz-Sideboard (`175 × 44 × 58 cm`) mit 58-Zoll-Fernseher (`16:9 4K`)** sowie den **IKEA `SKOGSTA` Esstisch (Akazie/schwarz, `235 × 100 × 74 cm`) mit 6 Esszimmerstühlen** vor dem großen Atelierfenster.
+  - **Küche (`plans_converted/kueche_familie_haupt.yaml`)**: Maßstabsgetreu aus `plans/Installationsplan Küche Familie Haupt.pdf` extrahierte **Schüller 2026 `SAA Salona`**-Küche (Front `K102L Weiß matt AFP`, **Bügelgriffe aus gebürstetem Messing** `#D4AA46`), mit prozeduraler **Cosentino `Dekton REM`**-Textur auf allen Arbeitsplatten (Arbeitshöhe `94 cm`) sowie einer **50 cm hohen `Cosentino Dekton REM`-Nischenrückwand (`321,6 × 50,0 cm`, `H = 94–144 cm`)** an der Ostwand hinter der Arbeitsplatte, Ost-Wandzeile (Hochschrankblock Nord + offene Unterschrankzeile ohne Oberschränke und ohne Aufsatz-Gerätegarage unter der Dachschräge) sowie freistehender **Spüleninsel mit Sitztheke** (`203,2 × 118,5 × 94,0 cm`) inklusive **2× `MID.YOU` Barhockern (`Webstoff Braun / Eisen`, Art.-Nr. `002381037301`)**.
+  - **Wohnzimmer (`plans_converted/furniture_living_room.yaml`)**: Bindet modular **`plans_converted/couch_cosima.yaml`** (**Bolia `Cosima Eckmodul - Gross`**, Kombi aus linkem und rechtem Modul à `153 × 123 × 66 cm` = `306 × 123 × 66 cm`, bezogen mit **Cord-Stoff in Petrol** `#144852`) ein und ergänzt das raumhohe **Einbau-Bücherregal in Weiß stumpfmatt (`164 × 61 × 295 cm`, bis `2,30 m` offenes Bücherregal, darüber grifflose Klappen `2,30–2,95 m` bündig bis zur `2,95 m`-Decke)**, ein **Eiche-Massivholz-Sideboard (`175 × 44 × 58 cm`) mit 58-Zoll-Fernseher (`16:9 4K`)** sowie den **IKEA `SKOGSTA` Esstisch (Akazie/schwarz, `235 × 100 × 74 cm`) mit 6 Esszimmerstühlen** vor dem großen `4 × 6`-Atelierfenster.
   - **Beleuchtungsplanung (`plans_converted/lighting.yaml`)**: Vollständige Übertragung aller Leuchtenpositionen (`DG-A` bis `DG-J`, 50 Leuchten in 9 Raumgruppen) und des Typenkatalogs aus `plans/260930_Beleuchtung_Haupt_DG.pdf` und `plans/260930_MWL_Haupt_Leuchtenübersicht.pdf` (Markus Widmann Licht): u. a. **14× `System Dot 28` / `Dot 28 Wet` (`Be_Ge-DO_28_WA`)** in allen 6 Gauben & Dusche, **10× `De_Li-EN_RD`** + **Messing-Lichtvoute `Wi-VO_GI-ME`** im Flur, **5× Wandleuchten `Vi-QU`** über den Türen (Bad, WC, Schlafen), **48V-Stromschienen `St-ST6` + Strahler `De_Li-SP_M26_LO`** (Kind 2, Arbeiten, Wohnen, H-Träger), **4× `We_Du-PL`** im Quergiebel, **Pendelleuchte `Ma-ZE`** (Edelstahl & Japanpapier) über dem Esstisch, **2× Insel-Pendelleuchten** sowie **Bibliotheksleuchte `Ma-OS`** am Bücherregal – als echte dimmbare Sweet-Home-3D-`<light>`-Elemente mit automatischer 3D-Deckenanbindung.
 - **Ohne Schlafgalerien**: Die gestrichelten Schlafgalerien und Leitern in *Kind 1* und *Kind 2* sind gemäß Vorgabe ausgeklammert.
 
@@ -59,7 +59,9 @@ auto_gen/
 │   ├── clemensstr_73_grundriss_dg.sh3d_3d_top.png # Kontrollbild: 3D-Vogelperspektive (Cutaway mit Gauben)
 │   ├── clemensstr_73_grundriss_dg.sh3d_3d_interior.png # Kontrollbild: 3D-Innenansicht Wohnen / Küche / Cosima / TV
 │   ├── clemensstr_73_grundriss_dg.sh3d_3d_gauben.png   # Kontrollbild: 3D-Innenansicht Schleppgauben & Dachschräge
-│   └── clemensstr_73_grundriss_dg.sh3d_3d_roof.png     # Kontrollbild: 3D-Außenansicht Ziegeldach, Quergiebel & Gauben
+│   ├── clemensstr_73_grundriss_dg.sh3d_3d_roof.png     # Kontrollbild: 3D-Außenansicht Ziegeldach, Quergiebel & Gauben
+│   └── renders_interior/                          # Alle 10 Innenraum-Renderings (01_wohnen_gesamt .. 10_wc)
+├── RENDERINGS_INNENRAUM.md                        # Raumweise Bildübersicht aller Innenraum-Renderings
 ├── scripts/
 │   ├── check_pdf_overlay.py                       # Flächen-/Umfangskontrolle & PDF-Overlay-Generator
 │   ├── check_sh3d_native.py                       # Nativer Ladetest & 2D/3D-Renderer über SweetHome3D.jar
@@ -155,9 +157,15 @@ Vergleicht alle Raumpolygonflächen (`m²`) und Umfänge (`m`) mit den Planangab
 
 ### 3. Nativer Sweet-Home-3D-Engine-Check & 2D/3D-Rendering
 ```powershell
-uv run python scripts/check_sh3d_native.py plans_converted/clemensstr_73_grundriss_dg.sh3d --render-png --render-3d
+# Schneller nativer Ladetest + 2D-Grundrissplan (~3 s):
+uv run python scripts/check_sh3d_native.py plans_converted/clemensstr_73_grundriss_dg.sh3d --render-png
+
+# Inkl. 4 Standard-3D-Ansichten + aller 10 Innenraum-Renderings:
+uv run python scripts/check_sh3d_native.py plans_converted/clemensstr_73_grundriss_dg.sh3d --render-png --render-3d --render-interior-dir
 ```
-Lädt das erzeugte `.sh3d`-Archiv direkt mit der lokalen Sweet-Home-3D-Java-Bibliothek (`SweetHome3D.getHomeRecorder().readHome(...)`), prüft `home.isRepaired() == false` sowie alle schrägen Wände und Raumpolygone und rendert sowohl die 2D-Planansicht (`PlanComponent`) als auch zwei 3D-Raytracing-Ansichten (`PhotoRenderer`):
+Lädt das erzeugte `.sh3d`-Archiv direkt mit der lokalen Sweet-Home-3D-Java-Bibliothek (`SweetHome3D.getHomeRecorder().readHome(...)`), prüft `home.isRepaired() == false` sowie alle schrägen Wände und Raumpolygone und rendert sowohl die 2D-Planansicht (`PlanComponent`) als auch alle 3D-Raytracing-Ansichten (`PhotoRenderer`).
+
+👉 **Vollständige Galerie aller 10 Innenraum-Renderings:** siehe **[`RENDERINGS_INNENRAUM.md`](RENDERINGS_INNENRAUM.md)**.
 
 ![Sweet Home 3D 2D-Ansicht](plans_converted/clemensstr_73_grundriss_dg.sh3d_plan.png)
 
@@ -175,3 +183,20 @@ uv run python scripts/inspect_pdf_vectors.py "plans/Clemensstr. 73  Grundriss DG
 # Optional auf einen Ausschnitt (in cm) eingrenzen:
 uv run python scripts/inspect_pdf_vectors.py "plans/Clemensstr. 73  Grundriss DG 9.9.2026 (2).pdf" --zone 300 520 760 810 --min-len 15
 ```
+
+---
+
+## Workflow bei Änderungen & Laufzeiten der Schritte
+
+**Grundprinzip (Single Source of Truth):**  
+Die `.sh3d`-Datei wird **niemals manuell** editiert (da manuelle Änderungen in Sweet Home 3D beim nächsten Generierungslauf überschrieben würden). Alle Anpassungen erfolgen deklarativ in den **YAML-Dateien** (`plans_converted/*.yaml`) bzw. bei neuen prozeduralen 3D-Bauteilen/Texturen in **Python** (`src/auto_gen/models_3d.py`, `textures.py`, `yaml_to_sh3d.py`). Sweet Home 3D dient zum Betrachten, Begehen und Prüfen des generierten Modells (bei geöffneter Datei in Sweet Home 3D nach Neugenerierung einfach Datei schließen und neu öffnen).
+
+| Schritt | Befehl | Zweck | Gemessene Dauer |
+|---:|---|---|---:|
+| **1** | Editieren von `plans_converted/*.yaml` (oder `src/auto_gen/*.py`) | Koordinaten, Möbel, Leuchten, Höhen, Materialien oder 3D-Geometrie anpassen | – |
+| **2** | `uv run python yaml_to_sh3d.py plans_converted/clemensstr_73_grundriss_dg.yaml` | Rekursives YAML-Merging, prozedurale 3D-OBJ- & Texturgenerierung, `Home.xml`-Schreiben, **DTD- & Semantik-Validierung**, `.sh3d`-Archivbau | **ca. 2,0 – 2,5 s** *(reiner `--check-only`: ~0,5 s)* |
+| **3** | `uv run python scripts/check_pdf_overlay.py plans_converted/clemensstr_73_grundriss_dg.yaml` | *(Optional bei Grundriss-/Wandänderungen)* Flächenkontrolle & PDF-Overlay-Bild (`.overlay.png`) | **ca. 1,2 s** |
+| **4a** | `uv run python scripts/check_sh3d_native.py ... --render-png` | *(Schnellcheck)* Nativer Sweet-Home-3D-Engine-Ladetest (`Repaired == false`) + 2D-Grundrissplan (`.sh3d_plan.png`) | **ca. 3 – 4 s** |
+| **4b** | `uv run python scripts/check_sh3d_native.py ... --render-png --render-3d` | Nativer Check + 2D-Plan + **4 Standard-3D-Raytracing-Ansichten** (`PhotoRenderer` / Sunflow) | **ca. 1,5 min** *(~10 s Außen- / ~35–40 s Innenansicht mit Lichtberechnung)* |
+| **4c** | `uv run python scripts/check_sh3d_native.py ... --render-png --render-3d --render-interior-dir` | Komplettlauf inkl. **aller 14 3D-Renderings** (4 Übersichten + 10 Innenraum-Perspektiven in `renders_interior/`) | **ca. 7 – 8 min** *(~30–42 s je Innenraum-Perspektive)* |
+

@@ -191,69 +191,75 @@ def generate_ceramic_tile_png(tile_cm: float = 60.0, px_per_cm: float = 4.0) -> 
     return _encode_rgb_array_to_png(rgb), tile_cm, tile_cm
 
 
-def generate_dekton_rem_png(tile_cm: float = 140.0, px_per_cm: float = 4.0) -> tuple[bytes, float, float]:
-    """Generate a seamless Cosentino Dekton REM countertop texture.
+def generate_dekton_rem_png(tile_cm: float = 130.0, px_per_cm: float = 6.0) -> tuple[bytes, float, float]:
+    """Generate a seamless Cosentino Dekton REM (Natural Collection) worktop & backsplash texture.
 
-    Dekton REM (Natural Collection) features a creamy warm off-white / alabaster background
-    with delicate, branching brown-taupe and subtle golden-copper linear Calacatta Lincoln veining.
+    Dekton REM (inspired by Calacatta Lincoln marble) features a warm creamy off-white / alabaster background
+    with distinct branching taupe-brown and warm golden-copper linear veining plus delicate grey-beige feathering.
     """
     n = int(round(tile_cm * px_per_cm))
     tau = np.float32(2.0 * math.pi)
     t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
     tx, ty = np.meshgrid(t, t)
 
-    # Periodic domain warp for organic stone movement (strictly tileable on [0, 1]^2)
+    # Periodic domain warp for organic natural marble veining movement (strictly tileable on [0, 1]^2)
     wx = (
-        0.075 * np.sin(tau * (tx * 1.0 + ty * 1.0))
-        + 0.035 * np.cos(tau * (tx * 2.0 - ty * 1.0 + 0.23))
-        + 0.016 * np.sin(tau * (tx * 4.0 + ty * 3.0 + 0.61))
+        0.082 * np.sin(tau * (tx * 1.0 + ty * 1.0))
+        + 0.038 * np.cos(tau * (tx * 2.0 - ty * 1.0 + 0.23))
+        + 0.018 * np.sin(tau * (tx * 4.0 + ty * 3.0 + 0.61))
     )
     wy = (
-        0.070 * np.cos(tau * (tx * 1.0 - ty * 1.0 + 0.41))
-        + 0.032 * np.sin(tau * (tx * 1.0 + ty * 2.0 + 0.17))
-        + 0.015 * np.cos(tau * (tx * 3.0 - ty * 4.0 + 0.79))
+        0.074 * np.cos(tau * (tx * 1.0 - ty * 1.0 + 0.41))
+        + 0.035 * np.sin(tau * (tx * 1.0 + ty * 2.0 + 0.17))
+        + 0.017 * np.cos(tau * (tx * 3.0 - ty * 4.0 + 0.79))
     )
     ux = tx + wx
     uy = ty + wy
 
     # Soft alabaster / warm ivory mineral cloudiness
     cloud = (
-        np.sin(tau * (ux * 1.0 + uy * 1.0)) * 3.2
-        + np.cos(tau * (ux * 2.0 - uy * 2.0)) * 2.1
-        + np.sin(tau * (ux * 5.0 + uy * 3.0)) * 1.0
+        np.sin(tau * (ux * 1.0 + uy * 1.0)) * 4.2
+        + np.cos(tau * (ux * 2.0 - uy * 2.0)) * 2.8
+        + np.sin(tau * (ux * 5.0 + uy * 3.0)) * 1.5
     )
 
-    # Primary linear branching taupe-brown veins (ridged periodic bands)
-    p1 = np.abs(np.sin(math.pi * (ux * 2.0 + uy * 1.0 + 0.12 * np.sin(tau * (ux * 3.0 - uy * 2.0)))))
-    vein_brown = np.exp(-((p1 / 0.042) ** 2)).astype(np.float32)
+    # Primary linear branching taupe-brown veins (ridged periodic bands + soft halo)
+    p1 = np.abs(np.sin(math.pi * (ux * 2.0 + uy * 1.0 + 0.13 * np.sin(tau * (ux * 3.0 - uy * 2.0)))))
+    vein_brown_core = np.exp(-((p1 / 0.026) ** 2)).astype(np.float32)
+    vein_brown_halo = np.exp(-((p1 / 0.075) ** 2)).astype(np.float32) * 0.35
 
     # Secondary fine gold-copper / warm ochre veins slightly offset from primary veins
-    p2 = np.abs(np.sin(math.pi * (ux * 2.0 + uy * 1.0 + 0.055 + 0.10 * np.cos(tau * (ux * 4.0 + uy * 2.0)))))
-    vein_gold = np.exp(-((p2 / 0.024) ** 2)).astype(np.float32) * 0.75
+    p2 = np.abs(np.sin(math.pi * (ux * 2.0 + uy * 1.0 + 0.052 + 0.11 * np.cos(tau * (ux * 4.0 + uy * 2.0)))))
+    vein_gold = np.exp(-((p2 / 0.022) ** 2)).astype(np.float32) * 0.88
 
-    # Tertiary delicate hairline fissures
-    p3 = np.abs(np.sin(math.pi * (ux * 3.0 - uy * 2.0 + 0.35 + 0.08 * np.sin(tau * (ux * 5.0 + uy * 4.0)))))
-    vein_fine = np.exp(-((p3 / 0.018) ** 2)).astype(np.float32) * 0.38
+    # Tertiary delicate diagonal hairline fissures
+    p3 = np.abs(np.sin(math.pi * (ux * 3.0 - uy * 2.0 + 0.35 + 0.09 * np.sin(tau * (ux * 5.0 + uy * 4.0)))))
+    vein_fine = np.exp(-((p3 / 0.017) ** 2)).astype(np.float32) * 0.52
 
-    # Base creamy ivory RGB: (238, 232, 221)
-    r = np.float32(238.0) + cloud
-    g = np.float32(232.0) + cloud * 0.96
-    b = np.float32(221.0) + cloud * 0.90
+    # Base creamy alabaster ivory RGB: ~(239, 234, 224)
+    r = np.float32(239.0) + cloud
+    g = np.float32(234.0) + cloud * 0.96
+    b = np.float32(224.0) + cloud * 0.90
 
-    # Blend warm taupe-brown veins ~(118, 98, 80)
-    r = r * (1.0 - 0.68 * vein_brown) + 118.0 * (0.68 * vein_brown)
-    g = g * (1.0 - 0.68 * vein_brown) + 98.0 * (0.68 * vein_brown)
-    b = b * (1.0 - 0.68 * vein_brown) + 80.0 * (0.68 * vein_brown)
+    # Soft taupe mineral feathering halo ~(175, 162, 148)
+    r = r * (1.0 - vein_brown_halo) + 175.0 * vein_brown_halo
+    g = g * (1.0 - vein_brown_halo) + 162.0 * vein_brown_halo
+    b = b * (1.0 - vein_brown_halo) + 148.0 * vein_brown_halo
 
-    # Blend subtle golden-copper accent veins ~(168, 128, 80)
-    r = r * (1.0 - 0.55 * vein_gold) + 168.0 * (0.55 * vein_gold)
-    g = g * (1.0 - 0.55 * vein_gold) + 128.0 * (0.55 * vein_gold)
-    b = b * (1.0 - 0.55 * vein_gold) + 80.0 * (0.55 * vein_gold)
+    # Distinct warm taupe-brown veins ~(96, 78, 63)
+    r = r * (1.0 - 0.82 * vein_brown_core) + 96.0 * (0.82 * vein_brown_core)
+    g = g * (1.0 - 0.82 * vein_brown_core) + 78.0 * (0.82 * vein_brown_core)
+    b = b * (1.0 - 0.82 * vein_brown_core) + 63.0 * (0.82 * vein_brown_core)
 
-    # Blend fine mineral hairlines ~(176, 165, 150)
-    r = r * (1.0 - 0.35 * vein_fine) + 176.0 * (0.35 * vein_fine)
-    g = g * (1.0 - 0.35 * vein_fine) + 165.0 * (0.35 * vein_fine)
-    b = b * (1.0 - 0.35 * vein_fine) + 150.0 * (0.35 * vein_fine)
+    # Warm golden-copper accent veins ~(164, 118, 66)
+    r = r * (1.0 - 0.72 * vein_gold) + 164.0 * (0.72 * vein_gold)
+    g = g * (1.0 - 0.72 * vein_gold) + 118.0 * (0.72 * vein_gold)
+    b = b * (1.0 - 0.72 * vein_gold) + 66.0 * (0.72 * vein_gold)
+
+    # Fine mineral hairlines ~(152, 140, 126)
+    r = r * (1.0 - 0.48 * vein_fine) + 152.0 * (0.48 * vein_fine)
+    g = g * (1.0 - 0.48 * vein_fine) + 140.0 * (0.48 * vein_fine)
+    b = b * (1.0 - 0.48 * vein_fine) + 126.0 * (0.48 * vein_fine)
 
     rgb = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
     return _encode_rgb_array_to_png(rgb), tile_cm, tile_cm

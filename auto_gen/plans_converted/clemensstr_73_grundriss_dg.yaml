@@ -78,8 +78,8 @@ roof_geometry:
   roof_structure_thickness_cm: 38.5
   roof_tile_color_hex: '#8E4A3B'
   flur_suspended_ceiling_cm: 257.0
-  quergiebel_ceiling_cm: 265.0
-  quergiebel_transition_y: 1026.8
+  quergiebel_ceiling_cm: 295.0
+  quergiebel_transition_y: 991.5
   terrasse_parapet_height_cm: 110.0
 dormers:
 - id: gaube_kind2
@@ -187,22 +187,22 @@ walls:
   x_start: 1771.0
   y_start: 785.0
   x_end: 1771.0
-  y_end: 1026.8
+  y_end: 991.5
   thickness: 30.0
   height: 466.0
-  height_at_end: 265.0
+  height_at_end: 295.0
   kind: exterior_masonry
-  comment: Außenwand Ost First bis Quergiebel (466 -> 265 cm)
+  comment: Außenwand Ost First bis Quergiebel (466 -> 295 cm)
 - id: w_ext_east_s
   x_start: 1771.0
-  y_start: 1026.8
+  y_start: 991.5
   x_end: 1771.0
   y_end: 1283.0
   thickness: 30.0
-  height: 265.0
-  height_at_end: 265.0
+  height: 295.0
+  height_at_end: 295.0
   kind: exterior_masonry
-  comment: Außenwand Ost im Quergiebel (konstant 265 cm)
+  comment: Außenwand Ost im Quergiebel (konstant 295 cm)
 - id: w_stair_north
   x_start: 733.0
   y_start: 25.0
@@ -569,10 +569,10 @@ walls:
   x_end: 1771.0
   y_end: 1283.0
   thickness: 30.0
-  height: 265.0
-  height_at_end: 265.0
+  height: 295.0
+  height_at_end: 295.0
   kind: exterior_masonry
-  comment: Südwand Quergiebel Wohnen/Essen/Kochen mit 3m Atelierfenster (H=265 cm)
+  comment: Südwand Quergiebel Wohnen/Essen/Kochen mit 3m×2m Atelierfenster (H=295 cm)
 - id: w_kind2_bad
   x_start: 378.5
   y_start: 339.2
@@ -697,22 +697,22 @@ walls:
   x_start: 990.0
   y_start: 782.4
   x_end: 990.0
-  y_end: 1026.8
+  y_end: 991.5
   thickness: 10.0
   height: 466.0
-  height_at_end: 265.0
+  height_at_end: 295.0
   kind: interior_masonry
-  comment: Mauerwerk Schlafen / Wohnen First bis Quergiebel (466 -> 265 cm)
+  comment: Mauerwerk Schlafen / Wohnen First bis Quergiebel (466 -> 295 cm)
 - id: w_schlafen_wohnen_s
   x_start: 990.0
-  y_start: 1026.8
+  y_start: 991.5
   x_end: 990.0
   y_end: 1283.0
   thickness: 10.0
-  height: 265.0
-  height_at_end: 265.0
+  height: 295.0
+  height_at_end: 295.0
   kind: interior_masonry
-  comment: Mauerwerk Schlafen / Wohnen im Quergiebel (konstant 265 cm)
+  comment: Mauerwerk Schlafen / Wohnen im Quergiebel (konstant 295 cm)
 - id: w_wc_arbeiten
   x_start: 1168.2
   y_start: 338.6
@@ -1027,14 +1027,16 @@ windows:
   facing: south
   color_hex: '#F1F0EA'
 - id: win_atelier_south
-  label: Atelierfenster (Stahlkonstruktion Fa. Jansen)
+  label: Atelierfenster 4×6 (Stahlkonstruktion Fa. Jansen, 3,00×2,00 m)
   kind: atelier_window
   room: Wohnen / Essen / Kochen
   x: 1384.1
   y: 1283.0
   width: 300.2
-  height: 145.0
+  height: 200.0
   elevation: 83.0
+  grid_cols: 4
+  grid_rows: 6
   wall_thickness: 30.0
   wall_orientation: horizontal
   facing: south
@@ -1264,19 +1266,19 @@ rooms:
   - x_min: 995.0
     x_max: 1313.8
     y_min: 794.4
-    y_max: 1026.8
-    height_cm: 265.0
-    plan_edge_line: [1313.8, 830.3, 1313.8, 1026.8]
-    comment: Waagrechte Decke (H=265,0 cm) über Couch und Bücherregal gemäß VK abgeh. Decke bei x=1313,8 cm
+    y_max: 991.5
+    height_cm: 295.0
+    plan_edge_line: [1313.8, 830.3, 1313.8, 991.5]
+    comment: Waagrechte abgehängte Decke (H=295,0 cm, erhöht passend zum 2,00m Atelierfenster) über Couch und Bücherregal gemäß VK abgeh. Decke bei x=1313,8 cm
   area_plan_living_m2: 41.2
   points:
   - [1463.9, 567.7]
   - [1756.0, 567.7]
   - [1756.0, 785.0]
-  - [1756.0, 1026.8]
+  - [1756.0, 991.5]
   - [1756.0, 1268.0]
   - [995.0, 1268.0]
-  - [995.0, 1026.8]
+  - [995.0, 991.5]
   - [995.0, 794.4]
   - [1159.4, 794.4]
   - [1159.4, 830.3]

@@ -17,6 +17,7 @@ import yaml
 from lxml import etree
 
 from .models_3d import (
+    build_atelier_window_obj,
     build_builtin_bookcase_obj,
     build_cosima_module_obj,
     build_dining_chair_obj,
@@ -791,11 +792,57 @@ def build_home_xml(
             etree.SubElement(el, "material", name=mat_name, color=door_color_ff, shininess=door_shininess)
 
     for win in plan.get("windows", []):
-        tpl = DOOR_WINDOW_TEMPLATES.get(win.get("kind", "double_window"), DOOR_WINDOW_TEMPLATES["double_window"])
-        icon_id, model_id, model_size = bundler.register(tpl.resource_stem)
+        w_kind = str(win.get("kind", "double_window"))
         angle = resolve_window_angle(win)
-
         wall_th = float(win.get("wall_thickness", 25.0))
+        width_w = float(win["width"])
+        default_win_hex = (
+            win_surf.get("atelier_steel_color_hex", "#383E42")
+            if w_kind == "atelier_window"
+            else win_surf.get("gauben_color_hex", f"#{RAL_9016_HEX}")
+        )
+        win_color_ff = _normalize_hex(win.get("color_hex", default_win_hex), prefix="FF")
+
+        if w_kind == "atelier_window":
+            height = float(win.get("height", 200.0))
+            elevation = float(win.get("elevation", 83.0))
+            g_cols = int(win.get("grid_cols", 4))
+            g_rows = int(win.get("grid_rows", 6))
+            raw_aw = build_atelier_window_obj(width=width_w, depth=wall_th, height=height, cols=g_cols, rows=g_rows)
+            model_id = bundler.register_raw(raw_aw)
+            model_size = len(raw_aw)
+            icon_id = bundler.register_raw(_make_fallback_png())
+            el = etree.SubElement(
+                home,
+                "doorOrWindow",
+                id=str(win["id"]),
+                level="level_dg",
+                name=str(win.get("label", f"Atelierfenster ({g_cols}×{g_rows})")),
+                creator="Fa. Jansen Stahlkonstruktion (procedural)",
+                model=model_id,
+                icon=icon_id,
+                modelSize=str(model_size),
+                x=_fmt_float(float(win["x"])),
+                y=_fmt_float(float(win["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_w),
+                depth=_fmt_float(wall_th),
+                height=_fmt_float(height),
+                movable="false",
+                dropOnTopElevation=_fmt_float(-1.0 / height),
+                wallThickness="1.0",
+                wallDistance="0.0",
+                cutOutShape="M0,0 v1 h1 v-1 z",
+                wallCutOutOnBothSides="true",
+                boundToWall="true",
+            )
+            etree.SubElement(el, "material", name="charcoal", color=win_color_ff, shininess="0.28")
+            continue
+
+        tpl = DOOR_WINDOW_TEMPLATES.get(w_kind, DOOR_WINDOW_TEMPLATES["double_window"])
+        icon_id, model_id, model_size = bundler.register(tpl.resource_stem)
+
         depth = wall_th / tpl.wall_thickness_ratio
         local_y_offset = (0.5 - (tpl.wall_distance_ratio + tpl.wall_thickness_ratio / 2.0)) * depth
         dx = -math.sin(angle) * local_y_offset
@@ -803,12 +850,6 @@ def build_home_xml(
 
         height = float(win.get("height", tpl.default_height))
         elevation = float(win.get("elevation", tpl.default_elevation))
-        default_win_hex = (
-            win_surf.get("atelier_steel_color_hex", "#383E42")
-            if win.get("kind") == "atelier_window"
-            else win_surf.get("gauben_color_hex", f"#{RAL_9016_HEX}")
-        )
-        win_color_ff = _normalize_hex(win.get("color_hex", default_win_hex), prefix="FF")
 
         attrs = {
             "id": str(win["id"]),
@@ -1087,8 +1128,9 @@ def build_home_xml(
             )
             fab_hex = _normalize_hex(fx.get("fabric_color_hex", "#1D5E69"), prefix="FF")
             seam_hex = _normalize_hex(fx.get("seam_color_hex", "#123F47"), prefix="FF")
-            mat_fab = etree.SubElement(fx_el, "material", name="navy_blue", color=fab_hex, shininess="0.05")
             if fx.get("fabric_texture") == "petrol_corduroy":
+                # Omit color attribute when <texture> is present so Sweet Home 3D renders the texture instead of flat color!
+                mat_fab = etree.SubElement(fx_el, "material", name="navy_blue", shininess="0.05")
                 t_id, tw, th = _get_material_tex("petrol_corduroy")
                 etree.SubElement(
                     mat_fab,
@@ -1098,6 +1140,8 @@ def build_home_xml(
                     height=_fmt_float(th),
                     image=t_id,
                 )
+            else:
+                etree.SubElement(fx_el, "material", name="navy_blue", color=fab_hex, shininess="0.05")
             etree.SubElement(fx_el, "material", name="dkblue", color=seam_hex, shininess="0.02")
             etree.SubElement(fx_el, "material", name="charcoal", color="FF1E2022", shininess="0.1")
             return
@@ -1135,17 +1179,19 @@ def build_home_xml(
             plinth_ff = _normalize_hex(fx.get("plinth_color_hex", "#E5E3DD"), prefix="FF")
             etree.SubElement(fx_el, "material", name="white", color=front_ff, shininess="0.06")
             etree.SubElement(fx_el, "material", name="bronze", color=handle_ff, shininess="0.68")
-            mat_wt = etree.SubElement(fx_el, "material", name="sand_stone", color=worktop_ff, shininess="0.14")
             if fx.get("worktop_texture", "dekton_rem") == "dekton_rem":
+                mat_wt = etree.SubElement(fx_el, "material", name="sand_stone", shininess="0.16")
                 t_id, tw, th = _get_material_tex("dekton_rem")
                 etree.SubElement(
                     mat_wt,
                     "texture",
-                    name="Dekton REM",
+                    name="Cosentino Dekton REM",
                     width=_fmt_float(tw),
                     height=_fmt_float(th),
                     image=t_id,
                 )
+            else:
+                etree.SubElement(fx_el, "material", name="sand_stone", color=worktop_ff, shininess="0.16")
             etree.SubElement(fx_el, "material", name="bone", color=plinth_ff, shininess="0.05")
             etree.SubElement(fx_el, "material", name="black", color="FF1A1C1E", shininess="0.55")
             etree.SubElement(fx_el, "material", name="charcoal", color="FF2C3136", shininess="0.65")
@@ -1180,8 +1226,8 @@ def build_home_xml(
                 movable="true",
             )
             wood_ff = _normalize_hex(fx.get("wood_color_hex", "#B28656"), prefix="FF")
-            mat_wood = etree.SubElement(fx_el, "material", name="tan", color=wood_ff, shininess="0.16")
             if fx.get("wood_texture", "oak_wood") == "oak_wood":
+                mat_wood = etree.SubElement(fx_el, "material", name="tan", shininess="0.16")
                 t_id, tw, th = _get_material_tex("oak_wood")
                 etree.SubElement(
                     mat_wood,
@@ -1191,6 +1237,8 @@ def build_home_xml(
                     height=_fmt_float(th),
                     image=t_id,
                 )
+            else:
+                etree.SubElement(fx_el, "material", name="tan", color=wood_ff, shininess="0.16")
             etree.SubElement(fx_el, "material", name="charcoal", color="FF222426", shininess="0.25")
             return
 
@@ -1288,8 +1336,8 @@ def build_home_xml(
                 movable="true",
             )
             wood_ff = _normalize_hex(fx.get("wood_color_hex", "#98663A"), prefix="FF")
-            mat_wood = etree.SubElement(fx_el, "material", name="tan", color=wood_ff, shininess="0.18")
             if fx.get("wood_texture", "acacia_wood") == "acacia_wood":
+                mat_wood = etree.SubElement(fx_el, "material", name="tan", shininess="0.18")
                 t_id, tw, th = _get_material_tex("acacia_wood")
                 etree.SubElement(
                     mat_wood,
@@ -1299,6 +1347,8 @@ def build_home_xml(
                     height=_fmt_float(th),
                     image=t_id,
                 )
+            else:
+                etree.SubElement(fx_el, "material", name="tan", color=wood_ff, shininess="0.18")
             base_ff = _normalize_hex(fx.get("base_color_hex", "#181A1C"), prefix="FF")
             etree.SubElement(fx_el, "material", name="charcoal", color=base_ff, shininess="0.18")
             return
@@ -1398,8 +1448,8 @@ def build_home_xml(
                 movable="true",
             )
             fab_ff = _normalize_hex(fx.get("fabric_color_hex", "#704F3A"), prefix="FF")
-            mat_fab = etree.SubElement(fx_el, "material", name="tan", color=fab_ff, shininess="0.06")
             if fx.get("fabric_texture", "brown_woven_fabric") == "brown_woven_fabric":
+                mat_fab = etree.SubElement(fx_el, "material", name="tan", shininess="0.06")
                 t_id, tw, th = _get_material_tex("brown_woven_fabric")
                 etree.SubElement(
                     mat_fab,
@@ -1409,6 +1459,8 @@ def build_home_xml(
                     height=_fmt_float(th),
                     image=t_id,
                 )
+            else:
+                etree.SubElement(fx_el, "material", name="tan", color=fab_ff, shininess="0.06")
             seam_ff = _normalize_hex(fx.get("seam_color_hex", "#4C3425"), prefix="FF")
             iron_ff = _normalize_hex(fx.get("frame_color_hex", "#1A1C1E"), prefix="FF")
             etree.SubElement(fx_el, "material", name="bronze", color=seam_ff, shininess="0.04")

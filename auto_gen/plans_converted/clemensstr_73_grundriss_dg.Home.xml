@@ -80,126 +80,126 @@
     <sash xAxis="0.984848" yAxis="0.735294" width="0.481061" startAngle="3.141593" endAngle="4.712389"/>
     <material name="white" color="FFF1F0EA" shininess="0.2"/>
   </doorOrWindow>
-  <doorOrWindow id="win_atelier_south" level="level_dg" catalogId="eTeks#sliderWindow126x200" name="Atelierfenster (Stahlkonstruktion Fa. Jansen)" creator="eTeks" license="GNU GPL / CC-BY" model="10" icon="9" modelSize="8409" x="1384.1" y="1279.1" elevation="83.0" angle="3.141593" width="300.2" depth="37.8" height="145.0" movable="false" dropOnTopElevation="-0.006897" wallThickness="0.793651" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
-    <material name="white" color="FF383E42" shininess="0.2"/>
+  <doorOrWindow id="win_atelier_south" level="level_dg" name="Atelierfenster 4×6 (Stahlkonstruktion Fa. Jansen, 3,00×2,00 m)" creator="Fa. Jansen Stahlkonstruktion (procedural)" model="9" icon="10" modelSize="15703" x="1384.1" y="1283.0" elevation="83.0" angle="3.141593" width="300.2" depth="30.0" height="200.0" movable="false" dropOnTopElevation="-0.005" wallThickness="1.0" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
+    <material name="charcoal" color="FF383E42" shininess="0.28"/>
   </doorOrWindow>
-  <pieceOfFurniture id="skylight_dff_kind2" level="level_ceilings" name="DFF (Kind 2)" model="12" icon="11" modelSize="913" x="166.4" y="719.409485" elevation="274.520546" angle="3.141593" width="70.0" depth="94.238615" height="81.253931" movable="false">
+  <pieceOfFurniture id="skylight_dff_kind2" level="level_ceilings" name="DFF (Kind 2)" model="11" icon="10" modelSize="913" x="166.4" y="719.409485" elevation="274.520546" angle="3.141593" width="70.0" depth="94.238615" height="81.253931" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.18"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="skylight_dff_kind1_west" level="level_ceilings" name="DFF (Kind 1)" model="12" icon="11" modelSize="913" x="166.1" y="875.390515" elevation="253.420546" angle="0.0" width="70.0" depth="94.238615" height="81.253931" movable="false">
+  <pieceOfFurniture id="skylight_dff_kind1_west" level="level_ceilings" name="DFF (Kind 1)" model="11" icon="10" modelSize="913" x="166.1" y="875.390515" elevation="253.420546" angle="0.0" width="70.0" depth="94.238615" height="81.253931" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.18"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="skylight_dff_kind1_east" level="level_ceilings" name="DFF (Kind 1)" model="12" icon="11" modelSize="913" x="347.4" y="875.390515" elevation="253.420546" angle="0.0" width="70.0" depth="94.238615" height="81.253931" movable="false">
+  <pieceOfFurniture id="skylight_dff_kind1_east" level="level_ceilings" name="DFF (Kind 1)" model="11" icon="10" modelSize="913" x="347.4" y="875.390515" elevation="253.420546" angle="0.0" width="70.0" depth="94.238615" height="81.253931" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.18"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="skylight_dff_schlafen_west" level="level_ceilings" name="DFF (Schlafen)" model="12" icon="11" modelSize="913" x="602.6" y="878.590515" elevation="250.720546" angle="0.0" width="70.0" depth="94.238615" height="81.253931" movable="false">
+  <pieceOfFurniture id="skylight_dff_schlafen_west" level="level_ceilings" name="DFF (Schlafen)" model="11" icon="10" modelSize="913" x="602.6" y="878.590515" elevation="250.720546" angle="0.0" width="70.0" depth="94.238615" height="81.253931" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.18"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="skylight_dff_schlafen_east" level="level_ceilings" name="DFF (Schlafen)" model="12" icon="11" modelSize="913" x="867.9" y="876.390515" elevation="252.520546" angle="0.0" width="70.0" depth="94.238615" height="81.253931" movable="false">
+  <pieceOfFurniture id="skylight_dff_schlafen_east" level="level_ceilings" name="DFF (Schlafen)" model="11" icon="10" modelSize="913" x="867.9" y="876.390515" elevation="252.520546" angle="0.0" width="70.0" depth="94.238615" height="81.253931" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.18"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="skylight_dff_wohnen_west" level="level_ceilings" name="DFF (Wohnen / Essen / Kochen)" model="12" icon="11" modelSize="913" x="1520.2" y="716.009485" elevation="271.620546" angle="3.141593" width="70.0" depth="94.238615" height="81.253931" movable="false">
+  <pieceOfFurniture id="skylight_dff_wohnen_west" level="level_ceilings" name="DFF (Wohnen / Essen / Kochen)" model="11" icon="10" modelSize="913" x="1520.2" y="716.009485" elevation="271.620546" angle="3.141593" width="70.0" depth="94.238615" height="81.253931" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.18"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="skylight_dff_wohnen_east" level="level_ceilings" name="DFF (Wohnen / Essen / Kochen)" model="12" icon="11" modelSize="913" x="1611.2" y="716.009485" elevation="271.620546" angle="3.141593" width="70.0" depth="94.238615" height="81.253931" movable="false">
+  <pieceOfFurniture id="skylight_dff_wohnen_east" level="level_ceilings" name="DFF (Wohnen / Essen / Kochen)" model="11" icon="10" modelSize="913" x="1611.2" y="716.009485" elevation="271.620546" angle="3.141593" width="70.0" depth="94.238615" height="81.253931" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.18"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="gaube_ext_gaube_kind2" level="level_ceilings" name="Schleppgaube CU (Kind 2)" creator="Architektur 3D-Gaube" model="13" icon="11" modelSize="6961" x="222.4" y="418.961669" elevation="4.182473" angle="0.0" width="183.0" depth="222.123338" height="202.112922" movable="false">
+  <pieceOfFurniture id="gaube_ext_gaube_kind2" level="level_ceilings" name="Schleppgaube CU (Kind 2)" creator="Architektur 3D-Gaube" model="12" icon="10" modelSize="6961" x="222.4" y="418.961669" elevation="4.182473" angle="0.0" width="183.0" depth="222.123338" height="202.112922" movable="false">
     <material name="bronze" color="FF6B584C" shininess="0.32"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="gaube_ext_gaube_bad" level="level_ceilings" name="Schleppgaube CU (Bad)" creator="Architektur 3D-Gaube" model="14" icon="11" modelSize="6959" x="480.8" y="418.961669" elevation="4.182473" angle="0.0" width="183.0" depth="222.123338" height="202.112922" movable="false">
+  <pieceOfFurniture id="gaube_ext_gaube_bad" level="level_ceilings" name="Schleppgaube CU (Bad)" creator="Architektur 3D-Gaube" model="13" icon="10" modelSize="6959" x="480.8" y="418.961669" elevation="4.182473" angle="0.0" width="183.0" depth="222.123338" height="202.112922" movable="false">
     <material name="bronze" color="FF6B584C" shininess="0.32"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="gaube_ext_gaube_arbeiten" level="level_ceilings" name="Schleppgaube CU (priv. Arbeiten)" creator="Architektur 3D-Gaube" model="15" icon="11" modelSize="7156" x="1306.6" y="416.673062" elevation="0.020701" angle="0.0" width="183.0" depth="229.946124" height="207.654063" movable="false">
+  <pieceOfFurniture id="gaube_ext_gaube_arbeiten" level="level_ceilings" name="Schleppgaube CU (priv. Arbeiten)" creator="Architektur 3D-Gaube" model="14" icon="10" modelSize="7156" x="1306.6" y="416.673062" elevation="0.020701" angle="0.0" width="183.0" depth="229.946124" height="207.654063" movable="false">
     <material name="bronze" color="FF6B584C" shininess="0.32"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="gaube_ext_gaube_kind1" level="level_ceilings" name="Schleppgaube CU (Kind 1)" creator="Architektur 3D-Gaube" model="16" icon="11" modelSize="7153" x="235.0" y="1152.73633" elevation="1.094707" angle="0.0" width="183.0" depth="227.927341" height="206.224091" movable="false">
+  <pieceOfFurniture id="gaube_ext_gaube_kind1" level="level_ceilings" name="Schleppgaube CU (Kind 1)" creator="Architektur 3D-Gaube" model="15" icon="10" modelSize="7153" x="235.0" y="1152.73633" elevation="1.094707" angle="0.0" width="183.0" depth="227.927341" height="206.224091" movable="false">
     <material name="bronze" color="FF6B584C" shininess="0.32"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="gaube_ext_gaube_schlafen_west" level="level_ceilings" name="Schleppgaube CU (Schlafen)" creator="Architektur 3D-Gaube" model="17" icon="11" modelSize="7161" x="582.2" y="1152.73633" elevation="1.094707" angle="0.0" width="183.0" depth="227.927341" height="206.224091" movable="false">
+  <pieceOfFurniture id="gaube_ext_gaube_schlafen_west" level="level_ceilings" name="Schleppgaube CU (Schlafen)" creator="Architektur 3D-Gaube" model="16" icon="10" modelSize="7161" x="582.2" y="1152.73633" elevation="1.094707" angle="0.0" width="183.0" depth="227.927341" height="206.224091" movable="false">
     <material name="bronze" color="FF6B584C" shininess="0.32"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="gaube_ext_gaube_schlafen_ost" level="level_ceilings" name="Schleppgaube CU (Schlafen)" creator="Architektur 3D-Gaube" model="18" icon="11" modelSize="7160" x="816.8" y="1152.73633" elevation="1.094707" angle="0.0" width="183.0" depth="227.927341" height="206.224091" movable="false">
+  <pieceOfFurniture id="gaube_ext_gaube_schlafen_ost" level="level_ceilings" name="Schleppgaube CU (Schlafen)" creator="Architektur 3D-Gaube" model="17" icon="10" modelSize="7160" x="816.8" y="1152.73633" elevation="1.094707" angle="0.0" width="183.0" depth="227.927341" height="206.224091" movable="false">
     <material name="bronze" color="FF6B584C" shininess="0.32"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="ceiling_room_kind2" level="level_ceilings" name="Decke &amp; Dachschräge (Kind 2)" creator="Architektur 3D-Decke" model="19" icon="11" modelSize="6447" x="200.5" y="560.9" elevation="-0.055" angle="0.0" width="341.0" depth="444.0" height="368.055" backFaceShown="false" movable="false">
+  <pieceOfFurniture id="ceiling_room_kind2" level="level_ceilings" name="Decke &amp; Dachschräge (Kind 2)" creator="Architektur 3D-Decke" model="18" icon="10" modelSize="6447" x="200.5" y="560.9" elevation="-0.055" angle="0.0" width="341.0" depth="444.0" height="368.055" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="ceiling_room_bad" level="level_ceilings" name="Decke &amp; Dachschräge (Bad)" creator="Architektur 3D-Decke" model="20" icon="11" modelSize="4608" x="554.2" y="489.05" elevation="-0.055" angle="0.0" width="347.6" depth="300.3" height="159.055" backFaceShown="false" movable="false">
+  <pieceOfFurniture id="ceiling_room_bad" level="level_ceilings" name="Decke &amp; Dachschräge (Bad)" creator="Architektur 3D-Decke" model="19" icon="10" modelSize="4608" x="554.2" y="489.05" elevation="-0.055" angle="0.0" width="347.6" depth="300.3" height="159.055" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="ceiling_room_wc" level="level_ceilings" name="Decke &amp; Dachschräge (WC)" creator="Architektur 3D-Decke" model="21" icon="11" modelSize="187" x="1109.35" y="514.45" elevation="37.685" angle="0.0" width="102.7" depth="246.7" height="209.695" backFaceShown="false" movable="false">
+  <pieceOfFurniture id="ceiling_room_wc" level="level_ceilings" name="Decke &amp; Dachschräge (WC)" creator="Architektur 3D-Decke" model="20" icon="10" modelSize="187" x="1109.35" y="514.45" elevation="37.685" angle="0.0" width="102.7" depth="246.7" height="209.695" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="ceiling_room_arbeiten" level="level_ceilings" name="Decke &amp; Dachschräge (priv. Arbeiten)" creator="Architektur 3D-Decke" model="22" icon="11" modelSize="3637" x="1315.0" y="485.25" elevation="-0.565" angle="0.0" width="278.6" depth="305.1" height="247.945" backFaceShown="false" movable="false">
+  <pieceOfFurniture id="ceiling_room_arbeiten" level="level_ceilings" name="Decke &amp; Dachschräge (priv. Arbeiten)" creator="Architektur 3D-Decke" model="21" icon="10" modelSize="3637" x="1315.0" y="485.25" elevation="-0.565" angle="0.0" width="278.6" depth="305.1" height="247.945" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="ceiling_room_kind1" level="level_ceilings" name="Decke &amp; Dachschräge (Kind 1)" creator="Architektur 3D-Decke" model="23" icon="11" modelSize="6539" x="247.5" y="1008.05" elevation="0.795" angle="0.0" width="435.0" depth="455.3" height="367.205" backFaceShown="false" movable="false">
+  <pieceOfFurniture id="ceiling_room_kind1" level="level_ceilings" name="Decke &amp; Dachschräge (Kind 1)" creator="Architektur 3D-Decke" model="22" icon="10" modelSize="6539" x="247.5" y="1008.05" elevation="0.795" angle="0.0" width="435.0" depth="455.3" height="367.205" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="ceiling_room_schlafen" level="level_ceilings" name="Decke &amp; Dachschräge (Schlafen)" creator="Architektur 3D-Decke" model="24" icon="11" modelSize="12817" x="732.5" y="1008.05" elevation="0.795" angle="0.0" width="505.0" depth="455.3" height="367.205" backFaceShown="false" movable="false">
+  <pieceOfFurniture id="ceiling_room_schlafen" level="level_ceilings" name="Decke &amp; Dachschräge (Schlafen)" creator="Architektur 3D-Decke" model="23" icon="10" modelSize="12817" x="732.5" y="1008.05" elevation="0.795" angle="0.0" width="505.0" depth="455.3" height="367.205" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="ceiling_room_flur" level="level_ceilings" name="Decke &amp; Dachschräge (Flur)" creator="Architektur 3D-Decke" model="25" icon="11" modelSize="2774" x="813.45" y="708.55" elevation="159.0" angle="0.0" width="970.7" depth="123.7" height="2.0" backFaceShown="false" movable="false">
+  <pieceOfFurniture id="ceiling_room_flur" level="level_ceilings" name="Decke &amp; Dachschräge (Flur)" creator="Architektur 3D-Decke" model="24" icon="10" modelSize="2774" x="813.45" y="708.55" elevation="159.0" angle="0.0" width="970.7" depth="123.7" height="2.0" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="ceiling_room_wohnen" level="level_ceilings" name="Decke &amp; Dachschräge (Wohnen / Essen / Kochen)" creator="Architektur 3D-Decke" model="26" icon="11" modelSize="10924" x="1375.5" y="917.85" elevation="166.97" angle="0.0" width="761.0" depth="700.3" height="201.03" backFaceShown="false" movable="false">
+  <pieceOfFurniture id="ceiling_room_wohnen" level="level_ceilings" name="Decke &amp; Dachschräge (Wohnen / Essen / Kochen)" creator="Architektur 3D-Decke" model="25" icon="10" modelSize="10886" x="1375.5" y="917.85" elevation="187.795" angle="0.0" width="761.0" depth="700.3" height="180.205" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="outer_main_roof" level="level_outer_roof" name="Hauptdach &amp; Quergiebel (Frankfurter Pfanne)" creator="Architektur 3D-Dachhaut" model="27" icon="11" modelSize="127156" x="893.0" y="811.0" elevation="25.175558" angle="0.0" width="1786.0" depth="974.0" height="397.85" movable="false">
+  <pieceOfFurniture id="outer_main_roof" level="level_outer_roof" name="Hauptdach &amp; Quergiebel (Frankfurter Pfanne)" creator="Architektur 3D-Dachhaut" model="26" icon="10" modelSize="126900" x="893.0" y="811.0" elevation="25.175558" angle="0.0" width="1786.0" depth="974.0" height="397.85" movable="false">
     <material name="redbrick" color="FF8E4A3B" shininess="0.12"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="fix_bad_wanne" level="level_dg" catalogId="eTeks#fittedBath" name="Badewanne" creator="eTeks" license="GNU GPL / CC-BY" model="29" icon="28" modelSize="92316" x="628.7" y="415.6" elevation="0.0" angle="0.0" width="170.0" depth="70.0" height="60.0" movable="false" modelRotation="0 0 -1 0 1 0 1 0 0"/>
-  <pieceOfFurniture id="fix_bad_dusche" level="level_dg" catalogId="eTeks#shower" name="Dusche 100x100" creator="eTeks" license="GNU GPL / CC-BY" model="31" icon="30" modelSize="22545" x="645.7" y="582.5" elevation="0.0" angle="4.712389" width="100.0" depth="100.0" height="210.0" movable="false"/>
-  <pieceOfFurniture id="fix_bad_wc" level="level_dg" catalogId="eTeks#toiletUnit" name="WC Bad" creator="eTeks" license="GNU GPL / CC-BY" model="33" icon="32" modelSize="131287" x="416.0" y="401.0" elevation="0.0" angle="4.712389" width="38.0" depth="56.0" height="62.0" movable="false"/>
-  <pieceOfFurniture id="fix_bad_waschtisch" level="level_dg" catalogId="eTeks#washbasin" name="Waschtisch Bad" creator="eTeks" license="GNU GPL / CC-BY" model="35" icon="34" modelSize="252150" x="415.0" y="497.7" elevation="0.0" angle="4.712389" width="90.0" depth="48.0" height="85.0" movable="false"/>
-  <pieceOfFurniture id="fix_bad_wm_wt" level="level_dg" catalogId="eTeks#clothesWasher" name="WM / WT" creator="eTeks" license="GNU GPL / CC-BY" model="37" icon="36" modelSize="25937" x="419.9" y="601.6" elevation="0.0" angle="0.0" width="60.0" depth="60.0" height="85.0" movable="false"/>
-  <pieceOfFurniture id="fix_bad_handtuch_hk" level="level_dg" catalogId="eTeks#electricRadiator" name="Handtuch-Heizkörper B=70cm" creator="eTeks" license="GNU GPL / CC-BY" model="39" icon="38" modelSize="7849" x="704.2" y="492.2" elevation="80.0" angle="1.570796" width="70.0" depth="8.0" height="120.0" movable="false"/>
-  <pieceOfFurniture id="fix_wc_toilet" level="level_dg" catalogId="eTeks#toiletUnit" name="WC" creator="eTeks" license="GNU GPL / CC-BY" model="33" icon="32" modelSize="131287" x="1109.4" y="440.2" elevation="0.0" angle="0.0" width="38.0" depth="56.0" height="62.0" movable="false"/>
-  <pieceOfFurniture id="fix_wc_sink" level="level_dg" catalogId="eTeks#washbasin" name="Handwaschbecken WC" creator="eTeks" license="GNU GPL / CC-BY" model="35" icon="34" modelSize="252150" x="1069.0" y="524.6" elevation="0.0" angle="1.570796" width="36.0" depth="22.0" height="85.0" movable="false"/>
-  <pieceOfFurniture id="fix_wc_handtuch_hk" level="level_dg" catalogId="eTeks#electricRadiator" name="Handtuch-Heizkörper B=50cm" creator="eTeks" license="GNU GPL / CC-BY" model="39" icon="38" modelSize="7849" x="1148.4" y="510.5" elevation="80.0" angle="1.570796" width="50.0" depth="8.0" height="120.0" movable="false"/>
-  <pieceOfFurniture id="fix_kaminofen" level="level_dg" name="Kaminofen LEDA Corna PS (Gusseisen schwarz matt, 38x38x152,5 cm)" creator="LEDA (procedural)" model="40" icon="11" modelSize="10493" x="1273.2" y="864.8" elevation="0.0" angle="0.0" width="58.1" depth="69.0" height="202.0" movable="false">
+  <pieceOfFurniture id="fix_bad_wanne" level="level_dg" catalogId="eTeks#fittedBath" name="Badewanne" creator="eTeks" license="GNU GPL / CC-BY" model="28" icon="27" modelSize="92316" x="628.7" y="415.6" elevation="0.0" angle="0.0" width="170.0" depth="70.0" height="60.0" movable="false" modelRotation="0 0 -1 0 1 0 1 0 0"/>
+  <pieceOfFurniture id="fix_bad_dusche" level="level_dg" catalogId="eTeks#shower" name="Dusche 100x100" creator="eTeks" license="GNU GPL / CC-BY" model="30" icon="29" modelSize="22545" x="645.7" y="582.5" elevation="0.0" angle="4.712389" width="100.0" depth="100.0" height="210.0" movable="false"/>
+  <pieceOfFurniture id="fix_bad_wc" level="level_dg" catalogId="eTeks#toiletUnit" name="WC Bad" creator="eTeks" license="GNU GPL / CC-BY" model="32" icon="31" modelSize="131287" x="416.0" y="401.0" elevation="0.0" angle="4.712389" width="38.0" depth="56.0" height="62.0" movable="false"/>
+  <pieceOfFurniture id="fix_bad_waschtisch" level="level_dg" catalogId="eTeks#washbasin" name="Waschtisch Bad" creator="eTeks" license="GNU GPL / CC-BY" model="34" icon="33" modelSize="252150" x="415.0" y="497.7" elevation="0.0" angle="4.712389" width="90.0" depth="48.0" height="85.0" movable="false"/>
+  <pieceOfFurniture id="fix_bad_wm_wt" level="level_dg" catalogId="eTeks#clothesWasher" name="WM / WT" creator="eTeks" license="GNU GPL / CC-BY" model="36" icon="35" modelSize="25937" x="419.9" y="601.6" elevation="0.0" angle="0.0" width="60.0" depth="60.0" height="85.0" movable="false"/>
+  <pieceOfFurniture id="fix_bad_handtuch_hk" level="level_dg" catalogId="eTeks#electricRadiator" name="Handtuch-Heizkörper B=70cm" creator="eTeks" license="GNU GPL / CC-BY" model="38" icon="37" modelSize="7849" x="704.2" y="492.2" elevation="80.0" angle="1.570796" width="70.0" depth="8.0" height="120.0" movable="false"/>
+  <pieceOfFurniture id="fix_wc_toilet" level="level_dg" catalogId="eTeks#toiletUnit" name="WC" creator="eTeks" license="GNU GPL / CC-BY" model="32" icon="31" modelSize="131287" x="1109.4" y="440.2" elevation="0.0" angle="0.0" width="38.0" depth="56.0" height="62.0" movable="false"/>
+  <pieceOfFurniture id="fix_wc_sink" level="level_dg" catalogId="eTeks#washbasin" name="Handwaschbecken WC" creator="eTeks" license="GNU GPL / CC-BY" model="34" icon="33" modelSize="252150" x="1069.0" y="524.6" elevation="0.0" angle="1.570796" width="36.0" depth="22.0" height="85.0" movable="false"/>
+  <pieceOfFurniture id="fix_wc_handtuch_hk" level="level_dg" catalogId="eTeks#electricRadiator" name="Handtuch-Heizkörper B=50cm" creator="eTeks" license="GNU GPL / CC-BY" model="38" icon="37" modelSize="7849" x="1148.4" y="510.5" elevation="80.0" angle="1.570796" width="50.0" depth="8.0" height="120.0" movable="false"/>
+  <pieceOfFurniture id="fix_kaminofen" level="level_dg" name="Kaminofen LEDA Corna PS (Gusseisen schwarz matt, 38x38x152,5 cm)" creator="LEDA (procedural)" model="39" icon="10" modelSize="10493" x="1273.2" y="864.8" elevation="0.0" angle="0.0" width="58.1" depth="69.0" height="202.0" movable="false">
     <material name="charcoal" color="FF1E2022" shininess="0.14"/>
     <material name="black" color="FF0E1012" shininess="0.08"/>
     <material name="tan" color="FFD2B488" shininess="0.04"/>
     <material name="redbrick" color="FFE65C1C" shininess="0.35"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="fix_hk_kind2" level="level_dg" name="Heizkörper Kermi X2 Plan Vmulti B=1,10m" creator="Kermi (procedural)" model="41" icon="11" modelSize="14919" x="223.4" y="343.9" elevation="10.0" angle="0.0" width="110.0" depth="10.0" height="80.0" movable="false">
+  <pieceOfFurniture id="fix_hk_kind2" level="level_dg" name="Heizkörper Kermi X2 Plan Vmulti B=1,10m" creator="Kermi (procedural)" model="40" icon="10" modelSize="14919" x="223.4" y="343.9" elevation="10.0" angle="0.0" width="110.0" depth="10.0" height="80.0" movable="false">
     <material name="white" color="FFF4F3EE" shininess="0.22"/>
     <material name="silver" color="FFC6C9CE" shininess="0.55"/>
     <material name="charcoal" color="FF2B2E32" shininess="0.12"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="fix_hk_arbeiten" level="level_dg" name="Heizkörper Kermi X2 Plan Vmulti B=1,10m" creator="Kermi (procedural)" model="41" icon="11" modelSize="14919" x="1301.6" y="343.9" elevation="10.0" angle="0.0" width="110.0" depth="10.0" height="80.0" movable="false">
+  <pieceOfFurniture id="fix_hk_arbeiten" level="level_dg" name="Heizkörper Kermi X2 Plan Vmulti B=1,10m" creator="Kermi (procedural)" model="40" icon="10" modelSize="14919" x="1301.6" y="343.9" elevation="10.0" angle="0.0" width="110.0" depth="10.0" height="80.0" movable="false">
     <material name="white" color="FFF4F3EE" shininess="0.22"/>
     <material name="silver" color="FFC6C9CE" shininess="0.55"/>
     <material name="charcoal" color="FF2B2E32" shininess="0.12"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="fix_hk_terrasse_stufe" level="level_dg" name="Heizkörper Kermi X2 Plan Vmulti (Stufe) B=2,00m" creator="Kermi (procedural)" model="42" icon="11" modelSize="22142" x="1575.0" y="579.2" elevation="0.0" angle="0.0" width="190.2" depth="22.1" height="12.0" movable="false">
+  <pieceOfFurniture id="fix_hk_terrasse_stufe" level="level_dg" name="Heizkörper Kermi X2 Plan Vmulti (Stufe) B=2,00m" creator="Kermi (procedural)" model="41" icon="10" modelSize="22142" x="1575.0" y="579.2" elevation="0.0" angle="0.0" width="190.2" depth="22.1" height="12.0" movable="false">
     <material name="white" color="FFF4F3EE" shininess="0.22"/>
     <material name="silver" color="FFC6C9CE" shininess="0.55"/>
     <material name="charcoal" color="FF2B2E32" shininess="0.12"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="fix_hk_kind1" level="level_dg" name="Heizkörper Kermi X2 Plan Vmulti B=1,10m" creator="Kermi (procedural)" model="41" icon="11" modelSize="14919" x="236.5" y="1226.1" elevation="10.0" angle="3.141593" width="110.0" depth="10.0" height="80.0" movable="false">
+  <pieceOfFurniture id="fix_hk_kind1" level="level_dg" name="Heizkörper Kermi X2 Plan Vmulti B=1,10m" creator="Kermi (procedural)" model="40" icon="10" modelSize="14919" x="236.5" y="1226.1" elevation="10.0" angle="3.141593" width="110.0" depth="10.0" height="80.0" movable="false">
     <material name="white" color="FFF4F3EE" shininess="0.22"/>
     <material name="silver" color="FFC6C9CE" shininess="0.55"/>
     <material name="charcoal" color="FF2B2E32" shininess="0.12"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="fix_hk_schlafen_w" level="level_dg" name="Heizkörper Kermi X2 Plan Vmulti B=1,10m" creator="Kermi (procedural)" model="41" icon="11" modelSize="14919" x="583.4" y="1226.1" elevation="10.0" angle="3.141593" width="110.0" depth="10.0" height="80.0" movable="false">
+  <pieceOfFurniture id="fix_hk_schlafen_w" level="level_dg" name="Heizkörper Kermi X2 Plan Vmulti B=1,10m" creator="Kermi (procedural)" model="40" icon="10" modelSize="14919" x="583.4" y="1226.1" elevation="10.0" angle="3.141593" width="110.0" depth="10.0" height="80.0" movable="false">
     <material name="white" color="FFF4F3EE" shininess="0.22"/>
     <material name="silver" color="FFC6C9CE" shininess="0.55"/>
     <material name="charcoal" color="FF2B2E32" shininess="0.12"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="fix_hk_schlafen_e" level="level_dg" name="Heizkörper Kermi X2 Plan Vmulti B=1,10m" creator="Kermi (procedural)" model="41" icon="11" modelSize="14919" x="817.9" y="1226.1" elevation="10.0" angle="3.141593" width="110.0" depth="10.0" height="80.0" movable="false">
+  <pieceOfFurniture id="fix_hk_schlafen_e" level="level_dg" name="Heizkörper Kermi X2 Plan Vmulti B=1,10m" creator="Kermi (procedural)" model="40" icon="10" modelSize="14919" x="817.9" y="1226.1" elevation="10.0" angle="3.141593" width="110.0" depth="10.0" height="80.0" movable="false">
     <material name="white" color="FFF4F3EE" shininess="0.22"/>
     <material name="silver" color="FFC6C9CE" shininess="0.55"/>
     <material name="charcoal" color="FF2B2E32" shininess="0.12"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="fix_hk_atelier" level="level_dg" name="Heizkörper Kermi X2 Plan Vmulti B=2,60m" creator="Kermi (procedural)" model="43" icon="11" modelSize="30639" x="1384.3" y="1248.3" elevation="2.0" angle="3.141593" width="260.0" depth="12.6" height="80.0" movable="false">
+  <pieceOfFurniture id="fix_hk_atelier" level="level_dg" name="Heizkörper Kermi X2 Plan Vmulti B=2,60m" creator="Kermi (procedural)" model="42" icon="10" modelSize="30639" x="1384.3" y="1248.3" elevation="2.0" angle="3.141593" width="260.0" depth="12.6" height="80.0" movable="false">
     <material name="white" color="FFF4F3EE" shininess="0.22"/>
     <material name="silver" color="FFC6C9CE" shininess="0.55"/>
     <material name="charcoal" color="FF2B2E32" shininess="0.12"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="living_buecherregal" level="level_dg" name="Einbau-Bücherregal weiß stumpfmatt mit Deckenklappen (164×61×265 cm)" creator="Schreiner-Einbau 3D (procedural)" model="44" icon="11" modelSize="104997" x="1077.2" y="824.9" elevation="0.0" angle="0.0" width="164.0" depth="61.0" height="265.0" movable="true">
+  <pieceOfFurniture id="living_buecherregal" level="level_dg" name="Einbau-Bücherregal weiß stumpfmatt mit Deckenklappen (164×61×295 cm)" creator="Schreiner-Einbau 3D (procedural)" model="43" icon="10" modelSize="104997" x="1077.2" y="824.9" elevation="0.0" angle="0.0" width="164.0" depth="61.0" height="295.0" movable="true">
     <material name="white" color="FFF4F3EF" shininess="0.01"/>
     <material name="silver" color="FFBDBBB3" shininess="0.01"/>
     <material name="bone" color="FFEBE4D6" shininess="0.04"/>
@@ -211,99 +211,110 @@
     <material name="bronze" color="FF786248" shininess="0.08"/>
   </pieceOfFurniture>
   <furnitureGroup id="group_kueche_wandzeile" level="level_dg" name="Schüller Küche – Wandzeile Ost (SAA Salona)" movable="true">
-    <pieceOfFurniture id="kueche_passleiste_nord" level="level_dg" name="Passleiste Nord 5 cm" creator="Schüller SAA Salona (procedural)" model="45" icon="11" modelSize="615" x="1726.75" y="570.2" elevation="0.0" angle="1.570796" width="5.0" depth="58.5" height="238.0" movable="true">
+    <pieceOfFurniture id="kueche_passleiste_nord" level="level_dg" name="Passleiste Nord 5 cm" creator="Schüller SAA Salona (procedural)" model="44" icon="10" modelSize="615" x="1726.75" y="570.2" elevation="0.0" angle="1.570796" width="5.0" depth="58.5" height="238.0" movable="true">
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
-      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
-        <texture name="Dekton REM" width="140.0" height="140.0" image="46"/>
+      <material name="sand_stone" shininess="0.16">
+        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
       <material name="charcoal" color="FF2C3136" shininess="0.65"/>
       <material name="silver" color="FFBFC2C6" shininess="0.5"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="kueche_hs_30_apotheker" level="level_dg" name="Hochschrank 30 cm (Apotheker/Vorrat)" creator="Schüller SAA Salona (procedural)" model="47" icon="11" modelSize="2321" x="1726.75" y="587.7" elevation="0.0" angle="1.570796" width="30.0" depth="58.5" height="238.0" movable="true">
+    <pieceOfFurniture id="kueche_hs_30_apotheker" level="level_dg" name="Hochschrank 30 cm (Apotheker/Vorrat)" creator="Schüller SAA Salona (procedural)" model="46" icon="10" modelSize="2321" x="1726.75" y="587.7" elevation="0.0" angle="1.570796" width="30.0" depth="58.5" height="238.0" movable="true">
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
-      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
-        <texture name="Dekton REM" width="140.0" height="140.0" image="46"/>
+      <material name="sand_stone" shininess="0.16">
+        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
       <material name="charcoal" color="FF2C3136" shininess="0.65"/>
       <material name="silver" color="FFBFC2C6" shininess="0.5"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="kueche_hs_60_vorrat" level="level_dg" name="Hochschrank 60 cm (Vorrat)" creator="Schüller SAA Salona (procedural)" model="48" icon="11" modelSize="3125" x="1726.75" y="632.7" elevation="0.0" angle="1.570796" width="60.0" depth="58.5" height="238.0" movable="true">
+    <pieceOfFurniture id="kueche_hs_60_vorrat" level="level_dg" name="Hochschrank 60 cm (Vorrat)" creator="Schüller SAA Salona (procedural)" model="47" icon="10" modelSize="3125" x="1726.75" y="632.7" elevation="0.0" angle="1.570796" width="60.0" depth="58.5" height="238.0" movable="true">
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
-      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
-        <texture name="Dekton REM" width="140.0" height="140.0" image="46"/>
+      <material name="sand_stone" shininess="0.16">
+        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
       <material name="charcoal" color="FF2C3136" shininess="0.65"/>
       <material name="silver" color="FFBFC2C6" shininess="0.5"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="kueche_hs_60_backofen" level="level_dg" name="Geräte-Hochschrank 60 cm (Backofen &amp; Kompaktgerät)" creator="Schüller SAA Salona (procedural)" model="49" icon="11" modelSize="5334" x="1726.75" y="692.7" elevation="0.0" angle="1.570796" width="60.0" depth="58.5" height="238.0" movable="true">
+    <pieceOfFurniture id="kueche_hs_60_backofen" level="level_dg" name="Geräte-Hochschrank 60 cm (Backofen &amp; Kompaktgerät)" creator="Schüller SAA Salona (procedural)" model="48" icon="10" modelSize="5334" x="1726.75" y="692.7" elevation="0.0" angle="1.570796" width="60.0" depth="58.5" height="238.0" movable="true">
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
-      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
-        <texture name="Dekton REM" width="140.0" height="140.0" image="46"/>
+      <material name="sand_stone" shininess="0.16">
+        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
       <material name="charcoal" color="FF2C3136" shininess="0.65"/>
       <material name="silver" color="FFBFC2C6" shininess="0.5"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="kueche_hs_75_kuehlschrank" level="level_dg" name="Kühl-/Gefrier-Hochschrank 75 cm (inkl. Wangen)" creator="Schüller SAA Salona (procedural)" model="50" icon="11" modelSize="3125" x="1726.75" y="760.95" elevation="0.0" angle="1.570796" width="76.5" depth="58.5" height="238.0" movable="true">
+    <pieceOfFurniture id="kueche_hs_75_kuehlschrank" level="level_dg" name="Kühl-/Gefrier-Hochschrank 75 cm (inkl. Wangen)" creator="Schüller SAA Salona (procedural)" model="49" icon="10" modelSize="3125" x="1726.75" y="760.95" elevation="0.0" angle="1.570796" width="76.5" depth="58.5" height="238.0" movable="true">
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
-      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
-        <texture name="Dekton REM" width="140.0" height="140.0" image="46"/>
+      <material name="sand_stone" shininess="0.16">
+        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
       <material name="charcoal" color="FF2C3136" shininess="0.65"/>
       <material name="silver" color="FFBFC2C6" shininess="0.5"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="kueche_us_80_1" level="level_dg" name="Auszugs-Unterschrank 80 cm (Dekton REM AP)" creator="Schüller SAA Salona (procedural)" model="51" icon="11" modelSize="4279" x="1726.0" y="839.2" elevation="0.0" angle="1.570796" width="80.0" depth="60.0" height="94.0" movable="true">
+    <pieceOfFurniture id="kueche_us_80_1" level="level_dg" name="Auszugs-Unterschrank 80 cm (Dekton REM AP)" creator="Schüller SAA Salona (procedural)" model="50" icon="10" modelSize="4279" x="1726.0" y="839.2" elevation="0.0" angle="1.570796" width="80.0" depth="60.0" height="94.0" movable="true">
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
-      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
-        <texture name="Dekton REM" width="140.0" height="140.0" image="46"/>
+      <material name="sand_stone" shininess="0.16">
+        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
       <material name="charcoal" color="FF2C3136" shininess="0.65"/>
       <material name="silver" color="FFBFC2C6" shininess="0.5"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="kueche_us_80_kochfeld" level="level_dg" name="Kochstellen-Unterschrank 80 cm (Induktionskochfeld)" creator="Schüller SAA Salona (procedural)" model="52" icon="11" modelSize="4922" x="1726.0" y="919.2" elevation="0.0" angle="1.570796" width="80.0" depth="60.0" height="94.0" movable="true">
+    <pieceOfFurniture id="kueche_us_80_kochfeld" level="level_dg" name="Kochstellen-Unterschrank 80 cm (Induktionskochfeld)" creator="Schüller SAA Salona (procedural)" model="51" icon="10" modelSize="4922" x="1726.0" y="919.2" elevation="0.0" angle="1.570796" width="80.0" depth="60.0" height="94.0" movable="true">
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
-      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
-        <texture name="Dekton REM" width="140.0" height="140.0" image="46"/>
+      <material name="sand_stone" shininess="0.16">
+        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
       <material name="charcoal" color="FF2C3136" shininess="0.65"/>
       <material name="silver" color="FFBFC2C6" shininess="0.5"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="kueche_us_80_3" level="level_dg" name="Auszugs-Unterschrank 80 cm (Dekton REM AP)" creator="Schüller SAA Salona (procedural)" model="51" icon="11" modelSize="4279" x="1726.0" y="999.2" elevation="0.0" angle="1.570796" width="80.0" depth="60.0" height="94.0" movable="true">
+    <pieceOfFurniture id="kueche_us_80_3" level="level_dg" name="Auszugs-Unterschrank 80 cm (Dekton REM AP)" creator="Schüller SAA Salona (procedural)" model="50" icon="10" modelSize="4279" x="1726.0" y="999.2" elevation="0.0" angle="1.570796" width="80.0" depth="60.0" height="94.0" movable="true">
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
-      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
-        <texture name="Dekton REM" width="140.0" height="140.0" image="46"/>
+      <material name="sand_stone" shininess="0.16">
+        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
       <material name="charcoal" color="FF2C3136" shininess="0.65"/>
       <material name="silver" color="FFBFC2C6" shininess="0.5"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="kueche_us_80_4" level="level_dg" name="Auszugs-Unterschrank 80 cm Süd (inkl. Wange)" creator="Schüller SAA Salona (procedural)" model="53" icon="11" modelSize="4279" x="1726.0" y="1080.0" elevation="0.0" angle="1.570796" width="81.6" depth="60.0" height="94.0" movable="true">
+    <pieceOfFurniture id="kueche_us_80_4" level="level_dg" name="Auszugs-Unterschrank 80 cm Süd (inkl. Wange)" creator="Schüller SAA Salona (procedural)" model="52" icon="10" modelSize="4279" x="1726.0" y="1080.0" elevation="0.0" angle="1.570796" width="81.6" depth="60.0" height="94.0" movable="true">
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
-      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
-        <texture name="Dekton REM" width="140.0" height="140.0" image="46"/>
+      <material name="sand_stone" shininess="0.16">
+        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+      </material>
+      <material name="bone" color="FFE5E3DD" shininess="0.05"/>
+      <material name="black" color="FF1A1C1E" shininess="0.55"/>
+      <material name="charcoal" color="FF2C3136" shininess="0.65"/>
+      <material name="silver" color="FFBFC2C6" shininess="0.5"/>
+    </pieceOfFurniture>
+    <pieceOfFurniture id="kueche_nischenrueckwand_dekton_rem" level="level_dg" name="Nischenrückwand Cosentino Dekton REM (321,6×50,0 cm, H=94–144 cm)" creator="Schüller SAA Salona (procedural)" model="53" icon="10" modelSize="341" x="1755.1" y="960.0" elevation="94.0" angle="1.570796" width="321.6" depth="1.8" height="50.0" movable="true">
+      <material name="white" color="FFF3F2EE" shininess="0.06"/>
+      <material name="bronze" color="FFD4AA46" shininess="0.68"/>
+      <material name="sand_stone" shininess="0.16">
+        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -312,55 +323,55 @@
     </pieceOfFurniture>
   </furnitureGroup>
   <furnitureGroup id="group_kueche_insel" level="level_dg" name="Schüller Küche – Spüleninsel mit Sitztheke (203×119 cm)" movable="true">
-    <pieceOfFurniture id="kueche_insel_us_60_nord" level="level_dg" name="Insel-Unterschrank Nord 60 cm" creator="Schüller SAA Salona (procedural)" model="54" icon="11" modelSize="4279" x="1563.25" y="787.5" elevation="0.0" angle="4.712389" width="61.6" depth="58.5" height="94.0" movable="true">
+    <pieceOfFurniture id="kueche_insel_us_60_nord" level="level_dg" name="Insel-Unterschrank Nord 60 cm" creator="Schüller SAA Salona (procedural)" model="54" icon="10" modelSize="4279" x="1563.25" y="787.5" elevation="0.0" angle="4.712389" width="61.6" depth="58.5" height="94.0" movable="true">
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
-      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
-        <texture name="Dekton REM" width="140.0" height="140.0" image="46"/>
+      <material name="sand_stone" shininess="0.16">
+        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
       <material name="charcoal" color="FF2C3136" shininess="0.65"/>
       <material name="silver" color="FFBFC2C6" shininess="0.5"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="kueche_insel_spuele_80" level="level_dg" name="Insel-Spülenschrank 80 cm mit Unterbauspüle &amp; Armatur" creator="Schüller SAA Salona (procedural)" model="55" icon="11" modelSize="7653" x="1563.25" y="858.3" elevation="0.0" angle="4.712389" width="80.0" depth="58.5" height="124.0" movable="true">
+    <pieceOfFurniture id="kueche_insel_spuele_80" level="level_dg" name="Insel-Spülenschrank 80 cm mit Unterbauspüle &amp; Armatur" creator="Schüller SAA Salona (procedural)" model="55" icon="10" modelSize="7653" x="1563.25" y="858.3" elevation="0.0" angle="4.712389" width="80.0" depth="58.5" height="124.0" movable="true">
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
-      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
-        <texture name="Dekton REM" width="140.0" height="140.0" image="46"/>
+      <material name="sand_stone" shininess="0.16">
+        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
       <material name="charcoal" color="FF2C3136" shininess="0.65"/>
       <material name="silver" color="FFBFC2C6" shininess="0.5"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="kueche_insel_gsm_60" level="level_dg" name="Vollintegrierter Geschirrspüler GSM 60 cm (16A)" creator="Schüller SAA Salona (procedural)" model="56" icon="11" modelSize="2059" x="1563.25" y="929.1" elevation="0.0" angle="4.712389" width="61.6" depth="58.5" height="94.0" movable="true">
+    <pieceOfFurniture id="kueche_insel_gsm_60" level="level_dg" name="Vollintegrierter Geschirrspüler GSM 60 cm (16A)" creator="Schüller SAA Salona (procedural)" model="56" icon="10" modelSize="2059" x="1563.25" y="929.1" elevation="0.0" angle="4.712389" width="61.6" depth="58.5" height="94.0" movable="true">
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
-      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
-        <texture name="Dekton REM" width="140.0" height="140.0" image="46"/>
+      <material name="sand_stone" shininess="0.16">
+        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
       <material name="charcoal" color="FF2C3136" shininess="0.65"/>
       <material name="silver" color="FFBFC2C6" shininess="0.5"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="kueche_insel_rueck_80" level="level_dg" name="Insel-Rückseitenschrank 80 cm (inkl. Installationsschacht)" creator="Schüller SAA Salona (procedural)" model="57" icon="11" modelSize="3096" x="1504.0" y="797.5" elevation="0.0" angle="1.570796" width="81.6" depth="60.0" height="94.0" movable="true">
+    <pieceOfFurniture id="kueche_insel_rueck_80" level="level_dg" name="Insel-Rückseitenschrank 80 cm (inkl. Installationsschacht)" creator="Schüller SAA Salona (procedural)" model="57" icon="10" modelSize="3096" x="1504.0" y="797.5" elevation="0.0" angle="1.570796" width="81.6" depth="60.0" height="94.0" movable="true">
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
-      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
-        <texture name="Dekton REM" width="140.0" height="140.0" image="46"/>
+      <material name="sand_stone" shininess="0.16">
+        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
       <material name="charcoal" color="FF2C3136" shininess="0.65"/>
       <material name="silver" color="FFBFC2C6" shininess="0.5"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="kueche_insel_theke_120" level="level_dg" name="Insel-Sitztheke 120 cm (Dekton REM Überstand &amp; Wange)" creator="Schüller SAA Salona (procedural)" model="58" icon="11" modelSize="941" x="1504.0" y="899.1" elevation="0.0" angle="1.570796" width="121.6" depth="60.0" height="94.0" movable="true">
+    <pieceOfFurniture id="kueche_insel_theke_120" level="level_dg" name="Insel-Sitztheke 120 cm (Dekton REM Überstand &amp; Wange)" creator="Schüller SAA Salona (procedural)" model="58" icon="10" modelSize="941" x="1504.0" y="899.1" elevation="0.0" angle="1.570796" width="121.6" depth="60.0" height="94.0" movable="true">
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
-      <material name="sand_stone" color="FFEAE4D8" shininess="0.14">
-        <texture name="Dekton REM" width="140.0" height="140.0" image="46"/>
+      <material name="sand_stone" shininess="0.16">
+        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -369,15 +380,15 @@
     </pieceOfFurniture>
   </furnitureGroup>
   <furnitureGroup id="group_kueche_barhocker" level="level_dg" name="Kücheninsel – 2× MID.YOU Barhocker Webstoff Braun / Eisen" movable="true">
-    <pieceOfFurniture id="kueche_barhocker_nord" level="level_dg" name="MID.YOU Barhocker Webstoff Braun / Eisen (Nord)" creator="MID.YOU / XXXLutz (procedural)" model="59" icon="11" modelSize="7419" x="1468.0" y="869.6" elevation="0.0" angle="4.712389" width="44.0" depth="49.0" height="87.0" movable="true">
-      <material name="tan" color="FF704F3A" shininess="0.06">
+    <pieceOfFurniture id="kueche_barhocker_nord" level="level_dg" name="MID.YOU Barhocker Webstoff Braun / Eisen (Nord)" creator="MID.YOU / XXXLutz (procedural)" model="59" icon="10" modelSize="7419" x="1468.0" y="869.6" elevation="0.0" angle="4.712389" width="44.0" depth="49.0" height="87.0" movable="true">
+      <material name="tan" shininess="0.06">
         <texture name="Webstoff Braun" width="16.0" height="16.0" image="60"/>
       </material>
       <material name="bronze" color="FF4C3425" shininess="0.04"/>
       <material name="charcoal" color="FF1A1C1E" shininess="0.22"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="kueche_barhocker_sued" level="level_dg" name="MID.YOU Barhocker Webstoff Braun / Eisen (Süd)" creator="MID.YOU / XXXLutz (procedural)" model="59" icon="11" modelSize="7419" x="1468.0" y="925.6" elevation="0.0" angle="4.712389" width="44.0" depth="49.0" height="87.0" movable="true">
-      <material name="tan" color="FF704F3A" shininess="0.06">
+    <pieceOfFurniture id="kueche_barhocker_sued" level="level_dg" name="MID.YOU Barhocker Webstoff Braun / Eisen (Süd)" creator="MID.YOU / XXXLutz (procedural)" model="59" icon="10" modelSize="7419" x="1468.0" y="925.6" elevation="0.0" angle="4.712389" width="44.0" depth="49.0" height="87.0" movable="true">
+      <material name="tan" shininess="0.06">
         <texture name="Webstoff Braun" width="16.0" height="16.0" image="60"/>
       </material>
       <material name="bronze" color="FF4C3425" shininess="0.04"/>
@@ -385,15 +396,15 @@
     </pieceOfFurniture>
   </furnitureGroup>
   <furnitureGroup id="group_couch_cosima" level="level_dg" name="Bolia Cosima Sofa – Cord Petrol (306×123×66 cm)" movable="true">
-    <pieceOfFurniture id="cosima_eckmodul_gross_rechts" level="level_dg" name="Cosima Eckmodul - Gross (rechts, Cord Petrol, 153×123×66)" creator="Bolia (procedural)" model="61" icon="11" modelSize="3243" x="1056.5" y="944.5" elevation="0.0" angle="4.712389" width="153.0" depth="123.0" height="66.0" movable="true">
-      <material name="navy_blue" color="FF144852" shininess="0.05">
+    <pieceOfFurniture id="cosima_eckmodul_gross_rechts" level="level_dg" name="Cosima Eckmodul - Gross (rechts, Cord Petrol, 153×123×66)" creator="Bolia (procedural)" model="61" icon="10" modelSize="3243" x="1056.5" y="944.5" elevation="0.0" angle="4.712389" width="153.0" depth="123.0" height="66.0" movable="true">
+      <material name="navy_blue" shininess="0.05">
         <texture name="Cord-Stoff Petrol" width="24.0" height="24.0" image="62"/>
       </material>
       <material name="dkblue" color="FF0D3037" shininess="0.02"/>
       <material name="charcoal" color="FF1E2022" shininess="0.1"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="cosima_eckmodul_gross_links" level="level_dg" name="Cosima Eckmodul - Gross (links, Cord Petrol, 153×123×66)" creator="Bolia (procedural)" model="63" icon="11" modelSize="3257" x="1056.5" y="1097.5" elevation="0.0" angle="4.712389" width="153.0" depth="123.0" height="66.0" movable="true">
-      <material name="navy_blue" color="FF144852" shininess="0.05">
+    <pieceOfFurniture id="cosima_eckmodul_gross_links" level="level_dg" name="Cosima Eckmodul - Gross (links, Cord Petrol, 153×123×66)" creator="Bolia (procedural)" model="63" icon="10" modelSize="3257" x="1056.5" y="1097.5" elevation="0.0" angle="4.712389" width="153.0" depth="123.0" height="66.0" movable="true">
+      <material name="navy_blue" shininess="0.05">
         <texture name="Cord-Stoff Petrol" width="24.0" height="24.0" image="62"/>
       </material>
       <material name="dkblue" color="FF0D3037" shininess="0.02"/>
@@ -401,51 +412,51 @@
     </pieceOfFurniture>
   </furnitureGroup>
   <furnitureGroup id="group_living_tv_sideboard" level="level_dg" name="Wohnzimmer – Holz-Sideboard Eiche massiv mit 58-Zoll-TV" movable="true">
-    <pieceOfFurniture id="living_wooden_sideboard" level="level_dg" name="Holz-Sideboard Eiche massiv (175×44×58 cm)" creator="Wohnzimmer 3D" model="64" icon="11" modelSize="6405" x="1132.0" y="1246.0" elevation="0.0" angle="3.141593" width="175.0" depth="44.0" height="58.0" movable="true">
-      <material name="tan" color="FFB28656" shininess="0.16">
+    <pieceOfFurniture id="living_wooden_sideboard" level="level_dg" name="Holz-Sideboard Eiche massiv (175×44×58 cm)" creator="Wohnzimmer 3D" model="64" icon="10" modelSize="6405" x="1132.0" y="1246.0" elevation="0.0" angle="3.141593" width="175.0" depth="44.0" height="58.0" movable="true">
+      <material name="tan" shininess="0.16">
         <texture name="Eiche massiv" width="80.0" height="80.0" image="65"/>
       </material>
       <material name="charcoal" color="FF222426" shininess="0.25"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="living_tv_58_inch" level="level_dg" name="58-Zoll-Fernseher (16:9 4K, 129,8×79,5 cm)" creator="Wohnzimmer 3D" model="66" icon="11" modelSize="1465" x="1132.0" y="1245.0" elevation="58.0" angle="3.141593" width="129.8" depth="22.0" height="79.5" movable="true">
+    <pieceOfFurniture id="living_tv_58_inch" level="level_dg" name="58-Zoll-Fernseher (16:9 4K, 129,8×79,5 cm)" creator="Wohnzimmer 3D" model="66" icon="10" modelSize="1465" x="1132.0" y="1245.0" elevation="58.0" angle="3.141593" width="129.8" depth="22.0" height="79.5" movable="true">
       <material name="charcoal" color="FF24272A" shininess="0.3"/>
       <material name="black" color="FF0D0F12" shininess="0.85"/>
     </pieceOfFurniture>
   </furnitureGroup>
   <furnitureGroup id="group_living_dining_skogsta" level="level_dg" name="Essbereich – IKEA SKOGSTA Esstisch Akazie/schwarz (235×100 cm) mit 6 Stühlen" movable="true">
-    <pieceOfFurniture id="dining_table_skogsta" level="level_dg" name="IKEA SKOGSTA Esstisch, Akazie/schwarz (235×100×74 cm)" creator="IKEA (procedural)" model="67" icon="11" modelSize="3886" x="1442.0" y="1112.0" elevation="0.0" angle="0.0" width="235.0" depth="100.0" height="74.0" movable="true">
-      <material name="tan" color="FF98663A" shininess="0.18">
+    <pieceOfFurniture id="dining_table_skogsta" level="level_dg" name="IKEA SKOGSTA Esstisch, Akazie/schwarz (235×100×74 cm)" creator="IKEA (procedural)" model="67" icon="10" modelSize="3886" x="1442.0" y="1112.0" elevation="0.0" angle="0.0" width="235.0" depth="100.0" height="74.0" movable="true">
+      <material name="tan" shininess="0.18">
         <texture name="Akazie massiv" width="120.0" height="120.0" image="68"/>
       </material>
       <material name="charcoal" color="FF181A1C" shininess="0.18"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="dining_chair_n1" level="level_dg" name="Esszimmerstuhl Nord-West" creator="Wohnzimmer 3D" model="69" icon="11" modelSize="4973" x="1370.0" y="1044.0" elevation="0.0" angle="0.0" width="46.0" depth="50.0" height="82.0" movable="true">
+    <pieceOfFurniture id="dining_chair_n1" level="level_dg" name="Esszimmerstuhl Nord-West" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1370.0" y="1044.0" elevation="0.0" angle="0.0" width="46.0" depth="50.0" height="82.0" movable="true">
       <material name="charcoal" color="FF181A1C" shininess="0.18"/>
       <material name="bone" color="FFC4BCB0" shininess="0.05"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="dining_chair_n2" level="level_dg" name="Esszimmerstuhl Nord-Mitte" creator="Wohnzimmer 3D" model="69" icon="11" modelSize="4973" x="1442.0" y="1044.0" elevation="0.0" angle="0.0" width="46.0" depth="50.0" height="82.0" movable="true">
+    <pieceOfFurniture id="dining_chair_n2" level="level_dg" name="Esszimmerstuhl Nord-Mitte" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1442.0" y="1044.0" elevation="0.0" angle="0.0" width="46.0" depth="50.0" height="82.0" movable="true">
       <material name="charcoal" color="FF181A1C" shininess="0.18"/>
       <material name="bone" color="FFC4BCB0" shininess="0.05"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="dining_chair_n3" level="level_dg" name="Esszimmerstuhl Nord-Ost" creator="Wohnzimmer 3D" model="69" icon="11" modelSize="4973" x="1514.0" y="1044.0" elevation="0.0" angle="0.0" width="46.0" depth="50.0" height="82.0" movable="true">
+    <pieceOfFurniture id="dining_chair_n3" level="level_dg" name="Esszimmerstuhl Nord-Ost" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1514.0" y="1044.0" elevation="0.0" angle="0.0" width="46.0" depth="50.0" height="82.0" movable="true">
       <material name="charcoal" color="FF181A1C" shininess="0.18"/>
       <material name="bone" color="FFC4BCB0" shininess="0.05"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="dining_chair_s1" level="level_dg" name="Esszimmerstuhl Süd-West" creator="Wohnzimmer 3D" model="69" icon="11" modelSize="4973" x="1370.0" y="1180.0" elevation="0.0" angle="3.141593" width="46.0" depth="50.0" height="82.0" movable="true">
+    <pieceOfFurniture id="dining_chair_s1" level="level_dg" name="Esszimmerstuhl Süd-West" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1370.0" y="1180.0" elevation="0.0" angle="3.141593" width="46.0" depth="50.0" height="82.0" movable="true">
       <material name="charcoal" color="FF181A1C" shininess="0.18"/>
       <material name="bone" color="FFC4BCB0" shininess="0.05"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="dining_chair_s2" level="level_dg" name="Esszimmerstuhl Süd-Mitte" creator="Wohnzimmer 3D" model="69" icon="11" modelSize="4973" x="1442.0" y="1180.0" elevation="0.0" angle="3.141593" width="46.0" depth="50.0" height="82.0" movable="true">
+    <pieceOfFurniture id="dining_chair_s2" level="level_dg" name="Esszimmerstuhl Süd-Mitte" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1442.0" y="1180.0" elevation="0.0" angle="3.141593" width="46.0" depth="50.0" height="82.0" movable="true">
       <material name="charcoal" color="FF181A1C" shininess="0.18"/>
       <material name="bone" color="FFC4BCB0" shininess="0.05"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="dining_chair_s3" level="level_dg" name="Esszimmerstuhl Süd-Ost" creator="Wohnzimmer 3D" model="69" icon="11" modelSize="4973" x="1514.0" y="1180.0" elevation="0.0" angle="3.141593" width="46.0" depth="50.0" height="82.0" movable="true">
+    <pieceOfFurniture id="dining_chair_s3" level="level_dg" name="Esszimmerstuhl Süd-Ost" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1514.0" y="1180.0" elevation="0.0" angle="3.141593" width="46.0" depth="50.0" height="82.0" movable="true">
       <material name="charcoal" color="FF181A1C" shininess="0.18"/>
       <material name="bone" color="FFC4BCB0" shininess="0.05"/>
     </pieceOfFurniture>
   </furnitureGroup>
   <furnitureGroup id="group_light_flur" level="level_dg" name="Beleuchtung Flur (DG-A: 10× Downlights De_Li-EN_RD &amp; Messing-Voute Wi-VO_GI-ME)" movable="true">
-    <light id="light_dg_a_a1_w" level="level_dg" name="DG-A-A1 West – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="11" modelSize="3402" x="388.5" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_a_a1_w" level="level_dg" name="DG-A-A1 West – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="10" modelSize="3402" x="388.5" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-A-A1"/>
       <property name="Leuchtentyp" value="De_Li-EN_RD"/>
@@ -456,7 +467,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_a_a1_e" level="level_dg" name="DG-A-A1 Ost – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="11" modelSize="3402" x="408.4" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_a_a1_e" level="level_dg" name="DG-A-A1 Ost – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="10" modelSize="3402" x="408.4" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-A-A1"/>
       <property name="Leuchtentyp" value="De_Li-EN_RD"/>
@@ -467,7 +478,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_a_a2" level="level_dg" name="DG-A-A2 – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="11" modelSize="3402" x="561.5" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.16" movable="true">
+    <light id="light_dg_a_a2" level="level_dg" name="DG-A-A2 – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="10" modelSize="3402" x="561.5" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.16" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-A-A2"/>
       <property name="Leuchtentyp" value="De_Li-EN_RD"/>
@@ -478,7 +489,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_a_a3_w" level="level_dg" name="DG-A-A3 West – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="11" modelSize="3402" x="714.5" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_a_a3_w" level="level_dg" name="DG-A-A3 West – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="10" modelSize="3402" x="714.5" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-A-A3"/>
       <property name="Leuchtentyp" value="De_Li-EN_RD"/>
@@ -489,7 +500,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_a_a3_e" level="level_dg" name="DG-A-A3 Ost – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="11" modelSize="3402" x="734.4" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_a_a3_e" level="level_dg" name="DG-A-A3 Ost – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="10" modelSize="3402" x="734.4" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-A-A3"/>
       <property name="Leuchtentyp" value="De_Li-EN_RD"/>
@@ -500,7 +511,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_a_a4_w" level="level_dg" name="DG-A-A4 West – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="11" modelSize="3402" x="914.3" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_a_a4_w" level="level_dg" name="DG-A-A4 West – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="10" modelSize="3402" x="914.3" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-A-A4"/>
       <property name="Leuchtentyp" value="De_Li-EN_RD"/>
@@ -511,7 +522,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_a_a4_e" level="level_dg" name="DG-A-A4 Ost – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="11" modelSize="3402" x="934.4" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_a_a4_e" level="level_dg" name="DG-A-A4 Ost – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="10" modelSize="3402" x="934.4" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-A-A4"/>
       <property name="Leuchtentyp" value="De_Li-EN_RD"/>
@@ -522,7 +533,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_a_a5" level="level_dg" name="DG-A-A5 – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="11" modelSize="3402" x="1078.6" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.16" movable="true">
+    <light id="light_dg_a_a5" level="level_dg" name="DG-A-A5 – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="10" modelSize="3402" x="1078.6" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.16" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-A-A5"/>
       <property name="Leuchtentyp" value="De_Li-EN_RD"/>
@@ -533,7 +544,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_a_a6_w" level="level_dg" name="DG-A-A6 West – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="11" modelSize="3402" x="1222.9" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_a_a6_w" level="level_dg" name="DG-A-A6 West – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="10" modelSize="3402" x="1222.9" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-A-A6"/>
       <property name="Leuchtentyp" value="De_Li-EN_RD"/>
@@ -544,7 +555,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_a_a6_e" level="level_dg" name="DG-A-A6 Ost – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="11" modelSize="3402" x="1242.8" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_a_a6_e" level="level_dg" name="DG-A-A6 Ost – Einbaustrahler Flur (Ø84mm)" creator="Markus Widmann Licht (MWL)" description="De_Li-EN_RD" model="70" icon="10" modelSize="3402" x="1242.8" y="709.8" elevation="255.8" angle="0.0" width="8.4" depth="8.4" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-A-A6"/>
       <property name="Leuchtentyp" value="De_Li-EN_RD"/>
@@ -555,7 +566,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_a_b1" level="level_dg" name="DG-A-B1 – Messing-Lichtvoute Flur Süd (Wi-VO_GI-ME)" creator="Markus Widmann Licht (MWL)" description="Wi-VO_GI-ME + Tr-LL_FL8_PRE" model="71" icon="11" modelSize="1206" x="813.5" y="762.5" elevation="253.5" angle="3.141593" width="968.0" depth="5.5" height="3.5" power="0.08" movable="true">
+    <light id="light_dg_a_b1" level="level_dg" name="DG-A-B1 – Messing-Lichtvoute Flur Süd (Wi-VO_GI-ME)" creator="Markus Widmann Licht (MWL)" description="Wi-VO_GI-ME + Tr-LL_FL8_PRE" model="71" icon="10" modelSize="1206" x="813.5" y="762.5" elevation="253.5" angle="3.141593" width="968.0" depth="5.5" height="3.5" power="0.08" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-A-B1"/>
       <property name="Leuchtentyp" value="Wi-VO_GI-ME + Tr-LL_FL8_PRE"/>
@@ -568,7 +579,7 @@
     </light>
   </furnitureGroup>
   <furnitureGroup id="group_light_wc" level="level_dg" name="Beleuchtung WC (DG-B: Wandleuchte Vi-QU über Tür &amp; Spiegelleuchte)" movable="true">
-    <light id="light_dg_b_a1" level="level_dg" name="DG-B-A1 – Wandleuchte Vi-QU über Türe E (160×160×38mm)" creator="Markus Widmann Licht (MWL)" description="Vi-QU MINI" model="72" icon="11" modelSize="877" x="1109.7" y="629.8" elevation="218.0" angle="3.141593" width="16.0" depth="16.0" height="3.8" power="0.16" movable="true">
+    <light id="light_dg_b_a1" level="level_dg" name="DG-B-A1 – Wandleuchte Vi-QU über Türe E (160×160×38mm)" creator="Markus Widmann Licht (MWL)" description="Vi-QU MINI" model="72" icon="10" modelSize="877" x="1109.7" y="629.8" elevation="218.0" angle="3.141593" width="16.0" depth="16.0" height="3.8" power="0.16" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-B-A1"/>
       <property name="Leuchtentyp" value="Vi-QU MINI"/>
@@ -579,7 +590,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_b_spiegel" level="level_dg" name="Spiegelleuchte WC am Handwaschbecken (h=1,80m)" creator="Markus Widmann Licht (MWL)" description="Wandauslass Spiegel WC (h=1,80m)" model="73" icon="11" modelSize="1459" x="1061.2" y="524.8" elevation="180.0" angle="4.712389" width="34.0" depth="6.0" height="4.5" power="0.05" movable="true">
+    <light id="light_dg_b_spiegel" level="level_dg" name="Spiegelleuchte WC am Handwaschbecken (h=1,80m)" creator="Markus Widmann Licht (MWL)" description="Wandauslass Spiegel WC (h=1,80m)" model="73" icon="10" modelSize="1459" x="1061.2" y="524.8" elevation="180.0" angle="4.712389" width="34.0" depth="6.0" height="4.5" power="0.05" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-B-W1"/>
       <property name="Leuchtentyp" value="Wandauslass Spiegel WC (h=1,80m)"/>
@@ -592,7 +603,7 @@
     </light>
   </furnitureGroup>
   <furnitureGroup id="group_light_arbeiten" level="level_dg" name="Beleuchtung priv. Arbeiten (DG-C: Stromschiene &amp; 2× Gaubenstrahler Dot 28)" movable="true">
-    <light id="light_dg_c_a1" level="level_dg" name="DG-C-A1 – Aufbau-Stromschiene St-ST6 mit Strahlern (2,27m)" creator="Markus Widmann Licht (MWL)" description="St-ST6 + De_Li-SP_M26_LO" model="74" icon="11" modelSize="9587" x="1289.4" y="550.9" elevation="263.974547" angle="0.0" width="227.3" depth="5.5" height="12.5" power="0.22" movable="true">
+    <light id="light_dg_c_a1" level="level_dg" name="DG-C-A1 – Aufbau-Stromschiene St-ST6 mit Strahlern (2,27m)" creator="Markus Widmann Licht (MWL)" description="St-ST6 + De_Li-SP_M26_LO" model="74" icon="10" modelSize="9587" x="1289.4" y="550.9" elevation="263.974547" angle="0.0" width="227.3" depth="5.5" height="12.5" power="0.22" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-C-A1"/>
       <property name="Leuchtentyp" value="St-ST6 + De_Li-SP_M26_LO"/>
@@ -603,7 +614,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_c_b1_w" level="level_dg" name="DG-C-B1 West – Gauben-Einbaustrahler Dot 28 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="11" modelSize="2633" x="1303.7" y="497.5" elevation="265.858686" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_c_b1_w" level="level_dg" name="DG-C-B1 West – Gauben-Einbaustrahler Dot 28 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="10" modelSize="2633" x="1303.7" y="497.5" elevation="265.858686" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.12" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-C-B1"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA"/>
@@ -614,7 +625,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_c_b1_e" level="level_dg" name="DG-C-B1 Ost – Gauben-Einbaustrahler Dot 28 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="11" modelSize="2633" x="1316.8" y="497.5" elevation="265.858686" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_c_b1_e" level="level_dg" name="DG-C-B1 Ost – Gauben-Einbaustrahler Dot 28 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="10" modelSize="2633" x="1316.8" y="497.5" elevation="265.858686" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-C-B1"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA"/>
@@ -627,7 +638,7 @@
     </light>
   </furnitureGroup>
   <furnitureGroup id="group_light_terrasse" level="level_dg" name="Beleuchtung Dachterrasse (DG-D: 2× Außenwandleuchten h=1,60m)" movable="true">
-    <light id="light_dg_d_a1" level="level_dg" name="DG-D-A1 – Außenwandleuchte Terrasse Ost (h=1,60m)" creator="Markus Widmann Licht (MWL)" description="Außenwandleuchte Terrasse Ost (h=1,60m)" model="76" icon="11" modelSize="868" x="1677.5" y="538.0" elevation="160.0" angle="1.570796" width="12.0" depth="9.0" height="14.0" power="0.0" movable="true">
+    <light id="light_dg_d_a1" level="level_dg" name="DG-D-A1 – Außenwandleuchte Terrasse Ost (h=1,60m)" creator="Markus Widmann Licht (MWL)" description="Außenwandleuchte Terrasse Ost (h=1,60m)" model="76" icon="10" modelSize="868" x="1677.5" y="538.0" elevation="160.0" angle="1.570796" width="12.0" depth="9.0" height="14.0" power="0.0" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-D-A1"/>
       <property name="Leuchtentyp" value="Außenwandleuchte Terrasse Ost (h=1,60m)"/>
@@ -638,7 +649,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_d_a2" level="level_dg" name="DG-D-A2 – Außenwandleuchte Terrasse West (h=1,60m)" creator="Markus Widmann Licht (MWL)" description="Außenwandleuchte Terrasse West (h=1,60m)" model="76" icon="11" modelSize="868" x="1477.3" y="454.6" elevation="160.0" angle="4.712389" width="12.0" depth="9.0" height="14.0" power="0.0" movable="true">
+    <light id="light_dg_d_a2" level="level_dg" name="DG-D-A2 – Außenwandleuchte Terrasse West (h=1,60m)" creator="Markus Widmann Licht (MWL)" description="Außenwandleuchte Terrasse West (h=1,60m)" model="76" icon="10" modelSize="868" x="1477.3" y="454.6" elevation="160.0" angle="4.712389" width="12.0" depth="9.0" height="14.0" power="0.0" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-D-A2"/>
       <property name="Leuchtentyp" value="Außenwandleuchte Terrasse West (h=1,60m)"/>
@@ -651,7 +662,7 @@
     </light>
   </furnitureGroup>
   <furnitureGroup id="group_light_wohnen" level="level_dg" name="Beleuchtung Wohnen / Essen / Kochen (DG-E: Ma-ZE, Inselpendel, Stromschiene, We_Du-PL, Ma-OS)" movable="true">
-    <light id="light_dg_e_a1" level="level_dg" name="DG-E-A1 – Indirektes LED-Profil Ba-PI an Firstpfette Nord (24V TW)" creator="Markus Widmann Licht (MWL)" description="Ba-PI + Tr-LL_FL8_PRE" model="77" icon="11" modelSize="920" x="1535.0" y="779.5" elevation="454.0" angle="3.141593" width="438.0" depth="3.0" height="3.0" power="0.08" movable="true">
+    <light id="light_dg_e_a1" level="level_dg" name="DG-E-A1 – Indirektes LED-Profil Ba-PI an Firstpfette Nord (24V TW)" creator="Markus Widmann Licht (MWL)" description="Ba-PI + Tr-LL_FL8_PRE" model="77" icon="10" modelSize="920" x="1535.0" y="779.5" elevation="454.0" angle="3.141593" width="438.0" depth="3.0" height="3.0" power="0.08" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-A1"/>
       <property name="Leuchtentyp" value="Ba-PI + Tr-LL_FL8_PRE"/>
@@ -662,7 +673,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_a2_a3" level="level_dg" name="DG-E-A2/A3 – 48V Aufbau-Stromschiene St-ST6 mit Strahlern an Firstpfette Süd" creator="Markus Widmann Licht (MWL)" description="St-ST6 + De_Li-SP_M26_LO" model="78" icon="11" modelSize="12795" x="1535.0" y="790.5" elevation="444.0" angle="0.0" width="438.0" depth="5.5" height="12.5" power="0.14" movable="true">
+    <light id="light_dg_e_a2_a3" level="level_dg" name="DG-E-A2/A3 – 48V Aufbau-Stromschiene St-ST6 mit Strahlern an Firstpfette Süd" creator="Markus Widmann Licht (MWL)" description="St-ST6 + De_Li-SP_M26_LO" model="78" icon="10" modelSize="12795" x="1535.0" y="790.5" elevation="444.0" angle="0.0" width="438.0" depth="5.5" height="12.5" power="0.14" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-A2 / DG-E-A3"/>
       <property name="Leuchtentyp" value="St-ST6 + De_Li-SP_M26_LO"/>
@@ -673,7 +684,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_b1" level="level_dg" name="DG-E-B1 – Pendelleuchte über Kücheninsel Nord (Abstand 75cm)" creator="Markus Widmann Licht (MWL)" description="Pendelleuchte Kochinsel Nord" model="79" icon="11" modelSize="6492" x="1522.0" y="847.4" elevation="172.0" angle="0.0" width="15.0" depth="15.0" height="245.46" power="0.16" movable="true">
+    <light id="light_dg_e_b1" level="level_dg" name="DG-E-B1 – Pendelleuchte über Kücheninsel Nord (Abstand 75cm)" creator="Markus Widmann Licht (MWL)" description="Pendelleuchte Kochinsel Nord" model="79" icon="10" modelSize="6492" x="1522.0" y="847.4" elevation="172.0" angle="0.0" width="15.0" depth="15.0" height="245.46" power="0.16" movable="true">
       <lightSource x="0.5" y="0.5" z="0.005" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-B1"/>
       <property name="Leuchtentyp" value="Pendelleuchte Kochinsel Nord"/>
@@ -684,7 +695,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_b2" level="level_dg" name="DG-E-B2 – Pendelleuchte über Kücheninsel Süd (Abstand 75cm)" creator="Markus Widmann Licht (MWL)" description="Pendelleuchte Kochinsel Süd" model="80" icon="11" modelSize="6492" x="1522.0" y="922.6" elevation="172.0" angle="0.0" width="15.0" depth="15.0" height="181.54" power="0.16" movable="true">
+    <light id="light_dg_e_b2" level="level_dg" name="DG-E-B2 – Pendelleuchte über Kücheninsel Süd (Abstand 75cm)" creator="Markus Widmann Licht (MWL)" description="Pendelleuchte Kochinsel Süd" model="80" icon="10" modelSize="6492" x="1522.0" y="922.6" elevation="172.0" angle="0.0" width="15.0" depth="15.0" height="181.54" power="0.16" movable="true">
       <lightSource x="0.5" y="0.5" z="0.005" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-B2"/>
       <property name="Leuchtentyp" value="Pendelleuchte Kochinsel Süd"/>
@@ -695,7 +706,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_c1" level="level_dg" name="DG-E-C1 – LED-Profil beidseitig am Quergiebel-H-Träger" creator="Markus Widmann Licht (MWL)" description="Ba-PI + Tr-LL_FL8_PRE" model="81" icon="11" modelSize="920" x="1535.0" y="1026.8" elevation="262.0" angle="0.0" width="438.0" depth="4.5" height="3.0" power="0.0" movable="true">
+    <light id="light_dg_e_c1" level="level_dg" name="DG-E-C1 – LED-Profil beidseitig am Quergiebel-H-Träger" creator="Markus Widmann Licht (MWL)" description="Ba-PI + Tr-LL_FL8_PRE" model="81" icon="10" modelSize="920" x="1535.0" y="991.5" elevation="292.0" angle="0.0" width="438.0" depth="4.5" height="3.0" power="0.0" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-C1"/>
       <property name="Leuchtentyp" value="Ba-PI + Tr-LL_FL8_PRE"/>
@@ -706,7 +717,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_g1_w" level="level_dg" name="DG-E-G1 West – Magnetstrahler an H-Träger (Richtung Kamin/Regal)" creator="Markus Widmann Licht (MWL)" description="De_Li-SP_M26_LO (Magnethalter)" model="82" icon="11" modelSize="1814" x="1255.9" y="995.8" elevation="253.5" angle="2.792527" width="6.0" depth="16.6" height="11.5" power="0.16" movable="true">
+    <light id="light_dg_e_g1_w" level="level_dg" name="DG-E-G1 West – Magnetstrahler an H-Träger (Richtung Kamin/Regal)" creator="Markus Widmann Licht (MWL)" description="De_Li-SP_M26_LO (Magnethalter)" model="82" icon="10" modelSize="1814" x="1255.9" y="995.8" elevation="283.5" angle="2.792527" width="6.0" depth="16.6" height="11.5" power="0.16" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-G1"/>
       <property name="Leuchtentyp" value="De_Li-SP_M26_LO (Magnethalter)"/>
@@ -717,7 +728,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_g1_e" level="level_dg" name="DG-E-G1 Ost – Magnetstrahler an H-Träger (Richtung Kamin/Regal)" creator="Markus Widmann Licht (MWL)" description="De_Li-SP_M26_LO (Magnethalter)" model="82" icon="11" modelSize="1814" x="1275.8" y="995.8" elevation="253.5" angle="2.792527" width="6.0" depth="16.6" height="11.5" power="0.0" movable="true">
+    <light id="light_dg_e_g1_e" level="level_dg" name="DG-E-G1 Ost – Magnetstrahler an H-Träger (Richtung Kamin/Regal)" creator="Markus Widmann Licht (MWL)" description="De_Li-SP_M26_LO (Magnethalter)" model="82" icon="10" modelSize="1814" x="1275.8" y="995.8" elevation="283.5" angle="2.792527" width="6.0" depth="16.6" height="11.5" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-G1"/>
       <property name="Leuchtentyp" value="De_Li-SP_M26_LO (Magnethalter)"/>
@@ -728,7 +739,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_d1_n" level="level_dg" name="DG-E-D1 Nord – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="11" modelSize="2599" x="1585.8" y="1082.1" elevation="263.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_e_d1_n" level="level_dg" name="DG-E-D1 Nord – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1585.8" y="1082.1" elevation="293.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-D1"/>
       <property name="Leuchtentyp" value="We_Du-PL"/>
@@ -739,7 +750,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_d1_s" level="level_dg" name="DG-E-D1 Süd – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="11" modelSize="2599" x="1585.8" y="1152.2" elevation="263.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_e_d1_s" level="level_dg" name="DG-E-D1 Süd – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1585.8" y="1152.2" elevation="293.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-D1"/>
       <property name="Leuchtentyp" value="We_Du-PL"/>
@@ -750,7 +761,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_d2_n" level="level_dg" name="DG-E-D2 Nord – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="11" modelSize="2599" x="1164.7" y="1082.3" elevation="263.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.14" movable="true">
+    <light id="light_dg_e_d2_n" level="level_dg" name="DG-E-D2 Nord – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1164.7" y="1082.3" elevation="293.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.14" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-D2"/>
       <property name="Leuchtentyp" value="We_Du-PL"/>
@@ -761,7 +772,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_d2_s" level="level_dg" name="DG-E-D2 Süd – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="11" modelSize="2599" x="1164.7" y="1152.2" elevation="263.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_e_d2_s" level="level_dg" name="DG-E-D2 Süd – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1164.7" y="1152.2" elevation="293.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-D2"/>
       <property name="Leuchtentyp" value="We_Du-PL"/>
@@ -772,7 +783,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_e2" level="level_dg" name="DG-E-E2 – Pendelleuchte Ma-ZE über Esstisch (Edelstahl &amp; Japanpapier, Ø80cm)" creator="Markus Widmann Licht (MWL)" description="Ma-ZE (A6 800×800mm)" model="84" icon="11" modelSize="13451" x="1431.0" y="1152.0" elevation="162.0" angle="0.0" width="80.0" depth="80.0" height="103.0" power="0.2" movable="true">
+    <light id="light_dg_e_e2" level="level_dg" name="DG-E-E2 – Pendelleuchte Ma-ZE über Esstisch (Edelstahl &amp; Japanpapier, Ø80cm)" creator="Markus Widmann Licht (MWL)" description="Ma-ZE (A6 800×800mm)" model="84" icon="10" modelSize="13451" x="1431.0" y="1152.0" elevation="162.0" angle="0.0" width="80.0" depth="80.0" height="133.0" power="0.2" movable="true">
       <lightSource x="0.5" y="0.5" z="0.005" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-E2"/>
       <property name="Leuchtentyp" value="Ma-ZE (A6 800×800mm)"/>
@@ -783,7 +794,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_f1" level="level_dg" name="DG-E-F1 – Bibliotheksleuchte Ma-OS am Bücherregal (h=33cm, t=19cm)" creator="Markus Widmann Licht (MWL)" description="Ma-OS" model="85" icon="11" modelSize="3237" x="1077.3" y="849.5" elevation="118.2" angle="0.0" width="10.0" depth="24.0" height="33.0" power="0.08" movable="true">
+    <light id="light_dg_e_f1" level="level_dg" name="DG-E-F1 – Bibliotheksleuchte Ma-OS am Bücherregal (h=33cm, t=19cm)" creator="Markus Widmann Licht (MWL)" description="Ma-OS" model="85" icon="10" modelSize="3237" x="1077.3" y="849.5" elevation="118.2" angle="0.0" width="10.0" depth="24.0" height="33.0" power="0.08" movable="true">
       <lightSource x="0.5" y="0.92" z="0.55" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-F1"/>
       <property name="Leuchtentyp" value="Ma-OS"/>
@@ -796,7 +807,7 @@
     </light>
   </furnitureGroup>
   <furnitureGroup id="group_light_schlafen" level="level_dg" name="Beleuchtung Schlafen (DG-F: 2× Vi-QU, 4× Dot 28, 2× Leseleuchten Bett, Balkenlicht Ba-PI)" movable="true">
-    <light id="light_dg_f_a1_w" level="level_dg" name="DG-F-A1 West – Wandleuchte Vi-QU über Türe B (160×160×38mm)" creator="Markus Widmann Licht (MWL)" description="Vi-QU MINI" model="72" icon="11" modelSize="877" x="708.6" y="788.4" elevation="218.0" angle="0.0" width="16.0" depth="16.0" height="3.8" power="0.16" movable="true">
+    <light id="light_dg_f_a1_w" level="level_dg" name="DG-F-A1 West – Wandleuchte Vi-QU über Türe B (160×160×38mm)" creator="Markus Widmann Licht (MWL)" description="Vi-QU MINI" model="72" icon="10" modelSize="877" x="708.6" y="788.4" elevation="218.0" angle="0.0" width="16.0" depth="16.0" height="3.8" power="0.16" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-F-A1"/>
       <property name="Leuchtentyp" value="Vi-QU MINI"/>
@@ -807,7 +818,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_f_a1_e" level="level_dg" name="DG-F-A1 Ost – Wandleuchte Vi-QU über Türe B (160×160×38mm)" creator="Markus Widmann Licht (MWL)" description="Vi-QU MINI" model="72" icon="11" modelSize="877" x="729.5" y="788.4" elevation="218.0" angle="0.0" width="16.0" depth="16.0" height="3.8" power="0.12" movable="true">
+    <light id="light_dg_f_a1_e" level="level_dg" name="DG-F-A1 Ost – Wandleuchte Vi-QU über Türe B (160×160×38mm)" creator="Markus Widmann Licht (MWL)" description="Vi-QU MINI" model="72" icon="10" modelSize="877" x="729.5" y="788.4" elevation="218.0" angle="0.0" width="16.0" depth="16.0" height="3.8" power="0.12" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-F-A1"/>
       <property name="Leuchtentyp" value="Vi-QU MINI"/>
@@ -818,7 +829,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_f_b1_w" level="level_dg" name="DG-F-B1 West – Gauben-Einbaustrahler Dot 28 Ostgaube (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="11" modelSize="2633" x="811.7" y="1068.5" elevation="266.281871" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.12" movable="true">
+    <light id="light_dg_f_b1_w" level="level_dg" name="DG-F-B1 West – Gauben-Einbaustrahler Dot 28 Ostgaube (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="10" modelSize="2633" x="811.7" y="1068.5" elevation="266.281871" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.12" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-F-B1"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA"/>
@@ -829,7 +840,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_f_b1_e" level="level_dg" name="DG-F-B1 Ost – Gauben-Einbaustrahler Dot 28 Ostgaube (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="11" modelSize="2633" x="824.3" y="1068.5" elevation="266.281871" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_f_b1_e" level="level_dg" name="DG-F-B1 Ost – Gauben-Einbaustrahler Dot 28 Ostgaube (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="10" modelSize="2633" x="824.3" y="1068.5" elevation="266.281871" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-F-B1"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA"/>
@@ -840,7 +851,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_f_b2_w" level="level_dg" name="DG-F-B2 West – Gauben-Einbaustrahler Dot 28 Westgaube (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="11" modelSize="2633" x="575.5" y="1068.5" elevation="266.281871" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.12" movable="true">
+    <light id="light_dg_f_b2_w" level="level_dg" name="DG-F-B2 West – Gauben-Einbaustrahler Dot 28 Westgaube (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="10" modelSize="2633" x="575.5" y="1068.5" elevation="266.281871" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.12" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-F-B2"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA"/>
@@ -851,7 +862,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_f_b2_e" level="level_dg" name="DG-F-B2 Ost – Gauben-Einbaustrahler Dot 28 Westgaube (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="11" modelSize="2633" x="588.1" y="1068.5" elevation="266.281871" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_f_b2_e" level="level_dg" name="DG-F-B2 Ost – Gauben-Einbaustrahler Dot 28 Westgaube (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="10" modelSize="2633" x="588.1" y="1068.5" elevation="266.281871" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-F-B2"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA"/>
@@ -862,7 +873,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_f_c1" level="level_dg" name="DG-F-C1 – Wand-Leseleuchte Bett Süd (h=116cm)" creator="Markus Widmann Licht (MWL)" description="Leseleuchte Bett Süd (h=116cm)" model="86" icon="11" modelSize="1433" x="486.0" y="1114.5" elevation="116.0" angle="4.712389" width="8.5" depth="12.0" height="11.0" power="0.06" movable="true">
+    <light id="light_dg_f_c1" level="level_dg" name="DG-F-C1 – Wand-Leseleuchte Bett Süd (h=116cm)" creator="Markus Widmann Licht (MWL)" description="Leseleuchte Bett Süd (h=116cm)" model="86" icon="10" modelSize="1433" x="486.0" y="1114.5" elevation="116.0" angle="4.712389" width="8.5" depth="12.0" height="11.0" power="0.06" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-F-C1"/>
       <property name="Leuchtentyp" value="Leseleuchte Bett Süd (h=116cm)"/>
@@ -873,7 +884,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_f_c2" level="level_dg" name="DG-F-C2 – Wand-Leseleuchte Bett Nord (h=116cm)" creator="Markus Widmann Licht (MWL)" description="Leseleuchte Bett Nord (h=116cm)" model="86" icon="11" modelSize="1433" x="486.0" y="904.6" elevation="116.0" angle="4.712389" width="8.5" depth="12.0" height="11.0" power="0.06" movable="true">
+    <light id="light_dg_f_c2" level="level_dg" name="DG-F-C2 – Wand-Leseleuchte Bett Nord (h=116cm)" creator="Markus Widmann Licht (MWL)" description="Leseleuchte Bett Nord (h=116cm)" model="86" icon="10" modelSize="1433" x="486.0" y="904.6" elevation="116.0" angle="4.712389" width="8.5" depth="12.0" height="11.0" power="0.06" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-F-C2"/>
       <property name="Leuchtentyp" value="Leseleuchte Bett Nord (h=116cm)"/>
@@ -884,7 +895,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_f_d1" level="level_dg" name="DG-F-D1 – Indirekte LED-Balkenbeleuchtung Ba-PI (24V Tunable White)" creator="Markus Widmann Licht (MWL)" description="Ba-PI + Tr-LL_FL8_PRE (24V Tunable White)" model="87" icon="11" modelSize="1014" x="636.0" y="898.0" elevation="274.9" angle="0.0" width="4.5" depth="206.0" height="182.1" power="0.12" movable="true">
+    <light id="light_dg_f_d1" level="level_dg" name="DG-F-D1 – Indirekte LED-Balkenbeleuchtung Ba-PI (24V Tunable White)" creator="Markus Widmann Licht (MWL)" description="Ba-PI + Tr-LL_FL8_PRE (24V Tunable White)" model="87" icon="10" modelSize="1014" x="636.0" y="898.0" elevation="274.9" angle="0.0" width="4.5" depth="206.0" height="182.1" power="0.12" movable="true">
       <lightSource x="0.5" y="0.5" z="0.005" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-F-D1"/>
       <property name="Leuchtentyp" value="Ba-PI + Tr-LL_FL8_PRE (24V Tunable White)"/>
@@ -897,7 +908,7 @@
     </light>
   </furnitureGroup>
   <furnitureGroup id="group_light_kind1" level="level_dg" name="Beleuchtung Kind 1 (DG-G: Indirektes Firstbalken-LED &amp; 2× Gaubenstrahler Dot 28)" movable="true">
-    <light id="light_dg_g_a1" level="level_dg" name="DG-G-A1 – Indirektes LED-Profil Ba-PI Firstpfette Kind 1" creator="Markus Widmann Licht (MWL)" description="Ba-PI + Tr-LL_FL8_PRE" model="88" icon="11" modelSize="920" x="247.5" y="799.5" elevation="448.0" angle="0.0" width="430.0" depth="3.0" height="3.0" power="0.22" movable="true">
+    <light id="light_dg_g_a1" level="level_dg" name="DG-G-A1 – Indirektes LED-Profil Ba-PI Firstpfette Kind 1" creator="Markus Widmann Licht (MWL)" description="Ba-PI + Tr-LL_FL8_PRE" model="88" icon="10" modelSize="920" x="247.5" y="799.5" elevation="448.0" angle="0.0" width="430.0" depth="3.0" height="3.0" power="0.22" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-G-A1"/>
       <property name="Leuchtentyp" value="Ba-PI + Tr-LL_FL8_PRE"/>
@@ -908,7 +919,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_g_b1_w" level="level_dg" name="DG-G-B1 West – Gauben-Einbaustrahler Dot 28 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="11" modelSize="2633" x="229.1" y="1068.5" elevation="266.281871" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_g_b1_w" level="level_dg" name="DG-G-B1 West – Gauben-Einbaustrahler Dot 28 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="10" modelSize="2633" x="229.1" y="1068.5" elevation="266.281871" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.12" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-G-B1"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA"/>
@@ -919,7 +930,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_g_b1_e" level="level_dg" name="DG-G-B1 Ost – Gauben-Einbaustrahler Dot 28 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="11" modelSize="2633" x="241.8" y="1068.5" elevation="266.281871" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_g_b1_e" level="level_dg" name="DG-G-B1 Ost – Gauben-Einbaustrahler Dot 28 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="10" modelSize="2633" x="241.8" y="1068.5" elevation="266.281871" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-G-B1"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA"/>
@@ -932,7 +943,7 @@
     </light>
   </furnitureGroup>
   <furnitureGroup id="group_light_kind2" level="level_dg" name="Beleuchtung Kind 2 (DG-H: Stromschiene St-ST6, First-LED &amp; 2× Gaubenstrahler Dot 28)" movable="true">
-    <light id="light_dg_h_a1" level="level_dg" name="DG-H-A1 – Indirektes LED-Profil Ba-PI Firstpfette Kind 2" creator="Markus Widmann Licht (MWL)" description="Ba-PI + Tr-LL_FL8_PRE" model="89" icon="11" modelSize="920" x="171.5" y="781.0" elevation="454.0" angle="3.141593" width="278.0" depth="3.0" height="3.0" power="0.08" movable="true">
+    <light id="light_dg_h_a1" level="level_dg" name="DG-H-A1 – Indirektes LED-Profil Ba-PI Firstpfette Kind 2" creator="Markus Widmann Licht (MWL)" description="Ba-PI + Tr-LL_FL8_PRE" model="89" icon="10" modelSize="920" x="171.5" y="781.0" elevation="454.0" angle="3.141593" width="278.0" depth="3.0" height="3.0" power="0.08" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-H-A1"/>
       <property name="Leuchtentyp" value="Ba-PI + Tr-LL_FL8_PRE"/>
@@ -943,7 +954,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_h_b1" level="level_dg" name="DG-H-B1 – 48V Aufbau-Stromschiene St-ST6 mit Strahlern an Mittelpfette (2,85m)" creator="Markus Widmann Licht (MWL)" description="St-ST6 + De_Li-SP_M26_LO" model="90" icon="11" modelSize="9595" x="172.6" y="549.2" elevation="262.581564" angle="0.0" width="284.9" depth="5.5" height="12.5" power="0.22" movable="true">
+    <light id="light_dg_h_b1" level="level_dg" name="DG-H-B1 – 48V Aufbau-Stromschiene St-ST6 mit Strahlern an Mittelpfette (2,85m)" creator="Markus Widmann Licht (MWL)" description="St-ST6 + De_Li-SP_M26_LO" model="90" icon="10" modelSize="9595" x="172.6" y="549.2" elevation="262.581564" angle="0.0" width="284.9" depth="5.5" height="12.5" power="0.22" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-H-B1"/>
       <property name="Leuchtentyp" value="St-ST6 + De_Li-SP_M26_LO"/>
@@ -954,7 +965,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_h_c1_w" level="level_dg" name="DG-H-C1 West – Gauben-Einbaustrahler Dot 28 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="11" modelSize="2633" x="215.3" y="503.7" elevation="265.858686" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_h_c1_w" level="level_dg" name="DG-H-C1 West – Gauben-Einbaustrahler Dot 28 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="10" modelSize="2633" x="215.3" y="503.7" elevation="265.858686" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.12" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-H-C1"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA"/>
@@ -965,7 +976,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_h_c1_e" level="level_dg" name="DG-H-C1 Ost – Gauben-Einbaustrahler Dot 28 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="11" modelSize="2633" x="228.2" y="503.7" elevation="265.858686" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_h_c1_e" level="level_dg" name="DG-H-C1 Ost – Gauben-Einbaustrahler Dot 28 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA" model="75" icon="10" modelSize="2633" x="228.2" y="503.7" elevation="265.858686" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-H-C1"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA"/>
@@ -978,7 +989,7 @@
     </light>
   </furnitureGroup>
   <furnitureGroup id="group_light_bad" level="level_dg" name="Beleuchtung Bad (DG-J: 2× Vi-QU über Tür, Spiegelleuchte h=1,80m &amp; 4× Dot 28 Wet IP44)" movable="true">
-    <light id="light_dg_j_a1_w" level="level_dg" name="DG-J-A1 West – Wandleuchte Vi-QU über Türe D (160×160×38mm)" creator="Markus Widmann Licht (MWL)" description="Vi-QU MINI" model="72" icon="11" modelSize="877" x="525.0" y="631.2" elevation="218.0" angle="3.141593" width="16.0" depth="16.0" height="3.8" power="0.14" movable="true">
+    <light id="light_dg_j_a1_w" level="level_dg" name="DG-J-A1 West – Wandleuchte Vi-QU über Türe D (160×160×38mm)" creator="Markus Widmann Licht (MWL)" description="Vi-QU MINI" model="72" icon="10" modelSize="877" x="525.0" y="631.2" elevation="218.0" angle="3.141593" width="16.0" depth="16.0" height="3.8" power="0.14" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-J-A1"/>
       <property name="Leuchtentyp" value="Vi-QU MINI"/>
@@ -989,7 +1000,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_j_a1_e" level="level_dg" name="DG-J-A1 Ost – Wandleuchte Vi-QU über Türe D (160×160×38mm)" creator="Markus Widmann Licht (MWL)" description="Vi-QU MINI" model="72" icon="11" modelSize="877" x="546.2" y="631.2" elevation="218.0" angle="3.141593" width="16.0" depth="16.0" height="3.8" power="0.1" movable="true">
+    <light id="light_dg_j_a1_e" level="level_dg" name="DG-J-A1 Ost – Wandleuchte Vi-QU über Türe D (160×160×38mm)" creator="Markus Widmann Licht (MWL)" description="Vi-QU MINI" model="72" icon="10" modelSize="877" x="546.2" y="631.2" elevation="218.0" angle="3.141593" width="16.0" depth="16.0" height="3.8" power="0.1" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-J-A1"/>
       <property name="Leuchtentyp" value="Vi-QU MINI"/>
@@ -1000,7 +1011,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_j_b1" level="level_dg" name="DG-J-B1 – Spiegelleuchte über Waschtisch Bad (h=1,80m)" creator="Markus Widmann Licht (MWL)" description="Spiegelleuchte Bad (h=1,80m, schalt-/dimmbar)" model="91" icon="11" modelSize="1467" x="389.0" y="498.2" elevation="180.0" angle="4.712389" width="64.0" depth="6.0" height="4.5" power="0.08" movable="true">
+    <light id="light_dg_j_b1" level="level_dg" name="DG-J-B1 – Spiegelleuchte über Waschtisch Bad (h=1,80m)" creator="Markus Widmann Licht (MWL)" description="Spiegelleuchte Bad (h=1,80m, schalt-/dimmbar)" model="91" icon="10" modelSize="1467" x="389.0" y="498.2" elevation="180.0" angle="4.712389" width="64.0" depth="6.0" height="4.5" power="0.08" movable="true">
       <lightSource x="0.5" y="0.78" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-J-B1"/>
       <property name="Leuchtentyp" value="Spiegelleuchte Bad (h=1,80m, schalt-/dimmbar)"/>
@@ -1011,7 +1022,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_j_c1_w" level="level_dg" name="DG-J-C1 West – Dusch-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA (Dot 28 Wet IP44)" model="75" icon="11" modelSize="2633" x="615.8" y="611.0" elevation="255.8" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_j_c1_w" level="level_dg" name="DG-J-C1 West – Dusch-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA (Dot 28 Wet IP44)" model="75" icon="10" modelSize="2633" x="615.8" y="611.0" elevation="255.8" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-J-C1"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA (Dot 28 Wet IP44)"/>
@@ -1022,7 +1033,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_j_c1_e" level="level_dg" name="DG-J-C1 Ost – Dusch-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA (Dot 28 Wet IP44)" model="75" icon="11" modelSize="2633" x="628.4" y="611.0" elevation="255.8" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_j_c1_e" level="level_dg" name="DG-J-C1 Ost – Dusch-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA (Dot 28 Wet IP44)" model="75" icon="10" modelSize="2633" x="628.4" y="611.0" elevation="255.8" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-J-C1"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA (Dot 28 Wet IP44)"/>
@@ -1033,7 +1044,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_j_c2_w" level="level_dg" name="DG-J-C2 West – Gauben-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA (Dot 28 Wet IP44)" model="75" icon="11" modelSize="2633" x="474.0" y="453.7" elevation="255.8" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_j_c2_w" level="level_dg" name="DG-J-C2 West – Gauben-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA (Dot 28 Wet IP44)" model="75" icon="10" modelSize="2633" x="474.0" y="453.7" elevation="255.8" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.12" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-J-C2"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA (Dot 28 Wet IP44)"/>
@@ -1044,7 +1055,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_j_c2_e" level="level_dg" name="DG-J-C2 Ost – Gauben-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA (Dot 28 Wet IP44)" model="75" icon="11" modelSize="2633" x="486.9" y="453.7" elevation="255.8" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_j_c2_e" level="level_dg" name="DG-J-C2 Ost – Gauben-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA (Dot 28 Wet IP44)" model="75" icon="10" modelSize="2633" x="486.9" y="453.7" elevation="255.8" angle="0.0" width="4.2" depth="4.2" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-J-C2"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA (Dot 28 Wet IP44)"/>
@@ -1060,8 +1071,8 @@
   <wall id="w_ext_west_s" level="level_dg" wallAtStart="w_ext_west_n" wallAtEnd="w_sw_1" xStart="15.0" yStart="785.0" xEnd="15.0" yEnd="1229.7" height="466.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="98.0"/>
   <wall id="w_ext_east_terrasse" level="level_dg" wallAtStart="w_terrasse_north" wallAtEnd="w_ext_east_n" xStart="1771.0" yStart="315.0" xEnd="1771.0" yEnd="560.2" height="110.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="286.0"/>
   <wall id="w_ext_east_n" level="level_dg" wallAtStart="w_ext_east_terrasse" wallAtEnd="w_ext_east_mid" xStart="1771.0" yStart="560.2" xEnd="1771.0" yEnd="785.0" height="286.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="466.0"/>
-  <wall id="w_ext_east_mid" level="level_dg" wallAtStart="w_ext_east_n" wallAtEnd="w_ext_east_s" xStart="1771.0" yStart="785.0" xEnd="1771.0" yEnd="1026.8" height="466.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="265.0"/>
-  <wall id="w_ext_east_s" level="level_dg" wallAtStart="w_ext_east_mid" wallAtEnd="w_se_south" xStart="1771.0" yStart="1026.8" xEnd="1771.0" yEnd="1283.0" height="265.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_ext_east_mid" level="level_dg" wallAtStart="w_ext_east_n" wallAtEnd="w_ext_east_s" xStart="1771.0" yStart="785.0" xEnd="1771.0" yEnd="991.5" height="466.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="295.0"/>
+  <wall id="w_ext_east_s" level="level_dg" wallAtStart="w_ext_east_mid" wallAtEnd="w_se_south" xStart="1771.0" yStart="991.5" xEnd="1771.0" yEnd="1283.0" height="295.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_stair_north" level="level_dg" wallAtStart="w_stair_west_top" wallAtEnd="w_stair_east_top" xStart="733.0" yStart="25.0" xEnd="1053.0" yEnd="25.0" height="330.0" thickness="50.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_stair_west_top" level="level_dg" wallAtStart="w_stair_north" xStart="733.0" yStart="25.0" xEnd="733.0" yEnd="339.5" height="330.0" thickness="50.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_stair_west_low" level="level_dg" wallAtStart="w_nw_3" wallAtEnd="w_stair_south" xStart="743.0" yStart="339.5" xEnd="743.0" yEnd="635.0" height="330.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="343.0"/>
@@ -1098,7 +1109,7 @@
   <wall id="w_sw_gaube6_f" level="level_dg" wallAtStart="w_sw_gaube6_l" wallAtEnd="w_sw_gaube6_r" xStart="746.8" yStart="1248.2" xEnd="886.8" yEnd="1248.2" height="238.0" thickness="25.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_sw_gaube6_r" level="level_dg" wallAtStart="w_sw_gaube6_f" wallAtEnd="w_sw_4" xStart="886.8" yStart="1248.2" xEnd="886.8" yEnd="1229.8" height="238.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="241.2"/>
   <wall id="w_sw_4" level="level_dg" wallAtStart="w_sw_gaube6_r" xStart="886.8" yStart="1229.8" xEnd="990.0" yEnd="1229.8" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
-  <wall id="w_se_south" level="level_dg" wallAtStart="w_schlafen_wohnen_s" wallAtEnd="w_ext_east_s" xStart="990.0" yStart="1283.0" xEnd="1771.0" yEnd="1283.0" height="265.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_se_south" level="level_dg" wallAtStart="w_schlafen_wohnen_s" wallAtEnd="w_ext_east_s" xStart="990.0" yStart="1283.0" xEnd="1771.0" yEnd="1283.0" height="295.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_kind2_bad" level="level_dg" xStart="378.5" yStart="339.2" xEnd="378.5" yEnd="532.8" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="256.1"/>
   <wall id="w_chimney_west" level="level_dg" xStart="350.4" yStart="532.8" xEnd="350.4" yEnd="639.2" height="256.1" thickness="60.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="346.6"/>
   <wall id="w_kind2_flur" level="level_dg" wallAtEnd="w_kind2_kind1" xStart="320.6" yStart="639.2" xEnd="320.6" yEnd="790.4" height="346.6" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="466.0"/>
@@ -1111,8 +1122,8 @@
   <wall id="w_chimney_center" level="level_dg" xStart="1159.4" yStart="800.3" xEnd="1306.3" yEnd="800.3" height="457.5" thickness="60.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_kind1_schlafen_n" level="level_dg" wallAtEnd="w_kind1_schlafen" xStart="472.5" yStart="772.9" xEnd="472.5" yEnd="785.0" height="460.2" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="466.0"/>
   <wall id="w_kind1_schlafen" level="level_dg" wallAtStart="w_kind1_schlafen_n" xStart="472.5" yStart="785.0" xEnd="472.5" yEnd="1229.8" height="466.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="94.0"/>
-  <wall id="w_schlafen_wohnen_n" level="level_dg" wallAtEnd="w_schlafen_wohnen_s" xStart="990.0" yStart="782.4" xEnd="990.0" yEnd="1026.8" height="466.0" thickness="10.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="265.0"/>
-  <wall id="w_schlafen_wohnen_s" level="level_dg" wallAtStart="w_schlafen_wohnen_n" wallAtEnd="w_se_south" xStart="990.0" yStart="1026.8" xEnd="990.0" yEnd="1283.0" height="265.0" thickness="10.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_schlafen_wohnen_n" level="level_dg" wallAtEnd="w_schlafen_wohnen_s" xStart="990.0" yStart="782.4" xEnd="990.0" yEnd="991.5" height="466.0" thickness="10.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="295.0"/>
+  <wall id="w_schlafen_wohnen_s" level="level_dg" wallAtStart="w_schlafen_wohnen_n" wallAtEnd="w_se_south" xStart="990.0" yStart="991.5" xEnd="990.0" yEnd="1283.0" height="295.0" thickness="10.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_wc_arbeiten" level="level_dg" xStart="1168.2" yStart="338.6" xEnd="1168.2" yEnd="645.2" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="358.5"/>
   <wall id="w_wc_arb_flur" level="level_dg" xStart="1043.0" yStart="645.2" xEnd="1285.0" yEnd="645.2" height="358.5" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_arb_elv_flur" level="level_dg" xStart="1285.0" yStart="642.4" xEnd="1403.9" yEnd="642.4" height="358.5" thickness="20.5" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
@@ -1250,10 +1261,10 @@
     <point x="1463.9" y="567.7"/>
     <point x="1756.0" y="567.7"/>
     <point x="1756.0" y="785.0"/>
-    <point x="1756.0" y="1026.8"/>
+    <point x="1756.0" y="991.5"/>
     <point x="1756.0" y="1268.0"/>
     <point x="995.0" y="1268.0"/>
-    <point x="995.0" y="1026.8"/>
+    <point x="995.0" y="991.5"/>
     <point x="995.0" y="794.4"/>
     <point x="1159.4" y="794.4"/>
     <point x="1159.4" y="830.3"/>
@@ -1356,7 +1367,7 @@
   </polyline>
   <polyline id="poly_flat_room_wohnen_0" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
     <point x="1313.8" y="830.3"/>
-    <point x="1313.8" y="1026.8"/>
+    <point x="1313.8" y="991.5"/>
   </polyline>
   <label id="lbl_dff_kind2" level="level_dg" x="166.4" y="718.6" color="FF555555">
     <textStyle fontSize="16.0"/>

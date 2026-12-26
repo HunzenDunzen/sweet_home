@@ -75,6 +75,13 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Also render 3D bird's-eye and interior PNG views using Sweet Home 3D PhotoRenderer",
     )
+    parser.add_argument(
+        "--render-interior-dir",
+        nargs="?",
+        const="AUTO",
+        default=None,
+        help="Render all interior room views into a directory (default: <sh3d_dir>/renders_interior)",
+    )
     parser.add_argument("--sh3d-dir", default=None, help="Sweet Home 3D installation directory")
     parser.add_argument("--java", default=None, help="Path to Java 11+ executable")
     args = parser.parse_args(argv)
@@ -109,6 +116,13 @@ def main(argv: list[str] | None = None) -> int:
     png_3d_int = str(sh3d_file.with_suffix(".sh3d_3d_interior.png")) if args.render_3d else "-"
     png_3d_gauben = str(sh3d_file.with_suffix(".sh3d_3d_gauben.png")) if args.render_3d else "-"
     png_3d_roof = str(sh3d_file.with_suffix(".sh3d_3d_roof.png")) if args.render_3d else "-"
+    int_dir = "-"
+    if args.render_interior_dir is not None:
+        int_dir = str(
+            (sh3d_file.parent / "renders_interior")
+            if args.render_interior_dir == "AUTO"
+            else Path(args.render_interior_dir).resolve()
+        )
 
     cmd = [
         str(java_exe),
@@ -123,6 +137,7 @@ def main(argv: list[str] | None = None) -> int:
         png_3d_int,
         png_3d_gauben,
         png_3d_roof,
+        int_dir,
     ]
 
     proc = subprocess.run(cmd, check=False)
