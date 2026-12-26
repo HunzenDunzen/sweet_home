@@ -304,3 +304,137 @@ def generate_oak_wood_png(tile_cm: float = 80.0, px_per_cm: float = 5.0) -> tupl
     b = np.float32(86.0) + grain * 0.60
     rgb = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
     return _encode_rgb_array_to_png(rgb), tile_cm, tile_cm
+
+
+def generate_chicco_greige_tile_png(
+    grid_cm: float = 60.0,
+    single_tile_cm: float = 30.0,
+    px_per_cm: float = 8.0,
+) -> tuple[bytes, float, float]:
+    """Generate a seamless 2x2 tile grid of 41zero42 'Chicco Greige' 30x30x0.9 cm porcelain tiles.
+
+    Features a warm greige matte colorbody with fine mineral granite/terrazzo grit speckles ('grits effect')
+    and narrow 1.8 mm rectified grout joints.
+    """
+    n = int(round(grid_cm * px_per_cm))
+    xs_cm = (np.arange(n, dtype=np.float32) + 0.5) * (grid_cm / n)
+    ys_cm = (np.arange(n, dtype=np.float32) + 0.5) * (grid_cm / n)
+    xg, yg = np.meshgrid(xs_cm, ys_cm)
+
+    # Tile indices (2x2 tiles of 30x30 cm) for subtle per-tile natural firing tone variation
+    tx_idx = np.floor(xg / single_tile_cm).astype(np.int32)
+    ty_idx = np.floor(yg / single_tile_cm).astype(np.int32)
+    tile_hash = ((tx_idx * 73856093 ^ ty_idx * 19349663) % 97).astype(np.float32) / 97.0 - 0.5
+
+    # Local coordinates within each 30x30 cm tile
+    lx = np.mod(xg, single_tile_cm)
+    ly = np.mod(yg, single_tile_cm)
+    grout_half = 0.09  # 1.8 mm rectified narrow grout joint
+    is_grout = (lx < grout_half) | (lx > single_tile_cm - grout_half) | (ly < grout_half) | (ly > single_tile_cm - grout_half)
+
+    # Soft stone cloudiness
+    tau = np.float32(2.0 * math.pi)
+    cloud = (
+        np.sin(tau * xg / grid_cm * 2.0) * np.cos(tau * yg / grid_cm * 2.0) * 2.2
+        + np.sin(tau * (xg + yg) / grid_cm * 5.0) * 1.4
+    ).astype(np.float32)
+
+    # Deterministic pixel-level mineral grit field ('Chicco grits effect')
+    rng = np.random.default_rng(41042)
+    grit_field = rng.random((n, n), dtype=np.float32)
+    grit_field2 = rng.random((n, n), dtype=np.float32)
+    # Smooth slightly with 2x2 box average so grits are 1.5-3 mm mineral fragments rather than single-pixel noise
+    grit_macro = 0.25 * (
+        grit_field
+        + np.roll(grit_field, 1, axis=0)
+        + np.roll(grit_field, 1, axis=1)
+        + np.roll(np.roll(grit_field, 1, axis=0), 1, axis=1)
+    )
+
+    # Base warm Greige matte porcelain RGB: ~(182, 174, 163)
+    r = np.float32(182.0) + tile_hash * 4.5 + cloud
+    g = np.float32(174.0) + tile_hash * 4.2 + cloud * 0.96
+    b = np.float32(163.0) + tile_hash * 3.8 + cloud * 0.92
+
+    # Dark mineral grits (~8% coverage), medium taupe grits (~14%), light quartz flecks (~10%)
+    dark_grit = grit_macro > 0.74
+    med_grit = (grit_field2 > 0.86) & (~dark_grit)
+    light_grit = grit_macro < 0.24
+
+    r = np.where(med_grit, r - 18.0, r)
+    g = np.where(med_grit, g - 17.0, g)
+    b = np.where(med_grit, b - 15.0, b)
+
+    r = np.where(dark_grit, r - 38.0, r)
+    g = np.where(dark_grit, g - 36.0, g)
+    b = np.where(dark_grit, b - 33.0, b)
+
+    r = np.where(light_grit, r + 16.0, r)
+    g = np.where(light_grit, g + 15.0, g)
+    b = np.where(light_grit, b + 14.0, b)
+
+    # Narrow rectified warm-greige grout line
+    r = np.where(is_grout, np.float32(148.0), r)
+    g = np.where(is_grout, np.float32(141.0), g)
+    b = np.where(is_grout, np.float32(132.0), b)
+
+    rgb = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
+    return _encode_rgb_array_to_png(rgb), grid_cm, grid_cm
+
+
+def generate_acacia_wood_png(tile_cm: float = 120.0, px_per_cm: float = 4.0) -> tuple[bytes, float, float]:
+    """Generate a seamless solid Acacia plank wood texture for the IKEA SKOGSTA dining table."""
+    n = int(round(tile_cm * px_per_cm))
+    tau = np.float32(2.0 * math.pi)
+    t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
+    tx, ty = np.meshgrid(t, t)
+
+    # 6 longitudinal acacia planks across 120 cm (~20 cm plank width)
+    n_planks = 6.0
+    plank_idx = np.floor(ty * n_planks).astype(np.int32)
+    plank_pos = ty * n_planks - plank_idx
+    plank_seam = (plank_pos < 0.022) | (plank_pos > 0.978)
+    plank_tone = ((plank_idx * 37 % 7) - 3.0).astype(np.float32)
+
+    # Characteristic lively acacia heartwood/sapwood streaks & cathedral grain
+    wave = ty * 22.0 + 0.85 * np.sin(tau * tx * 1.0 + plank_idx * 1.3) + 0.30 * np.cos(tau * tx * 2.0)
+    streak = np.sin(tau * wave)
+    sapwood = np.exp(-(((plank_pos - 0.12) / 0.11) ** 2)).astype(np.float32) * (plank_idx % 2).astype(np.float32)
+
+    # Rich warm golden-brown acacia base RGB ~(152, 102, 58) with darker umber streaks & lighter sapwood
+    r = np.float32(152.0) + plank_tone * 4.5 + streak * 16.0 + sapwood * 32.0
+    g = np.float32(102.0) + plank_tone * 3.5 + streak * 12.5 + sapwood * 26.0
+    b = np.float32(58.0) + plank_tone * 2.5 + streak * 8.5 + sapwood * 18.0
+
+    r = np.where(plank_seam, r * 0.62, r)
+    g = np.where(plank_seam, g * 0.60, g)
+    b = np.where(plank_seam, b * 0.58, b)
+
+    rgb = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
+    return _encode_rgb_array_to_png(rgb), tile_cm, tile_cm
+
+
+def generate_brown_woven_fabric_png(tile_cm: float = 16.0, px_per_cm: float = 16.0) -> tuple[bytes, float, float]:
+    """Generate a seamless vintage-brown woven upholstery fabric ('Webstoff Braun') for MID.YOU barstools."""
+    n = int(round(tile_cm * px_per_cm))
+    tau = np.float32(2.0 * math.pi)
+    t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
+    tx, ty = np.meshgrid(t, t)
+
+    # Fine basketweave warp & weft threads (48 threads per 16 cm -> ~3 threads/cm) + subtle vintage mottling
+    warp = np.sin(tau * tx * 48.0)
+    weft = np.sin(tau * ty * 48.0)
+    weave = (0.5 * (warp * np.sign(weft + 1e-4) + weft) * 0.08 + (warp * weft) * 0.05).astype(np.float32)
+    mottle = (
+        np.sin(tau * (tx * 2.0 + ty * 1.0)) * 0.045
+        + np.cos(tau * (tx * 3.0 - ty * 2.0)) * 0.035
+    ).astype(np.float32)
+
+    shade = np.clip(1.0 + weave + mottle, 0.72, 1.26)
+    # Warm espresso/cognac vintage brown base RGB ~(112, 79, 58)
+    r = np.float32(112.0) * shade
+    g = np.float32(79.0) * shade
+    b = np.float32(58.0) * shade
+
+    rgb = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
+    return _encode_rgb_array_to_png(rgb), tile_cm, tile_cm

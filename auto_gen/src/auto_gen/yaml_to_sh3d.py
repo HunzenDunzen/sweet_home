@@ -17,17 +17,29 @@ import yaml
 from lxml import etree
 
 from .models_3d import (
+    build_builtin_bookcase_obj,
     build_cosima_module_obj,
+    build_dining_chair_obj,
     build_dormer_exterior_obj,
     build_exterior_main_roof_obj,
+    build_kermi_x2_plan_radiator_obj,
     build_kitchen_unit_obj,
+    build_leda_corna_ps_obj,
+    build_luminaire_obj,
+    build_midyou_barstool_obj,
     build_room_ceiling_obj,
+    build_skogsta_table_obj,
+    build_sloped_beam_bapi_obj,
     build_tv_58_inch_obj,
     build_wooden_sideboard_obj,
     compute_dormer_roof_intersection_y,
+    eval_ceiling_height_at,
 )
 from .textures import (
+    generate_acacia_wood_png,
+    generate_brown_woven_fabric_png,
     generate_ceramic_tile_png,
+    generate_chicco_greige_tile_png,
     generate_dekton_rem_png,
     generate_herringbone_oak_with_fries_png,
     generate_oak_wood_png,
@@ -224,6 +236,14 @@ FIXTURE_TEMPLATES: dict[str, CatalogTemplate] = {
         default_height=240.0,
         default_depth=56.0,
         paintable_materials=("white",),
+        movable=True,
+    ),
+    "bookcase": CatalogTemplate(
+        catalog_id="eTeks#filledBookcase",
+        name="Bücherregal",
+        resource_stem="filledBookcase",
+        default_height=220.0,
+        default_depth=36.0,
         movable=True,
     ),
 }
@@ -454,7 +474,18 @@ def load_merged_plan(
     with yaml_path.open("r", encoding="utf-8") as f:
         plan: dict[str, Any] = yaml.safe_load(f) or {}
 
-    list_keys = ("walls", "doors", "windows", "roof_windows", "dormers", "rooms", "fixtures", "furniture_groups")
+    list_keys = (
+        "walls",
+        "doors",
+        "windows",
+        "roof_windows",
+        "dormers",
+        "rooms",
+        "fixtures",
+        "furniture_groups",
+        "lights",
+        "lighting_groups",
+    )
     visited: set[Path] = {yaml_path}
 
     def _merge_file(inc_file: Path) -> None:
@@ -635,19 +666,19 @@ def build_home_xml(
     )
 
     # 4. (camera | observerCamera)*
-    # Wide-angle observerCamera in SE corner of Wohnen looking WNW across the entire open living/kitchen space:
-    # Left: Oak Sideboard + 58" TV & Petrol-Cord Cosima Sofa | Center: Kaminofen + Türe G + Dachschräge + DFFs | Right: Schüller Kitchen (Dekton REM)
+    # Wide-angle observerCamera in SE corner of Wohnen looking WNW across the entire open living/dining/kitchen space:
+    # Left: Sideboard+58" TV, SKOGSTA Esstisch+Stühle & Petrol-Cord Cosima Sofa | Center: Bücherregal + waagrechte 265cm-Decke -> Dachschräge | Right: Schüller Kitchen (Dekton REM + Messinggriffe)
     etree.SubElement(
         home,
         "observerCamera",
         attribute="observerCamera",
         lens="PINHOLE",
-        x="1715.0",
-        y="1235.0",
-        z="155.0",
-        yaw=_fmt_float(math.radians(131.0)),
-        pitch=_fmt_float(math.radians(3.0)),
-        fieldOfView=_fmt_float(math.radians(88.0)),
+        x="1722.0",
+        y="1242.0",
+        z="158.0",
+        yaw=_fmt_float(math.radians(132.0)),
+        pitch=_fmt_float(math.radians(2.5)),
+        fieldOfView=_fmt_float(math.radians(92.0)),
     )
     etree.SubElement(
         home,
@@ -949,45 +980,49 @@ def build_home_xml(
         )
         etree.SubElement(o_el, "material", name="redbrick", color=tile_color_ff, shininess="0.12")
 
-    # Invisible omnidirectional room light sources on level_ceilings (world Z = 215 cm, below all 238..466 cm ceilings)
-    # Needed because <room ceilingVisible="false"> disables PhotoRenderer's automatic room lights!
-    light_icon_id, light_model_id, light_model_size = bundler.register("lightSource")
-    room_lights: list[tuple[str, str, float, float, float, float]] = [
-        ("light_kind2", "Raumlicht Kind 2", 185.0, 580.0, 215.0, 0.30),
-        ("light_bad", "Raumlicht Bad", 520.0, 500.0, 215.0, 0.28),
-        ("light_wc", "Raumlicht WC", 1110.0, 535.0, 210.0, 0.22),
-        ("light_arbeiten", "Raumlicht priv. Arbeiten", 1310.0, 515.0, 215.0, 0.28),
-        ("light_flur_w", "Raumlicht Flur West", 590.0, 710.0, 225.0, 0.25),
-        ("light_flur_e", "Raumlicht Flur Ost", 1060.0, 710.0, 225.0, 0.25),
-        ("light_kind1", "Raumlicht Kind 1", 240.0, 990.0, 220.0, 0.32),
-        ("light_schlafen_w", "Raumlicht Schlafen West", 600.0, 1000.0, 220.0, 0.28),
-        ("light_schlafen_e", "Raumlicht Schlafen Ost", 830.0, 1000.0, 220.0, 0.28),
-        ("light_wohnen_sofa", "Raumlicht Wohnbereich", 1220.0, 1060.0, 225.0, 0.30),
-        ("light_wohnen_mitte", "Raumlicht Essbereich", 1420.0, 960.0, 240.0, 0.30),
-        ("light_wohnen_kueche", "Raumlicht Küche", 1600.0, 790.0, 235.0, 0.30),
-    ]
-    for lid, lname, lx, ly, lz_world, lpow in room_lights:
-        l_el = etree.SubElement(
-            home,
-            "light",
-            id=lid,
-            level="level_ceilings",
-            catalogId="eTeks#lightSource",
-            name=lname,
-            creator="eTeks",
-            model=light_model_id,
-            icon=light_icon_id,
-            modelSize=str(light_model_size),
-            x=_fmt_float(lx),
-            y=_fmt_float(ly),
-            elevation=_fmt_float(lz_world - roof_lvl_elev),
-            width="25.0",
-            depth="25.0",
-            height="25.0",
-            power=_fmt_float(lpow),
-            movable="true",
-        )
-        etree.SubElement(l_el, "lightSource", x="0.5", y="0.5", z="0.5", color="00FAF6EE", diameter="0.5")
+    # Room illumination: if modular lighting.yaml (`lights` / `lighting_groups`) is loaded, real MWL <light>
+    # fixtures provide both 3D luminaire geometry and calibrated room light sources; otherwise fall back to
+    # invisible omnidirectional room light sources on level_ceilings.
+    has_explicit_lighting = bool(plan.get("lights") or plan.get("lighting_groups"))
+    if not has_explicit_lighting:
+        light_icon_id, light_model_id, light_model_size = bundler.register("lightSource")
+        room_lights: list[tuple[str, str, float, float, float, float]] = [
+            ("light_kind2", "Raumlicht Kind 2", 185.0, 580.0, 185.0, 0.24),
+            ("light_bad", "Raumlicht Bad", 520.0, 500.0, 180.0, 0.24),
+            ("light_wc", "Raumlicht WC", 1110.0, 535.0, 180.0, 0.18),
+            ("light_arbeiten", "Raumlicht priv. Arbeiten", 1310.0, 515.0, 185.0, 0.24),
+            ("light_flur_w", "Raumlicht Flur West", 590.0, 710.0, 185.0, 0.20),
+            ("light_flur_e", "Raumlicht Flur Ost", 1060.0, 710.0, 185.0, 0.20),
+            ("light_kind1", "Raumlicht Kind 1", 240.0, 990.0, 190.0, 0.26),
+            ("light_schlafen_w", "Raumlicht Schlafen West", 600.0, 960.0, 180.0, 0.20),
+            ("light_schlafen_e", "Raumlicht Schlafen Ost", 830.0, 960.0, 180.0, 0.20),
+            ("light_wohnen_sofa", "Raumlicht Wohnbereich", 1165.0, 955.0, 175.0, 0.20),
+            ("light_wohnen_esstisch", "Raumlicht Esstisch", 1442.0, 1112.0, 175.0, 0.19),
+            ("light_wohnen_mitte", "Raumlicht Wohnen Mitte", 1410.0, 880.0, 205.0, 0.22),
+            ("light_wohnen_kueche_gang", "Raumlicht Küchengang", 1645.0, 900.0, 185.0, 0.22),
+        ]
+        for lid, lname, lx, ly, lz_world, lpow in room_lights:
+            l_el = etree.SubElement(
+                home,
+                "light",
+                id=lid,
+                level="level_ceilings",
+                catalogId="eTeks#lightSource",
+                name=lname,
+                creator="eTeks",
+                model=light_model_id,
+                icon=light_icon_id,
+                modelSize=str(light_model_size),
+                x=_fmt_float(lx),
+                y=_fmt_float(ly),
+                elevation=_fmt_float(lz_world - roof_lvl_elev),
+                width="25.0",
+                depth="25.0",
+                height="25.0",
+                power=_fmt_float(lpow),
+                movable="true",
+            )
+            etree.SubElement(l_el, "lightSource", x="0.5", y="0.5", z="0.5", color="00FAF6EE", diameter="0.5")
 
     custom_icon_id: str | None = None
     custom_mesh_cache: dict[tuple[str, float, float, float], tuple[str, int]] = {}
@@ -1007,6 +1042,10 @@ def build_home_xml(
                 png_b, tw, th = generate_petrol_corduroy_png()
             elif tex_key == "oak_wood":
                 png_b, tw, th = generate_oak_wood_png()
+            elif tex_key == "acacia_wood":
+                png_b, tw, th = generate_acacia_wood_png()
+            elif tex_key == "brown_woven_fabric":
+                png_b, tw, th = generate_brown_woven_fabric_png()
             else:
                 raise ValueError(f"Unknown custom material texture key: {tex_key}")
             material_tex_cache[tex_key] = (bundler.register_raw(png_b), tw, th)
@@ -1091,11 +1130,11 @@ def build_home_xml(
                 movable="true",
             )
             front_ff = _normalize_hex(fx.get("front_color_hex", "#F3F2EE"), prefix="FF")
-            handle_ff = _normalize_hex(fx.get("handle_color_hex", "#4A3B31"), prefix="FF")
+            handle_ff = _normalize_hex(fx.get("handle_color_hex", "#D4AA46"), prefix="FF")
             worktop_ff = _normalize_hex(fx.get("worktop_color_hex", "#EAE4D8"), prefix="FF")
             plinth_ff = _normalize_hex(fx.get("plinth_color_hex", "#E5E3DD"), prefix="FF")
             etree.SubElement(fx_el, "material", name="white", color=front_ff, shininess="0.06")
-            etree.SubElement(fx_el, "material", name="bronze", color=handle_ff, shininess="0.45")
+            etree.SubElement(fx_el, "material", name="bronze", color=handle_ff, shininess="0.68")
             mat_wt = etree.SubElement(fx_el, "material", name="sand_stone", color=worktop_ff, shininess="0.14")
             if fx.get("worktop_texture", "dekton_rem") == "dekton_rem":
                 t_id, tw, th = _get_material_tex("dekton_rem")
@@ -1186,6 +1225,244 @@ def build_home_xml(
             etree.SubElement(fx_el, "material", name="black", color="FF0D0F12", shininess="0.85")
             return
 
+        if kind in ("radiator", "radiator_step"):
+            tpl_rad = FIXTURE_TEMPLATES[kind]
+            depth_val = float(fx.get("depth", tpl_rad.default_depth))
+            height_val = float(fx.get("height", tpl_rad.default_height))
+            elev_val = float(fx.get("elevation", tpl_rad.default_elevation))
+            mkey = ("kermi_x2_plan", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_kermi_x2_plan_radiator_obj(width=width_val, depth=depth_val, height=height_val)
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Kermi therm-x2 Plan-Vmulti")),
+                creator="Kermi (procedural)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elev_val),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="false",
+            )
+            rad_white_ff = _normalize_hex(fx.get("color_hex", "#F4F3EE"), prefix="FF")
+            etree.SubElement(fx_el, "material", name="white", color=rad_white_ff, shininess="0.22")
+            etree.SubElement(fx_el, "material", name="silver", color="FFC6C9CE", shininess="0.55")
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF2B2E32", shininess="0.12")
+            return
+
+        if kind == "skogsta_table":
+            depth_val = float(fx.get("depth", 100.0))
+            height_val = float(fx.get("height", 74.0))
+            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_skogsta_table_obj(width=width_val, depth=depth_val, height=height_val)
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "IKEA SKOGSTA Esstisch Akazie/schwarz (235×100 cm)")),
+                creator="IKEA (procedural)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            wood_ff = _normalize_hex(fx.get("wood_color_hex", "#98663A"), prefix="FF")
+            mat_wood = etree.SubElement(fx_el, "material", name="tan", color=wood_ff, shininess="0.18")
+            if fx.get("wood_texture", "acacia_wood") == "acacia_wood":
+                t_id, tw, th = _get_material_tex("acacia_wood")
+                etree.SubElement(
+                    mat_wood,
+                    "texture",
+                    name="Akazie massiv",
+                    width=_fmt_float(tw),
+                    height=_fmt_float(th),
+                    image=t_id,
+                )
+            base_ff = _normalize_hex(fx.get("base_color_hex", "#181A1C"), prefix="FF")
+            etree.SubElement(fx_el, "material", name="charcoal", color=base_ff, shininess="0.18")
+            return
+
+        if kind == "dining_chair":
+            depth_val = float(fx.get("depth", 50.0))
+            height_val = float(fx.get("height", 82.0))
+            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_dining_chair_obj(width=width_val, depth=depth_val, height=height_val)
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Esszimmerstuhl Schwarz/Greige")),
+                creator="Wohnzimmer 3D",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            frame_ff = _normalize_hex(fx.get("frame_color_hex", "#181A1C"), prefix="FF")
+            seat_ff = _normalize_hex(fx.get("seat_color_hex", "#C4BCB0"), prefix="FF")
+            etree.SubElement(fx_el, "material", name="charcoal", color=frame_ff, shininess="0.18")
+            etree.SubElement(fx_el, "material", name="bone", color=seat_ff, shininess="0.05")
+            return
+
+        if kind == "leda_corna_ps":
+            depth_val = float(fx.get("depth", 69.0))
+            height_val = float(fx.get("height", 202.0))
+            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_leda_corna_ps_obj(width=width_val, depth=depth_val, height=height_val)
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "LEDA Corna PS Kaminofen (Gusseisen schwarz matt)")),
+                creator="LEDA (procedural)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="false",
+            )
+            cast_ff = _normalize_hex(fx.get("color_hex", "#1E2022"), prefix="FF")
+            etree.SubElement(fx_el, "material", name="charcoal", color=cast_ff, shininess="0.14")
+            etree.SubElement(fx_el, "material", name="black", color="FF0E1012", shininess="0.08")
+            etree.SubElement(fx_el, "material", name="tan", color="FFD2B488", shininess="0.04")
+            etree.SubElement(fx_el, "material", name="redbrick", color="FFE65C1C", shininess="0.35")
+            return
+
+        if kind == "midyou_barstool":
+            depth_val = float(fx.get("depth", 49.0))
+            height_val = float(fx.get("height", 87.0))
+            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_midyou_barstool_obj(width=width_val, depth=depth_val, height=height_val)
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "MID.YOU Barhocker Webstoff Braun / Eisen")),
+                creator="MID.YOU / XXXLutz (procedural)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            fab_ff = _normalize_hex(fx.get("fabric_color_hex", "#704F3A"), prefix="FF")
+            mat_fab = etree.SubElement(fx_el, "material", name="tan", color=fab_ff, shininess="0.06")
+            if fx.get("fabric_texture", "brown_woven_fabric") == "brown_woven_fabric":
+                t_id, tw, th = _get_material_tex("brown_woven_fabric")
+                etree.SubElement(
+                    mat_fab,
+                    "texture",
+                    name="Webstoff Braun",
+                    width=_fmt_float(tw),
+                    height=_fmt_float(th),
+                    image=t_id,
+                )
+            seam_ff = _normalize_hex(fx.get("seam_color_hex", "#4C3425"), prefix="FF")
+            iron_ff = _normalize_hex(fx.get("frame_color_hex", "#1A1C1E"), prefix="FF")
+            etree.SubElement(fx_el, "material", name="bronze", color=seam_ff, shininess="0.04")
+            etree.SubElement(fx_el, "material", name="charcoal", color=iron_ff, shininess="0.22")
+            return
+
+        if kind == "builtin_bookcase":
+            depth_val = float(fx.get("depth", 61.0))
+            height_val = float(fx.get("height", 265.0))
+            shelf_top_val = float(fx.get("shelf_top_cm", 230.0))
+            mkey = (f"{kind}_{round(shelf_top_val, 1)}", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_builtin_bookcase_obj(
+                    width=width_val,
+                    depth=depth_val,
+                    height=height_val,
+                    shelf_top=shelf_top_val,
+                )
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Einbau-Bücherregal weiß stumpfmatt mit Deckenklappen")),
+                creator="Schreiner-Einbau 3D (procedural)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            white_ff = _normalize_hex(fx.get("color_hex", "#F4F3EF"), prefix="FF")
+            shine_str = _fmt_float(float(fx.get("shininess", 0.01)))
+            # Dead-matte white ('weiß stumpfmatt') carcass, shelves & handleless top flaps
+            etree.SubElement(fx_el, "material", name="white", color=white_ff, shininess=shine_str)
+            etree.SubElement(fx_el, "material", name="silver", color="FFBDBBB3", shininess="0.01")
+            # Curated book spine & page block colors
+            etree.SubElement(fx_el, "material", name="bone", color="FFEBE4D6", shininess="0.04")
+            etree.SubElement(fx_el, "material", name="navy_blue", color="FF1E3A52", shininess="0.08")
+            etree.SubElement(fx_el, "material", name="dkblue", color="FF174B56", shininess="0.08")
+            etree.SubElement(fx_el, "material", name="tan", color="FFB68A56", shininess="0.08")
+            etree.SubElement(fx_el, "material", name="redbrick", color="FF9C4634", shininess="0.08")
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF2C3035", shininess="0.08")
+            etree.SubElement(fx_el, "material", name="bronze", color="FF786248", shininess="0.08")
+            return
+
         tpl = FIXTURE_TEMPLATES.get(kind, FIXTURE_TEMPLATES["radiator"])
         icon_id, model_id, model_size = bundler.register(tpl.resource_stem)
         height_val = float(fx.get("height", tpl.default_height))
@@ -1235,6 +1512,134 @@ def build_home_xml(
         for item in grp_items:
             _emit_furniture_item(grp_el, item)
 
+    room_lookup: dict[str, dict[str, Any]] = {str(r.get("name", "")): r for r in plan.get("rooms", [])}
+
+    def _emit_light_item(parent_el: etree._Element, lt: dict[str, Any]) -> None:
+        kind = str(lt.get("kind", "light_downlight_rd"))
+        mount = str(lt.get("mount", "ceiling_recessed")).lower()
+        r_obj = room_lookup.get(str(lt.get("room", "")))
+        angle = math.radians(float(lt.get("angle_deg", 0.0)))
+        power_val = float(lt.get("power", 0.0))
+
+        if kind == "light_sloped_bapi" or mount == "sloped_beam":
+            xw = float(lt["x"])
+            ys = float(lt["y_start"])
+            ye = float(lt["y_end"])
+            w_val = float(lt.get("width", 4.5))
+            sloped_mesh = build_sloped_beam_bapi_obj(xw, ys, ye, w_val, roof_cfg)
+            if sloped_mesh is None:
+                return
+            raw_obj, lcx, lcy, l_min_z, lw, ld, lh = sloped_mesh
+            mid_id = bundler.register_raw(raw_obj)
+            msize = len(raw_obj)
+            x_pos, y_pos, elev_val = lcx, lcy, l_min_z
+            width_val, depth_val, height_val = lw, ld, lh
+            ls_x, ls_y, ls_z = 0.5, 0.5, 0.005
+        else:
+            x_pos = float(lt["x"])
+            y_pos = float(lt["y"])
+            width_val = float(lt.get("width", 8.4))
+            depth_val = float(lt.get("depth", width_val))
+            z_ceil = eval_ceiling_height_at(x_pos, y_pos, r_obj, roof_cfg, dormer_list)
+
+            if mount == "ceiling_recessed":
+                # Visible trim sits flush on ceiling underside; clear drop at y=0 places PointLight at z=0.01 unoccluded
+                height_val = 1.3
+                elev_val = float(lt.get("elevation", z_ceil - 1.2))
+                ls_x, ls_y, ls_z = 0.5, 0.5, 0.01
+            elif mount == "ceiling_surface":
+                height_val = float(lt.get("height", 12.0))
+                elev_val = float(lt.get("elevation", z_ceil - height_val))
+                ls_x, ls_y, ls_z = 0.5, 0.5, 0.01
+            elif mount == "ceiling_pendant":
+                bot_elev = float(lt.get("bottom_elevation", 170.0))
+                height_val = max(25.0, z_ceil - bot_elev)
+                elev_val = bot_elev
+                ls_x, ls_y, ls_z = 0.5, 0.5, 0.005
+            else:
+                height_val = float(lt.get("height", 10.0))
+                elev_val = float(lt.get("elevation", 180.0))
+                if kind == "light_library_maos":
+                    ls_x, ls_y, ls_z = 0.5, 0.92, 0.55
+                else:
+                    ls_x, ls_y, ls_z = 0.5, 0.78, 0.01
+
+            n_sp = int(lt.get("n_spots", 3))
+            mkey = (f"{kind}_{n_sp}", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_luminaire_obj(
+                    kind=kind,
+                    width=width_val,
+                    depth=depth_val,
+                    height=height_val,
+                    n_spots=n_sp,
+                )
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            mid_id, msize = custom_mesh_cache[mkey]
+
+        l_el = etree.SubElement(
+            parent_el,
+            "light",
+            id=str(lt["id"]),
+            level="level_dg",
+            name=str(lt.get("label", lt.get("code", lt["id"]))),
+            creator="Markus Widmann Licht (MWL)",
+            description=str(lt.get("product_type", kind)),
+            model=mid_id,
+            icon=_get_custom_icon(),
+            modelSize=str(msize),
+            x=_fmt_float(x_pos),
+            y=_fmt_float(y_pos),
+            elevation=_fmt_float(elev_val),
+            angle=_fmt_float(angle),
+            width=_fmt_float(width_val),
+            depth=_fmt_float(depth_val),
+            height=_fmt_float(height_val),
+            power=_fmt_float(power_val),
+            movable="true",
+        )
+        # Child order per SweetHome3D.dtd: (lightSource*, lightSourceMaterial*, property*, textStyle?, texture?, material*, transformation*)
+        # Omitting diameter uses crisp, fast analytic PointLight in PhotoRenderer (zero Monte-Carlo grain!)
+        light_color = _normalize_hex(lt.get("light_color_hex", "#FAF3E4"), prefix="00")
+        etree.SubElement(
+            l_el,
+            "lightSource",
+            x=_fmt_float(ls_x),
+            y=_fmt_float(ls_y),
+            z=_fmt_float(ls_z),
+            color=light_color,
+        )
+        if lt.get("code"):
+            etree.SubElement(l_el, "property", name="MWLPosition", value=str(lt["code"]))
+        if lt.get("product_type"):
+            etree.SubElement(l_el, "property", name="Leuchtentyp", value=str(lt["product_type"]))
+
+        # Hardware & diffuser materials
+        etree.SubElement(l_el, "material", name="white", color="FFF5F4F0", shininess="0.08")
+        etree.SubElement(l_el, "material", name="bone", color="FFFFF5DF", shininess="0.25")
+        etree.SubElement(l_el, "material", name="charcoal", color="FF1E2023", shininess="0.20")
+        etree.SubElement(l_el, "material", name="black", color="FF0E1012", shininess="0.10")
+        etree.SubElement(l_el, "material", name="silver", color="FFD2D5DA", shininess="0.55")
+        etree.SubElement(l_el, "material", name="bronze", color="FFD4AA46", shininess="0.62")
+
+    for lt in plan.get("lights", []):
+        _emit_light_item(home, lt)
+
+    for lgrp in plan.get("lighting_groups", []):
+        litems = lgrp.get("items", [])
+        if not litems:
+            continue
+        lgrp_el = etree.SubElement(
+            home,
+            "furnitureGroup",
+            id=str(lgrp["id"]),
+            level="level_dg",
+            name=str(lgrp.get("name", lgrp["id"])),
+            movable="true",
+        )
+        for litem in litems:
+            _emit_light_item(lgrp_el, litem)
+
     # 6. wall* (painted white RAL 9016 + sloped height / heightAtEnd)
     connections = compute_wall_connections(walls)
     for w in walls:
@@ -1275,6 +1680,7 @@ def build_home_xml(
     }
     terrace_tex_cache: tuple[str, float, float] | None = None
     tile_tex_cache: tuple[str, float, float] | None = None
+    chicco_tex_cache: tuple[str, float, float] | None = None
 
     for r in plan.get("rooms", []):
         rname = str(r["name"])
@@ -1318,6 +1724,21 @@ def build_home_xml(
                 "texture",
                 attribute="floorTexture",
                 name="Holzrost Dachterrasse",
+                width=_fmt_float(tw),
+                height=_fmt_float(th),
+                fittingArea="false",
+                image=img_id,
+            )
+        elif "chicco" in fmat:
+            if chicco_tex_cache is None:
+                png_b, tw, th = generate_chicco_greige_tile_png()
+                chicco_tex_cache = (bundler.register_raw(png_b), tw, th)
+            img_id, tw, th = chicco_tex_cache
+            etree.SubElement(
+                room_el,
+                "texture",
+                attribute="floorTexture",
+                name="41zero42 Chicco Greige 30x30x0,9 cm",
                 width=_fmt_float(tw),
                 height=_fmt_float(th),
                 fittingArea="false",
@@ -1411,6 +1832,24 @@ def build_home_xml(
             etree.SubElement(gp_el, "point", x=_fmt_float(gx), y=_fmt_float(yk))
             etree.SubElement(gp_el, "point", x=_fmt_float(gx), y=_fmt_float(yi))
 
+    # 2D dashed VK abgeh. Decke projection lines for flat_zones
+    for r in plan.get("rooms", []):
+        for idx_fz, fz in enumerate(r.get("flat_zones", []) or []):
+            edge_line = fz.get("plan_edge_line")
+            if edge_line and len(edge_line) == 4:
+                fp_el = etree.SubElement(
+                    home,
+                    "polyline",
+                    id=f"poly_flat_{r['id']}_{idx_fz}",
+                    level="level_dg",
+                    thickness="1.0",
+                    dashStyle="DASH",
+                    color="FF777777",
+                    closedPath="false",
+                )
+                etree.SubElement(fp_el, "point", x=_fmt_float(float(edge_line[0])), y=_fmt_float(float(edge_line[1])))
+                etree.SubElement(fp_el, "point", x=_fmt_float(float(edge_line[2])), y=_fmt_float(float(edge_line[3])))
+
     # 9. label* (DFF labels)
     for rw in plan.get("roof_windows", []):
         lbl_el = etree.SubElement(
@@ -1473,6 +1912,7 @@ def validate_home_xml(
     room_els = doc.findall("room")
     dow_els = doc.findall(".//doorOrWindow")
     furn_els = doc.findall(".//pieceOfFurniture")
+    light_els = doc.findall(".//light")
     group_els = doc.findall(".//furnitureGroup")
     poly_els = doc.findall("polyline")
     lbl_els = doc.findall("label")
@@ -1485,6 +1925,7 @@ def validate_home_xml(
         "rooms": len(room_els),
         "doors_and_windows": len(dow_els),
         "furniture": len(furn_els),
+        "lights": len(light_els),
         "furniture_groups": len(group_els),
         "textures": len(tex_els),
         "polylines": len(poly_els),
@@ -1544,7 +1985,7 @@ def validate_home_xml(
             if img_ref and img_ref not in bundled_entries:
                 errors.append(f"Texture '{tex.get('name')}' references missing ZIP image entry '{img_ref}'.")
 
-    for el in [*dow_els, *furn_els]:
+    for el in [*dow_els, *furn_els, *light_els]:
         eid = el.get("id", el.get("name", "?"))
         for dim_attr in ("width", "depth", "height"):
             val = float(el.get(dim_attr, "0"))
@@ -1620,6 +2061,10 @@ def convert_yaml_to_sh3d(
         xml_out_path.write_bytes(xml_bytes)
 
         report = validate_home_xml(xml_bytes, bundled_entries=bundler.entries)
+        if bundler._jar_zip is None:
+            report.warnings.append(
+                "Sweet Home 3D Furniture.jar not accessible; catalog fixtures/doors used procedural fallback boxes."
+            )
         if not report.ok:
             err_msg = "\n  - ".join(report.errors)
             raise ValueError(f"Home.xml validation failed:\n  - {err_msg}")
@@ -1693,8 +2138,8 @@ def cli_main(argv: list[str] | None = None) -> int:
     print(
         f"     Elements           : {rep.counts['walls']} walls ({rep.counts['sloped_walls']} sloped), "
         f"{rep.counts['rooms']} rooms, {rep.counts['doors_and_windows']} doors/windows, "
-        f"{rep.counts['furniture']} furniture/fixtures ({rep.counts['furniture_groups']} groups), "
-        f"{rep.counts['textures']} floor textures"
+        f"{rep.counts['furniture']} furniture/fixtures, {rep.counts['lights']} lights "
+        f"({rep.counts['furniture_groups']} groups), {rep.counts['textures']} textures"
     )
     for w in rep.warnings:
         print(f"     Warning: {w}")

@@ -1,13 +1,33 @@
 # Wohnzimmer-Möblierung (Wohnen / Essen / Kochen)
-# Bindet modular couch_cosima.yaml ein und ergänzt das Eiche-Sideboard mit 58-Zoll-Fernseher.
+# Bindet modular couch_cosima.yaml ein und ergänzt Bücherregal, Eiche-Sideboard mit 58-Zoll-Fernseher
+# sowie den IKEA SKOGSTA Esstisch (Akazie/schwarz, 235×100 cm) mit 6 Esszimmerstühlen vor dem Atelierfenster.
 
 metadata:
-  name: "Wohnzimmer-Möblierung – Cosima Sofa (Cord Petrol), Holz-Sideboard & 58-Zoll-TV"
+  name: "Wohnzimmer-Möblierung – Cosima Sofa (Cord Petrol), Bücherregal, Sideboard + 58-Zoll-TV & SKOGSTA Esstisch"
   room: "Wohnen / Essen / Kochen"
   units: "cm"
 
 includes:
   - couch_cosima.yaml
+
+fixtures:
+  - id: living_buecherregal
+    kind: builtin_bookcase
+    label: "Einbau-Bücherregal weiß stumpfmatt mit Deckenklappen (164×61×265 cm)"
+    room: "Wohnen / Essen / Kochen"
+    x: 1077.2
+    y: 824.9
+    width: 164.0
+    depth: 61.0
+    height: 265.0
+    shelf_top_cm: 230.0
+    elevation: 0.0
+    angle_deg: 0
+    color_hex: "#F4F3EF"
+    shininess: 0.01
+    comment: >
+      Weiß stumpfmatt (shininess=0.01): bis 2,30 m offenes Bücherregal, darüber grifflose Klappen
+      (2,30–2,65 m) bündig bis zur waagrechten Decke; 25 cm tiefer in den Raum (Tiefe 61 cm statt 36 cm).
 
 furniture_groups:
   - id: group_living_tv_sideboard
@@ -37,4 +57,95 @@ furniture_groups:
         depth: 22.0
         height: 79.5
         elevation: 58.0
+        angle_deg: 180
+
+  - id: group_living_dining_skogsta
+    name: "Essbereich – IKEA SKOGSTA Esstisch Akazie/schwarz (235×100 cm) mit 6 Stühlen"
+    items:
+      - id: dining_table_skogsta
+        kind: skogsta_table
+        label: "IKEA SKOGSTA Esstisch, Akazie/schwarz (235×100×74 cm)"
+        room: "Wohnen / Essen / Kochen"
+        source_url: "https://www.ikea.com/de/de/p/skogsta-esstisch-akazie-schwarz-70419264/"
+        x: 1442.0
+        y: 1112.0
+        width: 235.0
+        depth: 100.0
+        height: 74.0
+        elevation: 0.0
+        angle_deg: 0
+        wood_texture: "acacia_wood"
+        wood_color_hex: "#98663A"
+        base_color_hex: "#181A1C"
+
+      - id: dining_chair_n1
+        kind: dining_chair
+        label: "Esszimmerstuhl Nord-West"
+        room: "Wohnen / Essen / Kochen"
+        x: 1370.0
+        y: 1044.0
+        width: 46.0
+        depth: 50.0
+        height: 82.0
+        elevation: 0.0
+        angle_deg: 0
+
+      - id: dining_chair_n2
+        kind: dining_chair
+        label: "Esszimmerstuhl Nord-Mitte"
+        room: "Wohnen / Essen / Kochen"
+        x: 1442.0
+        y: 1044.0
+        width: 46.0
+        depth: 50.0
+        height: 82.0
+        elevation: 0.0
+        angle_deg: 0
+
+      - id: dining_chair_n3
+        kind: dining_chair
+        label: "Esszimmerstuhl Nord-Ost"
+        room: "Wohnen / Essen / Kochen"
+        x: 1514.0
+        y: 1044.0
+        width: 46.0
+        depth: 50.0
+        height: 82.0
+        elevation: 0.0
+        angle_deg: 0
+
+      - id: dining_chair_s1
+        kind: dining_chair
+        label: "Esszimmerstuhl Süd-West"
+        room: "Wohnen / Essen / Kochen"
+        x: 1370.0
+        y: 1180.0
+        width: 46.0
+        depth: 50.0
+        height: 82.0
+        elevation: 0.0
+        angle_deg: 180
+
+      - id: dining_chair_s2
+        kind: dining_chair
+        label: "Esszimmerstuhl Süd-Mitte"
+        room: "Wohnen / Essen / Kochen"
+        x: 1442.0
+        y: 1180.0
+        width: 46.0
+        depth: 50.0
+        height: 82.0
+        elevation: 0.0
+        angle_deg: 180
+
+      - id: dining_chair_s3
+        kind: dining_chair
+        label: "Esszimmerstuhl Süd-Ost"
+        room: "Wohnen / Essen / Kochen"
+        x: 1514.0
+        y: 1180.0
+        width: 46.0
+        depth: 50.0
+        height: 82.0
+        elevation: 0.0
         angle_deg: 180

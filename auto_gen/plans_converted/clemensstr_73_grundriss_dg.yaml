@@ -23,6 +23,7 @@ metadata:
 includes:
   - kueche_familie_haupt.yaml
   - furniture_living_room.yaml
+  - lighting.yaml
 surfaces:
   walls:
     description: Gipskarton Q3 / Mauerwerk neu verputzt, weiß gestrichen
@@ -52,6 +53,16 @@ surfaces:
     fries_width_cm: 14.0
     inlay_width_cm: 1.5
     herringbone_rotation_deg: 90
+  floor_wet_rooms:
+    type: chicco_greige_30x30
+    description: 41zero42 Chicco Greige Feinsteinzeug 30x30x0,9 cm (Bad & WC)
+    tile_width_cm: 30.0
+    tile_height_cm: 30.0
+    thickness_cm: 0.9
+  radiators:
+    model: Kermi therm-x2 Plan-Vmulti
+    color_ral: RAL 9016
+    color_hex: '#F4F3EE'
 roof_geometry:
   ridge_y: 785.0
   main_pitch_deg: 40.36
@@ -1128,9 +1139,7 @@ rooms:
   - [30.0, 782.9]
 - id: room_bad
   name: Bad
-  floor_material: Parkett Fischgrät mit Fries, Eiche massiv
-  floor_note: Im Ursprungsgrundriss Fliese angegeben; gemäß Nutzerwunsch einheitlich Parkett Fischgrät mit Fries
-    Eiche massiv
+  floor_material: Fliese Chicco Greige 30x30x0,9 cm
   ceiling_mode: sloped
   ceiling_cap_cm: 257.0
   area_plan_living_m2: 8.3
@@ -1150,7 +1159,7 @@ rooms:
   - [386.0, 532.8]
 - id: room_wc
   name: WC
-  floor_material: Parkett Fischgrät mit Fries, Eiche massiv
+  floor_material: Fliese Chicco Greige 30x30x0,9 cm
   ceiling_mode: sloped
   area_plan_living_m2: 1.7
   points:
@@ -1251,6 +1260,14 @@ rooms:
   name: Wohnen / Essen / Kochen
   floor_material: Parkett Fischgrät mit Fries, Eiche massiv
   ceiling_mode: sloped_with_quergiebel
+  flat_zones:
+  - x_min: 995.0
+    x_max: 1313.8
+    y_min: 794.4
+    y_max: 1026.8
+    height_cm: 265.0
+    plan_edge_line: [1313.8, 830.3, 1313.8, 1026.8]
+    comment: Waagrechte Decke (H=265,0 cm) über Couch und Bücherregal gemäß VK abgeh. Decke bei x=1313,8 cm
   area_plan_living_m2: 41.2
   points:
   - [1463.9, 567.7]
@@ -1291,7 +1308,7 @@ fixtures:
   depth: 100.0
   height: 210.0
   elevation: 0.0
-  angle_deg: 0
+  angle_deg: 270
 - id: fix_bad_wc
   kind: toilet
   label: WC Bad
@@ -1370,31 +1387,20 @@ fixtures:
   elevation: 80.0
   angle_deg: 90
 - id: fix_kaminofen
-  kind: wood_stove
-  label: Kaminofen
+  kind: leda_corna_ps
+  label: Kaminofen LEDA Corna PS (Gusseisen schwarz matt, 38x38x152,5 cm)
   room: Wohnen / Essen / Kochen
   x: 1273.2
-  y: 870.2
+  y: 864.8
   width: 58.1
-  depth: 58.1
-  height: 115.0
+  depth: 69.0
+  height: 202.0
   elevation: 0.0
   angle_deg: 0
-- id: fix_schiebetuerschrank
-  kind: wardrobe
-  label: Schiebetürschrank
-  room: Wohnen / Essen / Kochen
-  x: 1063.5
-  y: 822.9
-  width: 137.0
-  depth: 56.4
-  height: 240.0
-  elevation: 0.0
-  angle_deg: 0
-  color_hex: '#F1F0EA'
+  color_hex: '#1E2022'
 - id: fix_hk_kind2
   kind: radiator
-  label: Heizkörper B=1,10m
+  label: Heizkörper Kermi X2 Plan Vmulti B=1,10m
   room: Kind 2
   x: 223.4
   y: 343.9
@@ -1405,7 +1411,7 @@ fixtures:
   angle_deg: 0
 - id: fix_hk_arbeiten
   kind: radiator
-  label: Heizkörper B=1,10m
+  label: Heizkörper Kermi X2 Plan Vmulti B=1,10m
   room: priv. Arbeiten
   x: 1301.6
   y: 343.9
@@ -1416,7 +1422,7 @@ fixtures:
   angle_deg: 0
 - id: fix_hk_terrasse_stufe
   kind: radiator_step
-  label: Heizkörper als Stufe B=2,00m
+  label: Heizkörper Kermi X2 Plan Vmulti (Stufe) B=2,00m
   room: Wohnen / Essen / Kochen
   x: 1575.0
   y: 579.2
@@ -1424,10 +1430,10 @@ fixtures:
   depth: 22.1
   height: 12.0
   elevation: 0.0
-  angle_deg: 180
+  angle_deg: 0
 - id: fix_hk_kind1
   kind: radiator
-  label: Heizkörper B=1,10m
+  label: Heizkörper Kermi X2 Plan Vmulti B=1,10m
   room: Kind 1
   x: 236.5
   y: 1226.1
@@ -1438,7 +1444,7 @@ fixtures:
   angle_deg: 180
 - id: fix_hk_schlafen_w
   kind: radiator
-  label: Heizkörper B=1,10m
+  label: Heizkörper Kermi X2 Plan Vmulti B=1,10m
   room: Schlafen
   x: 583.4
   y: 1226.1
@@ -1449,7 +1455,7 @@ fixtures:
   angle_deg: 180
 - id: fix_hk_schlafen_e
   kind: radiator
-  label: Heizkörper B=1,10m
+  label: Heizkörper Kermi X2 Plan Vmulti B=1,10m
   room: Schlafen
   x: 817.9
   y: 1226.1
@@ -1460,7 +1466,7 @@ fixtures:
   angle_deg: 180
 - id: fix_hk_atelier
   kind: radiator
-  label: Heizkörper B=2,60m
+  label: Heizkörper Kermi X2 Plan Vmulti B=2,60m
   room: Wohnen / Essen / Kochen
   x: 1384.3
   y: 1248.3

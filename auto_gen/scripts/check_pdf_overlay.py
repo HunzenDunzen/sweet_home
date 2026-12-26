@@ -129,6 +129,26 @@ def render_overlay(
             shape.draw_rect(pymupdf.Rect(p0, p1))
             shape.finish(color=(0.85, 0.0, 0.55), fill=(0.95, 0.2, 0.7), fill_opacity=0.25, width=1.0)
 
+        # 7. Luminaires from lighting.yaml (warm amber / gold)
+        all_lights: list[dict[str, Any]] = list(plan.get("lights", []))
+        for lgrp in plan.get("lighting_groups", []):
+            all_lights.extend(lgrp.get("items", []))
+        for lt in all_lights:
+            if lt.get("mount") == "sloped_beam" or "y_start" in lt:
+                lx = float(lt["x"])
+                ys, ye = float(lt["y_start"]), float(lt["y_end"])
+                lw = float(lt.get("width", 4.5))
+                p0, p1 = cm_to_pt(lx - lw / 2.0, min(ys, ye)), cm_to_pt(lx + lw / 2.0, max(ys, ye))
+            else:
+                cx, cy = float(lt["x"]), float(lt["y"])
+                w_cm = max(6.0, float(lt.get("width", 8.0)))
+                d_cm = max(6.0, float(lt.get("depth", w_cm)))
+                ang = round(float(lt.get("angle_deg", 0.0))) % 180
+                ew, ed = (d_cm, w_cm) if ang == 90 else (w_cm, d_cm)
+                p0, p1 = cm_to_pt(cx - ew / 2.0, cy - ed / 2.0), cm_to_pt(cx + ew / 2.0, cy + ed / 2.0)
+            shape.draw_rect(pymupdf.Rect(p0, p1))
+            shape.finish(color=(0.85, 0.52, 0.0), fill=(1.0, 0.78, 0.0), fill_opacity=0.45, width=0.9)
+
         shape.commit()
         out_png.parent.mkdir(parents=True, exist_ok=True)
         page.get_pixmap(dpi=dpi).save(str(out_png))

@@ -61,6 +61,61 @@ class ObjBuilder:
         self.add_face(group, mtl, v8, v7, v6, v5)
         self.add_face(group, mtl, v1, v2, v3, v4)
 
+    def add_cylinder_y(
+        self,
+        group: str,
+        mtl: str,
+        xc: float,
+        zc: float,
+        r_bot: float,
+        r_top: float,
+        y0: float,
+        y1: float,
+        n_sides: int = 12,
+    ) -> None:
+        """Vertical cylinder or frustum along Y with strict outward CCW winding."""
+        if y1 <= y0 or (r_bot <= 0.0 and r_top <= 0.0):
+            return
+        bot_ring: list[int] = []
+        top_ring: list[int] = []
+        for k in range(n_sides):
+            ang = 2.0 * math.pi * k / n_sides
+            ca, sa = math.cos(ang), math.sin(ang)
+            bot_ring.append(self.add_vert(xc + r_bot * ca, y0, zc - r_bot * sa))
+            top_ring.append(self.add_vert(xc + r_top * ca, y1, zc - r_top * sa))
+        for k in range(n_sides):
+            kn = (k + 1) % n_sides
+            self.add_face(group, mtl, bot_ring[k], bot_ring[kn], top_ring[kn], top_ring[k])
+        self.add_face(group, mtl, *top_ring)
+        self.add_face(group, mtl, *reversed(bot_ring))
+
+    def add_cylinder_z(
+        self,
+        group: str,
+        mtl: str,
+        xc: float,
+        yc: float,
+        r: float,
+        z0: float,
+        z1: float,
+        n_sides: int = 12,
+    ) -> None:
+        """Horizontal cylinder along Z (z0 < z1) with strict outward CCW winding."""
+        if z1 <= z0 or r <= 0.0:
+            return
+        back_ring: list[int] = []
+        front_ring: list[int] = []
+        for k in range(n_sides):
+            ang = 2.0 * math.pi * k / n_sides
+            ca, sa = math.cos(ang), math.sin(ang)
+            back_ring.append(self.add_vert(xc + r * ca, yc + r * sa, z0))
+            front_ring.append(self.add_vert(xc + r * ca, yc + r * sa, z1))
+        for k in range(n_sides):
+            kn = (k + 1) % n_sides
+            self.add_face(group, mtl, back_ring[k], back_ring[kn], front_ring[kn], front_ring[k])
+        self.add_face(group, mtl, *front_ring)
+        self.add_face(group, mtl, *reversed(back_ring))
+
     def add_pillowed_box(
         self,
         group: str,
@@ -134,9 +189,95 @@ class ObjBuilder:
         self.add_face(group, mtl, r3[1], r3[0], vc)
         self.add_face(group, mtl, r3[0], r3[3], vc)
 
+    def add_z_slanted_prism(
+        self,
+        group: str,
+        mtl: str,
+        x0: float,
+        x1: float,
+        y0: float,
+        y1: float,
+        zb0: float,
+        zb1: float,
+        zt0: float,
+        zt1: float,
+    ) -> None:
+        """Hexahedron whose Z interval shifts linearly from [zb0..zb1] at y0 to [zt0..zt1] at y1."""
+        if x1 <= x0 or y1 <= y0 or zb1 <= zb0 or zt1 <= zt0:
+            return
+        v1 = self.add_vert(x0, y0, zb0)
+        v2 = self.add_vert(x1, y0, zb0)
+        v3 = self.add_vert(x1, y0, zb1)
+        v4 = self.add_vert(x0, y0, zb1)
+        v5 = self.add_vert(x0, y1, zt0)
+        v6 = self.add_vert(x1, y1, zt0)
+        v7 = self.add_vert(x1, y1, zt1)
+        v8 = self.add_vert(x0, y1, zt1)
+        self.add_face(group, mtl, v4, v3, v7, v8)
+        self.add_face(group, mtl, v2, v1, v5, v6)
+        self.add_face(group, mtl, v3, v2, v6, v7)
+        self.add_face(group, mtl, v1, v4, v8, v5)
+        self.add_face(group, mtl, v8, v7, v6, v5)
+        self.add_face(group, mtl, v1, v2, v3, v4)
+
+    def add_cylinder_y(
+        self,
+        group: str,
+        mtl: str,
+        xc: float,
+        zc: float,
+        r_bot: float,
+        r_top: float,
+        y0: float,
+        y1: float,
+        n_sides: int = 12,
+    ) -> None:
+        """Vertical cylinder or frustum along Y with strict outward CCW winding."""
+        if y1 <= y0 or (r_bot <= 0.0 and r_top <= 0.0):
+            return
+        bot_ring: list[int] = []
+        top_ring: list[int] = []
+        for k in range(n_sides):
+            ang = 2.0 * math.pi * k / n_sides
+            ca, sa = math.cos(ang), math.sin(ang)
+            bot_ring.append(self.add_vert(xc + r_bot * ca, y0, zc - r_bot * sa))
+            top_ring.append(self.add_vert(xc + r_top * ca, y1, zc - r_top * sa))
+        for k in range(n_sides):
+            kn = (k + 1) % n_sides
+            self.add_face(group, mtl, bot_ring[k], bot_ring[kn], top_ring[kn], top_ring[k])
+        self.add_face(group, mtl, *top_ring)
+        self.add_face(group, mtl, *reversed(bot_ring))
+
+    def add_cylinder_z(
+        self,
+        group: str,
+        mtl: str,
+        xc: float,
+        yc: float,
+        r: float,
+        z0: float,
+        z1: float,
+        n_sides: int = 12,
+    ) -> None:
+        """Horizontal cylinder along Z (z0 < z1) with strict outward CCW winding."""
+        if z1 <= z0 or r <= 0.0:
+            return
+        back_ring: list[int] = []
+        front_ring: list[int] = []
+        for k in range(n_sides):
+            ang = 2.0 * math.pi * k / n_sides
+            ca, sa = math.cos(ang), math.sin(ang)
+            back_ring.append(self.add_vert(xc + r * ca, yc + r * sa, z0))
+            front_ring.append(self.add_vert(xc + r * ca, yc + r * sa, z1))
+        for k in range(n_sides):
+            kn = (k + 1) % n_sides
+            self.add_face(group, mtl, back_ring[k], back_ring[kn], front_ring[kn], front_ring[k])
+        self.add_face(group, mtl, *front_ring)
+        self.add_face(group, mtl, *reversed(back_ring))
+
     def _add_handle_horiz(self, xc: float, yc: float, z_front: float, length: float = 18.0) -> None:
         hl = min(length, 22.0) / 2.0
-        # Two standoffs + horizontal bar
+        # Two brushed-brass standoffs + horizontal bar
         self.add_box("handle", "bronze", xc - hl, xc - hl + 1.2, yc - 0.6, yc + 0.6, z_front, z_front + 2.2)
         self.add_box("handle", "bronze", xc + hl - 1.2, xc + hl, yc - 0.6, yc + 0.6, z_front, z_front + 2.2)
         self.add_box("handle", "bronze", xc - hl, xc + hl, yc - 0.6, yc + 0.6, z_front + 1.6, z_front + 2.6)
@@ -308,11 +449,11 @@ def build_kitchen_unit_obj(
         # Built-in 60 cm Oven (68..128)
         b.add_box("oven", "black", -hx + 0.6, hx - 0.6, 68.3, 127.7, z_f0, z_f1 + 0.3)
         b.add_box("oven_window", "smoked_glass", -hx + 6.5, hx - 6.5, 75.0, 113.0, z_f1 + 0.3, z_f1 + 0.6)
-        b.add_box("oven_bar", "bronze", -hx + 5.0, hx - 5.0, 117.5, 119.0, z_f1 + 0.3, z_f1 + 2.5)
+        b.add_box("oven_bar", "charcoal", -hx + 5.0, hx - 5.0, 117.5, 119.0, z_f1 + 0.3, z_f1 + 2.5)
         # Built-in 45 cm Microwave / Compact Steamer (128.5..173.5)
         b.add_box("micro", "black", -hx + 0.6, hx - 0.6, 128.5, 173.5, z_f0, z_f1 + 0.3)
         b.add_box("micro_window", "smoked_glass", -hx + 6.5, hx - 12.0, 134.0, 162.0, z_f1 + 0.3, z_f1 + 0.6)
-        b.add_box("micro_bar", "bronze", -hx + 5.0, hx - 5.0, 165.5, 166.8, z_f1 + 0.3, z_f1 + 2.3)
+        b.add_box("micro_bar", "charcoal", -hx + 5.0, hx - 5.0, 165.5, 166.8, z_f1 + 0.3, z_f1 + 2.3)
         # Upper doors (174..206, 206..height)
         b.add_box("front", "white", -hx + gap, hx - gap, 174.0 + gap, 206.0 - gap, z_f0, z_f1)
         b.add_box("front", "white", -hx + gap, hx - gap, 206.0 + gap, height - gap, z_f0, z_f1)
@@ -559,6 +700,838 @@ def build_tv_58_inch_obj(
     return b.to_bytes()
 
 
+def build_kermi_x2_plan_radiator_obj(
+    width: float = 110.0,
+    depth: float = 10.0,
+    height: float = 80.0,
+) -> bytes:
+    """Build a Kermi therm-x2 Plan-Vmulti flat-front designer radiator in 3D OBJ.
+
+    Features:
+      - Smooth flat satin-white front cover plate ('Planfront') with subtle perimeter shadow reveal
+      - Closed side panels ('Seitenblenden') and top slotted air-outlet grille ('obere Abdeckung')
+      - Integrated upper-right thermostatic head (for wall radiators H >= 25 cm) & center Vmulti block
+    """
+    b = ObjBuilder(f"Kermi therm-x2 Plan-Vmulti ({width}x{depth}x{height} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+    has_thermostat = height >= 25.0 and width >= 40.0
+
+    # Reserve 3.6 cm on +X for the side-mounted Kermi thermostatic dial head so total bbox == width
+    bx0 = -hx
+    bx1 = (hx - 3.6) if has_thermostat else hx
+
+    front_t = min(0.75, depth * 0.12)
+    reveal_t = min(0.35, depth * 0.06)
+    z_front0 = hz - front_t
+    z_body1 = z_front0 - reveal_t
+    z_body0 = -hz + (0.9 if depth >= 9.0 else 0.0)
+
+    # 1. Smooth flat Planfront (+Z) and rear flat plate (-Z, also clean when viewed through floor-to-ceiling glass)
+    b.add_box("plan_front", "white", bx0, bx1, 0.0, height, z_front0, hz)
+    b.add_box("shadow_reveal", "silver", bx0 + 0.35, bx1 - 0.35, 0.35, height - 0.25, z_body1, z_front0)
+    b.add_box("rear_plate", "white", bx0, bx1, 0.0, height, z_body0, z_body0 + front_t)
+
+    # 2. Closed side covers (Seitenblenden) & dark internal convector core
+    side_t = 0.8
+    b.add_box("side_left", "white", bx0, bx0 + side_t, 0.0, height, z_body0 + front_t, z_body1)
+    b.add_box("side_right", "white", bx1 - side_t, bx1, 0.0, height, z_body0 + front_t, z_body1)
+    if bx1 - bx0 > 4.0 and z_body1 - (z_body0 + front_t) > 1.0:
+        b.add_box(
+            "convector_core",
+            "charcoal",
+            bx0 + side_t,
+            bx1 - side_t,
+            1.2,
+            max(2.0, height - 0.9),
+            z_body0 + front_t,
+            z_body1,
+        )
+
+    # 3. Top slotted air-outlet cover grille (obere Abdeckung)
+    g_y0 = max(1.0, height - 0.7)
+    g_z0 = z_body0 + front_t
+    g_z1 = z_body1
+    if g_z1 - g_z0 > 1.6:
+        rail_z = min(1.1, 0.22 * (g_z1 - g_z0))
+        b.add_box("top_rail_back", "white", bx0 + side_t, bx1 - side_t, g_y0, height, g_z0, g_z0 + rail_z)
+        b.add_box("top_rail_front", "white", bx0 + side_t, bx1 - side_t, g_y0, height, g_z1 - rail_z, g_z1)
+        # Transverse white louver bars across the dark convector air channel
+        span_x = (bx1 - side_t) - (bx0 + side_t)
+        step_x = 2.8
+        n_bars = max(4, min(90, int(span_x / step_x)))
+        for k in range(1, n_bars):
+            xc = (bx0 + side_t) + span_x * (k / n_bars)
+            b.add_box("top_grille_bar", "white", xc - 0.35, xc + 0.35, height - 0.45, height, g_z0 + rail_z, g_z1 - rail_z)
+
+    # 4. Wall mounting brackets (-Z) & Vmulti center connection block + Thermostatkopf
+    if z_body0 > -hz + 0.1:
+        for wx in (bx0 + min(14.0, 0.2 * (bx1 - bx0)), bx1 - min(14.0, 0.2 * (bx1 - bx0))):
+            b.add_box("wall_bracket", "silver", wx - 1.2, wx + 1.2, height * 0.2, height * 0.82, -hz, z_body0)
+
+    if has_thermostat:
+        # Upper-right Kermi Thermostatkopf (chrome valve neck + white dial cylinder)
+        yv = height - 6.0
+        zv = 0.5 * (z_body0 + hz)
+        b.add_box("valve_neck", "silver", bx1, bx1 + 1.1, yv - 0.9, yv + 0.9, zv - 0.9, zv + 0.9)
+        b.add_box("thermostat_head", "white", bx1 + 1.1, hx, yv - 1.85, yv + 1.85, zv - 1.85, zv + 1.85)
+        b.add_box("thermostat_cap", "silver", hx - 0.25, hx, yv - 1.3, yv + 1.3, zv - 1.3, zv + 1.3)
+        # Discreet Vmulti center connection fittings tucked at bottom center
+        b_xm = 0.5 * (bx0 + bx1)
+        for dx_p in (-2.5, 2.5):
+            b.add_box(
+                "vmulti_port",
+                "silver",
+                b_xm + dx_p - 0.9,
+                b_xm + dx_p + 0.9,
+                0.0,
+                2.2,
+                z_body0 + 0.4,
+                z_body0 + 2.6,
+            )
+
+    return b.to_bytes()
+
+
+def build_skogsta_table_obj(
+    width: float = 235.0,
+    depth: float = 100.0,
+    height: float = 74.0,
+) -> bytes:
+    """Build IKEA SKOGSTA dining table (Acacia solid plank top on black splayed wood A-trestles, 235x100x74 cm)."""
+    b = ObjBuilder(f"IKEA SKOGSTA Dining Table Acacia/Black ({width}x{depth}x{height} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+    top_t = 3.8
+    y_top0 = height - top_t
+
+    # 1. Solid Acacia plank tabletop with subtle longitudinal center split seam
+    b.add_box("tabletop_n", "tan", -hx, hx, y_top0, height, -hz, -0.25)
+    b.add_box("tabletop_s", "tan", -hx, hx, y_top0, height, 0.25, hz)
+    b.add_box("tabletop_seam", "charcoal", -hx + 0.4, hx - 0.4, y_top0, height - 0.35, -0.25, 0.25)
+
+    # 2. Black-painted solid wood A-frame trestles at x = +/- (hx - 39 cm)
+    tx_off = max(45.0, hx - 39.0)
+    leg_tx = 3.25  # 6.5 cm wide trestle timber along X
+    z_top_in, z_top_out = 15.5, 23.0
+    z_bot_in, z_bot_out = 30.5, 38.0
+
+    for sign in (-1.0, 1.0):
+        xc = sign * tx_off
+        x0, x1 = xc - leg_tx, xc + leg_tx
+        # Upper cross-bearer supporting tabletop
+        b.add_box("trestle_bearer", "charcoal", x0, x1, y_top0 - 5.0, y_top0, -37.0, 37.0)
+        # Splayed front leg (+Z) and rear leg (-Z)
+        b.add_z_slanted_prism("trestle_leg_f", "charcoal", x0, x1, 0.0, y_top0 - 4.5, z_bot_in, z_bot_out, z_top_in, z_top_out)
+        b.add_z_slanted_prism("trestle_leg_b", "charcoal", x0, x1, 0.0, y_top0 - 4.5, -z_bot_out, -z_bot_in, -z_top_out, -z_top_in)
+        # Lower A-frame cross-rung
+        b.add_box("trestle_rung", "charcoal", x0 + 0.3, x1 - 0.3, 16.5, 22.0, -29.0, 29.0)
+
+    # 3. Central longitudinal black stretcher beam (with SKOGSTA projecting tenon ends) & upper spine rail
+    b.add_box("stretcher_beam", "charcoal", -tx_off - 8.5, tx_off + 8.5, 17.0, 21.5, -3.5, 3.5)
+    b.add_box("upper_spine", "charcoal", -tx_off, tx_off, y_top0 - 4.2, y_top0, -4.5, 4.5)
+
+    return b.to_bytes()
+
+
+def build_dining_chair_obj(
+    width: float = 46.0,
+    depth: float = 50.0,
+    height: float = 82.0,
+) -> bytes:
+    """Build a Scandinavian matte-black solid-wood dining chair with warm greige upholstered seat pad.
+
+    At angle=0, the chair faces +Z (front of seat at +Z, backrest at -Z).
+    """
+    b = ObjBuilder(f"Dining Chair Black/Greige ({width}x{depth}x{height} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+    seat_y = 45.5
+
+    # 1. Four gently splayed matte-black wood legs + continuous rear backrest stiles
+    lx_in = hx - 3.5
+    for sx in (-1.0, 1.0):
+        x0, x1 = sx * lx_in - 1.5, sx * lx_in + 1.5
+        # Front leg (+Z)
+        b.add_z_slanted_prism("leg_front", "charcoal", x0, x1, 0.0, seat_y - 2.5, hz - 4.8, hz - 1.6, hz - 7.0, hz - 3.8)
+        # Lower rear leg (-Z, floor to seat)
+        b.add_z_slanted_prism("leg_rear_low", "charcoal", x0, x1, 0.0, seat_y - 2.0, -hz + 0.8, -hz + 4.0, -hz + 4.2, -hz + 7.4)
+        # Upper rear backrest stile (seat to top of backrest, leaning gently back)
+        b.add_z_slanted_prism("back_stile", "charcoal", x0, x1, seat_y - 2.0, height, -hz + 4.2, -hz + 7.4, -hz + 0.2, -hz + 3.2)
+
+    # 2. Under-seat black wood apron rails
+    b.add_box("apron_front", "charcoal", -lx_in, lx_in, seat_y - 4.5, seat_y - 1.8, hz - 6.8, hz - 4.5)
+    b.add_box("apron_back", "charcoal", -lx_in, lx_in, seat_y - 4.5, seat_y - 1.8, -hz + 4.5, -hz + 6.8)
+    b.add_box("apron_left", "charcoal", -lx_in - 0.8, -lx_in + 1.2, seat_y - 4.5, seat_y - 1.8, -hz + 5.5, hz - 5.5)
+    b.add_box("apron_right", "charcoal", lx_in - 1.2, lx_in + 0.8, seat_y - 4.5, seat_y - 1.8, -hz + 5.5, hz - 5.5)
+
+    # 3. Softly upholstered warm-greige seat pad
+    b.add_pillowed_box(
+        "seat_pad",
+        "bone",
+        -hx + 1.2,
+        hx - 1.2,
+        seat_y - 2.0,
+        seat_y + 1.5,
+        -hz + 5.2,
+        hz - 0.8,
+        bevel=2.0,
+        crown=0.5,
+    )
+
+    # 4. Curved 3-segment upper black wood backrest rail + mid horizontal slat
+    xm = hx * 0.45
+    b.add_box("backrest_center", "charcoal", -xm, xm, height - 13.5, height - 1.0, -hz, -hz + 2.4)
+    b.add_box("backrest_wing_l", "charcoal", -lx_in, -xm + 0.5, height - 13.5, height - 1.0, -hz + 0.8, -hz + 3.4)
+    b.add_box("backrest_wing_r", "charcoal", xm - 0.5, lx_in, height - 13.5, height - 1.0, -hz + 0.8, -hz + 3.4)
+    b.add_box("backrest_mid_slat", "charcoal", -lx_in, lx_in, seat_y + 10.5, seat_y + 13.8, -hz + 2.4, -hz + 4.4)
+
+    return b.to_bytes()
+
+
+def build_leda_corna_ps_obj(
+    width: float = 58.0,
+    depth: float = 58.0,
+    height: float = 202.0,
+) -> bytes:
+    """Build a LEDA Corna PS matte-black cast-iron stove (38x38x152.5 cm, 3-sided Panorama glass + Ø130mm flue)
+    standing on a transparent 58x58 cm safety-glass hearth plate ('Funkenschutzplatte').
+
+    At angle=0:
+      - Front panorama pane faces +Z (South into Wohnen/Essen), side panorama panes face -X and +X
+      - Top Ø 130 mm flue rises to ~195 cm and turns -Z (North) into the chimney block.
+    """
+    b = ObjBuilder(f"LEDA Corna PS Cast-Iron Panorama Stove ({width}x{depth}x{height} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+    plate_d = min(width, depth)
+    z_plate0 = hz - plate_d
+    zc = hz - 0.5 * plate_d  # center Z of hearth plate & 38x38 cm stove body
+
+    # 1. Clear tempered-glass Funkenschutzplatte on the parquet floor (58 x 58 x 0.6 cm)
+    plate_h = 0.6
+    b.add_box("sweethome3d_window_pane", "glasstransparent", -hx, hx, 0.0, plate_h, z_plate0, hz)
+
+    # 2. Slender 38.0 x 38.0 cm solid cast-iron LEDA Corna PS column (centered on hearth plate)
+    sh = min(19.0, hx - 1.0)
+    z0_s, z1_s = zc - sh, zc + sh
+    stove_top = min(153.0, height - 35.0)
+    y_fire_bot = 52.0
+    y_fire_top = 93.0  # 41 cm panorama viewing height (official spec: 40.7 cm)
+
+    # Adjustable leveling-foot recess + lower cast-iron pedestal door section (0.6 .. 52.0 cm)
+    b.add_box("feet_recess", "black", -sh + 1.8, sh - 1.8, plate_h, plate_h + 1.4, z0_s + 1.8, z1_s - 1.8)
+    b.add_box("lower_cast_body", "charcoal", -sh, sh, plate_h + 1.4, y_fire_bot - 0.35, z0_s, z1_s)
+    b.add_box("lower_shadow_joint", "black", -sh + 0.5, sh - 0.5, y_fire_bot - 0.35, y_fire_bot, z0_s + 0.5, z1_s - 0.5)
+
+    # 3. 3-sided Panorama Firebox (52.0 .. 93.0 cm): rear cast wall + vermiculite firebrick + glowing logs + 3 glass panes
+    z_rear_in = z0_s + 6.5  # leaves ~25.5 cm side window width matching official 25.1 cm spec!
+    b.add_box("firebox_rear_cast", "charcoal", -sh, sh, y_fire_bot, y_fire_top, z0_s, z_rear_in - 1.8)
+    # Warm buff vermiculite firebrick lining (back wall + hearth bed)
+    b.add_box("vermiculite_back", "tan", -sh + 1.8, sh - 1.8, y_fire_bot + 1.5, y_fire_top - 1.5, z_rear_in - 1.8, z_rear_in)
+    b.add_box("vermiculite_floor", "tan", -sh + 1.8, sh - 1.8, y_fire_bot, y_fire_bot + 2.2, z_rear_in, z1_s - 1.8)
+
+    # Stylized firewood logs & glowing ember core inside firebox
+    b.add_box("embers", "redbrick", -9.5, 9.5, y_fire_bot + 2.2, y_fire_bot + 4.4, zc - 7.0, zc + 9.0)
+    b.add_z_slanted_prism("log_1", "charcoal", -8.5, -3.5, y_fire_bot + 3.8, y_fire_bot + 14.5, zc - 5.0, zc + 0.0, zc + 3.0, zc + 8.0)
+    b.add_z_slanted_prism("log_2", "charcoal", 2.0, 7.0, y_fire_bot + 3.8, y_fire_bot + 15.5, zc + 4.0, zc + 9.0, zc - 4.0, zc + 1.0)
+    b.add_box("flame_core", "redbrick", -4.2, 4.2, y_fire_bot + 4.4, y_fire_bot + 13.0, zc - 2.5, zc + 4.5)
+
+    # Slim cast-iron corner posts & upper/lower glass trim rails
+    post = 1.6
+    b.add_box("glass_rail_bot", "charcoal", -sh, sh, y_fire_bot, y_fire_bot + 1.8, z_rear_in - 1.8, z1_s)
+    b.add_box("glass_rail_top", "charcoal", -sh, sh, y_fire_top - 1.8, y_fire_top, z_rear_in - 1.8, z1_s)
+    b.add_box("corner_post_fl", "charcoal", -sh, -sh + post, y_fire_bot + 1.8, y_fire_top - 1.8, z1_s - post, z1_s)
+    b.add_box("corner_post_fr", "charcoal", sh - post, sh, y_fire_bot + 1.8, y_fire_top - 1.8, z1_s - post, z1_s)
+
+    # Front (+Z), Left (-X), and Right (+X) clear ceramic glass panes
+    gy0, gy1 = y_fire_bot + 1.8, y_fire_top - 1.8
+    b.add_box("sweethome3d_window_pane", "glasstransparent", -sh + post, sh - post, gy0, gy1, z1_s - 1.1, z1_s - 0.4)
+    b.add_box("sweethome3d_window_pane", "glasstransparent", -sh + 0.4, -sh + 1.1, gy0, gy1, z_rear_in, z1_s - post)
+    b.add_box("sweethome3d_window_pane", "glasstransparent", sh - 1.1, sh - 0.4, gy0, gy1, z_rear_in, z1_s - post)
+
+    # 4. Upper cast-iron hood / heat-accumulation section (93.0 .. 153.0 cm) with signature mid ring joint
+    y_mid_ring = 0.5 * (y_fire_top + stove_top)
+    b.add_box("upper_cast_low", "charcoal", -sh, sh, y_fire_top, y_mid_ring - 0.25, z0_s, z1_s)
+    b.add_box("upper_ring_joint", "black", -sh + 0.4, sh - 0.4, y_mid_ring - 0.25, y_mid_ring + 0.25, z0_s + 0.4, z1_s - 0.4)
+    b.add_box("upper_cast_high", "charcoal", -sh, sh, y_mid_ring + 0.25, stove_top - 1.2, z0_s, z1_s)
+    b.add_box("top_cast_lid", "charcoal", -sh + 0.6, sh - 0.6, stove_top - 1.2, stove_top, z0_s + 0.6, z1_s - 0.6)
+
+    # 5. Top Ø 130 mm (r = 6.5 cm) matte-black Rauchrohr + 90° elbow turning -Z flush into the chimney
+    r_flue = 6.5
+    y_elbow = height - r_flue - 1.5
+    b.add_cylinder_y("flue_vertical", "charcoal", 0.0, zc, r_flue, r_flue, stove_top, y_elbow, n_sides=12)
+    b.add_cylinder_y("flue_elbow_cap", "charcoal", 0.0, zc, r_flue, r_flue * 0.75, y_elbow, y_elbow + r_flue * 0.85, n_sides=12)
+    b.add_cylinder_z("flue_horizontal", "charcoal", 0.0, y_elbow, r_flue, -hz, zc + r_flue * 0.6, n_sides=12)
+    # Wall collar rosette at chimney entry (-hz)
+    b.add_cylinder_z("flue_rosette", "charcoal", 0.0, y_elbow, r_flue + 2.2, -hz, -hz + 1.2, n_sides=12)
+
+    return b.to_bytes()
+
+
+def build_midyou_barstool_obj(
+    width: float = 44.0,
+    depth: float = 49.0,
+    height: float = 87.0,
+) -> bytes:
+    """Build XXXLutz MID.YOU barstool (002381037301): vintage-brown woven fabric seat shell on matte-black iron
+    trumpet pedestal base with gas-lift column and stirrup footrest.
+
+    At angle=0, the barstool faces +Z (front/footrest at +Z, backrest at -Z).
+    """
+    b = ObjBuilder(f"MID.YOU Barstool Woven Brown / Black Iron ({width}x{depth}x{height} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+
+    # Seat height ~65.5 cm (ergonomic for 94 cm kitchen island worktop; stool adjustable 63.5..83.5 cm)
+    seat_y0 = height - 25.5
+    seat_y1 = height - 20.5
+
+    # 1. Matte-black powder-coated iron trumpet base plate (Ø 39 cm) + gas-lift column
+    r_base = min(19.5, hx - 1.5, hz - 3.0)
+    b.add_cylinder_y("trumpet_rim", "charcoal", 0.0, 1.0, r_base, r_base - 0.8, 0.0, 1.0, n_sides=16)
+    b.add_cylinder_y("trumpet_cone", "charcoal", 0.0, 1.0, r_base - 0.8, 3.2, 1.0, 4.2, n_sides=16)
+    b.add_cylinder_y("gaslift_outer", "charcoal", 0.0, 1.0, 2.6, 2.6, 4.2, seat_y0 * 0.62, n_sides=12)
+    b.add_cylinder_y("gaslift_piston", "charcoal", 0.0, 1.0, 1.9, 1.9, seat_y0 * 0.62, seat_y0 - 1.5, n_sides=12)
+    b.add_box("seat_mount_plate", "charcoal", -8.0, 8.0, seat_y0 - 1.8, seat_y0, -6.0, 8.0)
+    # Gas-lift adjustment lever on right side
+    b.add_box("gaslift_lever", "charcoal", 2.0, 13.5, seat_y0 - 2.6, seat_y0 - 1.6, 1.5, 3.2)
+
+    # 2. Black iron stirrup footrest projecting toward +Z
+    fy = 23.5
+    b.add_box("footrest_arm_l", "charcoal", -13.0, -11.2, fy - 0.9, fy + 0.9, 1.5, 16.5)
+    b.add_box("footrest_arm_r", "charcoal", 11.2, 13.0, fy - 0.9, fy + 0.9, 1.5, 16.5)
+    b.add_box("footrest_bar", "charcoal", -13.0, 13.0, fy - 0.9, fy + 0.9, 15.0, 17.2)
+    b.add_box("footrest_collar", "charcoal", -3.4, 3.4, fy - 1.5, fy + 1.5, -2.0, 4.0)
+
+    # 3. Upholstered brown woven-fabric seat cushion (Sitztiefe ~38 cm) & contoured quilted backrest
+    z_seat_back = -hz + 9.5
+    z_seat_front = hz - 0.5
+    b.add_pillowed_box(
+        "seat_cushion",
+        "tan",
+        -hx + 0.5,
+        hx - 0.5,
+        seat_y0,
+        seat_y1,
+        z_seat_back,
+        z_seat_front,
+        bevel=2.6,
+        crown=0.7,
+    )
+
+    # Angled padded backrest rising from seat rear (-hz + 9.5 .. -hz + 14.5) to top (-hz .. -hz + 5.2)
+    y_mid_back = 0.5 * (seat_y1 + height)
+    b.add_z_slanted_prism(
+        "backrest_lower",
+        "tan",
+        -hx + 1.2,
+        hx - 1.2,
+        seat_y1 - 1.0,
+        y_mid_back - 0.25,
+        z_seat_back - 1.0,
+        z_seat_back + 4.2,
+        -hz + 3.5,
+        -hz + 8.5,
+    )
+    # Subtle horizontal decorative quilting seam across middle of backrest
+    b.add_z_slanted_prism(
+        "backrest_seam",
+        "bronze",
+        -hx + 2.0,
+        hx - 2.0,
+        y_mid_back - 0.25,
+        y_mid_back + 0.25,
+        -hz + 3.8,
+        -hz + 8.0,
+        -hz + 3.6,
+        -hz + 7.8,
+    )
+    b.add_z_slanted_prism(
+        "backrest_upper",
+        "tan",
+        -hx + 1.8,
+        hx - 1.8,
+        y_mid_back + 0.25,
+        height,
+        -hz + 3.5,
+        -hz + 8.3,
+        -hz,
+        -hz + 4.8,
+    )
+
+    return b.to_bytes()
+
+
+def build_builtin_bookcase_obj(
+    width: float = 164.0,
+    depth: float = 61.0,
+    height: float = 265.0,
+    shelf_top: float = 230.0,
+) -> bytes:
+    """Build a floor-to-ceiling dead-matte white ('weiß stumpfmatt') built-in bookcase:
+      - 0 .. 230 cm: open bookcase ('Bücherregal') in 4 vertical bays with 6 shelf levels & curated books
+      - 230 .. 265 cm (up to ceiling): 4 flush handleless overhead flaps ('Klappen ohne Griffe')
+    """
+    b = ObjBuilder(
+        f"Built-in Bookcase White Matte ({width}x{depth}x{height} cm, open shelves to {shelf_top} cm + top flaps)"
+    )
+    hx = width / 2.0
+    hz = depth / 2.0
+    panel_t = 2.2
+    back_t = 1.6
+    plinth_h = 7.0
+    flap_t = 1.9
+    gap = 0.35
+
+    # 1. Full-height outer side cheeks (-hx..+hx, 0..height, full depth) + rear panel + recessed plinth
+    b.add_box("cheek_left", "white", -hx, -hx + panel_t, 0.0, height, -hz, hz)
+    b.add_box("cheek_right", "white", hx - panel_t, hx, 0.0, height, -hz, hz)
+    ix0 = -hx + panel_t
+    ix_end = hx - panel_t
+    b.add_box("back_panel", "white", ix0, ix_end, 0.0, height, -hz, -hz + back_t)
+    b.add_box("plinth", "white", ix0, ix_end, 0.0, plinth_h, -hz + back_t, hz - 2.2)
+
+    # 2. Horizontal main boards at bottom (7..9.2 cm) and at 230 cm transition (227.8..230.0 cm)
+    b.add_box("bottom_shelf", "white", ix0, ix_end, plinth_h, plinth_h + panel_t, -hz + back_t, hz)
+    y_div0 = min(shelf_top, height - 20.0) - panel_t
+    y_div1 = y_div0 + panel_t
+    b.add_box("shelf_top_230", "white", ix0, ix_end, y_div0, y_div1, -hz + back_t, hz)
+
+    # 3. Four vertical bays + 5 intermediate shelves per bay (6 open shelf compartments up to 2,30 m)
+    n_bays = 4
+    inner_span = ix_end - ix0
+    bay_clear_w = (inner_span - (n_bays - 1) * panel_t) / n_bays
+    bay_ranges: list[tuple[float, float]] = []
+    for k in range(n_bays):
+        bx0 = ix0 + k * (bay_clear_w + panel_t)
+        bx1 = bx0 + bay_clear_w
+        bay_ranges.append((bx0, bx1))
+        if k < n_bays - 1:
+            b.add_box(
+                "divider",
+                "white",
+                bx1,
+                bx1 + panel_t,
+                plinth_h + panel_t,
+                y_div0,
+                -hz + back_t,
+                hz - 0.3,
+            )
+
+    n_levels = 6
+    open_y0 = plinth_h + panel_t
+    level_pitch = (y_div0 - open_y0 + panel_t) / n_levels
+    shelf_tops: list[float] = [open_y0]
+    for lv in range(1, n_levels):
+        sy0 = open_y0 + lv * level_pitch - panel_t
+        sy1 = sy0 + panel_t
+        shelf_tops.append(sy1)
+        for bx0, bx1 in bay_ranges:
+            b.add_box("shelf", "white", bx0, bx1, sy0, sy1, -hz + back_t, hz - 0.35)
+
+    # 4. Curated books arranged near the front of the 61 cm deep shelves (z in [hz-31 .. hz-5.5])
+    book_mtls = ("navy_blue", "dkblue", "tan", "redbrick", "charcoal", "bronze", "bone")
+    z_front_ref = hz - 5.5
+    for bi, (bx0, bx1) in enumerate(bay_ranges):
+        for li, sy in enumerate(shelf_tops):
+            comp_top = (shelf_tops[li + 1] - panel_t) if (li + 1 < len(shelf_tops)) else y_div0
+            max_bh = max(16.0, comp_top - sy - 2.5)
+            seed = bi * 17 + li * 31
+
+            # Alternate left-aligned, right-aligned, and split book groupings with occasional horizontal art stacks
+            mode = (bi + li) % 3
+            if mode in (0, 2):
+                cur_x = bx0 + 0.4
+                n_books = 5 + ((seed // 3) % 4)
+                for k in range(n_books):
+                    bw = 2.1 + ((seed + k * 7) % 5) * 0.55
+                    if cur_x + bw > bx1 - 6.0:
+                        break
+                    bh = min(max_bh, 20.5 + ((seed + k * 11) % 7) * 1.65)
+                    bd = min(depth - 12.0, 21.0 + ((seed + k * 5) % 4) * 2.2)
+                    mtl = book_mtls[(seed + k * 3) % len(book_mtls)]
+                    zf = z_front_ref - ((k * 3 + li) % 3) * 0.6
+                    zb = zf - bd
+                    b.add_box("book_spine", mtl, cur_x, cur_x + bw - 0.12, sy, sy + bh, zb, zf)
+                    # Cream paper block visible at top edge
+                    if mtl != "bone" and bw > 1.2:
+                        b.add_box("book_pages", "bone", cur_x + 0.25, cur_x + bw - 0.35, sy + bh, sy + bh + 0.25, zb + 0.4, zf - 0.35)
+                    cur_x += bw + 0.08
+
+            if mode == 1:
+                cur_x = bx1 - 0.4
+                n_books = 5 + ((seed // 2) % 4)
+                for k in range(n_books):
+                    bw = 2.2 + ((seed + k * 9) % 5) * 0.5
+                    if cur_x - bw < bx0 + 6.0:
+                        break
+                    bh = min(max_bh, 21.0 + ((seed + k * 13) % 6) * 1.7)
+                    bd = min(depth - 12.0, 22.0 + ((seed + k * 3) % 4) * 2.0)
+                    mtl = book_mtls[(seed + k * 5 + 2) % len(book_mtls)]
+                    zf = z_front_ref - ((k * 2 + bi) % 3) * 0.6
+                    zb = zf - bd
+                    b.add_box("book_spine", mtl, cur_x - bw + 0.12, cur_x, sy, sy + bh, zb, zf)
+                    if mtl != "bone" and bw > 1.2:
+                        b.add_box("book_pages", "bone", cur_x - bw + 0.35, cur_x - 0.25, sy + bh, sy + bh + 0.25, zb + 0.4, zf - 0.35)
+                    cur_x -= bw + 0.08
+
+            # Horizontal stack of 2 large art books in selected bays
+            if (bi + li * 2) % 4 == 1 and (bx1 - bx0) >= 28.0:
+                sx0 = bx0 + 2.0 if mode == 1 else bx1 - 24.5
+                sx1 = sx0 + 22.0
+                if sx0 >= bx0 + 0.5 and sx1 <= bx1 - 0.5:
+                    zb_s, zf_s = z_front_ref - 26.0, z_front_ref - 0.5
+                    m1 = book_mtls[(seed + 1) % len(book_mtls)]
+                    m2 = book_mtls[(seed + 4) % len(book_mtls)]
+                    b.add_box("artbook_1", m1, sx0, sx1, sy, sy + 3.0, zb_s, zf_s)
+                    b.add_box("artbook_2", m2, sx0 + 1.0, sx1 - 0.8, sy + 3.05, sy + 5.6, zb_s + 0.8, zf_s - 0.4)
+
+    # 5. Upper Handleless Flaps ('Klappen ohne Griffe', 230 .. 265 cm flush to ceiling)
+    if height > y_div1 + 4.0:
+        z_corp_f = hz - flap_t - 0.35
+        # Upper enclosed storage corpus + recessed shadow-gap reveal plane ('silver' mapped to soft warm shadow grey)
+        b.add_box("upper_corpus", "white", ix0, ix_end, y_div1, height, -hz + back_t, z_corp_f)
+        b.add_box("upper_shadow_gap", "silver", ix0, ix_end, y_div1, height, z_corp_f, hz - flap_t)
+        # 1.0 cm flush matte-white ceiling scribe trim ('Deckenabschlussleiste') at very top
+        trim_h = 1.0
+        b.add_box("ceiling_scribe", "white", ix0, ix_end, height - trim_h, height, hz - flap_t, hz)
+
+        # 4 flush push-to-open handleless flaps aligned with the 4 vertical bookcase bays below
+        flap_y0 = y_div1 + gap
+        flap_y1 = height - trim_h - gap
+        for k in range(n_bays):
+            # Align flap edges with the centers of the 2.2 cm vertical dividers below
+            fx0 = ix0 if k == 0 else (bay_ranges[k][0] - 0.5 * panel_t)
+            fx1 = ix_end if k == n_bays - 1 else (bay_ranges[k][1] + 0.5 * panel_t)
+            b.add_box(
+                f"flap_top_{k + 1}",
+                "white",
+                fx0 + gap,
+                fx1 - gap,
+                flap_y0,
+                flap_y1,
+                hz - flap_t,
+                hz,
+            )
+
+    return b.to_bytes()
+
+
+def eval_ceiling_height_at(
+    x: float,
+    y: float,
+    room: dict[str, Any] | None,
+    roof_cfg: dict[str, Any],
+    dormers: list[dict[str, Any]],
+) -> float:
+    """Evaluate exact interior ceiling Z height (in cm) at world plan coordinates (x, y)."""
+    ridge_y = float(roof_cfg.get("ridge_y", 785.0))
+    apex = float(roof_cfg.get("apex_theoretical_cm", 470.5))
+    main_tan = float(roof_cfg.get("main_slope_tan", 0.85))
+    ridge_cap_h = float(roof_cfg.get("ridge_clear_height_cm", 466.0))
+    qg_y = float(roof_cfg.get("quergiebel_transition_y", 1026.8))
+    qg_h = float(roof_cfg.get("quergiebel_ceiling_cm", 265.0))
+    flat_default = float(roof_cfg.get("flur_suspended_ceiling_cm", 257.0))
+
+    ceil_mode = str(room.get("ceiling_mode", "sloped")).lower() if room else "sloped"
+    if ceil_mode == "flat":
+        return float(room.get("ceiling_height", flat_default)) if room else flat_default
+
+    if room:
+        for fz in room.get("flat_zones", []) or []:
+            if float(fz["x_min"]) <= x <= float(fz["x_max"]) and float(fz["y_min"]) <= y <= float(fz["y_max"]):
+                return float(fz.get("height_cm", qg_h))
+
+    if ceil_mode == "sloped_with_quergiebel" and y >= qg_y:
+        return qg_h
+
+    cap_h = float(room.get("ceiling_cap_cm", ridge_cap_h)) if room else ridge_cap_h
+    z_main = min(cap_h, apex - main_tan * abs(y - ridge_y))
+
+    rname = str(room.get("name", "")) if room else ""
+    cand_dormers = [d for d in dormers if not rname or str(d.get("room", "")) == rname]
+    for d in cand_dormers:
+        gx0, gx1 = float(d["x_inner_left"]), float(d["x_inner_right"])
+        if gx0 - 1.0 <= x <= gx1 + 1.0:
+            yf = float(d["y_front_inner"])
+            yi = compute_dormer_roof_intersection_y(d, roof_cfg, outer=False)
+            side = str(d.get("side", "north")).lower()
+            in_y = (yf - 1.0 <= y <= yi + 1.0) if side == "north" else (yi - 1.0 <= y <= yf + 1.0)
+            if in_y:
+                fh = float(d.get("front_ceiling_height", 238.0))
+                dtan = math.tan(math.radians(float(d.get("pitch_deg", 10.0))))
+                z_g = fh + dtan * abs(y - yf)
+                return min(cap_h, max(z_main, z_g))
+    return z_main
+
+
+def build_luminaire_obj(
+    kind: str,
+    width: float,
+    depth: float,
+    height: float,
+    n_spots: int = 3,
+) -> bytes:
+    """Build procedural 3D OBJ models for all Markus Widmann Licht (MWL) luminaire types."""
+    b = ObjBuilder(f"MWL Luminaire {kind} ({width}x{depth}x{height} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+
+    if kind == "light_dot28":
+        # Frameless System Dot 28 micro-downlight (Ø 28 mm aperture, clear drop at y=0 keeps PointLight unoccluded)
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.15, 0.15, 0.0, 0.15, -0.15, 0.15)
+        y0 = 0.35
+        r_out = min(hx, hz)
+        r_in = max(0.8, r_out * 0.62)
+        b.add_cylinder_y("bezel", "bronze", 0.0, 0.0, r_out, r_out, y0, height, n_sides=12)
+        b.add_cylinder_y("baffle", "charcoal", 0.0, 0.0, r_in, r_in * 0.8, y0 + 0.02, height, n_sides=12)
+        b.add_cylinder_y("emitter", "bone", 0.0, 0.0, r_in * 0.78, r_in * 0.78, y0, y0 + 0.2, n_sides=12)
+        return b.to_bytes()
+
+    if kind == "light_downlight_rd":
+        # Round recessed downlight De_Li-EN_RD (Ø 84 mm white trim, clear drop at y=0 keeps PointLight unoccluded)
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.15, 0.15, 0.0, 0.15, -0.15, 0.15)
+        y0 = 0.35
+        r_out = min(hx, hz)
+        r_in = r_out * 0.74
+        b.add_cylinder_y("trim_ring", "white", 0.0, 0.0, r_out, r_out, y0, height, n_sides=16)
+        b.add_cylinder_y("baffle", "charcoal", 0.0, 0.0, r_in, r_in * 0.75, y0 + 0.02, height, n_sides=16)
+        b.add_cylinder_y("emitter", "bone", 0.0, 0.0, r_in * 0.72, r_in * 0.72, y0, y0 + 0.2, n_sides=16)
+        return b.to_bytes()
+
+    if kind == "light_downlight_sq":
+        # Square recessed downlight We_Du-PL (85x85 mm white frame, clear drop at y=0 keeps PointLight unoccluded)
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.15, 0.15, 0.0, 0.15, -0.15, 0.15)
+        y0 = 0.35
+        rim = min(1.1, width * 0.14)
+        b.add_box("frame_n", "white", -hx, hx, y0, height, -hz, -hz + rim)
+        b.add_box("frame_s", "white", -hx, hx, y0, height, hz - rim, hz)
+        b.add_box("frame_w", "white", -hx, -hx + rim, y0, height, -hz + rim, hz - rim)
+        b.add_box("frame_e", "white", hx - rim, hx, y0, height, -hz + rim, hz - rim)
+        b.add_box("housing", "charcoal", -hx + rim, hx - rim, y0 + 0.15, height, -hz + rim, hz - rim)
+        b.add_cylinder_y("emitter", "bone", 0.0, 0.0, min(hx, hz) * 0.52, min(hx, hz) * 0.52, y0, y0 + 0.2, n_sides=14)
+        return b.to_bytes()
+
+    if kind == "light_wall_viqu":
+        # Wandleuchte Vi-QU (160 x 160 x 38 mm minimalist white horizontal slab wall-washer uplight)
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.15, 0.15, 0.0, 0.15, -0.15, 0.15)
+        y0 = 0.45
+        b.add_box("body", "white", -hx, hx, y0, height * 0.88, -hz, hz)
+        b.add_box("uplight_lens", "bone", -hx + 1.4, hx - 1.4, height * 0.88, height, -hz + 1.6, hz - 1.2)
+        return b.to_bytes()
+
+    if kind == "light_voute_brass":
+        # Voute Wi-VO_GI-ME (brushed brass L-cove profile + concealed 2700K linear LED strip)
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.15, 0.15, 0.0, 0.15, -0.15, 0.15)
+        y0 = 0.4
+        b.add_box("brass_lip", "bronze", -hx, hx, y0, height, hz - 0.8, hz)
+        b.add_box("brass_shelf", "bronze", -hx, hx, y0, y0 + 0.6, -hz, hz - 0.8)
+        b.add_box("led_strip", "bone", -hx + 0.5, hx - 0.5, y0 + 0.6, height * 0.82, -hz + 0.6, hz - 1.4)
+        return b.to_bytes()
+
+    if kind == "light_linear_bapi":
+        # Aluminiumprofil Ba-PI (Ø 20.8 mm anodized aluminum profile + opal PMMA LED diffuser)
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.15, 0.15, 0.0, 0.15, -0.15, 0.15)
+        y0 = 0.45
+        b.add_box("alu_channel", "silver", -hx, hx, y0, y0 + (height - y0) * 0.55, -hz, hz)
+        b.add_box("opal_diffuser", "bone", -hx, hx, y0 + (height - y0) * 0.55, height, -hz + 0.25, hz - 0.25)
+        return b.to_bytes()
+
+    if kind == "light_track_st6":
+        # 48V Aufbau-Stromschiene St-ST6 (26.2 x 28.7 mm matte black rail) + De_Li-SP_M26_LO cylindrical spots
+        rail_h = min(2.9, height * 0.28)
+        rail_hz = min(1.35, hz)
+        y_rail0 = height - rail_h
+        b.add_box("track_rail", "charcoal", -hx, hx, y_rail0, height, -rail_hz, rail_hz)
+        b.add_box("track_slot", "black", -hx + 0.5, hx - 0.5, y_rail0 - 0.1, y_rail0 + 0.4, -0.6, 0.6)
+        count = max(2, n_spots)
+        r_head = min(1.95, hz * 0.75)
+        head_h = max(4.5, y_rail0 - 1.6)
+        for k in range(count):
+            xc = -hx + width * ((k + 0.5) / count)
+            # 166 mm adapter + stem + Ø 39 mm x 92 mm cylindrical spotlight head (1.5 cm above y=0 clear drop)
+            b.add_box("adapter", "charcoal", xc - 8.0, xc + 8.0, y_rail0 - 0.6, y_rail0 + 0.2, -0.8, 0.8)
+            b.add_cylinder_y("joint", "charcoal", xc, 0.0, 0.65, 0.65, head_h, y_rail0 - 0.6, n_sides=10)
+            b.add_cylinder_y("spot_head", "charcoal", xc, 0.0, r_head, r_head, 1.6, head_h, n_sides=14)
+            b.add_cylinder_y("spot_lens", "bone", xc, 0.0, r_head * 0.78, r_head * 0.78, 1.35, 1.65, n_sides=14)
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.2, 0.2, 0.0, 0.25, -0.2, 0.2)
+        return b.to_bytes()
+
+    if kind == "light_spot_magnetic":
+        # Single De_Li-SP_M26_LO spotlight with 166 mm magnetic H-beam adapter
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.2, 0.2, 0.0, 0.25, -0.2, 0.2)
+        b.add_box("mag_adapter", "charcoal", -1.1, 1.1, height - 2.2, height, -hz, hz)
+        b.add_cylinder_y("joint", "charcoal", 0.0, 0.0, 0.7, 0.7, height - 3.6, height - 2.2, n_sides=10)
+        # Slightly angled spotlight cylinder aiming toward +Z
+        b.add_z_slanted_prism("spot_body", "charcoal", -1.95, 1.95, 1.6, height - 3.4, 1.2, 5.1, -1.8, 2.1)
+        b.add_box("spot_lens", "bone", -1.5, 1.5, 1.3, 1.65, 1.6, 4.7)
+        return b.to_bytes()
+
+    if kind == "light_pendant_island":
+        # Designer cylindrical kitchen island pendant (matte white + brushed brass collar + warm diffuser)
+        # Clear glass lens drop at y=0..2.2 cm keeps point light at z=0.005 completely unoccluded below opaque shade!
+        r_shade = min(hx, hz, 7.5)
+        y_shade0 = 2.2
+        shade_h = y_shade0 + min(26.0, height * 0.42)
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.2, 0.2, 0.0, 0.3, -0.2, 0.2)
+        b.add_cylinder_y("canopy", "white", 0.0, 0.0, min(5.0, r_shade * 0.8), min(5.0, r_shade * 0.8), height - 2.2, height, n_sides=14)
+        b.add_cylinder_y("cord", "charcoal", 0.0, 0.0, 0.35, 0.35, shade_h, height - 2.2, n_sides=8)
+        b.add_cylinder_y("brass_collar", "bronze", 0.0, 0.0, r_shade * 0.42, r_shade * 0.42, shade_h, shade_h + 3.5, n_sides=14)
+        b.add_cylinder_y("shade_body", "white", 0.0, 0.0, r_shade, r_shade, y_shade0 + 0.4, shade_h, n_sides=18)
+        b.add_cylinder_y("brass_rim", "bronze", 0.0, 0.0, r_shade, r_shade, y_shade0 + 0.2, y_shade0 + 1.2, n_sides=18)
+        b.add_cylinder_y("diffuser", "bone", 0.0, 0.0, r_shade * 0.86, r_shade * 0.86, y_shade0, y_shade0 + 0.45, n_sides=18)
+        return b.to_bytes()
+
+    if kind == "light_pendant_maze":
+        # Pendelleuchte Ma-ZE (Ingo Maurer Zettel'z A6: stainless-steel wire assembly & DIN A6 Japanese paper sheets)
+        # Tiny clear filament drop at y=0..0.3 keeps point light at z=0.01 cleanly below the paper cloud for noise-free illumination
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.2, 0.2, 0.0, 0.3, -0.2, 0.2)
+        cloud_y0 = 5.0
+        cloud_h = min(80.0, height - 10.0)
+        yc = cloud_y0 + 0.5 * cloud_h
+        # Ceiling canopy + suspension cable
+        b.add_cylinder_y("canopy", "silver", 0.0, 0.0, 5.5, 5.5, height - 2.4, height, n_sides=16)
+        b.add_cylinder_y("cable", "silver", 0.0, 0.0, 0.3, 0.3, yc + 12.0, height - 2.4, n_sides=8)
+        # Central frosted/translucent glass diffuser cylinder housing the 250W lamp
+        b.add_cylinder_y("sweethome3d_window_pane", "glasstransparent", 0.0, 0.0, 6.8, 6.8, yc - 14.0, yc + 14.0, n_sides=16)
+        b.add_cylinder_y("bulb_core", "bone", 0.0, 0.0, 3.2, 3.2, yc - 6.0, yc + 6.0, n_sides=12)
+        b.add_cylinder_y("wire_hub_top", "silver", 0.0, 0.0, 7.6, 7.6, yc + 9.0, yc + 10.2, n_sides=16)
+        b.add_cylinder_y("wire_hub_bot", "silver", 0.0, 0.0, 7.6, 7.6, yc - 10.2, yc - 9.0, n_sides=16)
+
+        # 28 radiating fine stainless wires & DIN-A6 Japanese paper leaves (10.5 x 14.8 cm) in 3 concentric tiers
+        golden_ang = 2.39996323
+        n_sheets = 28
+        max_rx = max(18.0, hx - 6.0)
+        max_rz = max(18.0, hz - 6.0)
+        for k in range(n_sheets):
+            frac = (k + 0.5) / n_sheets
+            ang = k * golden_ang
+            ca, sa = math.cos(ang), math.sin(ang)
+            rad_f = 0.55 + 0.43 * ((k * 7 % 11) / 10.0)
+            px = ca * max_rx * rad_f
+            pz = sa * max_rz * rad_f
+            py = cloud_y0 + 8.0 + frac * (cloud_h - 18.0)
+
+            # Fine stainless wire spoke from central hub toward paper clip
+            wx0, wz0 = ca * 7.2, sa * 7.2
+            wy0 = yc + (frac - 0.5) * 16.0
+            v_w1 = b.add_vert(wx0, wy0, wz0)
+            v_w2 = b.add_vert(wx0, wy0 + 0.35, wz0)
+            v_w3 = b.add_vert(px, py + 5.5, pz)
+            v_w4 = b.add_vert(px, py + 5.15, pz)
+            b.add_face("wire", "silver", v_w1, v_w2, v_w3, v_w4)
+            b.add_face("wire", "silver", v_w4, v_w3, v_w2, v_w1)
+
+            # Tangential + slightly tilted DIN-A6 Japanese paper sheet (double-sided so visible from all angles!)
+            tx, tz = -sa * 5.2, ca * 5.2
+            tilt_x, tilt_z = ca * 1.4, sa * 1.4
+            sh_h = 7.4
+            mtl_p = "white" if (k % 3 != 0) else "bone"
+            p1 = b.add_vert(px - tx + tilt_x, py - sh_h, pz - tz + tilt_z)
+            p2 = b.add_vert(px + tx + tilt_x, py - sh_h, pz + tz + tilt_z)
+            p3 = b.add_vert(px + tx - tilt_x, py + sh_h, pz + tz - tilt_z)
+            p4 = b.add_vert(px - tx - tilt_x, py + sh_h, pz - tz - tilt_z)
+            b.add_face("japan_paper", mtl_p, p1, p2, p3, p4)
+            b.add_face("japan_paper_back", mtl_p, p4, p3, p2, p1)
+        return b.to_bytes()
+
+    if kind == "light_library_maos":
+        # Bibliotheksleuchte Ma-OS (Ingo Maurer Oskar: anodized aluminum bookend + curved gooseneck + conical head)
+        # Bookend base & vertical plate (-hz .. -hz + 14)
+        b.add_box("bookend_foot", "silver", -hx, hx, 0.0, 0.5, -hz, -hz + 13.0)
+        b.add_box("bookend_plate", "silver", -0.8, 0.8, 0.5, 19.5, -hz, -hz + 13.5)
+        # Curved gooseneck arching forward (+Z) and up to y=height, then down to reflector head at +hz
+        seg_pts = [
+            (0.0, 16.0, -hz + 13.0),
+            (0.0, 25.5, -hz + 17.5),
+            (0.0, height - 1.0, 2.0),
+            (0.0, height - 3.5, hz - 5.5),
+            (0.0, height - 8.5, hz - 3.0),
+        ]
+        for i in range(len(seg_pts) - 1):
+            _, ya, za = seg_pts[i]
+            _, yb, zb = seg_pts[i + 1]
+            ylo, yhi = min(ya, yb), max(ya, yb) + 0.7
+            zlo, zhi = min(za, zb), max(za, zb) + 0.7
+            b.add_box("gooseneck", "silver", -0.45, 0.45, ylo, yhi, zlo, zhi)
+        # Conical anodized reflector shade aiming down/back toward books
+        b.add_cylinder_y("reflector", "silver", 0.0, hz - 3.2, 3.0, 1.3, height - 12.5, height - 8.0, n_sides=12)
+        b.add_cylinder_y("emitter", "bone", 0.0, hz - 3.2, 2.5, 2.5, height - 12.7, height - 12.3, n_sides=12)
+        return b.to_bytes()
+
+    if kind == "light_wall_mirror":
+        # Linear bathroom/WC mirror luminaire (wall bracket + sleek opal diffuser bar)
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.15, 0.15, 0.0, 0.15, hz - 0.3, hz)
+        y0 = 0.4
+        b.add_box("wall_mount", "silver", -hx * 0.35, hx * 0.35, y0 + 0.3, height - 0.3, -hz, -hz + 2.2)
+        b.add_box("endcap_l", "silver", -hx, -hx + 1.2, y0, height, -hz + 1.8, hz)
+        b.add_box("endcap_r", "silver", hx - 1.2, hx, y0, height, -hz + 1.8, hz)
+        b.add_box("opal_bar", "bone", -hx + 1.2, hx - 1.2, y0 + 0.1, height - 0.1, -hz + 2.0, hz - 0.15)
+        return b.to_bytes()
+
+    if kind == "light_wall_reading":
+        # Bedside reading wall spotlight (DG-F-C1/C2, h=116 cm)
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.15, 0.15, 0.0, 0.15, 2.5, 2.8)
+        b.add_box("wall_plate", "white", -hx, hx, 0.5, height, -hz, -hz + 1.4)
+        b.add_box("arm", "charcoal", -0.8, 0.8, height * 0.48, height * 0.64, -hz + 1.4, 1.5)
+        b.add_z_slanted_prism("spot_head", "charcoal", -1.8, 1.8, 1.4, height * 0.60, 1.0, 4.6, -0.5, 3.1)
+        b.add_box("emitter", "bone", -1.4, 1.4, 1.15, 1.45, 1.3, 4.3)
+        return b.to_bytes()
+
+    # Fallback / light_wall_exterior (anthracite up/down architectural wall cube)
+    b.add_box("housing", "charcoal", -hx, hx, 0.2, height - 0.2, -hz, hz)
+    b.add_box("lens_top", "bone", -hx + 1.2, hx - 1.2, height - 0.2, height, -hz + 1.5, hz - 1.0)
+    b.add_box("lens_bot", "bone", -hx + 1.2, hx - 1.2, 0.0, 0.2, -hz + 1.5, hz - 1.0)
+    return b.to_bytes()
+
+
+def build_sloped_beam_bapi_obj(
+    x_world: float,
+    y_start: float,
+    y_end: float,
+    width: float,
+    roof_cfg: dict[str, Any],
+) -> tuple[bytes, float, float, float, float, float, float] | None:
+    """Build sloped North-South beam indirect LED profile (DG-F-D1 in Schlafen) following the 40.36° roof slope."""
+    ridge_y = float(roof_cfg.get("ridge_y", 785.0))
+    apex = float(roof_cfg.get("apex_theoretical_cm", 470.5))
+    main_tan = float(roof_cfg.get("main_slope_tan", 0.85))
+    cap_h = float(roof_cfg.get("ridge_clear_height_cm", 466.0))
+
+    ya, yb = min(y_start, y_end), max(y_start, y_end)
+    # Place 8 cm below ceiling underside (on top/side of exposed timber rafter beam)
+    za = min(cap_h, apex - main_tan * abs(ya - ridge_y)) - 8.0
+    zb = min(cap_h, apex - main_tan * abs(yb - ridge_y)) - 8.0
+    hx = width / 2.0
+    xa, xb = x_world - hx, x_world + hx
+
+    b = ObjBuilder(f"Sloped Beam LED Profile Ba-PI ({ya}..{yb} cm)")
+    # Aluminum channel (bottom 1.6 cm) + glowing opal diffuser (top 1.4 cm)
+    for grp, mtl, dz0, dz1 in (("alu_channel", "silver", 0.0, 1.6), ("opal_diffuser", "bone", 1.6, 3.0)):
+        v1 = b.add_vert(xa, za + dz0, ya)
+        v2 = b.add_vert(xb, za + dz0, ya)
+        v3 = b.add_vert(xb, zb + dz0, yb)
+        v4 = b.add_vert(xa, zb + dz0, yb)
+        v5 = b.add_vert(xa, za + dz1, ya)
+        v6 = b.add_vert(xb, za + dz1, ya)
+        v7 = b.add_vert(xb, zb + dz1, yb)
+        v8 = b.add_vert(xa, zb + dz1, yb)
+        b.add_face(grp, mtl, v4, v3, v7, v8)
+        b.add_face(grp, mtl, v2, v1, v5, v6)
+        b.add_face(grp, mtl, v3, v2, v6, v7)
+        b.add_face(grp, mtl, v1, v4, v8, v5)
+        b.add_face(grp, mtl, v8, v7, v6, v5)
+        b.add_face(grp, mtl, v1, v2, v3, v4)
+
+    # Clear drop below midpoint keeps PointLight at z=0.01 completely unoccluded below the sloped beam
+    ym = 0.5 * (ya + yb)
+    zm_low = min(za, zb) - 4.0
+    b.add_box("sweethome3d_window_pane", "glasstransparent", x_world - 0.15, x_world + 0.15, zm_low, zm_low + 0.2, ym - 0.15, ym + 0.15)
+
+    return _finalize_world_mesh(b)
+
+
 def _point_in_polygon(x: float, y: float, poly: list[tuple[float, float]]) -> bool:
     """Even-odd ray-casting point-in-polygon check."""
     inside = False
@@ -717,12 +1690,25 @@ def build_room_ceiling_obj(
         x_set.update((dx0, dx1))
         y_set.update((dy0, dy1))
 
+    # Optional rectangular horizontal suspended ceiling zones (e.g. flat ceiling over Couch & Bücherregal)
+    flat_zones: list[tuple[float, float, float, float, float]] = []
+    for fz in room.get("flat_zones", []) or []:
+        fx0, fx1 = round(float(fz["x_min"]), 3), round(float(fz["x_max"]), 3)
+        fy0, fy1 = round(float(fz["y_min"]), 3), round(float(fz["y_max"]), 3)
+        fh_z = float(fz.get("height_cm", qg_h))
+        flat_zones.append((fx0, fx1, fy0, fy1, fh_z))
+        x_set.update((fx0, fx1))
+        y_set.update((fy0, fy1))
+
     xs = sorted(x_set)
     ys = sorted(y_set)
 
     def eval_z(xm: float, y_eval: float, ym_cell: float) -> float:
         if ceil_mode == "flat":
             return flat_h
+        for fx0, fx1, fy0, fy1, fh_z in flat_zones:
+            if fx0 < xm < fx1 and fy0 < ym_cell < fy1:
+                return fh_z
         if ceil_mode == "sloped_with_quergiebel" and ym_cell >= qg_y:
             return qg_h
         z_main = min(cap_h, apex - main_tan * abs(y_eval - ridge_y))
@@ -791,6 +1777,36 @@ def build_room_ceiling_obj(
                 v3 = b.add_vert(xi, zra, ya)
                 v4 = b.add_vert(xi, zrb, yb)
                 b.add_face("gaubenwange_in", "white", v1, v2, v3, v4)
+
+    # 2b. Vertical bulkhead closure faces along Y breaklines (e.g. if a flat_zone steps vertically across Y)
+    for yj in ys[1:-1]:
+        for ix in range(len(xs) - 1):
+            xa, xb = xs[ix], xs[ix + 1]
+            if xb - xa < 0.05:
+                continue
+            xm = 0.5 * (xa + xb)
+            in_n = _point_in_polygon(xm, yj - 0.15, poly)
+            in_s = _point_in_polygon(xm, yj + 0.15, poly)
+            if not (in_n and in_s):
+                continue
+            zn = eval_z(xm, yj, yj - 0.15)
+            zs = eval_z(xm, yj, yj + 0.15)
+            if abs(zs - zn) < 0.2:
+                continue
+            if zs > zn:
+                # South side is higher -> face normal points +Z (South)
+                v1 = b.add_vert(xa, zs, yj)
+                v2 = b.add_vert(xa, zn, yj)
+                v3 = b.add_vert(xb, zn, yj)
+                v4 = b.add_vert(xb, zs, yj)
+                b.add_face("ceiling_step_y", "white", v1, v2, v3, v4)
+            else:
+                # North side is higher -> face normal points -Z (North)
+                v1 = b.add_vert(xb, zn, yj)
+                v2 = b.add_vert(xb, zs, yj)
+                v3 = b.add_vert(xa, zs, yj)
+                v4 = b.add_vert(xa, zn, yj)
+                b.add_face("ceiling_step_y", "white", v1, v2, v3, v4)
 
     # 3. White skylight shaft reveals (DFF-Laibungen) around each DFF cutout
     collar_h = 5.5

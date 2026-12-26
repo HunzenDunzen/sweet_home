@@ -1,0 +1,959 @@
+# Beleuchtungsplanung Dachgeschoss (Familie Haupt, Clemensstr. 73, 80796 München)
+# Quellen:
+#   - Grundrissplan: plans/260930_Beleuchtung_Haupt_DG.pdf (Markus Widmann Licht, Projekt 26.03, M 1:50, 30.09.2026)
+#   - Leuchtenübersicht: plans/260930_MWL_Haupt_Leuchtenübersicht.pdf (22 Seiten, Spezifikationen & Betriebsgeräte)
+# Eingebunden über: plans_converted/clemensstr_73_grundriss_dg.yaml (`includes: - lighting.yaml`)
+
+metadata:
+  name: "Beleuchtungsplanung DG – Markus Widmann Licht (26.03_Whg Haupt)"
+  planner: "Markus Widmann Licht, Belgradstr. 27 / Clemensstr. 69, 80796 München"
+  project_no: "26.03"
+  index: "A"
+  scale: "1:50"
+  date: "30.09.2026"
+  source_plan_pdf: "plans/260930_Beleuchtung_Haupt_DG.pdf"
+  source_catalog_pdf: "plans/260930_MWL_Haupt_Leuchtenübersicht.pdf"
+  units: "cm"
+
+# Typenkatalog aus 260930_MWL_Haupt_Leuchtenübersicht.pdf (inkl. Einbaumodule, Treiber & Stecksystem)
+luminaire_catalog:
+  Be_Ge-DO_28_WA:
+    title: "Deckeneinbaustrahler System Dot 28 / Dot 28 Wet (IP44)"
+    overview_pages: [3, 4, 5, 6]
+    dimensions_mm: { diameter: 28, recess_depth: 40 }
+    flush_modules: ["Spachteleinsatz 68-28 (Ø68mm, ET 70mm)", "Einbaumodul Flush 28 (140x140x12,5mm, ET 60mm)"]
+    driver: "LED Treiber Tc-PR_FL_LC_DA (146,5x43,5x22mm, 350mA, DALI / Push / Dim-to-warm)"
+    wattage_w: 4.5
+    luminous_flux_lm: 350
+    cct_k: "2700K / 3000K"
+    cri: 92
+    application: "Rahmenlos flächenbündig in den 6 Dachgauben sowie Dusche Bad (Dot 28 Wet IP44)"
+
+  De_Li-EN_RD:
+    title: "Deckeneinbaustrahler De_Li-EN_RD"
+    overview_pages: [6, 19]
+    dimensions_mm: { diameter: 84, height: 93, cutout_diameter: 76, min_depth: 100 }
+    driver: "LED Treiber Tc-PR_FL_LC_DA / 500mA-DC TW"
+    wattage_w: 10.4
+    luminous_flux_lm: 747
+    beam_angle_deg: 30
+    cct_k: "2700K / Tunable White"
+    cri: ">90"
+    application: "Abgehängte Decke Flur (DG-A-A1 bis DG-A-A6)"
+
+  We_Du-PL:
+    title: "Deckeneinbaustrahler We_Du-PL (1-fach quadratisch)"
+    overview_pages: [18]
+    dimensions_mm: { width: 85, depth: 85, height: 115, cutout: "74x78" }
+    lamp: "GU10 LED Retrofit 7W / 10W, 230V, kardanisch schwenkbar 2x35°"
+    finish: "weiß"
+    application: "Wohnen / Essen / Kochen – Quergiebeldecke (DG-E-D1, DG-E-D2)"
+
+  Vi-QU:
+    title: "Wandleuchte Vi-QU (Typ MINI 160x160x38mm / Typ MAXI 320x160x38mm)"
+    overview_pages: [12]
+    dimensions_mm: { width: 160, projection: 160, height: 38 }
+    wattage_w: 22.1
+    luminous_flux_lm: 1527
+    cct_k: "2700K / 3000K"
+    distribution: "asymmetrische indirekte Decken-/Wandaufhellung"
+    application: "Jeweils über Tür in Bad (DG-J-A1), WC (DG-B-A1) und Schlafen (DG-F-A1)"
+
+  Ma-ZE:
+    title: "Pendelleuchte Ma-ZE (Edelstahlmontur & Japanpapier DIN A6 / A5)"
+    overview_pages: [13]
+    dimensions_mm: { width_a6: 800, height_a6: 800, width_a5: 1200, height_a5: 1200 }
+    wattage_w: 250
+    socket: "E27, 230V, rundum abstrahlend"
+    application: "Esstisch Wohnen / Essen (DG-E-E2)"
+
+  Ma-OS:
+    title: "Bibliotheksleuchte Ma-OS (Buchstützen-Leseleuchte)"
+    overview_pages: [14]
+    dimensions_mm: { height: 330, depth: 190 }
+    wattage_w: 6.0
+    luminous_flux_lm: 700
+    cct_k: "2700K"
+    finish: "Metall, Aluminium eloxiert"
+    application: "Einbau-Bücherregal Wohnen (DG-E-F1)"
+
+  St-ST6_De_Li-SP_M26_LO:
+    title: "48V Aufbau-Stromschiene St-ST6 mit Schienenstrahlern De_Li-SP_M26_LO"
+    overview_pages: [15, 16, 17]
+    track_dimensions_mm: { width_flange: 26.2, channel_width: 16.5, height: 28.7 }
+    spot_dimensions_mm: { head_diameter: 39, head_height: 92, adapter_length: 166 }
+    driver: "LED Treiber Se-SL_48_EU (369x30x22mm, 48V, 30-250W)"
+    spot_wattage_w: 9.9
+    spot_flux_lm: 706
+    application: "Seitlich an Balken/Pfette bzw. H-Träger in Kind 2, priv. Arbeiten und Wohnen/Essen/Kochen"
+
+  Wi-VO_GI-ME:
+    title: "Lichtvoute Wi-VO_GI-ME (Messingblech 2700K/3000K, Decke 12,5mm)"
+    overview_pages: [7, 8, 10, 11]
+    material: "Messingblech mit warmgoldener Lichtreflexion"
+    led_tape: "LED-Band Tr-LL_FL8_PRE (24V Tunable White 2700-6500K, CRI 90)"
+    driver: "Osram OTi DALI 160/220...240/24 1-2CH (300x50x35mm)"
+    application: "Deckenrand-Voute Flur Südseite (DG-A-B1)"
+
+  Ba-PI_Tr-LL_FL8_PRE:
+    title: "Aluminiumprofil Ba-PI (Ø 20,83mm) mit LED-Band Tr-LL_FL8_PRE (24V Tunable White)"
+    overview_pages: [9, 10, 11, 21, 22]
+    dimensions_mm: { diameter: 20.83 }
+    drywall_variant: "Alu Profil Pr-ML_DryWall (74x14,5mm)"
+    connector: "Wieland GST18 5-polig"
+    application: "Indirekte Grundbeleuchtung auf Balken / Firstpfette / H-Träger (Schlafen, Kind 1, Kind 2, Wohnen)"
+
+lighting_groups:
+  # =========================================================================
+  # A: FLUR (DG-A-*) – Abgehängte Decke 257,0 cm
+  # =========================================================================
+  - id: group_light_flur
+    name: "Beleuchtung Flur (DG-A: 10× Downlights De_Li-EN_RD & Messing-Voute Wi-VO_GI-ME)"
+    items:
+      - id: light_dg_a_a1_w
+        code: "DG-A-A1"
+        kind: light_downlight_rd
+        product_type: "De_Li-EN_RD"
+        label: "DG-A-A1 West – Einbaustrahler Flur (Ø84mm)"
+        room: "Flur"
+        mount: ceiling_recessed
+        x: 388.5
+        y: 709.8
+        width: 8.4
+        depth: 8.4
+        height: 9.3
+        power: 0.0
+
+      - id: light_dg_a_a1_e
+        code: "DG-A-A1"
+        kind: light_downlight_rd
+        product_type: "De_Li-EN_RD"
+        label: "DG-A-A1 Ost – Einbaustrahler Flur (Ø84mm)"
+        room: "Flur"
+        mount: ceiling_recessed
+        x: 408.4
+        y: 709.8
+        width: 8.4
+        depth: 8.4
+        height: 9.3
+        power: 0.0
+
+      - id: light_dg_a_a2
+        code: "DG-A-A2"
+        kind: light_downlight_rd
+        product_type: "De_Li-EN_RD"
+        label: "DG-A-A2 – Einbaustrahler Flur (Ø84mm)"
+        room: "Flur"
+        mount: ceiling_recessed
+        x: 561.5
+        y: 709.8
+        width: 8.4
+        depth: 8.4
+        height: 9.3
+        power: 0.16
+
+      - id: light_dg_a_a3_w
+        code: "DG-A-A3"
+        kind: light_downlight_rd
+        product_type: "De_Li-EN_RD"
+        label: "DG-A-A3 West – Einbaustrahler Flur (Ø84mm)"
+        room: "Flur"
+        mount: ceiling_recessed
+        x: 714.5
+        y: 709.8
+        width: 8.4
+        depth: 8.4
+        height: 9.3
+        power: 0.0
+
+      - id: light_dg_a_a3_e
+        code: "DG-A-A3"
+        kind: light_downlight_rd
+        product_type: "De_Li-EN_RD"
+        label: "DG-A-A3 Ost – Einbaustrahler Flur (Ø84mm)"
+        room: "Flur"
+        mount: ceiling_recessed
+        x: 734.4
+        y: 709.8
+        width: 8.4
+        depth: 8.4
+        height: 9.3
+        power: 0.0
+
+      - id: light_dg_a_a4_w
+        code: "DG-A-A4"
+        kind: light_downlight_rd
+        product_type: "De_Li-EN_RD"
+        label: "DG-A-A4 West – Einbaustrahler Flur (Ø84mm)"
+        room: "Flur"
+        mount: ceiling_recessed
+        x: 914.3
+        y: 709.8
+        width: 8.4
+        depth: 8.4
+        height: 9.3
+        power: 0.0
+
+      - id: light_dg_a_a4_e
+        code: "DG-A-A4"
+        kind: light_downlight_rd
+        product_type: "De_Li-EN_RD"
+        label: "DG-A-A4 Ost – Einbaustrahler Flur (Ø84mm)"
+        room: "Flur"
+        mount: ceiling_recessed
+        x: 934.4
+        y: 709.8
+        width: 8.4
+        depth: 8.4
+        height: 9.3
+        power: 0.0
+
+      - id: light_dg_a_a5
+        code: "DG-A-A5"
+        kind: light_downlight_rd
+        product_type: "De_Li-EN_RD"
+        label: "DG-A-A5 – Einbaustrahler Flur (Ø84mm)"
+        room: "Flur"
+        mount: ceiling_recessed
+        x: 1078.6
+        y: 709.8
+        width: 8.4
+        depth: 8.4
+        height: 9.3
+        power: 0.16
+
+      - id: light_dg_a_a6_w
+        code: "DG-A-A6"
+        kind: light_downlight_rd
+        product_type: "De_Li-EN_RD"
+        label: "DG-A-A6 West – Einbaustrahler Flur (Ø84mm)"
+        room: "Flur"
+        mount: ceiling_recessed
+        x: 1222.9
+        y: 709.8
+        width: 8.4
+        depth: 8.4
+        height: 9.3
+        power: 0.0
+
+      - id: light_dg_a_a6_e
+        code: "DG-A-A6"
+        kind: light_downlight_rd
+        product_type: "De_Li-EN_RD"
+        label: "DG-A-A6 Ost – Einbaustrahler Flur (Ø84mm)"
+        room: "Flur"
+        mount: ceiling_recessed
+        x: 1242.8
+        y: 709.8
+        width: 8.4
+        depth: 8.4
+        height: 9.3
+        power: 0.0
+
+      - id: light_dg_a_b1
+        code: "DG-A-B1"
+        kind: light_voute_brass
+        product_type: "Wi-VO_GI-ME + Tr-LL_FL8_PRE"
+        label: "DG-A-B1 – Messing-Lichtvoute Flur Süd (Wi-VO_GI-ME)"
+        room: "Flur"
+        mount: ceiling_surface
+        x: 813.5
+        y: 762.5
+        width: 968.0
+        depth: 5.5
+        height: 3.5
+        angle_deg: 180
+        power: 0.08
+
+  # =========================================================================
+  # B: WC (DG-B-*)
+  # =========================================================================
+  - id: group_light_wc
+    name: "Beleuchtung WC (DG-B: Wandleuchte Vi-QU über Tür & Spiegelleuchte)"
+    items:
+      - id: light_dg_b_a1
+        code: "DG-B-A1"
+        kind: light_wall_viqu
+        product_type: "Vi-QU MINI"
+        label: "DG-B-A1 – Wandleuchte Vi-QU über Türe E (160×160×38mm)"
+        room: "WC"
+        mount: wall
+        x: 1109.7
+        y: 629.8
+        width: 16.0
+        depth: 16.0
+        height: 3.8
+        elevation: 218.0
+        angle_deg: 180
+        power: 0.16
+
+      - id: light_dg_b_spiegel
+        code: "DG-B-W1"
+        kind: light_wall_mirror
+        product_type: "Wandauslass Spiegel WC (h=1,80m)"
+        label: "Spiegelleuchte WC am Handwaschbecken (h=1,80m)"
+        room: "WC"
+        mount: wall
+        x: 1061.2
+        y: 524.8
+        width: 34.0
+        depth: 6.0
+        height: 4.5
+        elevation: 180.0
+        angle_deg: 270
+        power: 0.05
+
+  # =========================================================================
+  # C: PRIV. ARBEITEN (DG-C-*)
+  # =========================================================================
+  - id: group_light_arbeiten
+    name: "Beleuchtung priv. Arbeiten (DG-C: Stromschiene & 2× Gaubenstrahler Dot 28)"
+    items:
+      - id: light_dg_c_a1
+        code: "DG-C-A1"
+        kind: light_track_st6
+        product_type: "St-ST6 + De_Li-SP_M26_LO"
+        label: "DG-C-A1 – Aufbau-Stromschiene St-ST6 mit Strahlern (2,27m)"
+        room: "priv. Arbeiten"
+        mount: ceiling_surface
+        x: 1289.4
+        y: 550.9
+        width: 227.3
+        depth: 5.5
+        height: 12.5
+        n_spots: 3
+        angle_deg: 0
+        power: 0.22
+
+      - id: light_dg_c_b1_w
+        code: "DG-C-B1"
+        kind: light_dot28
+        product_type: "Be_Ge-DO_28_WA"
+        label: "DG-C-B1 West – Gauben-Einbaustrahler Dot 28 (Ø28mm)"
+        room: "priv. Arbeiten"
+        mount: ceiling_recessed
+        x: 1303.7
+        y: 497.5
+        width: 4.2
+        depth: 4.2
+        height: 4.5
+        power: 0.0
+
+      - id: light_dg_c_b1_e
+        code: "DG-C-B1"
+        kind: light_dot28
+        product_type: "Be_Ge-DO_28_WA"
+        label: "DG-C-B1 Ost – Gauben-Einbaustrahler Dot 28 (Ø28mm)"
+        room: "priv. Arbeiten"
+        mount: ceiling_recessed
+        x: 1316.8
+        y: 497.5
+        width: 4.2
+        depth: 4.2
+        height: 4.5
+        power: 0.0
+
+  # =========================================================================
+  # D: TERRASSE (DG-D-*)
+  # =========================================================================
+  - id: group_light_terrasse
+    name: "Beleuchtung Dachterrasse (DG-D: 2× Außenwandleuchten h=1,60m)"
+    items:
+      - id: light_dg_d_a1
+        code: "DG-D-A1"
+        kind: light_wall_exterior
+        product_type: "Außenwandleuchte Terrasse Ost (h=1,60m)"
+        label: "DG-D-A1 – Außenwandleuchte Terrasse Ost (h=1,60m)"
+        room: "Terrasse"
+        mount: wall
+        x: 1677.5
+        y: 538.0
+        width: 12.0
+        depth: 9.0
+        height: 14.0
+        elevation: 160.0
+        angle_deg: 90
+        power: 0.0
+
+      - id: light_dg_d_a2
+        code: "DG-D-A2"
+        kind: light_wall_exterior
+        product_type: "Außenwandleuchte Terrasse West (h=1,60m)"
+        label: "DG-D-A2 – Außenwandleuchte Terrasse West (h=1,60m)"
+        room: "Terrasse"
+        mount: wall
+        x: 1477.3
+        y: 454.6
+        width: 12.0
+        depth: 9.0
+        height: 14.0
+        elevation: 160.0
+        angle_deg: 270
+        power: 0.0
+
+  # =========================================================================
+  # E: WOHNEN / ESSEN / KOCHEN (DG-E-*)
+  # =========================================================================
+  - id: group_light_wohnen
+    name: "Beleuchtung Wohnen / Essen / Kochen (DG-E: Ma-ZE, Inselpendel, Stromschiene, We_Du-PL, Ma-OS)"
+    items:
+      - id: light_dg_e_a1
+        code: "DG-E-A1"
+        kind: light_linear_bapi
+        product_type: "Ba-PI + Tr-LL_FL8_PRE"
+        label: "DG-E-A1 – Indirektes LED-Profil Ba-PI an Firstpfette Nord (24V TW)"
+        room: "Wohnen / Essen / Kochen"
+        mount: wall
+        x: 1535.0
+        y: 779.5
+        width: 438.0
+        depth: 3.0
+        height: 3.0
+        elevation: 454.0
+        angle_deg: 180
+        power: 0.08
+
+      - id: light_dg_e_a2_a3
+        code: "DG-E-A2 / DG-E-A3"
+        kind: light_track_st6
+        product_type: "St-ST6 + De_Li-SP_M26_LO"
+        label: "DG-E-A2/A3 – 48V Aufbau-Stromschiene St-ST6 mit Strahlern an Firstpfette Süd"
+        room: "Wohnen / Essen / Kochen"
+        mount: wall
+        x: 1535.0
+        y: 790.5
+        width: 438.0
+        depth: 5.5
+        height: 12.5
+        n_spots: 4
+        elevation: 444.0
+        angle_deg: 0
+        power: 0.14
+
+      - id: light_dg_e_b1
+        code: "DG-E-B1"
+        kind: light_pendant_island
+        product_type: "Pendelleuchte Kochinsel Nord"
+        label: "DG-E-B1 – Pendelleuchte über Kücheninsel Nord (Abstand 75cm)"
+        room: "Wohnen / Essen / Kochen"
+        mount: ceiling_pendant
+        bottom_elevation: 172.0
+        x: 1522.0
+        y: 847.4
+        width: 15.0
+        depth: 15.0
+        height: 245.0
+        power: 0.16
+
+      - id: light_dg_e_b2
+        code: "DG-E-B2"
+        kind: light_pendant_island
+        product_type: "Pendelleuchte Kochinsel Süd"
+        label: "DG-E-B2 – Pendelleuchte über Kücheninsel Süd (Abstand 75cm)"
+        room: "Wohnen / Essen / Kochen"
+        mount: ceiling_pendant
+        bottom_elevation: 172.0
+        x: 1522.0
+        y: 922.6
+        width: 15.0
+        depth: 15.0
+        height: 181.0
+        power: 0.16
+
+      - id: light_dg_e_c1
+        code: "DG-E-C1"
+        kind: light_linear_bapi
+        product_type: "Ba-PI + Tr-LL_FL8_PRE"
+        label: "DG-E-C1 – LED-Profil beidseitig am Quergiebel-H-Träger"
+        room: "Wohnen / Essen / Kochen"
+        mount: wall
+        x: 1535.0
+        y: 1026.8
+        width: 438.0
+        depth: 4.5
+        height: 3.0
+        elevation: 262.0
+        angle_deg: 0
+        power: 0.0
+
+      - id: light_dg_e_g1_w
+        code: "DG-E-G1"
+        kind: light_spot_magnetic
+        product_type: "De_Li-SP_M26_LO (Magnethalter)"
+        label: "DG-E-G1 West – Magnetstrahler an H-Träger (Richtung Kamin/Regal)"
+        room: "Wohnen / Essen / Kochen"
+        mount: ceiling_surface
+        x: 1255.9
+        y: 995.8
+        width: 6.0
+        depth: 16.6
+        height: 11.5
+        angle_deg: 160
+        power: 0.16
+
+      - id: light_dg_e_g1_e
+        code: "DG-E-G1"
+        kind: light_spot_magnetic
+        product_type: "De_Li-SP_M26_LO (Magnethalter)"
+        label: "DG-E-G1 Ost – Magnetstrahler an H-Träger (Richtung Kamin/Regal)"
+        room: "Wohnen / Essen / Kochen"
+        mount: ceiling_surface
+        x: 1275.8
+        y: 995.8
+        width: 6.0
+        depth: 16.6
+        height: 11.5
+        angle_deg: 160
+        power: 0.0
+
+      - id: light_dg_e_d1_n
+        code: "DG-E-D1"
+        kind: light_downlight_sq
+        product_type: "We_Du-PL"
+        label: "DG-E-D1 Nord – Deckeneinbaustrahler We_Du-PL (85×85mm)"
+        room: "Wohnen / Essen / Kochen"
+        mount: ceiling_recessed
+        x: 1585.8
+        y: 1082.1
+        width: 8.5
+        depth: 8.5
+        height: 9.5
+        power: 0.0
+
+      - id: light_dg_e_d1_s
+        code: "DG-E-D1"
+        kind: light_downlight_sq
+        product_type: "We_Du-PL"
+        label: "DG-E-D1 Süd – Deckeneinbaustrahler We_Du-PL (85×85mm)"
+        room: "Wohnen / Essen / Kochen"
+        mount: ceiling_recessed
+        x: 1585.8
+        y: 1152.2
+        width: 8.5
+        depth: 8.5
+        height: 9.5
+        power: 0.0
+
+      - id: light_dg_e_d2_n
+        code: "DG-E-D2"
+        kind: light_downlight_sq
+        product_type: "We_Du-PL"
+        label: "DG-E-D2 Nord – Deckeneinbaustrahler We_Du-PL (85×85mm)"
+        room: "Wohnen / Essen / Kochen"
+        mount: ceiling_recessed
+        x: 1164.7
+        y: 1082.3
+        width: 8.5
+        depth: 8.5
+        height: 9.5
+        power: 0.14
+
+      - id: light_dg_e_d2_s
+        code: "DG-E-D2"
+        kind: light_downlight_sq
+        product_type: "We_Du-PL"
+        label: "DG-E-D2 Süd – Deckeneinbaustrahler We_Du-PL (85×85mm)"
+        room: "Wohnen / Essen / Kochen"
+        mount: ceiling_recessed
+        x: 1164.7
+        y: 1152.2
+        width: 8.5
+        depth: 8.5
+        height: 9.5
+        power: 0.0
+
+      - id: light_dg_e_e2
+        code: "DG-E-E2"
+        kind: light_pendant_maze
+        product_type: "Ma-ZE (A6 800×800mm)"
+        label: "DG-E-E2 – Pendelleuchte Ma-ZE über Esstisch (Edelstahl & Japanpapier, Ø80cm)"
+        room: "Wohnen / Essen / Kochen"
+        mount: ceiling_pendant
+        bottom_elevation: 162.0
+        x: 1431.0
+        y: 1152.0
+        width: 80.0
+        depth: 80.0
+        height: 103.0
+        power: 0.20
+
+      - id: light_dg_e_f1
+        code: "DG-E-F1"
+        kind: light_library_maos
+        product_type: "Ma-OS"
+        label: "DG-E-F1 – Bibliotheksleuchte Ma-OS am Bücherregal (h=33cm, t=19cm)"
+        room: "Wohnen / Essen / Kochen"
+        mount: wall
+        x: 1077.3
+        y: 849.5
+        width: 10.0
+        depth: 24.0
+        height: 33.0
+        elevation: 118.2
+        angle_deg: 0
+        power: 0.08
+
+  # =========================================================================
+  # F: SCHLAFEN (DG-F-*)
+  # =========================================================================
+  - id: group_light_schlafen
+    name: "Beleuchtung Schlafen (DG-F: 2× Vi-QU, 4× Dot 28, 2× Leseleuchten Bett, Balkenlicht Ba-PI)"
+    items:
+      - id: light_dg_f_a1_w
+        code: "DG-F-A1"
+        kind: light_wall_viqu
+        product_type: "Vi-QU MINI"
+        label: "DG-F-A1 West – Wandleuchte Vi-QU über Türe B (160×160×38mm)"
+        room: "Schlafen"
+        mount: wall
+        x: 708.6
+        y: 788.4
+        width: 16.0
+        depth: 16.0
+        height: 3.8
+        elevation: 218.0
+        angle_deg: 0
+        power: 0.16
+
+      - id: light_dg_f_a1_e
+        code: "DG-F-A1"
+        kind: light_wall_viqu
+        product_type: "Vi-QU MINI"
+        label: "DG-F-A1 Ost – Wandleuchte Vi-QU über Türe B (160×160×38mm)"
+        room: "Schlafen"
+        mount: wall
+        x: 729.5
+        y: 788.4
+        width: 16.0
+        depth: 16.0
+        height: 3.8
+        elevation: 218.0
+        angle_deg: 0
+        power: 0.12
+
+      - id: light_dg_f_b1_w
+        code: "DG-F-B1"
+        kind: light_dot28
+        product_type: "Be_Ge-DO_28_WA"
+        label: "DG-F-B1 West – Gauben-Einbaustrahler Dot 28 Ostgaube (Ø28mm)"
+        room: "Schlafen"
+        mount: ceiling_recessed
+        x: 811.7
+        y: 1068.5
+        width: 4.2
+        depth: 4.2
+        height: 4.5
+        power: 0.12
+
+      - id: light_dg_f_b1_e
+        code: "DG-F-B1"
+        kind: light_dot28
+        product_type: "Be_Ge-DO_28_WA"
+        label: "DG-F-B1 Ost – Gauben-Einbaustrahler Dot 28 Ostgaube (Ø28mm)"
+        room: "Schlafen"
+        mount: ceiling_recessed
+        x: 824.3
+        y: 1068.5
+        width: 4.2
+        depth: 4.2
+        height: 4.5
+        power: 0.0
+
+      - id: light_dg_f_b2_w
+        code: "DG-F-B2"
+        kind: light_dot28
+        product_type: "Be_Ge-DO_28_WA"
+        label: "DG-F-B2 West – Gauben-Einbaustrahler Dot 28 Westgaube (Ø28mm)"
+        room: "Schlafen"
+        mount: ceiling_recessed
+        x: 575.5
+        y: 1068.5
+        width: 4.2
+        depth: 4.2
+        height: 4.5
+        power: 0.12
+
+      - id: light_dg_f_b2_e
+        code: "DG-F-B2"
+        kind: light_dot28
+        product_type: "Be_Ge-DO_28_WA"
+        label: "DG-F-B2 Ost – Gauben-Einbaustrahler Dot 28 Westgaube (Ø28mm)"
+        room: "Schlafen"
+        mount: ceiling_recessed
+        x: 588.1
+        y: 1068.5
+        width: 4.2
+        depth: 4.2
+        height: 4.5
+        power: 0.0
+
+      - id: light_dg_f_c1
+        code: "DG-F-C1"
+        kind: light_wall_reading
+        product_type: "Leseleuchte Bett Süd (h=116cm)"
+        label: "DG-F-C1 – Wand-Leseleuchte Bett Süd (h=116cm)"
+        room: "Schlafen"
+        mount: wall
+        x: 486.0
+        y: 1114.5
+        width: 8.5
+        depth: 12.0
+        height: 11.0
+        elevation: 116.0
+        angle_deg: 270
+        power: 0.06
+
+      - id: light_dg_f_c2
+        code: "DG-F-C2"
+        kind: light_wall_reading
+        product_type: "Leseleuchte Bett Nord (h=116cm)"
+        label: "DG-F-C2 – Wand-Leseleuchte Bett Nord (h=116cm)"
+        room: "Schlafen"
+        mount: wall
+        x: 486.0
+        y: 904.6
+        width: 8.5
+        depth: 12.0
+        height: 11.0
+        elevation: 116.0
+        angle_deg: 270
+        power: 0.06
+
+      - id: light_dg_f_d1
+        code: "DG-F-D1"
+        kind: light_sloped_bapi
+        product_type: "Ba-PI + Tr-LL_FL8_PRE (24V Tunable White)"
+        label: "DG-F-D1 – Indirekte LED-Balkenbeleuchtung Ba-PI (24V Tunable White)"
+        room: "Schlafen"
+        mount: sloped_beam
+        x: 636.0
+        y_start: 795.0
+        y_end: 1001.0
+        width: 4.5
+        power: 0.12
+
+  # =========================================================================
+  # G: KIND 1 (DG-G-*)
+  # =========================================================================
+  - id: group_light_kind1
+    name: "Beleuchtung Kind 1 (DG-G: Indirektes Firstbalken-LED & 2× Gaubenstrahler Dot 28)"
+    items:
+      - id: light_dg_g_a1
+        code: "DG-G-A1"
+        kind: light_linear_bapi
+        product_type: "Ba-PI + Tr-LL_FL8_PRE"
+        label: "DG-G-A1 – Indirektes LED-Profil Ba-PI Firstpfette Kind 1"
+        room: "Kind 1"
+        mount: wall
+        x: 247.5
+        y: 799.5
+        width: 430.0
+        depth: 3.0
+        height: 3.0
+        elevation: 448.0
+        angle_deg: 0
+        power: 0.22
+
+      - id: light_dg_g_b1_w
+        code: "DG-G-B1"
+        kind: light_dot28
+        product_type: "Be_Ge-DO_28_WA"
+        label: "DG-G-B1 West – Gauben-Einbaustrahler Dot 28 (Ø28mm)"
+        room: "Kind 1"
+        mount: ceiling_recessed
+        x: 229.1
+        y: 1068.5
+        width: 4.2
+        depth: 4.2
+        height: 4.5
+        power: 0.0
+
+      - id: light_dg_g_b1_e
+        code: "DG-G-B1"
+        kind: light_dot28
+        product_type: "Be_Ge-DO_28_WA"
+        label: "DG-G-B1 Ost – Gauben-Einbaustrahler Dot 28 (Ø28mm)"
+        room: "Kind 1"
+        mount: ceiling_recessed
+        x: 241.8
+        y: 1068.5
+        width: 4.2
+        depth: 4.2
+        height: 4.5
+        power: 0.0
+
+  # =========================================================================
+  # H: KIND 2 (DG-H-*)
+  # =========================================================================
+  - id: group_light_kind2
+    name: "Beleuchtung Kind 2 (DG-H: Stromschiene St-ST6, First-LED & 2× Gaubenstrahler Dot 28)"
+    items:
+      - id: light_dg_h_a1
+        code: "DG-H-A1"
+        kind: light_linear_bapi
+        product_type: "Ba-PI + Tr-LL_FL8_PRE"
+        label: "DG-H-A1 – Indirektes LED-Profil Ba-PI Firstpfette Kind 2"
+        room: "Kind 2"
+        mount: wall
+        x: 171.5
+        y: 781.0
+        width: 278.0
+        depth: 3.0
+        height: 3.0
+        elevation: 454.0
+        angle_deg: 180
+        power: 0.08
+
+      - id: light_dg_h_b1
+        code: "DG-H-B1"
+        kind: light_track_st6
+        product_type: "St-ST6 + De_Li-SP_M26_LO"
+        label: "DG-H-B1 – 48V Aufbau-Stromschiene St-ST6 mit Strahlern an Mittelpfette (2,85m)"
+        room: "Kind 2"
+        mount: ceiling_surface
+        x: 172.6
+        y: 549.2
+        width: 284.9
+        depth: 5.5
+        height: 12.5
+        n_spots: 3
+        angle_deg: 0
+        power: 0.22
+
+      - id: light_dg_h_c1_w
+        code: "DG-H-C1"
+        kind: light_dot28
+        product_type: "Be_Ge-DO_28_WA"
+        label: "DG-H-C1 West – Gauben-Einbaustrahler Dot 28 (Ø28mm)"
+        room: "Kind 2"
+        mount: ceiling_recessed
+        x: 215.3
+        y: 503.7
+        width: 4.2
+        depth: 4.2
+        height: 4.5
+        power: 0.0
+
+      - id: light_dg_h_c1_e
+        code: "DG-H-C1"
+        kind: light_dot28
+        product_type: "Be_Ge-DO_28_WA"
+        label: "DG-H-C1 Ost – Gauben-Einbaustrahler Dot 28 (Ø28mm)"
+        room: "Kind 2"
+        mount: ceiling_recessed
+        x: 228.2
+        y: 503.7
+        width: 4.2
+        depth: 4.2
+        height: 4.5
+        power: 0.0
+
+  # =========================================================================
+  # J: BAD (DG-J-*)
+  # =========================================================================
+  - id: group_light_bad
+    name: "Beleuchtung Bad (DG-J: 2× Vi-QU über Tür, Spiegelleuchte h=1,80m & 4× Dot 28 Wet IP44)"
+    items:
+      - id: light_dg_j_a1_w
+        code: "DG-J-A1"
+        kind: light_wall_viqu
+        product_type: "Vi-QU MINI"
+        label: "DG-J-A1 West – Wandleuchte Vi-QU über Türe D (160×160×38mm)"
+        room: "Bad"
+        mount: wall
+        x: 525.0
+        y: 631.2
+        width: 16.0
+        depth: 16.0
+        height: 3.8
+        elevation: 218.0
+        angle_deg: 180
+        power: 0.14
+
+      - id: light_dg_j_a1_e
+        code: "DG-J-A1"
+        kind: light_wall_viqu
+        product_type: "Vi-QU MINI"
+        label: "DG-J-A1 Ost – Wandleuchte Vi-QU über Türe D (160×160×38mm)"
+        room: "Bad"
+        mount: wall
+        x: 546.2
+        y: 631.2
+        width: 16.0
+        depth: 16.0
+        height: 3.8
+        elevation: 218.0
+        angle_deg: 180
+        power: 0.10
+
+      - id: light_dg_j_b1
+        code: "DG-J-B1"
+        kind: light_wall_mirror
+        product_type: "Spiegelleuchte Bad (h=1,80m, schalt-/dimmbar)"
+        label: "DG-J-B1 – Spiegelleuchte über Waschtisch Bad (h=1,80m)"
+        room: "Bad"
+        mount: wall
+        x: 389.0
+        y: 498.2
+        width: 64.0
+        depth: 6.0
+        height: 4.5
+        elevation: 180.0
+        angle_deg: 270
+        power: 0.08
+
+      - id: light_dg_j_c1_w
+        code: "DG-J-C1"
+        kind: light_dot28
+        product_type: "Be_Ge-DO_28_WA (Dot 28 Wet IP44)"
+        label: "DG-J-C1 West – Dusch-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)"
+        room: "Bad"
+        mount: ceiling_recessed
+        x: 615.8
+        y: 611.0
+        width: 4.2
+        depth: 4.2
+        height: 4.5
+        power: 0.0
+
+      - id: light_dg_j_c1_e
+        code: "DG-J-C1"
+        kind: light_dot28
+        product_type: "Be_Ge-DO_28_WA (Dot 28 Wet IP44)"
+        label: "DG-J-C1 Ost – Dusch-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)"
+        room: "Bad"
+        mount: ceiling_recessed
+        x: 628.4
+        y: 611.0
+        width: 4.2
+        depth: 4.2
+        height: 4.5
+        power: 0.0
+
+      - id: light_dg_j_c2_w
+        code: "DG-J-C2"
+        kind: light_dot28
+        product_type: "Be_Ge-DO_28_WA (Dot 28 Wet IP44)"
+        label: "DG-J-C2 West – Gauben-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)"
+        room: "Bad"
+        mount: ceiling_recessed
+        x: 474.0
+        y: 453.7
+        width: 4.2
+        depth: 4.2
+        height: 4.5
+        power: 0.0
+
+      - id: light_dg_j_c2_e
+        code: "DG-J-C2"
+        kind: light_dot28
+        product_type: "Be_Ge-DO_28_WA (Dot 28 Wet IP44)"
+        label: "DG-J-C2 Ost – Gauben-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)"
+        room: "Bad"
+        mount: ceiling_recessed
+        x: 486.9
+        y: 453.7
+        width: 4.2
+        depth: 4.2
+        height: 4.5
+        power: 0.0
