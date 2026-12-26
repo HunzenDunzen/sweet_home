@@ -80,9 +80,10 @@ roof_geometry:
   flur_suspended_ceiling_cm: 257.0
   quergiebel_ceiling_cm: 295.0
   quergiebel_transition_y: 991.5
-  quergiebel_flat_x_min: 1226.8
-  quergiebel_flat_x_max: 1536.0
-  quergiebel_slope_tan: 0.85
+  quergiebel_gaube_x_min: 1085.0
+  quergiebel_gaube_x_max: 1666.0
+  quergiebel_side_width_cm: 90.0
+  quergiebel_side_kneewall_cm: 80.0
   terrasse_parapet_height_cm: 110.0
 dormers:
 - id: gaube_kind2
@@ -190,22 +191,22 @@ walls:
   x_start: 1771.0
   y_start: 785.0
   x_end: 1771.0
-  y_end: 1213.2
+  y_end: 1244.4
   thickness: 30.0
   height: 466.0
-  height_at_end: 106.5
+  height_at_end: 80.0
   kind: exterior_masonry
-  comment: Außenwand Ost First bis Kniestock Südost unter 40,36° Dachschräge (466 -> 106,5 cm, lt. Küchenplan)
+  comment: Außenwand Ost First bis 80cm-Kniestock Südost unter 40,36° Dachschräge (466 -> 80 cm)
 - id: w_ext_east_s
   x_start: 1771.0
-  y_start: 1213.2
+  y_start: 1244.4
   x_end: 1771.0
   y_end: 1283.0
   thickness: 30.0
-  height: 106.5
-  height_at_end: 106.5
+  height: 80.0
+  height_at_end: 80.0
   kind: exterior_masonry
-  comment: Außenwand Ost Kniestock Südost rechts vom Atelierfenster (106,5 cm)
+  comment: Außenwand Ost Kniestock Südost neben breiter Gaube (H=80 cm)
 - id: w_stair_north
   x_start: 733.0
   y_start: 25.0
@@ -569,33 +570,33 @@ walls:
 - id: w_se_south_w
   x_start: 990.0
   y_start: 1283.0
-  x_end: 1226.8
+  x_end: 1085.0
   y_end: 1283.0
   thickness: 30.0
-  height: 98.0
-  height_at_end: 295.0
+  height: 80.0
+  height_at_end: 80.0
   kind: exterior_masonry
-  comment: Südwand Quergiebel Westschräge links vom Atelierfenster (98 -> 295 cm)
+  comment: Südwand Kniestock links neben breiter Atelierfenster-Gaube (Breite innen 90 cm, H=80 cm)
 - id: w_se_south_mid
-  x_start: 1226.8
+  x_start: 1085.0
   y_start: 1283.0
-  x_end: 1536.0
+  x_end: 1666.0
   y_end: 1283.0
   thickness: 30.0
   height: 295.0
   height_at_end: 295.0
   kind: exterior_masonry
-  comment: Südwand Quergiebel Mittelteil mit 3m×2m Atelierfenster (H=295 cm)
+  comment: Südwand breite Gaube Wohnen/Essen (B=5,81 m, H=295 cm) mit 3m×2m Atelierfenster (6×4)
 - id: w_se_south_e
-  x_start: 1536.0
+  x_start: 1666.0
   y_start: 1283.0
   x_end: 1771.0
   y_end: 1283.0
   thickness: 30.0
-  height: 295.0
-  height_at_end: 106.5
+  height: 80.0
+  height_at_end: 80.0
   kind: exterior_masonry
-  comment: Südwand Quergiebel Ostschräge rechts vom Atelierfenster (295 -> 106,5 cm)
+  comment: Südwand Kniestock rechts neben breiter Atelierfenster-Gaube (Breite innen 90 cm, H=80 cm)
 - id: w_kind2_bad
   x_start: 378.5
   y_start: 339.2
@@ -733,9 +734,9 @@ walls:
   y_end: 1283.0
   thickness: 10.0
   height: 98.0
-  height_at_end: 98.0
+  height_at_end: 80.0
   kind: interior_masonry
-  comment: Mauerwerk Schlafen / Wohnen im Kniestockbereich Südwest (98 cm)
+  comment: Mauerwerk Schlafen / Wohnen im Kniestockbereich Südwest (98 -> 80 cm)
 - id: w_wc_arbeiten
   x_start: 1168.2
   y_start: 338.6

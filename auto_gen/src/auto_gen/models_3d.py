@@ -1223,20 +1223,6 @@ def build_builtin_bookcase_obj(
     return b.to_bytes()
 
 
-def _eval_quergiebel_profile_z(x: float, roof_cfg: dict[str, Any], v_offset: float = 0.0) -> float:
-    """Evaluate lateral cross-gable (Quergiebel) ceiling/roof Z height at X (flat center over Atelierfenster + lateral slopes)."""
-    qg_h = float(roof_cfg.get("quergiebel_ceiling_cm", 295.0)) + v_offset
-    qg_x0 = float(roof_cfg.get("quergiebel_flat_x_min", 1226.8))
-    qg_x1 = float(roof_cfg.get("quergiebel_flat_x_max", 1536.0))
-    qg_tan = float(roof_cfg.get("quergiebel_slope_tan", 0.85))
-    knee_h = float(roof_cfg.get("kneewall_height_cm", 98.0)) + v_offset
-    if x < qg_x0:
-        return max(knee_h, qg_h - qg_tan * (qg_x0 - x))
-    if x > qg_x1:
-        return max(knee_h, qg_h - qg_tan * (x - qg_x1))
-    return qg_h
-
-
 def eval_ceiling_height_at(
     x: float,
     y: float,
@@ -1251,6 +1237,9 @@ def eval_ceiling_height_at(
     ridge_cap_h = float(roof_cfg.get("ridge_clear_height_cm", 466.0))
     qg_y = float(roof_cfg.get("quergiebel_transition_y", 991.5))
     qg_h = float(roof_cfg.get("quergiebel_ceiling_cm", 295.0))
+    qg_gx0 = float(roof_cfg.get("quergiebel_gaube_x_min", 1085.0))
+    qg_gx1 = float(roof_cfg.get("quergiebel_gaube_x_max", 1666.0))
+    qg_knee_h = float(roof_cfg.get("quergiebel_side_kneewall_cm", 80.0))
     knee_h = float(roof_cfg.get("kneewall_height_cm", 98.0))
     flat_default = float(roof_cfg.get("flur_suspended_ceiling_cm", 257.0))
 
@@ -1264,10 +1253,12 @@ def eval_ceiling_height_at(
                 return float(fz.get("height_cm", qg_h))
 
     cap_h = float(room.get("ceiling_cap_cm", ridge_cap_h)) if room else ridge_cap_h
-    z_main = max(knee_h, min(cap_h, apex - main_tan * abs(y - ridge_y)))
-
     if ceil_mode == "sloped_with_quergiebel" and y >= qg_y:
-        return max(z_main, _eval_quergiebel_profile_z(x, roof_cfg))
+        if qg_gx0 <= x <= qg_gx1:
+            return qg_h
+        return max(qg_knee_h, min(cap_h, apex - main_tan * abs(y - ridge_y)))
+
+    z_main = max(knee_h, min(cap_h, apex - main_tan * abs(y - ridge_y)))
 
     rname = str(room.get("name", "")) if room else ""
     cand_dormers = [d for d in dormers if not rname or str(d.get("room", "")) == rname]
@@ -1713,9 +1704,10 @@ def build_room_ceiling_obj(
     knee_h = float(roof_cfg.get("kneewall_height_cm", 98.0))
     qg_y = float(roof_cfg.get("quergiebel_transition_y", 991.5))
     qg_h = float(roof_cfg.get("quergiebel_ceiling_cm", 295.0))
-    qg_x0 = float(roof_cfg.get("quergiebel_flat_x_min", 1226.8))
-    qg_x1 = float(roof_cfg.get("quergiebel_flat_x_max", 1536.0))
-    qg_tan = float(roof_cfg.get("quergiebel_slope_tan", 0.85))
+    qg_gx0 = float(roof_cfg.get("quergiebel_gaube_x_min", 1085.0))
+    qg_gx1 = float(roof_cfg.get("quergiebel_gaube_x_max", 1666.0))
+    qg_knee_h = float(roof_cfg.get("quergiebel_side_kneewall_cm", 80.0))
+    y_qg_knee_s = round(ridge_y + (apex - qg_knee_h) / main_tan, 3)
     flat_h = float(room.get("ceiling_height", roof_cfg.get("flur_suspended_ceiling_cm", 257.0)))
     cap_h = float(room.get("ceiling_cap_cm", ridge_cap_h))
 
@@ -1747,23 +1739,11 @@ def build_room_ceiling_obj(
     if ceil_mode == "sloped_with_quergiebel":
         if min_py < qg_y < max_py:
             y_set.add(round(qg_y, 3))
-        for qx in (qg_x0, qg_x1):
+        if min_py < y_qg_knee_s < max_py:
+            y_set.add(y_qg_knee_s)
+        for qx in (qg_gx0, qg_gx1):
             if min_px < qx < max_px:
                 x_set.add(round(qx, 3))
-        # Matched dx == dy valley grid steps so cell diagonals lie 100% on the analytic 3D Kehlen
-        n_kehle = 16
-        max_drop = max(1.0, qg_h - knee_h)
-        step_xy = (max_drop / max(0.1, qg_tan)) / n_kehle
-        for k in range(1, n_kehle + 1):
-            xw_k = round(qg_x0 - k * step_xy, 3)
-            xe_k = round(qg_x1 + k * step_xy, 3)
-            yk_v = round(qg_y + k * (qg_tan / main_tan) * step_xy, 3)
-            if min_px < xw_k < max_px:
-                x_set.add(xw_k)
-            if min_px < xe_k < max_px:
-                x_set.add(xe_k)
-            if min_py < yk_v < max_py:
-                y_set.add(yk_v)
 
     # Dormer breaklines
     dormer_specs: list[tuple[float, float, float, float, float, float, str]] = []
@@ -1820,9 +1800,13 @@ def build_room_ceiling_obj(
         for fx0, fx1, fy0, fy1, fh_z in flat_zones:
             if fx0 < xm_cell < fx1 and fy0 < ym_cell < fy1:
                 return fh_z
-        z_main = max(knee_h, min(cap_h, apex - main_tan * abs(y_eval - ridge_y)))
         if ceil_mode == "sloped_with_quergiebel" and ym_cell >= qg_y:
-            return max(z_main, _eval_quergiebel_profile_z(x_eval, roof_cfg))
+            if qg_gx0 < xm_cell < qg_gx1:
+                return qg_h
+            return max(qg_knee_h, min(cap_h, apex - main_tan * abs(y_eval - ridge_y)))
+        if ceil_mode == "sloped_with_quergiebel" and xm_cell > qg_gx1 and ym_cell >= ridge_y:
+            return max(qg_knee_h, min(cap_h, apex - main_tan * abs(y_eval - ridge_y)))
+        z_main = max(knee_h, min(cap_h, apex - main_tan * abs(y_eval - ridge_y)))
         for gx0, gx1, yf, yi, fh, dtan, side in dormer_specs:
             if gx0 < xm_cell < gx1:
                 in_y = (yf - 0.1 <= ym_cell <= yi + 0.1) if side == "north" else (yi - 0.1 <= ym_cell <= yf + 0.1)
@@ -1849,6 +1833,9 @@ def build_room_ceiling_obj(
             ym = 0.5 * (ya + yb)
             if not _point_in_polygon(xm, ym, poly) or is_in_dff(xm, ym):
                 continue
+            # Behind the 80 cm drywall Kniestock in the two 90 cm side strips, the cavity is boxed in vertically
+            if ceil_mode == "sloped_with_quergiebel" and ym > y_qg_knee_s and (xm < qg_gx0 or xm > qg_gx1):
+                continue
             z11 = eval_z(xa, ya, xm, ym)
             z21 = eval_z(xb, ya, xm, ym)
             z22 = eval_z(xb, yb, xm, ym)
@@ -1857,16 +1844,46 @@ def build_room_ceiling_obj(
             v2 = b.add_vert(xb, z21, ya)
             v3 = b.add_vert(xb, z22, yb)
             v4 = b.add_vert(xa, z12, yb)
-            if ceil_mode == "sloped_with_quergiebel" and ym >= qg_y and xm < qg_x0:
-                # West Kehle runs NE (v2) -> SW (v4)
-                b.add_face("ceiling", "white", v1, v2, v4)
-                b.add_face("ceiling", "white", v2, v3, v4)
-            elif ceil_mode == "sloped_with_quergiebel" and ym >= qg_y and xm > qg_x1:
-                # East Kehle runs NW (v1) -> SE (v3)
-                b.add_face("ceiling", "white", v1, v2, v3)
-                b.add_face("ceiling", "white", v1, v3, v4)
-            else:
-                b.add_face("ceiling", "white", v1, v2, v3, v4)
+            b.add_face("ceiling", "white", v1, v2, v3, v4)
+
+    # 1b. Closed 80 cm drywall Kniestock front & full-height Gaubenwange side cheeks for the two 90 cm lateral slopes
+    if ceil_mode == "sloped_with_quergiebel":
+        # Left 90 cm strip (min_px .. qg_gx0): vertical 80 cm Kniestock front at y = y_qg_knee_s (normal -Z / North into room)
+        b.add_face(
+            "kniestock_w",
+            "white",
+            b.add_vert(min_px, 0.0, y_qg_knee_s),
+            b.add_vert(min_px, qg_knee_h, y_qg_knee_s),
+            b.add_vert(qg_gx0, qg_knee_h, y_qg_knee_s),
+            b.add_vert(qg_gx0, 0.0, y_qg_knee_s),
+        )
+        # Left Gaubenwange lower vertical cheek closing Kniestock side (y_qg_knee_s .. max_py, Z = 0 .. qg_knee_h, normal +X)
+        b.add_face(
+            "kniestock_wange_w",
+            "white",
+            b.add_vert(qg_gx0, qg_knee_h, y_qg_knee_s),
+            b.add_vert(qg_gx0, qg_knee_h, max_py),
+            b.add_vert(qg_gx0, 0.0, max_py),
+            b.add_vert(qg_gx0, 0.0, y_qg_knee_s),
+        )
+        # Right 90 cm strip (qg_gx1 .. max_px): vertical 80 cm Kniestock front at y = y_qg_knee_s (normal -Z / North into room)
+        b.add_face(
+            "kniestock_e",
+            "white",
+            b.add_vert(qg_gx1, 0.0, y_qg_knee_s),
+            b.add_vert(qg_gx1, qg_knee_h, y_qg_knee_s),
+            b.add_vert(max_px, qg_knee_h, y_qg_knee_s),
+            b.add_vert(max_px, 0.0, y_qg_knee_s),
+        )
+        # Right Gaubenwange lower vertical cheek closing Kniestock side (y_qg_knee_s .. max_py, Z = 0 .. qg_knee_h, normal -X)
+        b.add_face(
+            "kniestock_wange_e",
+            "white",
+            b.add_vert(qg_gx1, 0.0, max_py),
+            b.add_vert(qg_gx1, qg_knee_h, max_py),
+            b.add_vert(qg_gx1, qg_knee_h, y_qg_knee_s),
+            b.add_vert(qg_gx1, 0.0, y_qg_knee_s),
+        )
 
     # 2. Inner hanging triangular Gaubenwangen (vertical step faces along x = gx0, x = gx1, or flat_zone X edge)
     for xi in xs[1:-1]:
@@ -2093,11 +2110,13 @@ def build_exterior_main_roof_obj(
     v_offset = r_thick / math.cos(main_pitch)  # ~50.5 cm vertical thickness
     qg_y = float(roof_cfg.get("quergiebel_transition_y", 991.5))
     qg_h_in = float(roof_cfg.get("quergiebel_ceiling_cm", 295.0))
-    qg_x0 = float(roof_cfg.get("quergiebel_flat_x_min", 1226.8))
-    qg_x1 = float(roof_cfg.get("quergiebel_flat_x_max", 1536.0))
-    qg_tan = float(roof_cfg.get("quergiebel_slope_tan", 0.85))
+    qg_gx0 = float(roof_cfg.get("quergiebel_gaube_x_min", 1085.0))
+    qg_gx1 = float(roof_cfg.get("quergiebel_gaube_x_max", 1666.0))
+    qg_knee_h = float(roof_cfg.get("quergiebel_side_kneewall_cm", 80.0))
     knee_h = float(roof_cfg.get("kneewall_height_cm", 98.0))
     cheek_w = float(roof_cfg.get("dormer_cheek_outer_thickness_cm", 25.0))
+    qg_out_x0 = round(qg_gx0 - 15.0, 2)
+    qg_out_x1 = round(qg_gx1 + 15.0, 2)
 
     # Building outer X/Y envelope
     x_min, x_max = 0.0, 1786.0
@@ -2126,17 +2145,8 @@ def build_exterior_main_roof_obj(
         hy = (sloped_l / 2.0) * math.cos(p_rad) - 1.0
         cutouts.append((round(rx - hx, 2), round(rx + hx, 2), round(ry - hy, 2), round(ry + hy, 2)))
 
-    x_set: set[float] = {x_min, 985.0, qg_x0, qg_x1, x_max}
+    x_set: set[float] = {x_min, 985.0, qg_out_x0, qg_out_x1, x_max}
     y_set: set[float] = {y_min, ridge_y, qg_y, y_south_eaves, y_max}
-    n_kehle = 16
-    step_xy = ((qg_h_in - knee_h) / max(0.1, qg_tan)) / n_kehle
-    for k in range(1, n_kehle + 1):
-        for xv in (round(qg_x0 - k * step_xy, 2), round(qg_x1 + k * step_xy, 2)):
-            if x_min < xv < x_max:
-                x_set.add(xv)
-        yv = round(qg_y + k * (qg_tan / main_tan) * step_xy, 2)
-        if y_min < yv < y_max:
-            y_set.add(yv)
     for cx0, cx1, cy0, cy1 in cutouts:
         if x_min < cx0 < x_max:
             x_set.add(cx0)
@@ -2149,14 +2159,15 @@ def build_exterior_main_roof_obj(
 
     xs = sorted(x_set)
     ys = sorted(y_set)
-    b = ObjBuilder("Exterior tiled roof (Frankfurter Pfanne) + Quergiebel")
+    b = ObjBuilder("Exterior tiled roof (Frankfurter Pfanne) + breite Atelierfenster-Gaube")
     slab_t = 6.0
+    z_qg_out = qg_h_in + r_thick
 
-    def z_outer(x_eval: float, y_eval: float, xm_cell: float, ym_cell: float) -> float:
-        z_m = max(knee_h + v_offset, apex + v_offset - main_tan * abs(y_eval - ridge_y))
-        if xm_cell >= 985.0 and ym_cell >= qg_y:
-            return max(z_m, _eval_quergiebel_profile_z(x_eval, roof_cfg, v_offset=v_offset))
-        return apex + v_offset - main_tan * abs(y_eval - ridge_y)
+    def z_outer(y_eval: float, xm_cell: float, ym_cell: float) -> float:
+        if qg_out_x0 < xm_cell < qg_out_x1 and ym_cell >= qg_y:
+            return z_qg_out
+        min_eaves = (qg_knee_h if xm_cell >= 985.0 else knee_h) + r_thick
+        return max(min_eaves, apex + v_offset - main_tan * abs(y_eval - ridge_y))
 
     for ix in range(len(xs) - 1):
         xa, xb = xs[ix], xs[ix + 1]
@@ -2168,35 +2179,36 @@ def build_exterior_main_roof_obj(
             if yb - ya < 0.05:
                 continue
             ym = 0.5 * (ya + yb)
-            # West of Quergiebel (x < 985), roof stops at South eaves (y = 1245)
+            # West of Wohnen (x < 985), roof stops at South eaves (y = 1245)
             if xm < 985.0 and ym > y_south_eaves:
                 continue
             if any(cx0 < xm < cx1 and cy0 < ym < cy1 for cx0, cx1, cy0, cy1 in cutouts):
                 continue
-            z11 = z_outer(xa, ya, xm, ym)
-            z21 = z_outer(xb, ya, xm, ym)
-            z22 = z_outer(xb, yb, xm, ym)
-            z12 = z_outer(xa, yb, xm, ym)
-            vt1 = b.add_vert(xa, z11, ya)
-            vt2 = b.add_vert(xb, z21, ya)
-            vt3 = b.add_vert(xb, z22, yb)
-            vt4 = b.add_vert(xa, z12, yb)
-            vb1 = b.add_vert(xa, z11 - slab_t, ya)
-            vb2 = b.add_vert(xb, z21 - slab_t, ya)
-            vb3 = b.add_vert(xb, z22 - slab_t, yb)
-            vb4 = b.add_vert(xa, z12 - slab_t, yb)
-            if xm >= 985.0 and ym >= qg_y and xm < qg_x0:
-                b.add_face("roof_tiles", "redbrick", vt4, vt2, vt1)
-                b.add_face("roof_tiles", "redbrick", vt4, vt3, vt2)
-                b.add_face("roof_soffit", "redbrick", vb1, vb2, vb4)
-                b.add_face("roof_soffit", "redbrick", vb2, vb3, vb4)
-            elif xm >= 985.0 and ym >= qg_y and xm > qg_x1:
-                b.add_face("roof_tiles", "redbrick", vt3, vt2, vt1)
-                b.add_face("roof_tiles", "redbrick", vt4, vt3, vt1)
-                b.add_face("roof_soffit", "redbrick", vb1, vb2, vb3)
-                b.add_face("roof_soffit", "redbrick", vb1, vb3, vb4)
+            za = z_outer(ya, xm, ym)
+            zb = z_outer(yb, xm, ym)
+            vt1 = b.add_vert(xa, za, ya)
+            vt2 = b.add_vert(xb, za, ya)
+            vt3 = b.add_vert(xb, zb, yb)
+            vt4 = b.add_vert(xa, zb, yb)
+            vb1 = b.add_vert(xa, za - slab_t, ya)
+            vb2 = b.add_vert(xb, za - slab_t, ya)
+            vb3 = b.add_vert(xb, zb - slab_t, yb)
+            vb4 = b.add_vert(xa, zb - slab_t, yb)
+            b.add_face("roof_tiles", "redbrick", vt4, vt3, vt2, vt1)
+            b.add_face("roof_soffit", "redbrick", vb1, vb2, vb3, vb4)
+
+    # Exterior vertical cheeks (Gaubenwangen) of the 5.81 m wide Atelierfenster-Gaube
+    for x_cheek, is_left in ((qg_out_x0, True), (qg_out_x1, False)):
+        for ya_c, yb_c in ((qg_y, y_south_eaves), (y_south_eaves, y_max)):
+            z_low_a = min(z_qg_out, z_outer(ya_c, x_cheek - 1.0 if is_left else x_cheek + 1.0, 0.5 * (ya_c + yb_c)) - slab_t)
+            z_low_b = min(z_qg_out, z_outer(yb_c, x_cheek - 1.0 if is_left else x_cheek + 1.0, 0.5 * (ya_c + yb_c)) - slab_t)
+            c1 = b.add_vert(x_cheek, z_low_a, ya_c)
+            c2 = b.add_vert(x_cheek, z_low_b, yb_c)
+            c3 = b.add_vert(x_cheek, z_qg_out, yb_c)
+            c4 = b.add_vert(x_cheek, z_qg_out, ya_c)
+            if is_left:
+                b.add_face("qg_cheek_ext", "redbrick", c1, c2, c3, c4)
             else:
-                b.add_face("roof_tiles", "redbrick", vt4, vt3, vt2, vt1)
-                b.add_face("roof_soffit", "redbrick", vb1, vb2, vb3, vb4)
+                b.add_face("qg_cheek_ext", "redbrick", c2, c1, c4, c3)
 
     return _finalize_world_mesh(b)

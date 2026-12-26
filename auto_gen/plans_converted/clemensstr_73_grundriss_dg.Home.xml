@@ -7,7 +7,7 @@
   <furnitureVisibleProperty name="VISIBLE"/>
   <environment groundColor="00B8B8B4" skyColor="00D4E8FA" lightColor="00DCDCDC" ceillingLightColor="00DCDCDC" wallsAlpha="0.0" photoWidth="1024" photoHeight="768" photoAspectRatio="VIEW_3D_RATIO" photoQuality="0" videoWidth="640" videoAspectRatio="RATIO_4_3" videoQuality="0" videoFrameRate="25"/>
   <compass x="-100.0" y="50.0" diameter="100.0" northDirection="0.0" timeZone="Europe/Berlin" visible="true"/>
-  <observerCamera attribute="observerCamera" lens="PINHOLE" x="1605.0" y="1238.0" z="148.0" yaw="2.408554" pitch="0.02618" fieldOfView="1.605703"/>
+  <observerCamera attribute="observerCamera" lens="PINHOLE" x="1645.0" y="1238.0" z="148.0" yaw="2.373648" pitch="0.02618" fieldOfView="1.605703"/>
   <camera attribute="topCamera" lens="PINHOLE" x="893.0" y="2033.0" z="1550.0" yaw="3.141593" pitch="0.907571" fieldOfView="1.099557"/>
   <level id="level_dg" name="Dachgeschoss" elevation="0.0" floorThickness="24.0" height="466.0" elevationIndex="0" visible="true" viewable="true"/>
   <level id="level_ceilings" name="Dachschrägen &amp; Gauben (3D)" elevation="98.0" floorThickness="1.0" height="395.0" elevationIndex="1" visible="true" viewable="true"/>
@@ -143,10 +143,10 @@
   <pieceOfFurniture id="ceiling_room_flur" level="level_ceilings" name="Decke &amp; Dachschräge (Flur)" creator="Architektur 3D-Decke" model="24" icon="10" modelSize="2774" x="813.45" y="708.55" elevation="159.0" angle="0.0" width="970.7" depth="123.7" height="2.0" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="ceiling_room_wohnen" level="level_ceilings" name="Decke &amp; Dachschräge (Wohnen / Essen / Kochen)" creator="Architektur 3D-Decke" model="25" icon="10" modelSize="132840" x="1375.5175" y="917.85" elevation="0.0" angle="0.0" width="760.965" depth="700.3" height="368.0" backFaceShown="false" movable="false">
+  <pieceOfFurniture id="ceiling_room_wohnen" level="level_ceilings" name="Decke &amp; Dachschräge (Wohnen / Essen / Kochen)" creator="Architektur 3D-Decke" model="25" icon="10" modelSize="16620" x="1375.5" y="917.85" elevation="-98.0" angle="0.0" width="761.0" depth="700.3" height="466.0" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="outer_main_roof" level="level_outer_roof" name="Hauptdach &amp; Quergiebel (Frankfurter Pfanne)" creator="Architektur 3D-Dachhaut" model="26" icon="10" modelSize="550997" x="893.0" y="811.0" elevation="25.175558" angle="0.0" width="1786.0" depth="974.0" height="397.85" movable="false">
+  <pieceOfFurniture id="outer_main_roof" level="level_outer_roof" name="Hauptdach &amp; Quergiebel (Frankfurter Pfanne)" creator="Architektur 3D-Dachhaut" model="26" icon="10" modelSize="131928" x="893.0" y="811.0" elevation="14.5" angle="0.0" width="1786.0" depth="974.0" height="408.525558" movable="false">
     <material name="redbrick" color="FF8E4A3B" shininess="0.12"/>
   </pieceOfFurniture>
   <pieceOfFurniture id="fix_bad_wanne" level="level_dg" catalogId="eTeks#fittedBath" name="Badewanne" creator="eTeks" license="GNU GPL / CC-BY" model="28" icon="27" modelSize="92316" x="628.7" y="415.6" elevation="0.0" angle="0.0" width="170.0" depth="70.0" height="60.0" movable="false" modelRotation="0 0 -1 0 1 0 1 0 0"/>
@@ -412,13 +412,13 @@
     </pieceOfFurniture>
   </furnitureGroup>
   <furnitureGroup id="group_living_tv_sideboard" level="level_dg" name="Wohnzimmer – Holz-Sideboard Eiche massiv mit 58-Zoll-TV" movable="true">
-    <pieceOfFurniture id="living_wooden_sideboard" level="level_dg" name="Holz-Sideboard Eiche massiv (175×44×58 cm)" creator="Wohnzimmer 3D" model="64" icon="10" modelSize="6405" x="1132.0" y="1246.0" elevation="0.0" angle="3.141593" width="175.0" depth="44.0" height="58.0" movable="true">
+    <pieceOfFurniture id="living_wooden_sideboard" level="level_dg" name="Holz-Sideboard Eiche massiv (175×44×58 cm)" creator="Wohnzimmer 3D" model="64" icon="10" modelSize="6405" x="1159.5" y="1222.0" elevation="0.0" angle="3.141593" width="175.0" depth="44.0" height="58.0" movable="true">
       <material name="tan" shininess="0.16">
         <texture name="Eiche massiv" width="80.0" height="80.0" image="65"/>
       </material>
       <material name="charcoal" color="FF222426" shininess="0.25"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="living_tv_58_inch" level="level_dg" name="58-Zoll-Fernseher (16:9 4K, 129,8×79,5 cm)" creator="Wohnzimmer 3D" model="66" icon="10" modelSize="1465" x="1132.0" y="1245.0" elevation="58.0" angle="3.141593" width="129.8" depth="22.0" height="79.5" movable="true">
+    <pieceOfFurniture id="living_tv_58_inch" level="level_dg" name="58-Zoll-Fernseher (16:9 4K, 129,8×79,5 cm)" creator="Wohnzimmer 3D" model="66" icon="10" modelSize="1465" x="1159.5" y="1221.0" elevation="58.0" angle="3.141593" width="129.8" depth="22.0" height="79.5" movable="true">
       <material name="charcoal" color="FF24272A" shininess="0.3"/>
       <material name="black" color="FF0D0F12" shininess="0.85"/>
     </pieceOfFurniture>
@@ -739,7 +739,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_d1_n" level="level_dg" name="DG-E-D1 Nord – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1585.8" y="1082.1" elevation="251.47" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.12" movable="true">
+    <light id="light_dg_e_d1_n" level="level_dg" name="DG-E-D1 Nord – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1585.8" y="1082.1" elevation="293.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.12" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-D1"/>
       <property name="Leuchtentyp" value="We_Du-PL"/>
@@ -750,7 +750,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_d1_s" level="level_dg" name="DG-E-D1 Süd – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1585.8" y="1152.2" elevation="251.47" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_e_d1_s" level="level_dg" name="DG-E-D1 Süd – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1585.8" y="1152.2" elevation="293.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-D1"/>
       <property name="Leuchtentyp" value="We_Du-PL"/>
@@ -761,7 +761,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_d2_n" level="level_dg" name="DG-E-D2 Nord – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1164.7" y="1082.3" elevation="241.015" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.14" movable="true">
+    <light id="light_dg_e_d2_n" level="level_dg" name="DG-E-D2 Nord – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1164.7" y="1082.3" elevation="293.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.14" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-D2"/>
       <property name="Leuchtentyp" value="We_Du-PL"/>
@@ -772,7 +772,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_d2_s" level="level_dg" name="DG-E-D2 Süd – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1164.7" y="1152.2" elevation="241.015" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_e_d2_s" level="level_dg" name="DG-E-D2 Süd – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1164.7" y="1152.2" elevation="293.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-D2"/>
       <property name="Leuchtentyp" value="We_Du-PL"/>
@@ -1071,8 +1071,8 @@
   <wall id="w_ext_west_s" level="level_dg" wallAtStart="w_ext_west_n" wallAtEnd="w_sw_1" xStart="15.0" yStart="785.0" xEnd="15.0" yEnd="1229.7" height="466.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="98.0"/>
   <wall id="w_ext_east_terrasse" level="level_dg" wallAtStart="w_terrasse_north" wallAtEnd="w_ext_east_n" xStart="1771.0" yStart="315.0" xEnd="1771.0" yEnd="560.2" height="110.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="286.0"/>
   <wall id="w_ext_east_n" level="level_dg" wallAtStart="w_ext_east_terrasse" wallAtEnd="w_ext_east_mid" xStart="1771.0" yStart="560.2" xEnd="1771.0" yEnd="785.0" height="286.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="466.0"/>
-  <wall id="w_ext_east_mid" level="level_dg" wallAtStart="w_ext_east_n" wallAtEnd="w_ext_east_s" xStart="1771.0" yStart="785.0" xEnd="1771.0" yEnd="1213.2" height="466.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="106.5"/>
-  <wall id="w_ext_east_s" level="level_dg" wallAtStart="w_ext_east_mid" wallAtEnd="w_se_south_e" xStart="1771.0" yStart="1213.2" xEnd="1771.0" yEnd="1283.0" height="106.5" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_ext_east_mid" level="level_dg" wallAtStart="w_ext_east_n" wallAtEnd="w_ext_east_s" xStart="1771.0" yStart="785.0" xEnd="1771.0" yEnd="1244.4" height="466.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="80.0"/>
+  <wall id="w_ext_east_s" level="level_dg" wallAtStart="w_ext_east_mid" wallAtEnd="w_se_south_e" xStart="1771.0" yStart="1244.4" xEnd="1771.0" yEnd="1283.0" height="80.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_stair_north" level="level_dg" wallAtStart="w_stair_west_top" wallAtEnd="w_stair_east_top" xStart="733.0" yStart="25.0" xEnd="1053.0" yEnd="25.0" height="330.0" thickness="50.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_stair_west_top" level="level_dg" wallAtStart="w_stair_north" xStart="733.0" yStart="25.0" xEnd="733.0" yEnd="339.5" height="330.0" thickness="50.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_stair_west_low" level="level_dg" wallAtStart="w_nw_3" wallAtEnd="w_stair_south" xStart="743.0" yStart="339.5" xEnd="743.0" yEnd="635.0" height="330.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="343.0"/>
@@ -1109,9 +1109,9 @@
   <wall id="w_sw_gaube6_f" level="level_dg" wallAtStart="w_sw_gaube6_l" wallAtEnd="w_sw_gaube6_r" xStart="746.8" yStart="1248.2" xEnd="886.8" yEnd="1248.2" height="238.0" thickness="25.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_sw_gaube6_r" level="level_dg" wallAtStart="w_sw_gaube6_f" wallAtEnd="w_sw_4" xStart="886.8" yStart="1248.2" xEnd="886.8" yEnd="1229.8" height="238.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="241.2"/>
   <wall id="w_sw_4" level="level_dg" wallAtStart="w_sw_gaube6_r" xStart="886.8" yStart="1229.8" xEnd="990.0" yEnd="1229.8" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
-  <wall id="w_se_south_w" level="level_dg" wallAtStart="w_schlafen_wohnen_s" wallAtEnd="w_se_south_mid" xStart="990.0" yStart="1283.0" xEnd="1226.8" yEnd="1283.0" height="98.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="295.0"/>
-  <wall id="w_se_south_mid" level="level_dg" wallAtStart="w_se_south_w" wallAtEnd="w_se_south_e" xStart="1226.8" yStart="1283.0" xEnd="1536.0" yEnd="1283.0" height="295.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
-  <wall id="w_se_south_e" level="level_dg" wallAtStart="w_se_south_mid" wallAtEnd="w_ext_east_s" xStart="1536.0" yStart="1283.0" xEnd="1771.0" yEnd="1283.0" height="295.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="106.5"/>
+  <wall id="w_se_south_w" level="level_dg" wallAtStart="w_schlafen_wohnen_s" wallAtEnd="w_se_south_mid" xStart="990.0" yStart="1283.0" xEnd="1085.0" yEnd="1283.0" height="80.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_se_south_mid" level="level_dg" wallAtStart="w_se_south_w" wallAtEnd="w_se_south_e" xStart="1085.0" yStart="1283.0" xEnd="1666.0" yEnd="1283.0" height="295.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_se_south_e" level="level_dg" wallAtStart="w_se_south_mid" wallAtEnd="w_ext_east_s" xStart="1666.0" yStart="1283.0" xEnd="1771.0" yEnd="1283.0" height="80.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_kind2_bad" level="level_dg" xStart="378.5" yStart="339.2" xEnd="378.5" yEnd="532.8" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="256.1"/>
   <wall id="w_chimney_west" level="level_dg" xStart="350.4" yStart="532.8" xEnd="350.4" yEnd="639.2" height="256.1" thickness="60.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="346.6"/>
   <wall id="w_kind2_flur" level="level_dg" wallAtEnd="w_kind2_kind1" xStart="320.6" yStart="639.2" xEnd="320.6" yEnd="790.4" height="346.6" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="466.0"/>
@@ -1125,7 +1125,7 @@
   <wall id="w_kind1_schlafen_n" level="level_dg" wallAtEnd="w_kind1_schlafen" xStart="472.5" yStart="772.9" xEnd="472.5" yEnd="785.0" height="460.2" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="466.0"/>
   <wall id="w_kind1_schlafen" level="level_dg" wallAtStart="w_kind1_schlafen_n" xStart="472.5" yStart="785.0" xEnd="472.5" yEnd="1229.8" height="466.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="94.0"/>
   <wall id="w_schlafen_wohnen_n" level="level_dg" wallAtEnd="w_schlafen_wohnen_s" xStart="990.0" yStart="782.4" xEnd="990.0" yEnd="1223.2" height="466.0" thickness="10.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="98.0"/>
-  <wall id="w_schlafen_wohnen_s" level="level_dg" wallAtStart="w_schlafen_wohnen_n" wallAtEnd="w_se_south_w" xStart="990.0" yStart="1223.2" xEnd="990.0" yEnd="1283.0" height="98.0" thickness="10.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_schlafen_wohnen_s" level="level_dg" wallAtStart="w_schlafen_wohnen_n" wallAtEnd="w_se_south_w" xStart="990.0" yStart="1223.2" xEnd="990.0" yEnd="1283.0" height="98.0" thickness="10.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="80.0"/>
   <wall id="w_wc_arbeiten" level="level_dg" xStart="1168.2" yStart="338.6" xEnd="1168.2" yEnd="645.2" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="358.5"/>
   <wall id="w_wc_arb_flur" level="level_dg" xStart="1043.0" yStart="645.2" xEnd="1285.0" yEnd="645.2" height="358.5" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_arb_elv_flur" level="level_dg" xStart="1285.0" yStart="642.4" xEnd="1403.9" yEnd="642.4" height="358.5" thickness="20.5" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
@@ -1372,16 +1372,16 @@
     <point x="1313.8" y="991.5"/>
   </polyline>
   <polyline id="poly_qg_flat_room_wohnen" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
-    <point x="1226.8" y="991.5"/>
-    <point x="1536.0" y="991.5"/>
+    <point x="1085.0" y="991.5"/>
+    <point x="1666.0" y="991.5"/>
   </polyline>
-  <polyline id="poly_qg_kehle_w_room_wohnen" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
-    <point x="1226.8" y="991.5"/>
-    <point x="995.0" y="1223.2"/>
+  <polyline id="poly_qg_wange_w_room_wohnen" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="1085.0" y="991.5"/>
+    <point x="1085.0" y="1268.0"/>
   </polyline>
-  <polyline id="poly_qg_kehle_e_room_wohnen" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
-    <point x="1536.0" y="991.5"/>
-    <point x="1756.0" y="1211.5"/>
+  <polyline id="poly_qg_wange_e_room_wohnen" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="1666.0" y="991.5"/>
+    <point x="1666.0" y="1268.0"/>
   </polyline>
   <label id="lbl_dff_kind2" level="level_dg" x="166.4" y="718.6" color="FF555555">
     <textStyle fontSize="16.0"/>

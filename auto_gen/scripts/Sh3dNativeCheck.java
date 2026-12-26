@@ -162,7 +162,7 @@ public class Sh3dNativeCheck {
                 File dir = new File(interiorDir);
                 dir.mkdirs();
                 Object[][] views = new Object[][] {
-                    {"01_wohnen_gesamt.png", 1605f, 1238f, 148f, 138.0, 1.5, 92.0},
+                    {"01_wohnen_gesamt.png", 1645f, 1238f, 148f, 136.0, 1.5, 92.0},
                     {"02_kueche_dekton_rem.png", 1355f, 1020f, 152f, 247.0, 4.0, 84.0},
                     {"03_wohnzimmer_atelierfenster.png", 1384f, 815f, 152f, 2.0, 1.5, 94.0},
                     {"04_schlafen_gauben.png", 700f, 825f, 145f, 0.0, -3.0, 86.0},

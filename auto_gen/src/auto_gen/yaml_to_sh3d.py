@@ -667,16 +667,16 @@ def build_home_xml(
     )
 
     # 4. (camera | observerCamera)*
-    # Wide-angle observerCamera in SE area of Wohnen (under Quergiebel) looking NW across the open living/dining/kitchen space:
+    # Wide-angle observerCamera in SE area of wide Gaube looking NW across the open living/dining/kitchen space:
     etree.SubElement(
         home,
         "observerCamera",
         attribute="observerCamera",
         lens="PINHOLE",
-        x="1605.0",
+        x="1645.0",
         y="1238.0",
         z="148.0",
-        yaw=_fmt_float(math.radians(138.0)),
+        yaw=_fmt_float(math.radians(136.0)),
         pitch=_fmt_float(math.radians(1.5)),
         fieldOfView=_fmt_float(math.radians(92.0)),
     )
@@ -1937,12 +1937,12 @@ def build_home_xml(
                 etree.SubElement(fp_el, "point", x=_fmt_float(float(edge_line[2])), y=_fmt_float(float(edge_line[3])))
         if str(r.get("ceiling_mode", "")).lower() == "sloped_with_quergiebel":
             qg_y_p = float(roof_cfg.get("quergiebel_transition_y", 991.5))
-            qg_x0_p = float(roof_cfg.get("quergiebel_flat_x_min", 1226.8))
-            qg_x1_p = float(roof_cfg.get("quergiebel_flat_x_max", 1536.0))
+            qg_gx0_p = float(roof_cfg.get("quergiebel_gaube_x_min", 1085.0))
+            qg_gx1_p = float(roof_cfg.get("quergiebel_gaube_x_max", 1666.0))
             for pid, p1, p2 in (
-                (f"poly_qg_flat_{r['id']}", (qg_x0_p, qg_y_p), (qg_x1_p, qg_y_p)),
-                (f"poly_qg_kehle_w_{r['id']}", (qg_x0_p, qg_y_p), (995.0, 1223.2)),
-                (f"poly_qg_kehle_e_{r['id']}", (qg_x1_p, qg_y_p), (1756.0, 1211.5)),
+                (f"poly_qg_flat_{r['id']}", (qg_gx0_p, qg_y_p), (qg_gx1_p, qg_y_p)),
+                (f"poly_qg_wange_w_{r['id']}", (qg_gx0_p, qg_y_p), (qg_gx0_p, 1268.0)),
+                (f"poly_qg_wange_e_{r['id']}", (qg_gx1_p, qg_y_p), (qg_gx1_p, 1268.0)),
             ):
                 kp_el = etree.SubElement(
                     home,
