@@ -7,7 +7,7 @@
   <furnitureVisibleProperty name="VISIBLE"/>
   <environment groundColor="00B8B8B4" skyColor="00D4E8FA" lightColor="00DCDCDC" ceillingLightColor="00DCDCDC" wallsAlpha="0.0" photoWidth="1024" photoHeight="768" photoAspectRatio="VIEW_3D_RATIO" photoQuality="0" videoWidth="640" videoAspectRatio="RATIO_4_3" videoQuality="0" videoFrameRate="25"/>
   <compass x="-100.0" y="50.0" diameter="100.0" northDirection="0.0" timeZone="Europe/Berlin" visible="true"/>
-  <observerCamera attribute="observerCamera" lens="PINHOLE" x="1722.0" y="1242.0" z="158.0" yaw="2.303835" pitch="0.043633" fieldOfView="1.605703"/>
+  <observerCamera attribute="observerCamera" lens="PINHOLE" x="1605.0" y="1238.0" z="148.0" yaw="2.408554" pitch="0.02618" fieldOfView="1.605703"/>
   <camera attribute="topCamera" lens="PINHOLE" x="893.0" y="2033.0" z="1550.0" yaw="3.141593" pitch="0.907571" fieldOfView="1.099557"/>
   <level id="level_dg" name="Dachgeschoss" elevation="0.0" floorThickness="24.0" height="466.0" elevationIndex="0" visible="true" viewable="true"/>
   <level id="level_ceilings" name="Dachschrägen &amp; Gauben (3D)" elevation="98.0" floorThickness="1.0" height="395.0" elevationIndex="1" visible="true" viewable="true"/>
@@ -80,7 +80,7 @@
     <sash xAxis="0.984848" yAxis="0.735294" width="0.481061" startAngle="3.141593" endAngle="4.712389"/>
     <material name="white" color="FFF1F0EA" shininess="0.2"/>
   </doorOrWindow>
-  <doorOrWindow id="win_atelier_south" level="level_dg" name="Atelierfenster 4×6 (Stahlkonstruktion Fa. Jansen, 3,00×2,00 m)" creator="Fa. Jansen Stahlkonstruktion (procedural)" model="9" icon="10" modelSize="15703" x="1384.1" y="1283.0" elevation="83.0" angle="3.141593" width="300.2" depth="30.0" height="200.0" movable="false" dropOnTopElevation="-0.005" wallThickness="1.0" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
+  <doorOrWindow id="win_atelier_south" level="level_dg" name="Atelierfenster 6×4 quadratisch (Stahlkonstruktion Fa. Jansen, 3,00×2,00 m)" creator="Fa. Jansen Stahlkonstruktion (procedural)" model="9" icon="10" modelSize="15687" x="1384.1" y="1283.0" elevation="83.0" angle="3.141593" width="300.2" depth="30.0" height="200.0" movable="false" dropOnTopElevation="-0.005" wallThickness="1.0" wallDistance="0.0" cutOutShape="M0,0 v1 h1 v-1 z" wallCutOutOnBothSides="true" boundToWall="true">
     <material name="charcoal" color="FF383E42" shininess="0.28"/>
   </doorOrWindow>
   <pieceOfFurniture id="skylight_dff_kind2" level="level_ceilings" name="DFF (Kind 2)" model="11" icon="10" modelSize="913" x="166.4" y="719.409485" elevation="274.520546" angle="3.141593" width="70.0" depth="94.238615" height="81.253931" movable="false">
@@ -122,31 +122,31 @@
   <pieceOfFurniture id="gaube_ext_gaube_schlafen_ost" level="level_ceilings" name="Schleppgaube CU (Schlafen)" creator="Architektur 3D-Gaube" model="17" icon="10" modelSize="7160" x="816.8" y="1152.73633" elevation="1.094707" angle="0.0" width="183.0" depth="227.927341" height="206.224091" movable="false">
     <material name="bronze" color="FF6B584C" shininess="0.32"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="ceiling_room_kind2" level="level_ceilings" name="Decke &amp; Dachschräge (Kind 2)" creator="Architektur 3D-Decke" model="18" icon="10" modelSize="6447" x="200.5" y="560.9" elevation="-0.055" angle="0.0" width="341.0" depth="444.0" height="368.055" backFaceShown="false" movable="false">
+  <pieceOfFurniture id="ceiling_room_kind2" level="level_ceilings" name="Decke &amp; Dachschräge (Kind 2)" creator="Architektur 3D-Decke" model="18" icon="10" modelSize="6447" x="200.5" y="560.9" elevation="0.0" angle="0.0" width="341.0" depth="444.0" height="368.0" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="ceiling_room_bad" level="level_ceilings" name="Decke &amp; Dachschräge (Bad)" creator="Architektur 3D-Decke" model="19" icon="10" modelSize="4608" x="554.2" y="489.05" elevation="-0.055" angle="0.0" width="347.6" depth="300.3" height="159.055" backFaceShown="false" movable="false">
+  <pieceOfFurniture id="ceiling_room_bad" level="level_ceilings" name="Decke &amp; Dachschräge (Bad)" creator="Architektur 3D-Decke" model="19" icon="10" modelSize="4608" x="554.2" y="489.05" elevation="0.0" angle="0.0" width="347.6" depth="300.3" height="159.0" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
   <pieceOfFurniture id="ceiling_room_wc" level="level_ceilings" name="Decke &amp; Dachschräge (WC)" creator="Architektur 3D-Decke" model="20" icon="10" modelSize="187" x="1109.35" y="514.45" elevation="37.685" angle="0.0" width="102.7" depth="246.7" height="209.695" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="ceiling_room_arbeiten" level="level_ceilings" name="Decke &amp; Dachschräge (priv. Arbeiten)" creator="Architektur 3D-Decke" model="21" icon="10" modelSize="3637" x="1315.0" y="485.25" elevation="-0.565" angle="0.0" width="278.6" depth="305.1" height="247.945" backFaceShown="false" movable="false">
+  <pieceOfFurniture id="ceiling_room_arbeiten" level="level_ceilings" name="Decke &amp; Dachschräge (priv. Arbeiten)" creator="Architektur 3D-Decke" model="21" icon="10" modelSize="4503" x="1315.0" y="485.25" elevation="0.0" angle="0.0" width="278.6" depth="305.1" height="247.38" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="ceiling_room_kind1" level="level_ceilings" name="Decke &amp; Dachschräge (Kind 1)" creator="Architektur 3D-Decke" model="22" icon="10" modelSize="6539" x="247.5" y="1008.05" elevation="0.795" angle="0.0" width="435.0" depth="455.3" height="367.205" backFaceShown="false" movable="false">
+  <pieceOfFurniture id="ceiling_room_kind1" level="level_ceilings" name="Decke &amp; Dachschräge (Kind 1)" creator="Architektur 3D-Decke" model="22" icon="10" modelSize="6791" x="247.5" y="1008.05" elevation="0.795" angle="0.0" width="435.0" depth="455.3" height="367.205" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="ceiling_room_schlafen" level="level_ceilings" name="Decke &amp; Dachschräge (Schlafen)" creator="Architektur 3D-Decke" model="23" icon="10" modelSize="12817" x="732.5" y="1008.05" elevation="0.795" angle="0.0" width="505.0" depth="455.3" height="367.205" backFaceShown="false" movable="false">
+  <pieceOfFurniture id="ceiling_room_schlafen" level="level_ceilings" name="Decke &amp; Dachschräge (Schlafen)" creator="Architektur 3D-Decke" model="23" icon="10" modelSize="13447" x="732.5" y="1008.05" elevation="0.795" angle="0.0" width="505.0" depth="455.3" height="367.205" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
   <pieceOfFurniture id="ceiling_room_flur" level="level_ceilings" name="Decke &amp; Dachschräge (Flur)" creator="Architektur 3D-Decke" model="24" icon="10" modelSize="2774" x="813.45" y="708.55" elevation="159.0" angle="0.0" width="970.7" depth="123.7" height="2.0" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="ceiling_room_wohnen" level="level_ceilings" name="Decke &amp; Dachschräge (Wohnen / Essen / Kochen)" creator="Architektur 3D-Decke" model="25" icon="10" modelSize="10886" x="1375.5" y="917.85" elevation="187.795" angle="0.0" width="761.0" depth="700.3" height="180.205" backFaceShown="false" movable="false">
+  <pieceOfFurniture id="ceiling_room_wohnen" level="level_ceilings" name="Decke &amp; Dachschräge (Wohnen / Essen / Kochen)" creator="Architektur 3D-Decke" model="25" icon="10" modelSize="132840" x="1375.5175" y="917.85" elevation="0.0" angle="0.0" width="760.965" depth="700.3" height="368.0" backFaceShown="false" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.02"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="outer_main_roof" level="level_outer_roof" name="Hauptdach &amp; Quergiebel (Frankfurter Pfanne)" creator="Architektur 3D-Dachhaut" model="26" icon="10" modelSize="126900" x="893.0" y="811.0" elevation="25.175558" angle="0.0" width="1786.0" depth="974.0" height="397.85" movable="false">
+  <pieceOfFurniture id="outer_main_roof" level="level_outer_roof" name="Hauptdach &amp; Quergiebel (Frankfurter Pfanne)" creator="Architektur 3D-Dachhaut" model="26" icon="10" modelSize="550997" x="893.0" y="811.0" elevation="25.175558" angle="0.0" width="1786.0" depth="974.0" height="397.85" movable="false">
     <material name="redbrick" color="FF8E4A3B" shininess="0.12"/>
   </pieceOfFurniture>
   <pieceOfFurniture id="fix_bad_wanne" level="level_dg" catalogId="eTeks#fittedBath" name="Badewanne" creator="eTeks" license="GNU GPL / CC-BY" model="28" icon="27" modelSize="92316" x="628.7" y="415.6" elevation="0.0" angle="0.0" width="170.0" depth="70.0" height="60.0" movable="false" modelRotation="0 0 -1 0 1 0 1 0 0"/>
@@ -215,7 +215,7 @@
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
       <material name="sand_stone" shininess="0.16">
-        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+        <texture name="Cosentino Dekton REM (slab.jpg)" width="321.6" height="147.45" xOffset="0.280162" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -226,7 +226,7 @@
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
       <material name="sand_stone" shininess="0.16">
-        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+        <texture name="Cosentino Dekton REM (slab.jpg)" width="321.6" height="147.45" xOffset="0.295709" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -237,7 +237,7 @@
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
       <material name="sand_stone" shininess="0.16">
-        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+        <texture name="Cosentino Dekton REM (slab.jpg)" width="321.6" height="147.45" xOffset="0.388993" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -248,7 +248,7 @@
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
       <material name="sand_stone" shininess="0.16">
-        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+        <texture name="Cosentino Dekton REM (slab.jpg)" width="321.6" height="147.45" xOffset="0.57556" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -259,7 +259,7 @@
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
       <material name="sand_stone" shininess="0.16">
-        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+        <texture name="Cosentino Dekton REM (slab.jpg)" width="321.6" height="147.45" xOffset="0.762127" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -270,7 +270,7 @@
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
       <material name="sand_stone" shininess="0.16">
-        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+        <texture name="Cosentino Dekton REM (slab.jpg)" width="321.6" height="147.45" xOffset="0.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -281,7 +281,7 @@
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
       <material name="sand_stone" shininess="0.16">
-        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+        <texture name="Cosentino Dekton REM (slab.jpg)" width="321.6" height="147.45" xOffset="0.248756" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -292,7 +292,7 @@
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
       <material name="sand_stone" shininess="0.16">
-        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+        <texture name="Cosentino Dekton REM (slab.jpg)" width="321.6" height="147.45" xOffset="0.497512" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -303,7 +303,7 @@
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
       <material name="sand_stone" shininess="0.16">
-        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+        <texture name="Cosentino Dekton REM (slab.jpg)" width="321.6" height="147.45" xOffset="0.746269" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -314,7 +314,7 @@
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
       <material name="sand_stone" shininess="0.16">
-        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+        <texture name="Cosentino Dekton REM (slab.jpg)" width="321.6" height="147.45" xOffset="0.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -327,7 +327,7 @@
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
       <material name="sand_stone" shininess="0.16">
-        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+        <texture name="Cosentino Dekton REM (slab.jpg)" width="321.6" height="147.45" xOffset="0.440299" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -338,7 +338,7 @@
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
       <material name="sand_stone" shininess="0.16">
-        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+        <texture name="Cosentino Dekton REM (slab.jpg)" width="321.6" height="147.45" xOffset="0.191542" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -349,7 +349,7 @@
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
       <material name="sand_stone" shininess="0.16">
-        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+        <texture name="Cosentino Dekton REM (slab.jpg)" width="321.6" height="147.45" xOffset="0.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -360,7 +360,7 @@
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
       <material name="sand_stone" shininess="0.16">
-        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+        <texture name="Cosentino Dekton REM (slab.jpg)" width="321.6" height="147.45" xOffset="0.0" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -371,7 +371,7 @@
       <material name="white" color="FFF3F2EE" shininess="0.06"/>
       <material name="bronze" color="FFD4AA46" shininess="0.68"/>
       <material name="sand_stone" shininess="0.16">
-        <texture name="Cosentino Dekton REM" width="130.0" height="130.0" image="45"/>
+        <texture name="Cosentino Dekton REM (slab.jpg)" width="321.6" height="147.45" xOffset="0.253731" image="45"/>
       </material>
       <material name="bone" color="FFE5E3DD" shininess="0.05"/>
       <material name="black" color="FF1A1C1E" shininess="0.55"/>
@@ -424,33 +424,33 @@
     </pieceOfFurniture>
   </furnitureGroup>
   <furnitureGroup id="group_living_dining_skogsta" level="level_dg" name="Essbereich – IKEA SKOGSTA Esstisch Akazie/schwarz (235×100 cm) mit 6 Stühlen" movable="true">
-    <pieceOfFurniture id="dining_table_skogsta" level="level_dg" name="IKEA SKOGSTA Esstisch, Akazie/schwarz (235×100×74 cm)" creator="IKEA (procedural)" model="67" icon="10" modelSize="3886" x="1442.0" y="1112.0" elevation="0.0" angle="0.0" width="235.0" depth="100.0" height="74.0" movable="true">
+    <pieceOfFurniture id="dining_table_skogsta" level="level_dg" name="IKEA SKOGSTA Esstisch, Akazie/schwarz (235×100×74 cm)" creator="IKEA (procedural)" model="67" icon="10" modelSize="3886" x="1487.0" y="1112.0" elevation="0.0" angle="0.0" width="235.0" depth="100.0" height="74.0" movable="true">
       <material name="tan" shininess="0.18">
         <texture name="Akazie massiv" width="120.0" height="120.0" image="68"/>
       </material>
       <material name="charcoal" color="FF181A1C" shininess="0.18"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="dining_chair_n1" level="level_dg" name="Esszimmerstuhl Nord-West" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1370.0" y="1044.0" elevation="0.0" angle="0.0" width="46.0" depth="50.0" height="82.0" movable="true">
+    <pieceOfFurniture id="dining_chair_n1" level="level_dg" name="Esszimmerstuhl Nord-West" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1415.0" y="1044.0" elevation="0.0" angle="0.0" width="46.0" depth="50.0" height="82.0" movable="true">
       <material name="charcoal" color="FF181A1C" shininess="0.18"/>
       <material name="bone" color="FFC4BCB0" shininess="0.05"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="dining_chair_n2" level="level_dg" name="Esszimmerstuhl Nord-Mitte" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1442.0" y="1044.0" elevation="0.0" angle="0.0" width="46.0" depth="50.0" height="82.0" movable="true">
+    <pieceOfFurniture id="dining_chair_n2" level="level_dg" name="Esszimmerstuhl Nord-Mitte" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1487.0" y="1044.0" elevation="0.0" angle="0.0" width="46.0" depth="50.0" height="82.0" movable="true">
       <material name="charcoal" color="FF181A1C" shininess="0.18"/>
       <material name="bone" color="FFC4BCB0" shininess="0.05"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="dining_chair_n3" level="level_dg" name="Esszimmerstuhl Nord-Ost" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1514.0" y="1044.0" elevation="0.0" angle="0.0" width="46.0" depth="50.0" height="82.0" movable="true">
+    <pieceOfFurniture id="dining_chair_n3" level="level_dg" name="Esszimmerstuhl Nord-Ost" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1559.0" y="1044.0" elevation="0.0" angle="0.0" width="46.0" depth="50.0" height="82.0" movable="true">
       <material name="charcoal" color="FF181A1C" shininess="0.18"/>
       <material name="bone" color="FFC4BCB0" shininess="0.05"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="dining_chair_s1" level="level_dg" name="Esszimmerstuhl Süd-West" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1370.0" y="1180.0" elevation="0.0" angle="3.141593" width="46.0" depth="50.0" height="82.0" movable="true">
+    <pieceOfFurniture id="dining_chair_s1" level="level_dg" name="Esszimmerstuhl Süd-West" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1415.0" y="1180.0" elevation="0.0" angle="3.141593" width="46.0" depth="50.0" height="82.0" movable="true">
       <material name="charcoal" color="FF181A1C" shininess="0.18"/>
       <material name="bone" color="FFC4BCB0" shininess="0.05"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="dining_chair_s2" level="level_dg" name="Esszimmerstuhl Süd-Mitte" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1442.0" y="1180.0" elevation="0.0" angle="3.141593" width="46.0" depth="50.0" height="82.0" movable="true">
+    <pieceOfFurniture id="dining_chair_s2" level="level_dg" name="Esszimmerstuhl Süd-Mitte" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1487.0" y="1180.0" elevation="0.0" angle="3.141593" width="46.0" depth="50.0" height="82.0" movable="true">
       <material name="charcoal" color="FF181A1C" shininess="0.18"/>
       <material name="bone" color="FFC4BCB0" shininess="0.05"/>
     </pieceOfFurniture>
-    <pieceOfFurniture id="dining_chair_s3" level="level_dg" name="Esszimmerstuhl Süd-Ost" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1514.0" y="1180.0" elevation="0.0" angle="3.141593" width="46.0" depth="50.0" height="82.0" movable="true">
+    <pieceOfFurniture id="dining_chair_s3" level="level_dg" name="Esszimmerstuhl Süd-Ost" creator="Wohnzimmer 3D" model="69" icon="10" modelSize="4973" x="1559.0" y="1180.0" elevation="0.0" angle="3.141593" width="46.0" depth="50.0" height="82.0" movable="true">
       <material name="charcoal" color="FF181A1C" shininess="0.18"/>
       <material name="bone" color="FFC4BCB0" shininess="0.05"/>
     </pieceOfFurniture>
@@ -739,7 +739,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_d1_n" level="level_dg" name="DG-E-D1 Nord – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1585.8" y="1082.1" elevation="293.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_e_d1_n" level="level_dg" name="DG-E-D1 Nord – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1585.8" y="1082.1" elevation="251.47" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.12" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-D1"/>
       <property name="Leuchtentyp" value="We_Du-PL"/>
@@ -750,7 +750,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_d1_s" level="level_dg" name="DG-E-D1 Süd – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1585.8" y="1152.2" elevation="293.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_e_d1_s" level="level_dg" name="DG-E-D1 Süd – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1585.8" y="1152.2" elevation="251.47" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-D1"/>
       <property name="Leuchtentyp" value="We_Du-PL"/>
@@ -761,7 +761,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_d2_n" level="level_dg" name="DG-E-D2 Nord – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1164.7" y="1082.3" elevation="293.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.14" movable="true">
+    <light id="light_dg_e_d2_n" level="level_dg" name="DG-E-D2 Nord – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1164.7" y="1082.3" elevation="241.015" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.14" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-D2"/>
       <property name="Leuchtentyp" value="We_Du-PL"/>
@@ -772,7 +772,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_d2_s" level="level_dg" name="DG-E-D2 Süd – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1164.7" y="1152.2" elevation="293.8" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.0" movable="true">
+    <light id="light_dg_e_d2_s" level="level_dg" name="DG-E-D2 Süd – Deckeneinbaustrahler We_Du-PL (85×85mm)" creator="Markus Widmann Licht (MWL)" description="We_Du-PL" model="83" icon="10" modelSize="2599" x="1164.7" y="1152.2" elevation="241.015" angle="0.0" width="8.5" depth="8.5" height="1.3" power="0.0" movable="true">
       <lightSource x="0.5" y="0.5" z="0.01" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-D2"/>
       <property name="Leuchtentyp" value="We_Du-PL"/>
@@ -783,7 +783,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_e_e2" level="level_dg" name="DG-E-E2 – Pendelleuchte Ma-ZE über Esstisch (Edelstahl &amp; Japanpapier, Ø80cm)" creator="Markus Widmann Licht (MWL)" description="Ma-ZE (A6 800×800mm)" model="84" icon="10" modelSize="13451" x="1431.0" y="1152.0" elevation="162.0" angle="0.0" width="80.0" depth="80.0" height="133.0" power="0.2" movable="true">
+    <light id="light_dg_e_e2" level="level_dg" name="DG-E-E2 – Pendelleuchte Ma-ZE über Esstisch (Edelstahl &amp; Japanpapier, Ø80cm)" creator="Markus Widmann Licht (MWL)" description="Ma-ZE (A6 800×800mm)" model="84" icon="10" modelSize="13451" x="1487.0" y="1112.0" elevation="162.0" angle="0.0" width="80.0" depth="80.0" height="133.0" power="0.2" movable="true">
       <lightSource x="0.5" y="0.5" z="0.005" color="00FAF3E4"/>
       <property name="MWLPosition" value="DG-E-E2"/>
       <property name="Leuchtentyp" value="Ma-ZE (A6 800×800mm)"/>
@@ -1071,8 +1071,8 @@
   <wall id="w_ext_west_s" level="level_dg" wallAtStart="w_ext_west_n" wallAtEnd="w_sw_1" xStart="15.0" yStart="785.0" xEnd="15.0" yEnd="1229.7" height="466.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="98.0"/>
   <wall id="w_ext_east_terrasse" level="level_dg" wallAtStart="w_terrasse_north" wallAtEnd="w_ext_east_n" xStart="1771.0" yStart="315.0" xEnd="1771.0" yEnd="560.2" height="110.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="286.0"/>
   <wall id="w_ext_east_n" level="level_dg" wallAtStart="w_ext_east_terrasse" wallAtEnd="w_ext_east_mid" xStart="1771.0" yStart="560.2" xEnd="1771.0" yEnd="785.0" height="286.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="466.0"/>
-  <wall id="w_ext_east_mid" level="level_dg" wallAtStart="w_ext_east_n" wallAtEnd="w_ext_east_s" xStart="1771.0" yStart="785.0" xEnd="1771.0" yEnd="991.5" height="466.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="295.0"/>
-  <wall id="w_ext_east_s" level="level_dg" wallAtStart="w_ext_east_mid" wallAtEnd="w_se_south" xStart="1771.0" yStart="991.5" xEnd="1771.0" yEnd="1283.0" height="295.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_ext_east_mid" level="level_dg" wallAtStart="w_ext_east_n" wallAtEnd="w_ext_east_s" xStart="1771.0" yStart="785.0" xEnd="1771.0" yEnd="1213.2" height="466.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="106.5"/>
+  <wall id="w_ext_east_s" level="level_dg" wallAtStart="w_ext_east_mid" wallAtEnd="w_se_south_e" xStart="1771.0" yStart="1213.2" xEnd="1771.0" yEnd="1283.0" height="106.5" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_stair_north" level="level_dg" wallAtStart="w_stair_west_top" wallAtEnd="w_stair_east_top" xStart="733.0" yStart="25.0" xEnd="1053.0" yEnd="25.0" height="330.0" thickness="50.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_stair_west_top" level="level_dg" wallAtStart="w_stair_north" xStart="733.0" yStart="25.0" xEnd="733.0" yEnd="339.5" height="330.0" thickness="50.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_stair_west_low" level="level_dg" wallAtStart="w_nw_3" wallAtEnd="w_stair_south" xStart="743.0" yStart="339.5" xEnd="743.0" yEnd="635.0" height="330.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="343.0"/>
@@ -1109,7 +1109,9 @@
   <wall id="w_sw_gaube6_f" level="level_dg" wallAtStart="w_sw_gaube6_l" wallAtEnd="w_sw_gaube6_r" xStart="746.8" yStart="1248.2" xEnd="886.8" yEnd="1248.2" height="238.0" thickness="25.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_sw_gaube6_r" level="level_dg" wallAtStart="w_sw_gaube6_f" wallAtEnd="w_sw_4" xStart="886.8" yStart="1248.2" xEnd="886.8" yEnd="1229.8" height="238.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="241.2"/>
   <wall id="w_sw_4" level="level_dg" wallAtStart="w_sw_gaube6_r" xStart="886.8" yStart="1229.8" xEnd="990.0" yEnd="1229.8" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
-  <wall id="w_se_south" level="level_dg" wallAtStart="w_schlafen_wohnen_s" wallAtEnd="w_ext_east_s" xStart="990.0" yStart="1283.0" xEnd="1771.0" yEnd="1283.0" height="295.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_se_south_w" level="level_dg" wallAtStart="w_schlafen_wohnen_s" wallAtEnd="w_se_south_mid" xStart="990.0" yStart="1283.0" xEnd="1226.8" yEnd="1283.0" height="98.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="295.0"/>
+  <wall id="w_se_south_mid" level="level_dg" wallAtStart="w_se_south_w" wallAtEnd="w_se_south_e" xStart="1226.8" yStart="1283.0" xEnd="1536.0" yEnd="1283.0" height="295.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_se_south_e" level="level_dg" wallAtStart="w_se_south_mid" wallAtEnd="w_ext_east_s" xStart="1536.0" yStart="1283.0" xEnd="1771.0" yEnd="1283.0" height="295.0" thickness="30.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="106.5"/>
   <wall id="w_kind2_bad" level="level_dg" xStart="378.5" yStart="339.2" xEnd="378.5" yEnd="532.8" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="256.1"/>
   <wall id="w_chimney_west" level="level_dg" xStart="350.4" yStart="532.8" xEnd="350.4" yEnd="639.2" height="256.1" thickness="60.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="346.6"/>
   <wall id="w_kind2_flur" level="level_dg" wallAtEnd="w_kind2_kind1" xStart="320.6" yStart="639.2" xEnd="320.6" yEnd="790.4" height="346.6" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="466.0"/>
@@ -1122,8 +1124,8 @@
   <wall id="w_chimney_center" level="level_dg" xStart="1159.4" yStart="800.3" xEnd="1306.3" yEnd="800.3" height="457.5" thickness="60.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_kind1_schlafen_n" level="level_dg" wallAtEnd="w_kind1_schlafen" xStart="472.5" yStart="772.9" xEnd="472.5" yEnd="785.0" height="460.2" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="466.0"/>
   <wall id="w_kind1_schlafen" level="level_dg" wallAtStart="w_kind1_schlafen_n" xStart="472.5" yStart="785.0" xEnd="472.5" yEnd="1229.8" height="466.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="94.0"/>
-  <wall id="w_schlafen_wohnen_n" level="level_dg" wallAtEnd="w_schlafen_wohnen_s" xStart="990.0" yStart="782.4" xEnd="990.0" yEnd="991.5" height="466.0" thickness="10.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="295.0"/>
-  <wall id="w_schlafen_wohnen_s" level="level_dg" wallAtStart="w_schlafen_wohnen_n" wallAtEnd="w_se_south" xStart="990.0" yStart="991.5" xEnd="990.0" yEnd="1283.0" height="295.0" thickness="10.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
+  <wall id="w_schlafen_wohnen_n" level="level_dg" wallAtEnd="w_schlafen_wohnen_s" xStart="990.0" yStart="782.4" xEnd="990.0" yEnd="1223.2" height="466.0" thickness="10.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="98.0"/>
+  <wall id="w_schlafen_wohnen_s" level="level_dg" wallAtStart="w_schlafen_wohnen_n" wallAtEnd="w_se_south_w" xStart="990.0" yStart="1223.2" xEnd="990.0" yEnd="1283.0" height="98.0" thickness="10.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_wc_arbeiten" level="level_dg" xStart="1168.2" yStart="338.6" xEnd="1168.2" yEnd="645.2" height="98.0" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02" heightAtEnd="358.5"/>
   <wall id="w_wc_arb_flur" level="level_dg" xStart="1043.0" yStart="645.2" xEnd="1285.0" yEnd="645.2" height="358.5" thickness="15.0" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
   <wall id="w_arb_elv_flur" level="level_dg" xStart="1285.0" yStart="642.4" xEnd="1403.9" yEnd="642.4" height="358.5" thickness="20.5" pattern="hatchUp" topColor="00F1F0EA" leftSideColor="00F1F0EA" leftSideShininess="0.02" rightSideColor="00F1F0EA" rightSideShininess="0.02"/>
@@ -1368,6 +1370,18 @@
   <polyline id="poly_flat_room_wohnen_0" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
     <point x="1313.8" y="830.3"/>
     <point x="1313.8" y="991.5"/>
+  </polyline>
+  <polyline id="poly_qg_flat_room_wohnen" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="1226.8" y="991.5"/>
+    <point x="1536.0" y="991.5"/>
+  </polyline>
+  <polyline id="poly_qg_kehle_w_room_wohnen" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="1226.8" y="991.5"/>
+    <point x="995.0" y="1223.2"/>
+  </polyline>
+  <polyline id="poly_qg_kehle_e_room_wohnen" level="level_dg" thickness="1.0" dashStyle="DASH" color="FF777777" closedPath="false">
+    <point x="1536.0" y="991.5"/>
+    <point x="1756.0" y="1211.5"/>
   </polyline>
   <label id="lbl_dff_kind2" level="level_dg" x="166.4" y="718.6" color="FF555555">
     <textStyle fontSize="16.0"/>

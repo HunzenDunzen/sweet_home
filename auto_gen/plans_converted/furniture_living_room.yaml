@@ -67,7 +67,7 @@ furniture_groups:
         label: "IKEA SKOGSTA Esstisch, Akazie/schwarz (235×100×74 cm)"
         room: "Wohnen / Essen / Kochen"
         source_url: "https://www.ikea.com/de/de/p/skogsta-esstisch-akazie-schwarz-70419264/"
-        x: 1442.0
+        x: 1487.0
         y: 1112.0
         width: 235.0
         depth: 100.0
@@ -82,7 +82,7 @@ furniture_groups:
         kind: dining_chair
         label: "Esszimmerstuhl Nord-West"
         room: "Wohnen / Essen / Kochen"
-        x: 1370.0
+        x: 1415.0
         y: 1044.0
         width: 46.0
         depth: 50.0
@@ -94,7 +94,7 @@ furniture_groups:
         kind: dining_chair
         label: "Esszimmerstuhl Nord-Mitte"
         room: "Wohnen / Essen / Kochen"
-        x: 1442.0
+        x: 1487.0
         y: 1044.0
         width: 46.0
         depth: 50.0
@@ -106,7 +106,7 @@ furniture_groups:
         kind: dining_chair
         label: "Esszimmerstuhl Nord-Ost"
         room: "Wohnen / Essen / Kochen"
-        x: 1514.0
+        x: 1559.0
         y: 1044.0
         width: 46.0
         depth: 50.0
@@ -118,7 +118,7 @@ furniture_groups:
         kind: dining_chair
         label: "Esszimmerstuhl Süd-West"
         room: "Wohnen / Essen / Kochen"
-        x: 1370.0
+        x: 1415.0
         y: 1180.0
         width: 46.0
         depth: 50.0
@@ -130,7 +130,7 @@ furniture_groups:
         kind: dining_chair
         label: "Esszimmerstuhl Süd-Mitte"
         room: "Wohnen / Essen / Kochen"
-        x: 1442.0
+        x: 1487.0
         y: 1180.0
         width: 46.0
         depth: 50.0
@@ -142,7 +142,7 @@ furniture_groups:
         kind: dining_chair
         label: "Esszimmerstuhl Süd-Ost"
         room: "Wohnen / Essen / Kochen"
-        x: 1514.0
+        x: 1559.0
         y: 1180.0
         width: 46.0
         depth: 50.0

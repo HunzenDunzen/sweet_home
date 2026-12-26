@@ -667,18 +667,17 @@ def build_home_xml(
     )
 
     # 4. (camera | observerCamera)*
-    # Wide-angle observerCamera in SE corner of Wohnen looking WNW across the entire open living/dining/kitchen space:
-    # Left: Sideboard+58" TV, SKOGSTA Esstisch+Stühle & Petrol-Cord Cosima Sofa | Center: Bücherregal + waagrechte 265cm-Decke -> Dachschräge | Right: Schüller Kitchen (Dekton REM + Messinggriffe)
+    # Wide-angle observerCamera in SE area of Wohnen (under Quergiebel) looking NW across the open living/dining/kitchen space:
     etree.SubElement(
         home,
         "observerCamera",
         attribute="observerCamera",
         lens="PINHOLE",
-        x="1722.0",
-        y="1242.0",
-        z="158.0",
-        yaw=_fmt_float(math.radians(132.0)),
-        pitch=_fmt_float(math.radians(2.5)),
+        x="1605.0",
+        y="1238.0",
+        z="148.0",
+        yaw=_fmt_float(math.radians(138.0)),
+        pitch=_fmt_float(math.radians(1.5)),
         fieldOfView=_fmt_float(math.radians(92.0)),
     )
     etree.SubElement(
@@ -806,8 +805,8 @@ def build_home_xml(
         if w_kind == "atelier_window":
             height = float(win.get("height", 200.0))
             elevation = float(win.get("elevation", 83.0))
-            g_cols = int(win.get("grid_cols", 4))
-            g_rows = int(win.get("grid_rows", 6))
+            g_cols = int(win.get("grid_cols", 6))
+            g_rows = int(win.get("grid_rows", 4))
             raw_aw = build_atelier_window_obj(width=width_w, depth=wall_th, height=height, cols=g_cols, rows=g_rows)
             model_id = bundler.register_raw(raw_aw)
             model_size = len(raw_aw)
@@ -1075,10 +1074,32 @@ def build_home_xml(
             custom_icon_id = bundler.register_raw(_make_fallback_png())
         return custom_icon_id
 
+    slab_candidates = [
+        Path(__file__).resolve().parents[2] / "plans" / "slab.jpg",
+        Path("plans/slab.jpg"),
+    ]
+
+    def _load_slab_texture() -> tuple[bytes, float, float]:
+        for sp in slab_candidates:
+            if sp.is_file():
+                raw_b = sp.read_bytes()
+                tw_cm = 321.6
+                th_cm = 147.46
+                try:
+                    import pymupdf
+
+                    pix = pymupdf.Pixmap(str(sp))
+                    if pix.width > 0 and pix.height > 0:
+                        th_cm = round(tw_cm * pix.height / pix.width, 2)
+                except Exception:
+                    pass
+                return (raw_b, tw_cm, th_cm)
+        return generate_dekton_rem_png()
+
     def _get_material_tex(tex_key: str) -> tuple[str, float, float]:
         if tex_key not in material_tex_cache:
             if tex_key == "dekton_rem":
-                png_b, tw, th = generate_dekton_rem_png()
+                png_b, tw, th = _load_slab_texture()
             elif tex_key == "petrol_corduroy":
                 png_b, tw, th = generate_petrol_corduroy_png()
             elif tex_key == "oak_wood":
@@ -1182,12 +1203,25 @@ def build_home_xml(
             if fx.get("worktop_texture", "dekton_rem") == "dekton_rem":
                 mat_wt = etree.SubElement(fx_el, "material", name="sand_stone", shininess="0.16")
                 t_id, tw, th = _get_material_tex("dekton_rem")
+                # Align continuous full-slab veining across adjacent base cabinets, island & backsplash
+                fx_x = float(fx["x"])
+                fx_y = float(fx["y"])
+                ang_d = round(float(fx.get("angle_deg", 0.0))) % 360
+                if ang_d == 90 and fx_x > 1650.0:
+                    x_off = ((fx_y - width_val / 2.0 - 799.2) / tw) % 1.0
+                elif ang_d == 90:
+                    x_off = ((fx_y - width_val / 2.0 - 756.7) / tw) % 1.0
+                elif ang_d == 270:
+                    x_off = ((959.9 - (fx_y + width_val / 2.0)) / tw) % 1.0
+                else:
+                    x_off = 0.0
                 etree.SubElement(
                     mat_wt,
                     "texture",
-                    name="Cosentino Dekton REM",
+                    name="Cosentino Dekton REM (slab.jpg)",
                     width=_fmt_float(tw),
                     height=_fmt_float(th),
+                    xOffset=_fmt_float(x_off),
                     image=t_id,
                 )
             else:
@@ -1884,7 +1918,7 @@ def build_home_xml(
             etree.SubElement(gp_el, "point", x=_fmt_float(gx), y=_fmt_float(yk))
             etree.SubElement(gp_el, "point", x=_fmt_float(gx), y=_fmt_float(yi))
 
-    # 2D dashed VK abgeh. Decke projection lines for flat_zones
+    # 2D dashed VK abgeh. Decke & Quergiebel Kehlen projection lines
     for r in plan.get("rooms", []):
         for idx_fz, fz in enumerate(r.get("flat_zones", []) or []):
             edge_line = fz.get("plan_edge_line")
@@ -1901,6 +1935,27 @@ def build_home_xml(
                 )
                 etree.SubElement(fp_el, "point", x=_fmt_float(float(edge_line[0])), y=_fmt_float(float(edge_line[1])))
                 etree.SubElement(fp_el, "point", x=_fmt_float(float(edge_line[2])), y=_fmt_float(float(edge_line[3])))
+        if str(r.get("ceiling_mode", "")).lower() == "sloped_with_quergiebel":
+            qg_y_p = float(roof_cfg.get("quergiebel_transition_y", 991.5))
+            qg_x0_p = float(roof_cfg.get("quergiebel_flat_x_min", 1226.8))
+            qg_x1_p = float(roof_cfg.get("quergiebel_flat_x_max", 1536.0))
+            for pid, p1, p2 in (
+                (f"poly_qg_flat_{r['id']}", (qg_x0_p, qg_y_p), (qg_x1_p, qg_y_p)),
+                (f"poly_qg_kehle_w_{r['id']}", (qg_x0_p, qg_y_p), (995.0, 1223.2)),
+                (f"poly_qg_kehle_e_{r['id']}", (qg_x1_p, qg_y_p), (1756.0, 1211.5)),
+            ):
+                kp_el = etree.SubElement(
+                    home,
+                    "polyline",
+                    id=pid,
+                    level="level_dg",
+                    thickness="1.0",
+                    dashStyle="DASH",
+                    color="FF777777",
+                    closedPath="false",
+                )
+                etree.SubElement(kp_el, "point", x=_fmt_float(p1[0]), y=_fmt_float(p1[1]))
+                etree.SubElement(kp_el, "point", x=_fmt_float(p2[0]), y=_fmt_float(p2[1]))
 
     # 9. label* (DFF labels)
     for rw in plan.get("roof_windows", []):

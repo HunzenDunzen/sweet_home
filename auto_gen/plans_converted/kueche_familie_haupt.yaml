@@ -21,8 +21,10 @@ metadata:
     shininess: 0.68
   worktop:
     code: "Dekton REM"
-    description: "Cosentino Dekton REM (Natural Collection, K072 / 5558 Rem)"
+    description: "Cosentino Dekton REM (Slab-Textur aus plans/slab.jpg)"
     texture: "dekton_rem"
+    texture_file: "plans/slab.jpg"
+    slab_width_cm: 321.6
     color_hex: "#EAE4D8"
     shininess: 0.14
     thickness_cm: 4.0

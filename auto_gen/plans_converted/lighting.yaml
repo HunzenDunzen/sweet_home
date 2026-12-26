@@ -518,7 +518,7 @@ lighting_groups:
         width: 8.5
         depth: 8.5
         height: 9.5
-        power: 0.0
+        power: 0.12
 
       - id: light_dg_e_d1_s
         code: "DG-E-D1"
@@ -570,8 +570,8 @@ lighting_groups:
         room: "Wohnen / Essen / Kochen"
         mount: ceiling_pendant
         bottom_elevation: 162.0
-        x: 1431.0
-        y: 1152.0
+        x: 1487.0
+        y: 1112.0
         width: 80.0
         depth: 80.0
         height: 103.0

@@ -82,6 +82,11 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Render all interior room views into a directory (default: <sh3d_dir>/renders_interior)",
     )
+    parser.add_argument(
+        "--interior-filter",
+        default=None,
+        help="Optional comma-separated filename prefixes/substrings to filter interior gallery views (e.g. '01,02,03')",
+    )
     parser.add_argument("--sh3d-dir", default=None, help="Sweet Home 3D installation directory")
     parser.add_argument("--java", default=None, help="Path to Java 11+ executable")
     args = parser.parse_args(argv)
@@ -138,6 +143,7 @@ def main(argv: list[str] | None = None) -> int:
         png_3d_gauben,
         png_3d_roof,
         int_dir,
+        args.interior_filter or "-",
     ]
 
     proc = subprocess.run(cmd, check=False)

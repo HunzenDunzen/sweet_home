@@ -24,6 +24,7 @@ public class Sh3dNativeCheck {
         String png3dGauben = args.length >= 5 && !args[4].equals("-") ? args[4] : null;
         String png3dRoof = args.length >= 6 && !args[5].equals("-") ? args[5] : null;
         String interiorDir = args.length >= 7 && !args[6].equals("-") ? args[6] : null;
+        String interiorFilter = args.length >= 8 && !args[7].equals("-") ? args[7] : null;
 
         Constructor<SweetHome3D> ctor = SweetHome3D.class.getDeclaredConstructor();
         ctor.setAccessible(true);
@@ -161,9 +162,9 @@ public class Sh3dNativeCheck {
                 File dir = new File(interiorDir);
                 dir.mkdirs();
                 Object[][] views = new Object[][] {
-                    {"01_wohnen_gesamt.png", 1722f, 1242f, 158f, 132.0, 2.0, 92.0},
+                    {"01_wohnen_gesamt.png", 1605f, 1238f, 148f, 138.0, 1.5, 92.0},
                     {"02_kueche_dekton_rem.png", 1355f, 1020f, 152f, 247.0, 4.0, 84.0},
-                    {"03_wohnzimmer_atelierfenster.png", 1380f, 815f, 152f, 12.0, 1.5, 88.0},
+                    {"03_wohnzimmer_atelierfenster.png", 1384f, 815f, 152f, 2.0, 1.5, 94.0},
                     {"04_schlafen_gauben.png", 700f, 825f, 145f, 0.0, -3.0, 86.0},
                     {"05_kind1.png", 355f, 820f, 142f, 21.0, -1.0, 86.0},
                     {"06_kind2.png", 265f, 745f, 142f, 169.0, -1.0, 86.0},
@@ -174,6 +175,17 @@ public class Sh3dNativeCheck {
                 };
                 for (Object[] v : views) {
                     String fname = (String) v[0];
+                    if (interiorFilter != null) {
+                        boolean match = false;
+                        for (String tok : interiorFilter.split(",")) {
+                            String t = tok.trim();
+                            if (!t.isEmpty() && (fname.startsWith(t) || fname.contains("_" + t))) {
+                                match = true;
+                                break;
+                            }
+                        }
+                        if (!match) continue;
+                    }
                     ObserverCamera cam = new ObserverCamera(
                         (Float) v[1],
                         (Float) v[2],
