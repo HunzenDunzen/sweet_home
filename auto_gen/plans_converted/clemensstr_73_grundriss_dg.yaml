@@ -26,15 +26,15 @@ includes:
   - lighting.yaml
 surfaces:
   walls:
-    description: Gipskarton Q3 / Mauerwerk neu verputzt, weiß gestrichen
+    description: Gipskarton Q3 / Mauerwerk neu verputzt, matt weiß gestrichen
     ral: RAL 9016
     color_hex: '#F1F0EA'
-    shininess: 0.02
+    shininess: 0.0
   ceilings:
-    description: Dachschrägen & Decken Gipskarton Q3, weiß gestrichen
+    description: Dachschrägen & Decken Gipskarton Q3, matt weiß gestrichen
     ral: RAL 9016
     color_hex: '#F1F0EA'
-    shininess: 0.02
+    shininess: 0.0
   doors_and_frames:
     description: Türen und Türrahmen lackiert RAL 9016 Verkehrsweiß
     ral: RAL 9016
@@ -47,7 +47,9 @@ surfaces:
     shininess: 0.2
   floor_default:
     type: herringbone_oak_with_fries
-    description: Parkett Fischgrät mit Fries, Eiche massiv (16 mm verklebt)
+    description: Parkett Fischgrät mit Fries, Eiche massiv geölt & matt (16 mm verklebt, Textur plans/oak_oiled.jpg)
+    source_image: plans/oak_oiled.jpg
+    shininess: 0.0
     stave_width_cm: 10.0
     stave_length_cm: 50.0
     fries_width_cm: 14.0
@@ -55,7 +57,9 @@ surfaces:
     herringbone_rotation_deg: 90
   floor_wet_rooms:
     type: chicco_greige_30x30
-    description: 41zero42 Chicco Greige Feinsteinzeug 30x30x0,9 cm (Bad & WC)
+    description: Bodenfliese Greige Feinsteinzeug matt 30x30x0,9 cm in Bad & WC (Textur plans/greige.jpg)
+    source_image: plans/greige.jpg
+    shininess: 0.0
     tile_width_cm: 30.0
     tile_height_cm: 30.0
     thickness_cm: 0.9
@@ -80,9 +84,10 @@ roof_geometry:
   flur_suspended_ceiling_cm: 257.0
   quergiebel_ceiling_cm: 295.0
   quergiebel_transition_y: 991.5
-  quergiebel_gaube_x_min: 1085.0
+  quergiebel_gaube_x_min: 1115.0
   quergiebel_gaube_x_max: 1666.0
-  quergiebel_side_width_cm: 90.0
+  quergiebel_side_width_west_cm: 120.0
+  quergiebel_side_width_east_cm: 90.0
   quergiebel_side_kneewall_cm: 80.0
   terrasse_parapet_height_cm: 110.0
 dormers:
@@ -570,15 +575,15 @@ walls:
 - id: w_se_south_w
   x_start: 990.0
   y_start: 1283.0
-  x_end: 1085.0
+  x_end: 1115.0
   y_end: 1283.0
   thickness: 30.0
   height: 80.0
   height_at_end: 80.0
   kind: exterior_masonry
-  comment: Südwand Kniestock links neben breiter Atelierfenster-Gaube (Breite innen 90 cm, H=80 cm)
+  comment: Südwand Kniestock links neben breiter Atelierfenster-Gaube (Breite innen 120 cm, H=80 cm)
 - id: w_se_south_mid
-  x_start: 1085.0
+  x_start: 1115.0
   y_start: 1283.0
   x_end: 1666.0
   y_end: 1283.0
@@ -586,7 +591,7 @@ walls:
   height: 295.0
   height_at_end: 295.0
   kind: exterior_masonry
-  comment: Südwand breite Gaube Wohnen/Essen (B=5,81 m, H=295 cm) mit 3m×2m Atelierfenster (6×4)
+  comment: Südwand breite Gaube Wohnen/Essen (B=5,51 m, H=295 cm) mit 3m×2m Atelierfenster (6×4)
 - id: w_se_south_e
   x_start: 1666.0
   y_start: 1283.0
@@ -723,20 +728,30 @@ walls:
   x_end: 990.0
   y_end: 1223.2
   thickness: 10.0
-  height: 466.0
-  height_at_end: 98.0
+  height: 473.0
+  height_at_end: 98.3
   kind: interior_masonry
-  comment: Mauerwerk Schlafen / Wohnen unter 40,36° Dachschräge (466 -> 98 cm)
-- id: w_schlafen_wohnen_s
+  comment: Mauerwerk Schlafen / Wohnen exakt bündig unter 40,36° Dachschräge (tan=0,85)
+- id: w_schlafen_wohnen_m
   x_start: 990.0
   y_start: 1223.2
   x_end: 990.0
+  y_end: 1244.4
+  thickness: 10.0
+  height: 98.3
+  height_at_end: 80.3
+  kind: interior_masonry
+  comment: Mauerwerk Schlafen / Wohnen unter 120cm-Seitenschräge bis 80cm-Kniestock (98,3 -> 80,3 cm)
+- id: w_schlafen_wohnen_s
+  x_start: 990.0
+  y_start: 1244.4
+  x_end: 990.0
   y_end: 1283.0
   thickness: 10.0
-  height: 98.0
+  height: 80.3
   height_at_end: 80.0
   kind: interior_masonry
-  comment: Mauerwerk Schlafen / Wohnen im Kniestockbereich Südwest (98 -> 80 cm)
+  comment: Mauerwerk Schlafen / Wohnen hinter 80cm-Kniestock Südwest (H=80 cm)
 - id: w_wc_arbeiten
   x_start: 1168.2
   y_start: 338.6

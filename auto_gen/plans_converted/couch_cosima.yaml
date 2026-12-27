@@ -8,11 +8,11 @@ metadata:
   series: "Cosima"
   variant: "Eckmodul - Gross (Tiefe 120 cm, links + rechts)"
   upholstery:
-    name: "Cord-Stoff, Petrol (Breitcord)"
+    name: "Cord-Stoff, Petrol matt (Breitcord)"
     texture: "petrol_corduroy"
     color_hex: "#144852"
     seam_color_hex: "#0D3037"
-    shininess: 0.05
+    shininess: 0.0
   dimensions_per_module_cm:
     width: 153.0
     depth: 123.0

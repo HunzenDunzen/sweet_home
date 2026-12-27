@@ -705,6 +705,98 @@ def build_tv_58_inch_obj(
     return b.to_bytes()
 
 
+def build_tv_wall_swivel_obj(
+    width: float = 129.8,
+    depth: float = 24.0,
+    height: float = 73.5,
+) -> bytes:
+    """Build a wall-mounted 58-inch 16:9 4K OLED TV on an articulated black-steel swivel wall bracket (no sideboard)."""
+    b = ObjBuilder(f"58-inch Wall-Mounted Swivel TV ({width}x{depth}x{height} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+
+    # 1. Rear wall mounting plate (-hz) + articulated twin steel swivel arms + VESA cross-frame
+    ym = height * 0.46
+    b.add_box("wall_plate", "charcoal", -18.0, 18.0, ym - 10.0, ym + 10.0, -hz, -hz + 1.4)
+    z_vesa0 = hz - 4.4
+    if z_vesa0 > -hz + 2.0:
+        zm_arm = 0.5 * (-hz + 1.4 + z_vesa0)
+        b.add_z_slanted_prism("arm_rear_l", "charcoal", -11.0, -7.5, ym - 6.0, ym + 6.0, -hz + 1.4, zm_arm, -hz + 1.4, zm_arm)
+        b.add_z_slanted_prism("arm_rear_r", "charcoal", 7.5, 11.0, ym - 6.0, ym + 6.0, -hz + 1.4, zm_arm, -hz + 1.4, zm_arm)
+        b.add_box("arm_hinge", "charcoal", -12.0, 12.0, ym - 7.5, ym + 7.5, zm_arm - 1.2, zm_arm + 1.2)
+        b.add_box("arm_front_l", "charcoal", -9.5, -6.0, ym - 5.0, ym + 5.0, zm_arm, z_vesa0)
+        b.add_box("arm_front_r", "charcoal", 6.0, 9.5, ym - 5.0, ym + 5.0, zm_arm, z_vesa0)
+    b.add_box("vesa_plate", "charcoal", -22.0, 22.0, ym - 13.0, ym + 13.0, z_vesa0, z_vesa0 + 1.2)
+
+    # 2. Ultra-slim 58" OLED panel at front (+hz)
+    bezel = 0.75
+    z_panel_b = hz - 2.0
+    z_panel_f = hz - 0.25
+    b.add_box("rear_electronics", "charcoal", -hx * 0.58, hx * 0.58, 6.0, height - 14.0, z_panel_b - 1.3, z_panel_b)
+    b.add_box("bezel", "charcoal", -hx, hx, 0.0, height, z_panel_b, z_panel_f)
+    b.add_box("screen", "black", -hx + bezel, hx - bezel, bezel + 0.3, height - bezel, z_panel_f, hz)
+    return b.to_bytes()
+
+
+def build_tv_floor_stand_obj(
+    width: float = 129.8,
+    depth: float = 46.0,
+    height: float = 134.0,
+) -> bytes:
+    """Build a freestanding 58-inch 4K OLED TV on a minimalist designer tripod/easel floor stand (no sideboard)."""
+    b = ObjBuilder(f"58-inch TV on Designer Tripod Easel Floor Stand ({width}x{depth}x{height} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+    panel_h = 73.5
+    panel_y0 = max(52.0, height - panel_h)
+    hub_y = panel_y0 + 6.0
+
+    # 1. Three splayed matte-black steel tripod legs (two front splayed legs + one rear leg) + central column
+    for sx in (-1.0, 1.0):
+        # Front-left & front-right splayed legs (approximated cleanly with 2 segments for smooth splay in X & Z)
+        ym_leg = hub_y * 0.5
+        b.add_z_slanted_prism(
+            "tripod_f_low",
+            "charcoal",
+            sx * 24.0 - 1.4,
+            sx * 24.0 + 1.4,
+            0.0,
+            ym_leg,
+            hz - 4.5,
+            hz - 1.2,
+            hz * 0.45 - 1.6,
+            hz * 0.45 + 1.6,
+        )
+        b.add_z_slanted_prism(
+            "tripod_f_hi",
+            "charcoal",
+            sx * 11.0 - 1.4,
+            sx * 11.0 + 1.4,
+            ym_leg,
+            hub_y,
+            hz * 0.45 - 1.6,
+            hz * 0.45 + 1.6,
+            -2.2,
+            1.2,
+        )
+        b.add_box("leg_bridge", "charcoal", min(sx * 24.0, sx * 11.0) - 1.2, max(sx * 24.0, sx * 11.0) + 1.2, ym_leg - 1.2, ym_leg + 1.2, hz * 0.45 - 1.5, hz * 0.45 + 1.5)
+
+    # Rear stabilizing leg (-Z)
+    b.add_z_slanted_prism("tripod_rear", "charcoal", -1.5, 1.5, 0.0, hub_y, -hz + 1.0, -hz + 4.4, -3.5, -0.2)
+    # Central spine & slim oak media/Apple-TV shelf
+    b.add_box("central_column", "charcoal", -2.2, 2.2, 36.0, panel_y0 + 38.0, -2.5, 0.8)
+    b.add_box("media_shelf", "tan", -22.0, 22.0, 38.0, 39.8, -8.0, 8.0)
+
+    # 2. Ultra-slim 58" OLED panel mounted at front of easel (+Z)
+    bezel = 0.75
+    z_panel_b = 1.2
+    z_panel_f = 3.0
+    b.add_box("vesa_bar", "charcoal", -28.0, 28.0, panel_y0 + 18.0, panel_y0 + 34.0, -0.5, z_panel_b)
+    b.add_box("bezel", "charcoal", -hx, hx, panel_y0, height, z_panel_b, z_panel_f)
+    b.add_box("screen", "black", -hx + bezel, hx - bezel, panel_y0 + bezel + 0.3, height - bezel, z_panel_f, z_panel_f + 0.25)
+    return b.to_bytes()
+
+
 def build_kermi_x2_plan_radiator_obj(
     width: float = 110.0,
     depth: float = 10.0,
@@ -1069,14 +1161,16 @@ def build_midyou_barstool_obj(
 
 
 def build_builtin_bookcase_obj(
-    width: float = 164.0,
+    width: float = 190.0,
     depth: float = 61.0,
-    height: float = 265.0,
+    height: float = 295.0,
     shelf_top: float = 230.0,
 ) -> bytes:
-    """Build a floor-to-ceiling dead-matte white ('weiß stumpfmatt') built-in bookcase:
+    """Build a floor-to-ceiling dead-matte white ('weiß stumpfmatt') built-in bookcase (190 x 61 x 295 cm):
       - 0 .. 230 cm: open bookcase ('Bücherregal') in 4 vertical bays with 6 shelf levels & curated books
-      - 230 .. 265 cm (up to ceiling): 4 flush handleless overhead flaps ('Klappen ohne Griffe')
+      - 230 .. 295 cm (up to ceiling): 4 flush handleless overhead flaps ('Klappen ohne Griffe')
+      - When width > 170 cm (extending across the chimney corner on the right), Bay 4 features a clean stepped
+        chimney-boxing rear panel at z = +5.8 cm so no chimney masonry bleeds into the open shelves.
     """
     b = ObjBuilder(
         f"Built-in Bookcase White Matte ({width}x{depth}x{height} cm, open shelves to {shelf_top} cm + top flaps)"
@@ -1124,6 +1218,12 @@ def build_builtin_bookcase_obj(
                 hz - 0.3,
             )
 
+    has_chimney_notch = width > 170.0 and depth >= 55.0
+    z_bay4_back = 7.4 if has_chimney_notch else (-hz + back_t)
+    if has_chimney_notch:
+        bx4_0, bx4_1 = bay_ranges[-1]
+        b.add_box("chimney_back_panel", "white", bx4_0, bx4_1, plinth_h + panel_t, y_div0, -hz + back_t, z_bay4_back)
+
     n_levels = 6
     open_y0 = plinth_h + panel_t
     level_pitch = (y_div0 - open_y0 + panel_t) / n_levels
@@ -1132,13 +1232,15 @@ def build_builtin_bookcase_obj(
         sy0 = open_y0 + lv * level_pitch - panel_t
         sy1 = sy0 + panel_t
         shelf_tops.append(sy1)
-        for bx0, bx1 in bay_ranges:
-            b.add_box("shelf", "white", bx0, bx1, sy0, sy1, -hz + back_t, hz - 0.35)
+        for bi_s, (bx0, bx1) in enumerate(bay_ranges):
+            zb_shelf = z_bay4_back if (has_chimney_notch and bi_s == n_bays - 1) else (-hz + back_t)
+            b.add_box("shelf", "white", bx0, bx1, sy0, sy1, zb_shelf, hz - 0.35)
 
     # 4. Curated books arranged near the front of the 61 cm deep shelves (z in [hz-31 .. hz-5.5])
     book_mtls = ("navy_blue", "dkblue", "tan", "redbrick", "charcoal", "bronze", "bone")
     z_front_ref = hz - 5.5
     for bi, (bx0, bx1) in enumerate(bay_ranges):
+        z_min_book = (z_bay4_back + 0.3) if (has_chimney_notch and bi == n_bays - 1) else (-hz + back_t + 0.5)
         for li, sy in enumerate(shelf_tops):
             comp_top = (shelf_tops[li + 1] - panel_t) if (li + 1 < len(shelf_tops)) else y_div0
             max_bh = max(16.0, comp_top - sy - 2.5)
@@ -1157,7 +1259,7 @@ def build_builtin_bookcase_obj(
                     bd = min(depth - 12.0, 21.0 + ((seed + k * 5) % 4) * 2.2)
                     mtl = book_mtls[(seed + k * 3) % len(book_mtls)]
                     zf = z_front_ref - ((k * 3 + li) % 3) * 0.6
-                    zb = zf - bd
+                    zb = max(z_min_book, zf - bd)
                     b.add_box("book_spine", mtl, cur_x, cur_x + bw - 0.12, sy, sy + bh, zb, zf)
                     # Cream paper block visible at top edge
                     if mtl != "bone" and bw > 1.2:
@@ -1175,7 +1277,7 @@ def build_builtin_bookcase_obj(
                     bd = min(depth - 12.0, 22.0 + ((seed + k * 3) % 4) * 2.0)
                     mtl = book_mtls[(seed + k * 5 + 2) % len(book_mtls)]
                     zf = z_front_ref - ((k * 2 + bi) % 3) * 0.6
-                    zb = zf - bd
+                    zb = max(z_min_book, zf - bd)
                     b.add_box("book_spine", mtl, cur_x - bw + 0.12, cur_x, sy, sy + bh, zb, zf)
                     if mtl != "bone" and bw > 1.2:
                         b.add_box("book_pages", "bone", cur_x - bw + 0.35, cur_x - 0.25, sy + bh, sy + bh + 0.25, zb + 0.4, zf - 0.35)
@@ -1186,7 +1288,7 @@ def build_builtin_bookcase_obj(
                 sx0 = bx0 + 2.0 if mode == 1 else bx1 - 24.5
                 sx1 = sx0 + 22.0
                 if sx0 >= bx0 + 0.5 and sx1 <= bx1 - 0.5:
-                    zb_s, zf_s = z_front_ref - 26.0, z_front_ref - 0.5
+                    zb_s, zf_s = max(z_min_book, z_front_ref - 26.0), z_front_ref - 0.5
                     m1 = book_mtls[(seed + 1) % len(book_mtls)]
                     m2 = book_mtls[(seed + 4) % len(book_mtls)]
                     b.add_box("artbook_1", m1, sx0, sx1, sy, sy + 3.0, zb_s, zf_s)
@@ -1237,7 +1339,7 @@ def eval_ceiling_height_at(
     ridge_cap_h = float(roof_cfg.get("ridge_clear_height_cm", 466.0))
     qg_y = float(roof_cfg.get("quergiebel_transition_y", 991.5))
     qg_h = float(roof_cfg.get("quergiebel_ceiling_cm", 295.0))
-    qg_gx0 = float(roof_cfg.get("quergiebel_gaube_x_min", 1085.0))
+    qg_gx0 = float(roof_cfg.get("quergiebel_gaube_x_min", 1115.0))
     qg_gx1 = float(roof_cfg.get("quergiebel_gaube_x_max", 1666.0))
     qg_knee_h = float(roof_cfg.get("quergiebel_side_kneewall_cm", 80.0))
     knee_h = float(roof_cfg.get("kneewall_height_cm", 98.0))
@@ -1704,7 +1806,7 @@ def build_room_ceiling_obj(
     knee_h = float(roof_cfg.get("kneewall_height_cm", 98.0))
     qg_y = float(roof_cfg.get("quergiebel_transition_y", 991.5))
     qg_h = float(roof_cfg.get("quergiebel_ceiling_cm", 295.0))
-    qg_gx0 = float(roof_cfg.get("quergiebel_gaube_x_min", 1085.0))
+    qg_gx0 = float(roof_cfg.get("quergiebel_gaube_x_min", 1115.0))
     qg_gx1 = float(roof_cfg.get("quergiebel_gaube_x_max", 1666.0))
     qg_knee_h = float(roof_cfg.get("quergiebel_side_kneewall_cm", 80.0))
     y_qg_knee_s = round(ridge_y + (apex - qg_knee_h) / main_tan, 3)
@@ -2110,7 +2212,7 @@ def build_exterior_main_roof_obj(
     v_offset = r_thick / math.cos(main_pitch)  # ~50.5 cm vertical thickness
     qg_y = float(roof_cfg.get("quergiebel_transition_y", 991.5))
     qg_h_in = float(roof_cfg.get("quergiebel_ceiling_cm", 295.0))
-    qg_gx0 = float(roof_cfg.get("quergiebel_gaube_x_min", 1085.0))
+    qg_gx0 = float(roof_cfg.get("quergiebel_gaube_x_min", 1115.0))
     qg_gx1 = float(roof_cfg.get("quergiebel_gaube_x_max", 1666.0))
     qg_knee_h = float(roof_cfg.get("quergiebel_side_kneewall_cm", 80.0))
     knee_h = float(roof_cfg.get("kneewall_height_cm", 98.0))

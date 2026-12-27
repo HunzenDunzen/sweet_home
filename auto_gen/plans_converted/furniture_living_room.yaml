@@ -13,51 +13,37 @@ includes:
 fixtures:
   - id: living_buecherregal
     kind: builtin_bookcase
-    label: "Einbau-Bücherregal weiß stumpfmatt mit Deckenklappen (164×61×295 cm)"
+    label: "Einbau-Bücherregal weiß stumpfmatt mit Deckenklappen (190×61×295 cm)"
     room: "Wohnen / Essen / Kochen"
-    x: 1077.2
+    x: 1090.0
     y: 824.9
-    width: 164.0
+    width: 190.0
     depth: 61.0
     height: 295.0
     shelf_top_cm: 230.0
     elevation: 0.0
     angle_deg: 0
     color_hex: "#F4F3EF"
-    shininess: 0.01
+    shininess: 0.0
     comment: >
-      Weiß stumpfmatt (shininess=0.01): bis 2,30 m offenes Bücherregal, darüber grifflose Klappen
-      (2,30–2,95 m) bündig bis zur erhöhten waagrechten Decke; 25 cm tiefer in den Raum (Tiefe 61 cm).
+      Weiß stumpfmatt (shininess=0.0, Breite 190 cm): bis 2,30 m offenes Bücherregal (rechts mit Kamin-Ausklinkung),
+      darüber grifflose Klappen (2,30–2,95 m) bündig bis zur erhöhten waagrechten Decke; Tiefe 61 cm.
 
 furniture_groups:
   - id: group_living_tv_sideboard
-    name: "Wohnzimmer – Holz-Sideboard Eiche massiv mit 58-Zoll-TV"
+    name: "Wohnzimmer – 58-Zoll-TV mit schwenkbarer Wandhalterung am Gaubenpfeiler (Vorschlag 1)"
     items:
-      - id: living_wooden_sideboard
-        kind: wooden_sideboard
-        label: "Holz-Sideboard Eiche massiv (175×44×58 cm)"
-        room: "Wohnen / Essen / Kochen"
-        x: 1159.5
-        y: 1222.0
-        width: 175.0
-        depth: 44.0
-        height: 58.0
-        elevation: 0.0
-        angle_deg: 180
-        wood_texture: "oak_wood"
-        wood_color_hex: "#B28656"
-
       - id: living_tv_58_inch
-        kind: tv_58_inch
-        label: "58-Zoll-Fernseher (16:9 4K, 129,8×79,5 cm)"
+        kind: tv_wall_swivel
+        label: "58-Zoll-Fernseher (16:9 4K) an schwenkbarer Gelenkarm-Wandhalterung"
         room: "Wohnen / Essen / Kochen"
-        x: 1159.5
-        y: 1221.0
+        x: 1178.0
+        y: 1226.0
         width: 129.8
-        depth: 22.0
-        height: 79.5
-        elevation: 58.0
-        angle_deg: 180
+        depth: 26.0
+        height: 73.5
+        elevation: 78.0
+        angle_deg: 154
 
   - id: group_living_dining_skogsta
     name: "Essbereich – IKEA SKOGSTA Esstisch Akazie/schwarz (235×100 cm) mit 6 Stühlen"

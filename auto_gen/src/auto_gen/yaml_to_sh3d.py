@@ -32,6 +32,8 @@ from .models_3d import (
     build_skogsta_table_obj,
     build_sloped_beam_bapi_obj,
     build_tv_58_inch_obj,
+    build_tv_floor_stand_obj,
+    build_tv_wall_swivel_obj,
     build_wooden_sideboard_obj,
     compute_dormer_roof_intersection_y,
     eval_ceiling_height_at,
@@ -597,10 +599,11 @@ def build_home_xml(
 
     wall_surf = surfaces.get("walls", {})
     wall_color_00 = _normalize_hex(wall_surf.get("color_hex"), prefix="00", default_rgb=RAL_9016_HEX)
-    wall_shininess = _fmt_float(float(wall_surf.get("shininess", 0.02)))
+    wall_shininess = _fmt_float(float(wall_surf.get("shininess", 0.0)))
 
     ceil_surf = surfaces.get("ceilings", {})
     ceil_color_00 = _normalize_hex(ceil_surf.get("color_hex"), prefix="00", default_rgb=RAL_9016_HEX)
+    ceil_shininess = _fmt_float(float(ceil_surf.get("shininess", 0.0)))
 
     door_surf = surfaces.get("doors_and_frames", {})
     door_default_hex = door_surf.get("color_hex", f"#{RAL_9016_HEX}")
@@ -610,6 +613,9 @@ def build_home_xml(
     win_shininess = _fmt_float(float(win_surf.get("shininess", 0.2)))
 
     floor_cfg = surfaces.get("floor_default", {})
+    floor_shininess = _fmt_float(float(floor_cfg.get("shininess", 0.0)))
+    wet_floor_cfg = surfaces.get("floor_wet_rooms", {})
+    wet_tile_cm = float(wet_floor_cfg.get("tile_width_cm", 30.0))
     stave_w = float(floor_cfg.get("stave_width_cm", 10.0))
     stave_l = float(floor_cfg.get("stave_length_cm", 50.0))
     fries_w = float(floor_cfg.get("fries_width_cm", 14.0))
@@ -992,7 +998,7 @@ def build_home_xml(
             backFaceShown="false",
             movable="false",
         )
-        etree.SubElement(c_el, "material", name="white", color=ceil_white_ff, shininess="0.02")
+        etree.SubElement(c_el, "material", name="white", color=ceil_white_ff, shininess=ceil_shininess)
 
     # Toggleable 3D Exterior Tiled Roof (Frankfurter Pfanne + Quergiebel) on level_outer_roof (viewable=false by default)
     outer_roof_mesh = build_exterior_main_roof_obj(plan)
@@ -1149,22 +1155,23 @@ def build_home_xml(
             )
             fab_hex = _normalize_hex(fx.get("fabric_color_hex", "#1D5E69"), prefix="FF")
             seam_hex = _normalize_hex(fx.get("seam_color_hex", "#123F47"), prefix="FF")
+            fab_shine = _fmt_float(float(fx.get("shininess", 0.0)))
             if fx.get("fabric_texture") == "petrol_corduroy":
-                # Omit color attribute when <texture> is present so Sweet Home 3D renders the texture instead of flat color!
-                mat_fab = etree.SubElement(fx_el, "material", name="navy_blue", shininess="0.05")
+                # shininess="0.0" forces pure matte DiffuseShader in PhotoRenderer (zero mirror reflection on corduroy)
+                mat_fab = etree.SubElement(fx_el, "material", name="navy_blue", shininess=fab_shine)
                 t_id, tw, th = _get_material_tex("petrol_corduroy")
                 etree.SubElement(
                     mat_fab,
                     "texture",
-                    name="Cord-Stoff Petrol",
+                    name="Cord-Stoff Petrol (matt)",
                     width=_fmt_float(tw),
                     height=_fmt_float(th),
                     image=t_id,
                 )
             else:
-                etree.SubElement(fx_el, "material", name="navy_blue", color=fab_hex, shininess="0.05")
-            etree.SubElement(fx_el, "material", name="dkblue", color=seam_hex, shininess="0.02")
-            etree.SubElement(fx_el, "material", name="charcoal", color="FF1E2022", shininess="0.1")
+                etree.SubElement(fx_el, "material", name="navy_blue", color=fab_hex, shininess=fab_shine)
+            etree.SubElement(fx_el, "material", name="dkblue", color=seam_hex, shininess="0.0")
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF1E2022", shininess="0.06")
             return
 
         if kind.startswith("kitchen_"):
@@ -1261,18 +1268,18 @@ def build_home_xml(
             )
             wood_ff = _normalize_hex(fx.get("wood_color_hex", "#B28656"), prefix="FF")
             if fx.get("wood_texture", "oak_wood") == "oak_wood":
-                mat_wood = etree.SubElement(fx_el, "material", name="tan", shininess="0.16")
+                mat_wood = etree.SubElement(fx_el, "material", name="tan", shininess="0.0")
                 t_id, tw, th = _get_material_tex("oak_wood")
                 etree.SubElement(
                     mat_wood,
                     "texture",
-                    name="Eiche massiv",
+                    name="Eiche massiv geölt",
                     width=_fmt_float(tw),
                     height=_fmt_float(th),
                     image=t_id,
                 )
             else:
-                etree.SubElement(fx_el, "material", name="tan", color=wood_ff, shininess="0.16")
+                etree.SubElement(fx_el, "material", name="tan", color=wood_ff, shininess="0.0")
             etree.SubElement(fx_el, "material", name="charcoal", color="FF222426", shininess="0.25")
             return
 
@@ -1305,6 +1312,71 @@ def build_home_xml(
             )
             etree.SubElement(fx_el, "material", name="charcoal", color="FF24272A", shininess="0.3")
             etree.SubElement(fx_el, "material", name="black", color="FF0D0F12", shininess="0.85")
+            return
+
+        if kind == "tv_wall_swivel":
+            depth_val = float(fx.get("depth", 24.0))
+            height_val = float(fx.get("height", 73.5))
+            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_tv_wall_swivel_obj(width=width_val, depth=depth_val, height=height_val)
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "58-Zoll-TV mit schwenkbarer Wandhalterung")),
+                creator="Wohnzimmer 3D",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF222528", shininess="0.28")
+            etree.SubElement(fx_el, "material", name="black", color="FF0D0F12", shininess="0.85")
+            return
+
+        if kind == "tv_floor_stand":
+            depth_val = float(fx.get("depth", 46.0))
+            height_val = float(fx.get("height", 134.0))
+            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_tv_floor_stand_obj(width=width_val, depth=depth_val, height=height_val)
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "58-Zoll-TV auf Design-Stativständer")),
+                creator="Wohnzimmer 3D",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF1E2023", shininess="0.25")
+            etree.SubElement(fx_el, "material", name="black", color="FF0D0F12", shininess="0.85")
+            mat_wood = etree.SubElement(fx_el, "material", name="tan", shininess="0.0")
+            t_id, tw, th = _get_material_tex("oak_wood")
+            etree.SubElement(mat_wood, "texture", name="Eiche massiv geölt", width=_fmt_float(tw), height=_fmt_float(th), image=t_id)
             return
 
         if kind in ("radiator", "radiator_step"):
@@ -1371,18 +1443,18 @@ def build_home_xml(
             )
             wood_ff = _normalize_hex(fx.get("wood_color_hex", "#98663A"), prefix="FF")
             if fx.get("wood_texture", "acacia_wood") == "acacia_wood":
-                mat_wood = etree.SubElement(fx_el, "material", name="tan", shininess="0.18")
+                mat_wood = etree.SubElement(fx_el, "material", name="tan", shininess="0.0")
                 t_id, tw, th = _get_material_tex("acacia_wood")
                 etree.SubElement(
                     mat_wood,
                     "texture",
-                    name="Akazie massiv",
+                    name="Akazie massiv geölt",
                     width=_fmt_float(tw),
                     height=_fmt_float(th),
                     image=t_id,
                 )
             else:
-                etree.SubElement(fx_el, "material", name="tan", color=wood_ff, shininess="0.18")
+                etree.SubElement(fx_el, "material", name="tan", color=wood_ff, shininess="0.0")
             base_ff = _normalize_hex(fx.get("base_color_hex", "#181A1C"), prefix="FF")
             etree.SubElement(fx_el, "material", name="charcoal", color=base_ff, shininess="0.18")
             return
@@ -1416,8 +1488,8 @@ def build_home_xml(
             )
             frame_ff = _normalize_hex(fx.get("frame_color_hex", "#181A1C"), prefix="FF")
             seat_ff = _normalize_hex(fx.get("seat_color_hex", "#C4BCB0"), prefix="FF")
-            etree.SubElement(fx_el, "material", name="charcoal", color=frame_ff, shininess="0.18")
-            etree.SubElement(fx_el, "material", name="bone", color=seat_ff, shininess="0.05")
+            etree.SubElement(fx_el, "material", name="charcoal", color=frame_ff, shininess="0.14")
+            etree.SubElement(fx_el, "material", name="bone", color=seat_ff, shininess="0.0")
             return
 
         if kind == "leda_corna_ps":
@@ -1483,7 +1555,7 @@ def build_home_xml(
             )
             fab_ff = _normalize_hex(fx.get("fabric_color_hex", "#704F3A"), prefix="FF")
             if fx.get("fabric_texture", "brown_woven_fabric") == "brown_woven_fabric":
-                mat_fab = etree.SubElement(fx_el, "material", name="tan", shininess="0.06")
+                mat_fab = etree.SubElement(fx_el, "material", name="tan", shininess="0.0")
                 t_id, tw, th = _get_material_tex("brown_woven_fabric")
                 etree.SubElement(
                     mat_fab,
@@ -1494,10 +1566,10 @@ def build_home_xml(
                     image=t_id,
                 )
             else:
-                etree.SubElement(fx_el, "material", name="tan", color=fab_ff, shininess="0.06")
+                etree.SubElement(fx_el, "material", name="tan", color=fab_ff, shininess="0.0")
             seam_ff = _normalize_hex(fx.get("seam_color_hex", "#4C3425"), prefix="FF")
             iron_ff = _normalize_hex(fx.get("frame_color_hex", "#1A1C1E"), prefix="FF")
-            etree.SubElement(fx_el, "material", name="bronze", color=seam_ff, shininess="0.04")
+            etree.SubElement(fx_el, "material", name="bronze", color=seam_ff, shininess="0.0")
             etree.SubElement(fx_el, "material", name="charcoal", color=iron_ff, shininess="0.22")
             return
 
@@ -1535,10 +1607,10 @@ def build_home_xml(
                 movable="true",
             )
             white_ff = _normalize_hex(fx.get("color_hex", "#F4F3EF"), prefix="FF")
-            shine_str = _fmt_float(float(fx.get("shininess", 0.01)))
+            shine_str = _fmt_float(float(fx.get("shininess", 0.0)))
             # Dead-matte white ('weiß stumpfmatt') carcass, shelves & handleless top flaps
             etree.SubElement(fx_el, "material", name="white", color=white_ff, shininess=shine_str)
-            etree.SubElement(fx_el, "material", name="silver", color="FFBDBBB3", shininess="0.01")
+            etree.SubElement(fx_el, "material", name="silver", color="FFBDBBB3", shininess="0.0")
             # Curated book spine & page block colors
             etree.SubElement(fx_el, "material", name="bone", color="FFEBE4D6", shininess="0.04")
             etree.SubElement(fx_el, "material", name="navy_blue", color="FF1E3A52", shininess="0.08")
@@ -1788,10 +1860,10 @@ def build_home_xml(
             areaXOffset=_fmt_float(ax_off),
             areaYOffset=_fmt_float(ay_off),
             floorVisible="true",
-            floorShininess="0.12",
+            floorShininess=floor_shininess,
             ceilingVisible="false",
             ceilingColor=ceil_color_00,
-            ceilingShininess="0.02",
+            ceilingShininess=ceil_shininess,
             ceilingFlat="true",
         )
         # Child order per SweetHome3D.dtd: (property*, textStyle?, textStyle?, texture?, texture?, point+)
@@ -1815,16 +1887,19 @@ def build_home_xml(
                 fittingArea="false",
                 image=img_id,
             )
-        elif "chicco" in fmat:
+        elif "chicco" in fmat or "greige" in fmat:
             if chicco_tex_cache is None:
-                png_b, tw, th = generate_chicco_greige_tile_png()
+                png_b, tw, th = generate_chicco_greige_tile_png(
+                    grid_cm=2.0 * wet_tile_cm,
+                    single_tile_cm=wet_tile_cm,
+                )
                 chicco_tex_cache = (bundler.register_raw(png_b), tw, th)
             img_id, tw, th = chicco_tex_cache
             etree.SubElement(
                 room_el,
                 "texture",
                 attribute="floorTexture",
-                name="41zero42 Chicco Greige 30x30x0,9 cm",
+                name="Bodenfliese Greige 30x30 cm (plans/greige.jpg)",
                 width=_fmt_float(tw),
                 height=_fmt_float(th),
                 fittingArea="false",
@@ -1937,7 +2012,7 @@ def build_home_xml(
                 etree.SubElement(fp_el, "point", x=_fmt_float(float(edge_line[2])), y=_fmt_float(float(edge_line[3])))
         if str(r.get("ceiling_mode", "")).lower() == "sloped_with_quergiebel":
             qg_y_p = float(roof_cfg.get("quergiebel_transition_y", 991.5))
-            qg_gx0_p = float(roof_cfg.get("quergiebel_gaube_x_min", 1085.0))
+            qg_gx0_p = float(roof_cfg.get("quergiebel_gaube_x_min", 1115.0))
             qg_gx1_p = float(roof_cfg.get("quergiebel_gaube_x_max", 1666.0))
             for pid, p1, p2 in (
                 (f"poly_qg_flat_{r['id']}", (qg_gx0_p, qg_y_p), (qg_gx1_p, qg_y_p)),

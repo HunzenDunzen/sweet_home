@@ -1,17 +1,114 @@
-"""Procedural floor texture generators for Sweet Home 3D (solid oak herringbone with perimeter Fries, wood deck, tile)."""
+"""Floor and furniture texture generators for Sweet Home 3D (oiled oak herringbone with Fries, Chicco Greige 30x30 tile, etc.)."""
 
 from __future__ import annotations
 
 import math
+from pathlib import Path
+
 import numpy as np
 import pymupdf
+
+_REPO_PLANS_DIR = Path(__file__).resolve().parents[2] / "plans"
+_OAK_OILED_CACHE: np.ndarray | None = None
+_GREIGE_TILE_CACHE: dict[tuple[int, int], tuple[bytes, float, float]] = {}
 
 
 def _encode_rgb_array_to_png(rgb: np.ndarray) -> bytes:
     """Encode an (H, W, 3) uint8 numpy RGB array to PNG bytes via PyMuPDF Pixmap."""
-    h, w, _ = rgb.shape
-    pix = pymupdf.Pixmap(pymupdf.csRGB, w, h, rgb.tobytes(), False)
+    rgb_c = np.ascontiguousarray(rgb, dtype=np.uint8)
+    h, w, _ = rgb_c.shape
+    pix = pymupdf.Pixmap(pymupdf.csRGB, w, h, rgb_c.tobytes(), False)
     return pix.tobytes("png")
+
+
+def _box_blur_3x3(arr: np.ndarray) -> np.ndarray:
+    """Fast 3x3 wrap-around box filter on (H, W, 3) float32 array for anti-aliased downsampling."""
+    acc = np.zeros_like(arr, dtype=np.float32)
+    for dy in (-1, 0, 1):
+        shifted_y = np.roll(arr, dy, axis=0)
+        for dx in (-1, 0, 1):
+            acc += np.roll(shifted_y, dx, axis=1)
+    return acc * np.float32(1.0 / 9.0)
+
+
+def _sample_bilinear_periodic(
+    tex: np.ndarray,
+    v_norm: np.ndarray,
+    u_norm: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Vectorized periodic bilinear lookup on an (H, W, 3) float32 texture for v_norm, u_norm in [0, 1)."""
+    th, tw, _ = tex.shape
+    vy = np.mod(v_norm, 1.0) * np.float32(th)
+    ux = np.mod(u_norm, 1.0) * np.float32(tw)
+
+    y0 = np.floor(vy).astype(np.int32) % th
+    x0 = np.floor(ux).astype(np.int32) % tw
+    y1 = (y0 + 1) % th
+    x1 = (x0 + 1) % tw
+
+    fy = (vy - np.floor(vy)).astype(np.float32)
+    fx = (ux - np.floor(ux)).astype(np.float32)
+
+    w00 = (1.0 - fy) * (1.0 - fx)
+    w01 = (1.0 - fy) * fx
+    w10 = fy * (1.0 - fx)
+    w11 = fy * fx
+
+    c00 = tex[y0, x0]
+    c01 = tex[y0, x1]
+    c10 = tex[y1, x0]
+    c11 = tex[y1, x1]
+
+    r = c00[..., 0] * w00 + c01[..., 0] * w01 + c10[..., 0] * w10 + c11[..., 0] * w11
+    g = c00[..., 1] * w00 + c01[..., 1] * w01 + c10[..., 1] * w10 + c11[..., 1] * w11
+    b = c00[..., 2] * w00 + c01[..., 2] * w01 + c10[..., 2] * w10 + c11[..., 2] * w11
+    return r, g, b
+
+
+def _load_oak_oiled_array() -> np.ndarray:
+    """Load and tone-calibrate `plans/oak_oiled.jpg` (CC0 natural European oak veneer, vertical grain) as float32."""
+    global _OAK_OILED_CACHE
+    if _OAK_OILED_CACHE is not None:
+        return _OAK_OILED_CACHE
+
+    candidates = [
+        _REPO_PLANS_DIR / "oak_oiled.jpg",
+        Path("plans/oak_oiled.jpg"),
+    ]
+    for cand in candidates:
+        if cand.is_file():
+            pix = pymupdf.Pixmap(str(cand))
+            if pix.n != 3:
+                pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+            raw = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, 3).astype(np.float32)
+            # Pre-smooth slightly with 3x3 box filter so downsampling to room resolution has zero moiré
+            smoothed = _box_blur_3x3(raw)
+            # Calibrate raw oak veneer to warm natural oiled European oak ('Eiche massiv geölt')
+            mean_rgb = smoothed.mean(axis=(0, 1), keepdims=True)
+            calibrated = (smoothed - mean_rgb) * np.float32(1.12) + np.array(
+                [[[185.0, 146.0, 99.0]]], dtype=np.float32
+            )
+            _OAK_OILED_CACHE = np.clip(calibrated, 0.0, 255.0)
+            return _OAK_OILED_CACHE
+
+    # Fallback procedural sheet if plans/oak_oiled.jpg is absent
+    n = 512
+    tau = np.float32(2.0 * math.pi)
+    t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
+    ux, vy = np.meshgrid(t, t)
+    ring = ux * 14.0 + 0.55 * np.sin(tau * vy * 1.0) + 0.18 * np.cos(tau * (vy * 2.0 + ux * 3.0))
+    grain = (np.sin(tau * ring) * 7.5 + np.sin(tau * ring * 2.3) * 3.5 + np.sin(tau * ux * 85.0) * 2.0).astype(
+        np.float32
+    )
+    _OAK_OILED_CACHE = np.stack(
+        [
+            np.clip(185.0 + grain, 0.0, 255.0),
+            np.clip(146.0 + grain * 0.82, 0.0, 255.0),
+            np.clip(99.0 + grain * 0.60, 0.0, 255.0),
+        ],
+        axis=-1,
+    ).astype(np.float32)
+    return _OAK_OILED_CACHE
 
 
 def generate_herringbone_oak_with_fries_png(
@@ -20,11 +117,13 @@ def generate_herringbone_oak_with_fries_png(
     stave_l_cm: float = 50.0,
     fries_w_cm: float = 14.0,
     inlay_w_cm: float = 1.5,
-    px_per_cm: float = 2.0,
+    px_per_cm: float = 3.0,
     rotate_90: bool = True,
 ) -> tuple[bytes, float, float]:
-    """Generate a room-fitted PNG texture of massive oak herringbone parquet with perimeter Fries & dark inlay.
+    """Generate a room-fitted PNG texture of oiled massive oak herringbone parquet with perimeter Fries & dark inlay.
 
+    Uses real photographic oak wood grain from `plans/oak_oiled.jpg` oriented individually along each 10x50 cm
+    herringbone stave as well as parallel to every room wall along the 14 cm perimeter Fries.
     Returns (png_bytes, bbox_width_cm, bbox_height_cm) suitable for Sweet Home 3D <texture fittingArea="true">.
     """
     xs = [float(p[0]) for p in points]
@@ -34,20 +133,18 @@ def generate_herringbone_oak_with_fries_png(
     width_cm = max(20.0, xmax - xmin)
     height_cm = max(20.0, ymax - ymin)
 
-    # Cap pixel resolution for very large rooms so file sizes remain compact (~150-350 KB/room)
+    # Keep crisp real oak wood grain (~2.2-3.0 px/cm) even in large open-plan living rooms
     max_dim_cm = max(width_cm, height_cm)
-    eff_scale = min(px_per_cm, 1200.0 / max_dim_cm)
-    eff_scale = max(1.2, eff_scale)
+    eff_scale = min(px_per_cm, 2100.0 / max_dim_cm)
+    eff_scale = max(1.8, eff_scale)
 
     w_px = max(32, int(round(width_cm * eff_scale)))
     h_px = max(32, int(round(height_cm * eff_scale)))
 
     # 1. Rasterize room polygon zones using PyMuPDF vector rendering:
-    #    - Background / Fries zone = 1 (outer border inside room)
-    #    - Inlay strip ('Ader')    = 2 (between fries_w and fries_w + inlay_w from walls)
-    #    - Inner Herringbone field = 3 (eroded by fries_w + inlay_w from all walls)
-    # Trick: fill polygon in green (inner field), stroke boundary with width 2*(fries_w + inlay_w) in red (inlay),
-    # then stroke boundary with width 2*fries_w in blue (Fries)!
+    #    - Outer Fries zone        = blue
+    #    - Inlay strip ('Ader')    = red
+    #    - Inner Herringbone field = green
     doc = pymupdf.open()
     page = doc.new_page(width=w_px, height=h_px)
     poly_pts = [
@@ -57,14 +154,11 @@ def generate_herringbone_oak_with_fries_png(
     closed_pts = poly_pts + [poly_pts[0]]
 
     sh = page.new_shape()
-    # Fill whole room green -> marks inner field
     sh.draw_polyline(closed_pts)
     sh.finish(color=None, fill=(0.0, 1.0, 0.0))
-    # Stroke boundary with radius = (fries_w + inlay_w) in red -> marks inlay + fries
     r_inlay_px = 2.0 * (fries_w_cm + inlay_w_cm) * eff_scale
     sh.draw_polyline(closed_pts)
     sh.finish(color=(1.0, 0.0, 0.0), width=r_inlay_px, lineJoin=1, lineCap=1)
-    # Stroke boundary with radius = fries_w in blue -> marks outer fries band
     r_fries_px = 2.0 * fries_w_cm * eff_scale
     sh.draw_polyline(closed_pts)
     sh.finish(color=(0.0, 0.0, 1.0), width=r_fries_px, lineJoin=1, lineCap=1)
@@ -74,12 +168,15 @@ def generate_herringbone_oak_with_fries_png(
     zone_img = np.frombuffer(mask_pix.samples, dtype=np.uint8).reshape(mask_pix.height, mask_pix.width, 3)
     doc.close()
 
-    # Ensure exact (h_px, w_px)
     zone_img = zone_img[:h_px, :w_px, :]
     is_fries = (zone_img[:, :, 2] > 160) & (zone_img[:, :, 0] < 100)
     is_inlay = (zone_img[:, :, 0] > 160) & (zone_img[:, :, 2] < 100)
 
-    # 2. Vectorized 45° massive oak herringbone field (staves of stave_w_cm x stave_l_cm)
+    # 2. Vectorized 45° massive oiled oak herringbone field (staves of stave_w_cm x stave_l_cm)
+    oak_tex = _load_oak_oiled_array()
+    sheet_l_cm = np.float32(115.0)
+    sheet_w_cm = np.float32(115.0)
+
     n_ratio = max(2, int(round(stave_l_cm / stave_w_cm)))  # 50 / 10 = 5
     period = 2 * n_ratio
 
@@ -89,7 +186,6 @@ def generate_herringbone_oak_with_fries_png(
 
     inv_sqrt2 = np.float32(1.0 / math.sqrt(2.0))
     if rotate_90:
-        # 90° rotated herringbone field: (x, y) -> (-y, x), so chevron rows run East-West
         u = (xg - yg) * inv_sqrt2 / np.float32(stave_w_cm)
         v = (xg + yg) * inv_sqrt2 / np.float32(stave_w_cm)
     else:
@@ -104,48 +200,106 @@ def generate_herringbone_oak_with_fries_png(
     d = np.mod(iu - iv, period)
     u_orient = d < n_ratio
 
-    # Unique stave indices (a, b) and normalized stave coordinates s in [0,1] (length), t in [0,1] (width)
+    # Unique stave indices (a, b) and normalized stave coordinates s_coord in [0,1] (length), t_coord in [0,1] (width)
     stave_a = np.where(u_orient, iv, iu)
     stave_b = np.where(u_orient, np.floor_divide(iu - iv, period), np.floor_divide(iu - iv - n_ratio, period))
     s_coord = np.where(u_orient, (d + fu) / n_ratio, (n_ratio - 1 - (d - n_ratio) + fv) / n_ratio)
     t_coord = np.where(u_orient, fv, fu)
 
-    # Deterministic per-stave solid oak natural tone variation
-    hval = (
+    # Deterministic per-stave patch offsets & natural oak board-to-board tone variation
+    hval = np.abs(
         stave_a.astype(np.int64) * 73856093
         ^ stave_b.astype(np.int64) * 19349663
         ^ u_orient.astype(np.int64) * 83492791
     )
-    plank_var = ((np.mod(hval, 1009).astype(np.float32) / 1009.0) - 0.5) * 2.0  # [-1, +1]
-    orient_shade = np.where(u_orient, np.float32(3.5), np.float32(-3.5))  # subtle chatoyancy between 90° chevrons
+    off_s = (np.mod(hval, 1009).astype(np.float32) / np.float32(1009.0))
+    off_t = (np.mod(hval // 1009, 1013).astype(np.float32) / np.float32(1013.0))
+    plank_var = (off_s - np.float32(0.5)) * np.float32(2.0)  # [-1, +1]
 
-    # Subtle longitudinal oak wood-grain fibers along s_coord (modulated across t_coord)
-    grain_phase = t_coord * 28.0 + plank_var * 7.0 + np.sin(s_coord * 6.283) * 1.4
-    grain = (np.sin(grain_phase) * 3.5 + np.sin(grain_phase * 2.7) * 1.8).astype(np.float32)
+    flip_s = np.mod(hval, 2) == 1
+    flip_t = np.mod(hval // 2, 2) == 1
+    s_eff = np.where(flip_s, np.float32(1.0) - s_coord, s_coord)
+    t_eff = np.where(flip_t, np.float32(1.0) - t_coord, t_coord)
 
-    # Base warm European solid oak RGB: ~(198, 154, 103)
-    r_ch = np.float32(198.0) + plank_var * 11.0 + orient_shade + grain
-    g_ch = np.float32(154.0) + plank_var * 9.5 + orient_shade * 0.85 + grain * 0.82
-    b_ch = np.float32(103.0) + plank_var * 7.5 + orient_shade * 0.65 + grain * 0.60
+    # Sample real photographic vertical oak grain along stave length (s_eff) and across stave width (t_eff)
+    v_tex = off_s + s_eff * (np.float32(stave_l_cm) / sheet_l_cm)
+    u_tex = off_t + t_eff * (np.float32(stave_w_cm) / sheet_w_cm)
+    r_oak, g_oak, b_oak = _sample_bilinear_periodic(oak_tex, v_tex, u_tex)
 
-    # Micro-bevel joints between individual 10x50 cm oak staves
-    joint_w_t = 0.045  # ~0.45 cm along 10 cm width
-    joint_w_s = 0.045 / n_ratio
+    # Subtle natural board-to-board tone variation & 90° chevron fiber chatoyancy (matte oiled finish)
+    tone_mul = np.float32(1.0) + plank_var * np.float32(0.048)
+    orient_shade = np.where(u_orient, np.float32(2.2), np.float32(-2.2))
+    r_ch = r_oak * tone_mul + orient_shade
+    g_ch = g_oak * tone_mul + orient_shade * np.float32(0.85)
+    b_ch = b_oak * tone_mul + orient_shade * np.float32(0.65)
+
+    # Fine micro-bevel joints between individual 10x50 cm oak staves
+    joint_w_t = 0.038
+    joint_w_s = 0.038 / n_ratio
     is_joint = (t_coord < joint_w_t) | (t_coord > 1.0 - joint_w_t) | (s_coord < joint_w_s) | (s_coord > 1.0 - joint_w_s)
-    r_ch = np.where(is_joint, r_ch * 0.72, r_ch)
-    g_ch = np.where(is_joint, g_ch * 0.70, g_ch)
-    b_ch = np.where(is_joint, b_ch * 0.68, b_ch)
+    r_ch = np.where(is_joint, r_ch * np.float32(0.75), r_ch)
+    g_ch = np.where(is_joint, g_ch * np.float32(0.73), g_ch)
+    b_ch = np.where(is_joint, b_ch * np.float32(0.71), b_ch)
 
-    # 3. Overlay perimeter oak Fries + dark smoked-oak inlay strip ('Ader')
-    fries_grain = (np.sin(xg * 1.8) * 2.2 + np.sin(yg * 1.8) * 2.2).astype(np.float32)
-    r_ch = np.where(is_fries, np.float32(194.0) + fries_grain, r_ch)
-    g_ch = np.where(is_fries, np.float32(150.0) + fries_grain * 0.8, g_ch)
-    b_ch = np.where(is_fries, np.float32(99.0) + fries_grain * 0.6, b_ch)
+    # 3. Overlay perimeter oiled oak Fries + dark smoked-oak inlay strip ('Ader') with wall-parallel real oak grain
+    border_mask = is_fries | is_inlay
+    if np.any(border_mask):
+        xb = xg[border_mask]
+        yb = yg[border_mask]
+        best_d2 = np.full(xb.shape, np.float32(1e12), dtype=np.float32)
+        second_d2 = np.full(xb.shape, np.float32(1e12), dtype=np.float32)
+        best_tx = np.ones(xb.shape, dtype=np.float32)
+        best_ty = np.zeros(xb.shape, dtype=np.float32)
+        best_idx = np.zeros(xb.shape, dtype=np.int32)
 
-    # Dark walnut/smoked-oak inlay line framing the herringbone field
-    r_ch = np.where(is_inlay, np.float32(112.0), r_ch)
-    g_ch = np.where(is_inlay, np.float32(78.0), g_ch)
-    b_ch = np.where(is_inlay, np.float32(46.0), b_ch)
+        n_pts = len(points)
+        for idx_e in range(n_pts):
+            x1, y1 = float(points[idx_e][0]), float(points[idx_e][1])
+            x2, y2 = float(points[(idx_e + 1) % n_pts][0]), float(points[(idx_e + 1) % n_pts][1])
+            dx_e = x2 - x1
+            dy_e = y2 - y1
+            seg_l2 = dx_e * dx_e + dy_e * dy_e
+            if seg_l2 < 1.0:
+                continue
+            seg_l = math.sqrt(seg_l2)
+            tx_e = np.float32(dx_e / seg_l)
+            ty_e = np.float32(dy_e / seg_l)
+            t_proj = np.clip(((xb - x1) * dx_e + (yb - y1) * dy_e) / np.float32(seg_l2), 0.0, 1.0)
+            px_e = x1 + t_proj * dx_e
+            py_e = y1 + t_proj * dy_e
+            d2 = (xb - px_e) ** 2 + (yb - py_e) ** 2
+
+            closer = d2 < best_d2
+            second_d2 = np.where(closer, best_d2, np.minimum(second_d2, d2))
+            best_tx = np.where(closer, tx_e, best_tx)
+            best_ty = np.where(closer, ty_e, best_ty)
+            best_idx = np.where(closer, idx_e, best_idx)
+            best_d2 = np.where(closer, d2, best_d2)
+
+        nx_b = -best_ty
+        ny_b = best_tx
+        along_cm = xb * best_tx + yb * best_ty
+        across_cm = xb * nx_b + yb * ny_b
+        edge_off = (best_idx.astype(np.float32) * np.float32(0.29)) % np.float32(1.0)
+
+        rf_oak, gf_oak, bf_oak = _sample_bilinear_periodic(
+            oak_tex,
+            along_cm / sheet_l_cm + edge_off,
+            across_cm / sheet_w_cm + edge_off * np.float32(0.61),
+        )
+        # Subtle 45° miter seam where two perimeter Fries boards meet at room corners
+        miter_seam = np.abs(np.sqrt(best_d2) - np.sqrt(second_d2)) < np.float32(0.32)
+        miter_mul = np.where(miter_seam, np.float32(0.80), np.float32(0.985))
+
+        is_inlay_b = is_inlay[border_mask]
+        # Smoked oak ('Räuchereiche') inlay retains real oak pores in deep espresso-walnut tone
+        r_border = np.where(is_inlay_b, rf_oak * np.float32(0.56), rf_oak * miter_mul)
+        g_border = np.where(is_inlay_b, gf_oak * np.float32(0.49), gf_oak * miter_mul)
+        b_border = np.where(is_inlay_b, bf_oak * np.float32(0.42), bf_oak * miter_mul)
+
+        r_ch[border_mask] = r_border
+        g_ch[border_mask] = g_border
+        b_ch[border_mask] = b_border
 
     rgb = np.stack(
         [
@@ -192,17 +346,12 @@ def generate_ceramic_tile_png(tile_cm: float = 60.0, px_per_cm: float = 4.0) -> 
 
 
 def generate_dekton_rem_png(tile_cm: float = 130.0, px_per_cm: float = 6.0) -> tuple[bytes, float, float]:
-    """Generate a seamless Cosentino Dekton REM (Natural Collection) worktop & backsplash texture.
-
-    Dekton REM (inspired by Calacatta Lincoln marble) features a warm creamy off-white / alabaster background
-    with distinct branching taupe-brown and warm golden-copper linear veining plus delicate grey-beige feathering.
-    """
+    """Generate a seamless Cosentino Dekton REM (Natural Collection) worktop & backsplash texture."""
     n = int(round(tile_cm * px_per_cm))
     tau = np.float32(2.0 * math.pi)
     t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
     tx, ty = np.meshgrid(t, t)
 
-    # Periodic domain warp for organic natural marble veining movement (strictly tileable on [0, 1]^2)
     wx = (
         0.082 * np.sin(tau * (tx * 1.0 + ty * 1.0))
         + 0.038 * np.cos(tau * (tx * 2.0 - ty * 1.0 + 0.23))
@@ -216,47 +365,38 @@ def generate_dekton_rem_png(tile_cm: float = 130.0, px_per_cm: float = 6.0) -> t
     ux = tx + wx
     uy = ty + wy
 
-    # Soft alabaster / warm ivory mineral cloudiness
     cloud = (
         np.sin(tau * (ux * 1.0 + uy * 1.0)) * 4.2
         + np.cos(tau * (ux * 2.0 - uy * 2.0)) * 2.8
         + np.sin(tau * (ux * 5.0 + uy * 3.0)) * 1.5
     )
 
-    # Primary linear branching taupe-brown veins (ridged periodic bands + soft halo)
     p1 = np.abs(np.sin(math.pi * (ux * 2.0 + uy * 1.0 + 0.13 * np.sin(tau * (ux * 3.0 - uy * 2.0)))))
     vein_brown_core = np.exp(-((p1 / 0.026) ** 2)).astype(np.float32)
     vein_brown_halo = np.exp(-((p1 / 0.075) ** 2)).astype(np.float32) * 0.35
 
-    # Secondary fine gold-copper / warm ochre veins slightly offset from primary veins
     p2 = np.abs(np.sin(math.pi * (ux * 2.0 + uy * 1.0 + 0.052 + 0.11 * np.cos(tau * (ux * 4.0 + uy * 2.0)))))
     vein_gold = np.exp(-((p2 / 0.022) ** 2)).astype(np.float32) * 0.88
 
-    # Tertiary delicate diagonal hairline fissures
     p3 = np.abs(np.sin(math.pi * (ux * 3.0 - uy * 2.0 + 0.35 + 0.09 * np.sin(tau * (ux * 5.0 + uy * 4.0)))))
     vein_fine = np.exp(-((p3 / 0.017) ** 2)).astype(np.float32) * 0.52
 
-    # Base creamy alabaster ivory RGB: ~(239, 234, 224)
     r = np.float32(239.0) + cloud
     g = np.float32(234.0) + cloud * 0.96
     b = np.float32(224.0) + cloud * 0.90
 
-    # Soft taupe mineral feathering halo ~(175, 162, 148)
     r = r * (1.0 - vein_brown_halo) + 175.0 * vein_brown_halo
     g = g * (1.0 - vein_brown_halo) + 162.0 * vein_brown_halo
     b = b * (1.0 - vein_brown_halo) + 148.0 * vein_brown_halo
 
-    # Distinct warm taupe-brown veins ~(96, 78, 63)
     r = r * (1.0 - 0.82 * vein_brown_core) + 96.0 * (0.82 * vein_brown_core)
     g = g * (1.0 - 0.82 * vein_brown_core) + 78.0 * (0.82 * vein_brown_core)
     b = b * (1.0 - 0.82 * vein_brown_core) + 63.0 * (0.82 * vein_brown_core)
 
-    # Warm golden-copper accent veins ~(164, 118, 66)
     r = r * (1.0 - 0.72 * vein_gold) + 164.0 * (0.72 * vein_gold)
     g = g * (1.0 - 0.72 * vein_gold) + 118.0 * (0.72 * vein_gold)
     b = b * (1.0 - 0.72 * vein_gold) + 66.0 * (0.72 * vein_gold)
 
-    # Fine mineral hairlines ~(152, 140, 126)
     r = r * (1.0 - 0.48 * vein_fine) + 152.0 * (0.48 * vein_fine)
     g = g * (1.0 - 0.48 * vein_fine) + 140.0 * (0.48 * vein_fine)
     b = b * (1.0 - 0.48 * vein_fine) + 126.0 * (0.48 * vein_fine)
@@ -266,7 +406,7 @@ def generate_dekton_rem_png(tile_cm: float = 130.0, px_per_cm: float = 6.0) -> t
 
 
 def generate_petrol_corduroy_png(tile_cm: float = 24.0, px_per_cm: float = 12.0) -> tuple[bytes, float, float]:
-    """Generate a seamless tactile Petrol wide-wale corduroy ('Cord-Stoff in Petrol') upholstery texture."""
+    """Generate a seamless tactile matte Petrol wide-wale corduroy ('Cord-Stoff in Petrol') upholstery texture."""
     n = int(round(tile_cm * px_per_cm))
     tau = np.float32(2.0 * math.pi)
     t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
@@ -275,39 +415,31 @@ def generate_petrol_corduroy_png(tile_cm: float = 24.0, px_per_cm: float = 12.0)
     # 30 corduroy wales per 24 cm tile (~0.8 cm wide-wale Scandinavian furniture corduroy)
     n_wales = 30.0
     rib_cos = np.cos(tau * tx * n_wales)
-    # Rounded velvety ridge profile: bright sheen on crest, deep shadow in narrow groove
-    ridge = np.power(0.5 + 0.5 * rib_cos, 0.65).astype(np.float32)
-    groove = np.exp(-(((1.0 + rib_cos) / 0.16) ** 2)).astype(np.float32)
+    ridge = np.power(0.5 + 0.5 * rib_cos, 0.72).astype(np.float32)
+    groove = np.exp(-(((1.0 + rib_cos) / 0.17) ** 2)).astype(np.float32)
 
-    # Fine cross-tuft weave & soft velvet nap modulation
-    weft = (np.sin(tau * ty * 120.0) * 0.04 + np.sin(tau * (tx * 7.0 + ty * 5.0)) * 0.035).astype(np.float32)
-    shade = np.clip(0.68 + 0.44 * ridge - 0.34 * groove + weft, 0.30, 1.25)
+    # Fine matte cotton cross-tuft weave & velvet nap micro-texture
+    weft = (np.sin(tau * ty * 132.0) * 0.045 + np.sin(tau * (tx * 7.0 + ty * 5.0)) * 0.035).astype(np.float32)
+    shade = np.clip(0.72 + 0.36 * ridge - 0.32 * groove + weft, 0.34, 1.16)
 
-    # Deep rich Petrol teal-blue RGB base: ~(19, 68, 78) -> crests ~(30, 92, 104), grooves ~(9, 32, 38)
-    r = 19.0 * shade + 4.0 * np.maximum(0.0, ridge - 0.7)
-    g = 68.0 * shade + 9.0 * np.maximum(0.0, ridge - 0.7)
-    b = 78.0 * shade + 10.0 * np.maximum(0.0, ridge - 0.7)
+    # Deep rich matte Petrol teal-blue RGB base: ~(20, 70, 80)
+    r = 20.0 * shade + 2.5 * np.maximum(0.0, ridge - 0.75)
+    g = 70.0 * shade + 6.5 * np.maximum(0.0, ridge - 0.75)
+    b = 80.0 * shade + 7.5 * np.maximum(0.0, ridge - 0.75)
 
     rgb = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
     return _encode_rgb_array_to_png(rgb), tile_cm, tile_cm
 
 
-def generate_oak_wood_png(tile_cm: float = 80.0, px_per_cm: float = 5.0) -> tuple[bytes, float, float]:
-    """Generate a seamless warm solid oak furniture wood texture for the living room sideboard."""
-    n = int(round(tile_cm * px_per_cm))
-    tau = np.float32(2.0 * math.pi)
+def generate_oak_wood_png(tile_cm: float = 110.0, px_per_cm: float = 5.0) -> tuple[bytes, float, float]:
+    """Generate a seamless oiled solid oak furniture texture from `plans/oak_oiled.jpg` (horizontal grain)."""
+    oak_arr = _load_oak_oiled_array()
+    # Rotate 90° so longitudinal oak grain runs horizontally along furniture width (X)
+    horiz = np.rot90(oak_arr, 1)
+    n = max(128, int(round(tile_cm * px_per_cm)))
     t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
-    tx, ty = np.meshgrid(t, t)
-
-    # Longitudinal wood grain along X with gentle cathedral arch waves along Y
-    ring = ty * 14.0 + 0.55 * np.sin(tau * tx * 1.0) + 0.18 * np.cos(tau * (tx * 2.0 + ty * 3.0))
-    grain = (np.sin(tau * ring) * 6.5 + np.sin(tau * ring * 2.3) * 3.0 + np.sin(tau * ty * 85.0) * 1.8).astype(
-        np.float32
-    )
-
-    r = np.float32(178.0) + grain
-    g = np.float32(134.0) + grain * 0.82
-    b = np.float32(86.0) + grain * 0.60
+    ux, vy = np.meshgrid(t, t)
+    r, g, b = _sample_bilinear_periodic(horiz, vy, ux)
     rgb = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
     return _encode_rgb_array_to_png(rgb), tile_cm, tile_cm
 
@@ -315,77 +447,104 @@ def generate_oak_wood_png(tile_cm: float = 80.0, px_per_cm: float = 5.0) -> tupl
 def generate_chicco_greige_tile_png(
     grid_cm: float = 60.0,
     single_tile_cm: float = 30.0,
-    px_per_cm: float = 8.0,
+    px_per_cm: float = 12.0,
 ) -> tuple[bytes, float, float]:
-    """Generate a seamless 2x2 tile grid of 41zero42 'Chicco Greige' 30x30x0.9 cm porcelain tiles.
+    """Build a seamless 2x2 floor grid (60x60 cm) of 30x30 cm tiles from `plans/greige.jpg` for Bad & WC.
 
-    Features a warm greige matte colorbody with fine mineral granite/terrazzo grit speckles ('grits effect')
-    and narrow 1.8 mm rectified grout joints.
+    Automatically trims any white outer image border from `plans/greige.jpg`, arranges 2x2 rotated 30x30 cm
+    tiles (0°, 90°, 270°, 180°) for natural non-repetitive terrazzo variation, and adds narrow 2.0 mm rectified
+    warm-greige grout lines so the exact 30 cm x 30 cm tile grid is clearly visible.
     """
-    n = int(round(grid_cm * px_per_cm))
-    xs_cm = (np.arange(n, dtype=np.float32) + 0.5) * (grid_cm / n)
-    ys_cm = (np.arange(n, dtype=np.float32) + 0.5) * (grid_cm / n)
+    m = max(64, int(round(single_tile_cm * px_per_cm)))
+    cache_key = (int(round(single_tile_cm * 10)), m)
+    if cache_key in _GREIGE_TILE_CACHE:
+        return _GREIGE_TILE_CACHE[cache_key]
+
+    candidates = [
+        _REPO_PLANS_DIR / "greige.jpg",
+        Path("plans/greige.jpg"),
+    ]
+    for cand in candidates:
+        if cand.is_file():
+            pix = pymupdf.Pixmap(str(cand))
+            if pix.n != 3:
+                pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+            arr = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, 3)
+
+            # Auto-trim any pure-white outer margin around plans/greige.jpg
+            non_white = (arr < 245).any(axis=-1)
+            valid_rows = np.where(non_white.mean(axis=1) > 0.25)[0]
+            valid_cols = np.where(non_white.mean(axis=0) > 0.25)[0]
+            if len(valid_rows) > 64 and len(valid_cols) > 64:
+                r0 = min(int(valid_rows[0]) + 4, arr.shape[0] // 4)
+                r1 = max(int(valid_rows[-1]) - 3, arr.shape[0] * 3 // 4)
+                c0 = min(int(valid_cols[0]) + 4, arr.shape[1] // 4)
+                c1 = max(int(valid_cols[-1]) - 3, arr.shape[1] * 3 // 4)
+                arr = arr[r0:r1, c0:c1, :]
+
+            # Smooth with 3x3 box filter before resampling to (m, m) for crisp terrazzo aggregate detail
+            arr_f = _box_blur_3x3(arr.astype(np.float32))
+            th, tw, _ = arr_f.shape
+            ty = np.clip((np.arange(m, dtype=np.float32) + 0.5) * (th / m) - 0.5, 0.0, th - 1.001)
+            tx = np.clip((np.arange(m, dtype=np.float32) + 0.5) * (tw / m) - 0.5, 0.0, tw - 1.001)
+            gx, gy = np.meshgrid(tx, ty)
+            x0 = np.floor(gx).astype(np.int32)
+            y0 = np.floor(gy).astype(np.int32)
+            x1 = np.minimum(x0 + 1, tw - 1)
+            y1 = np.minimum(y0 + 1, th - 1)
+            fx = (gx - x0)[..., None]
+            fy = (gy - y0)[..., None]
+            tile = (
+                arr_f[y0, x0] * (1.0 - fy) * (1.0 - fx)
+                + arr_f[y0, x1] * (1.0 - fy) * fx
+                + arr_f[y1, x0] * fy * (1.0 - fx)
+                + arr_f[y1, x1] * fy * fx
+            )
+
+            # Build 2x2 grid (each quadrant = 30.0 cm x 30.0 cm) with 90° rotations so adjacent tiles never look cloned
+            grid = np.zeros((2 * m, 2 * m, 3), dtype=np.float32)
+            q00 = tile * np.float32(1.000)
+            q01 = np.rot90(tile, 1) * np.float32(0.990)
+            q10 = np.rot90(tile, 3) * np.float32(1.008)
+            q11 = np.rot90(tile, 2) * np.float32(0.995)
+
+            # Apply rectified 2.0 mm warm-greige grout joint around every 30x30 cm tile
+            grout_rgb = np.median(tile.reshape(-1, 3), axis=0) * np.float32(0.84)
+            grout_px = max(1, int(round(0.10 * px_per_cm)))  # ~1.0 mm per tile side -> 2.0 mm total joint
+
+            for qy, qx, q_arr in ((0, 0, q00), (0, 1, q01), (1, 0, q10), (1, 1, q11)):
+                q_mod = q_arr.copy()
+                # Subtle micro-chamfer 1 px inside grout line
+                q_mod[grout_px : grout_px + 1, :, :] *= np.float32(0.93)
+                q_mod[-grout_px - 1 : -grout_px, :, :] *= np.float32(0.93)
+                q_mod[:, grout_px : grout_px + 1, :] *= np.float32(0.93)
+                q_mod[:, -grout_px - 1 : -grout_px, :] *= np.float32(0.93)
+                # Grout joint border
+                q_mod[:grout_px, :, :] = grout_rgb
+                q_mod[-grout_px:, :, :] = grout_rgb
+                q_mod[:, :grout_px, :] = grout_rgb
+                q_mod[:, -grout_px:, :] = grout_rgb
+                grid[qy * m : (qy + 1) * m, qx * m : (qx + 1) * m, :] = q_mod
+
+            total_cm = 2.0 * float(single_tile_cm)
+            res = (_encode_rgb_array_to_png(np.clip(grid, 0, 255).astype(np.uint8)), total_cm, total_cm)
+            _GREIGE_TILE_CACHE[cache_key] = res
+            return res
+
+    # Fallback procedural 30x30 grid if plans/greige.jpg is unavailable
+    n = 2 * m
+    total_cm = 2.0 * float(single_tile_cm)
+    xs_cm = (np.arange(n, dtype=np.float32) + 0.5) * (total_cm / n)
+    ys_cm = (np.arange(n, dtype=np.float32) + 0.5) * (total_cm / n)
     xg, yg = np.meshgrid(xs_cm, ys_cm)
-
-    # Tile indices (2x2 tiles of 30x30 cm) for subtle per-tile natural firing tone variation
-    tx_idx = np.floor(xg / single_tile_cm).astype(np.int32)
-    ty_idx = np.floor(yg / single_tile_cm).astype(np.int32)
-    tile_hash = ((tx_idx * 73856093 ^ ty_idx * 19349663) % 97).astype(np.float32) / 97.0 - 0.5
-
-    # Local coordinates within each 30x30 cm tile
     lx = np.mod(xg, single_tile_cm)
     ly = np.mod(yg, single_tile_cm)
-    grout_half = 0.09  # 1.8 mm rectified narrow grout joint
-    is_grout = (lx < grout_half) | (lx > single_tile_cm - grout_half) | (ly < grout_half) | (ly > single_tile_cm - grout_half)
-
-    # Soft stone cloudiness
-    tau = np.float32(2.0 * math.pi)
-    cloud = (
-        np.sin(tau * xg / grid_cm * 2.0) * np.cos(tau * yg / grid_cm * 2.0) * 2.2
-        + np.sin(tau * (xg + yg) / grid_cm * 5.0) * 1.4
-    ).astype(np.float32)
-
-    # Deterministic pixel-level mineral grit field ('Chicco grits effect')
-    rng = np.random.default_rng(41042)
-    grit_field = rng.random((n, n), dtype=np.float32)
-    grit_field2 = rng.random((n, n), dtype=np.float32)
-    # Smooth slightly with 2x2 box average so grits are 1.5-3 mm mineral fragments rather than single-pixel noise
-    grit_macro = 0.25 * (
-        grit_field
-        + np.roll(grit_field, 1, axis=0)
-        + np.roll(grit_field, 1, axis=1)
-        + np.roll(np.roll(grit_field, 1, axis=0), 1, axis=1)
-    )
-
-    # Base warm Greige matte porcelain RGB: ~(182, 174, 163)
-    r = np.float32(182.0) + tile_hash * 4.5 + cloud
-    g = np.float32(174.0) + tile_hash * 4.2 + cloud * 0.96
-    b = np.float32(163.0) + tile_hash * 3.8 + cloud * 0.92
-
-    # Dark mineral grits (~8% coverage), medium taupe grits (~14%), light quartz flecks (~10%)
-    dark_grit = grit_macro > 0.74
-    med_grit = (grit_field2 > 0.86) & (~dark_grit)
-    light_grit = grit_macro < 0.24
-
-    r = np.where(med_grit, r - 18.0, r)
-    g = np.where(med_grit, g - 17.0, g)
-    b = np.where(med_grit, b - 15.0, b)
-
-    r = np.where(dark_grit, r - 38.0, r)
-    g = np.where(dark_grit, g - 36.0, g)
-    b = np.where(dark_grit, b - 33.0, b)
-
-    r = np.where(light_grit, r + 16.0, r)
-    g = np.where(light_grit, g + 15.0, g)
-    b = np.where(light_grit, b + 14.0, b)
-
-    # Narrow rectified warm-greige grout line
-    r = np.where(is_grout, np.float32(148.0), r)
-    g = np.where(is_grout, np.float32(141.0), g)
-    b = np.where(is_grout, np.float32(132.0), b)
-
-    rgb = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
-    return _encode_rgb_array_to_png(rgb), grid_cm, grid_cm
+    is_grout = (lx < 0.10) | (lx > single_tile_cm - 0.10) | (ly < 0.10) | (ly > single_tile_cm - 0.10)
+    r = np.where(is_grout, np.float32(166.0), np.float32(204.0))
+    g = np.where(is_grout, np.float32(156.0), np.float32(193.0))
+    b = np.where(is_grout, np.float32(145.0), np.float32(180.0))
+    rgb = np.stack([r, g, b], axis=-1).astype(np.uint8)
+    return _encode_rgb_array_to_png(rgb), total_cm, total_cm
 
 
 def generate_acacia_wood_png(tile_cm: float = 120.0, px_per_cm: float = 4.0) -> tuple[bytes, float, float]:
@@ -395,19 +554,16 @@ def generate_acacia_wood_png(tile_cm: float = 120.0, px_per_cm: float = 4.0) -> 
     t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
     tx, ty = np.meshgrid(t, t)
 
-    # 6 longitudinal acacia planks across 120 cm (~20 cm plank width)
     n_planks = 6.0
     plank_idx = np.floor(ty * n_planks).astype(np.int32)
     plank_pos = ty * n_planks - plank_idx
     plank_seam = (plank_pos < 0.022) | (plank_pos > 0.978)
     plank_tone = ((plank_idx * 37 % 7) - 3.0).astype(np.float32)
 
-    # Characteristic lively acacia heartwood/sapwood streaks & cathedral grain
     wave = ty * 22.0 + 0.85 * np.sin(tau * tx * 1.0 + plank_idx * 1.3) + 0.30 * np.cos(tau * tx * 2.0)
     streak = np.sin(tau * wave)
     sapwood = np.exp(-(((plank_pos - 0.12) / 0.11) ** 2)).astype(np.float32) * (plank_idx % 2).astype(np.float32)
 
-    # Rich warm golden-brown acacia base RGB ~(152, 102, 58) with darker umber streaks & lighter sapwood
     r = np.float32(152.0) + plank_tone * 4.5 + streak * 16.0 + sapwood * 32.0
     g = np.float32(102.0) + plank_tone * 3.5 + streak * 12.5 + sapwood * 26.0
     b = np.float32(58.0) + plank_tone * 2.5 + streak * 8.5 + sapwood * 18.0
@@ -427,7 +583,6 @@ def generate_brown_woven_fabric_png(tile_cm: float = 16.0, px_per_cm: float = 16
     t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
     tx, ty = np.meshgrid(t, t)
 
-    # Fine basketweave warp & weft threads (48 threads per 16 cm -> ~3 threads/cm) + subtle vintage mottling
     warp = np.sin(tau * tx * 48.0)
     weft = np.sin(tau * ty * 48.0)
     weave = (0.5 * (warp * np.sign(weft + 1e-4) + weft) * 0.08 + (warp * weft) * 0.05).astype(np.float32)
@@ -437,7 +592,6 @@ def generate_brown_woven_fabric_png(tile_cm: float = 16.0, px_per_cm: float = 16
     ).astype(np.float32)
 
     shade = np.clip(1.0 + weave + mottle, 0.72, 1.26)
-    # Warm espresso/cognac vintage brown base RGB ~(112, 79, 58)
     r = np.float32(112.0) * shade
     g = np.float32(79.0) * shade
     b = np.float32(58.0) * shade
