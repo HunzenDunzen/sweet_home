@@ -53,8 +53,8 @@ PROPOSALS = [
         "sh3d": "plans_converted/variants_living/vorschlag_3.sh3d",
         "plan_png": "plans_converted/renders_living_proposals/v3_grundriss.png",
         "views": [
-            ("plans_converted/renders_living_proposals/v3_ansicht_1.png", 1365.0, 1235.0, 146.0, 156.0, 4.5, 90.0),
-            ("plans_converted/renders_living_proposals/v3_ansicht_2.png", 1385.0, 830.0, 152.0, 24.0, 4.5, 90.0),
+            ("plans_converted/renders_living_proposals/v3_ansicht_1.png", 1315.0, 1155.0, 138.0, 108.0, 3.5, 94.0),
+            ("plans_converted/renders_living_proposals/v3_ansicht_2.png", 1330.0, 842.0, 150.0, 22.0, 5.0, 94.0),
         ],
     },
     {

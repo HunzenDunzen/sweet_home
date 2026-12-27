@@ -15,7 +15,7 @@ Grundlage aller 5 Varianten sind die aktualisierten Raummaße und Oberflächen:
 |---|---|---|---|---|---|
 | **[Vorschlag 1](#vorschlag-1--westwand-sofa--schwenkbarer-wand-tv-am-gaubenpfeiler-ohne-sideboard)** | **Zusammen (`306 cm`)** an der Westwand (Blick Ost) | **Schwenkbare Gelenkarm-Wandhalterung (ohne Sideboard)** am `119 cm` Südwest-Gaubenpfeiler (`28°` gedreht) | `2,1 – 2,9 m` | Maximal offener Raumfluss zu Kamin, Küche & Esstisch; kein Sideboard vor Kniestock/Heizkörper | Leicht seitlicher Blickwinkel vom nördlichen Sofaplatz (durch Gelenkarm ausgeglichen) |
 | **[Vorschlag 2](#vorschlag-2--freistehendes-raumteiler-sofa--frontal-tv-flach-an-der-westwand-ohne-sideboard)** | **Zusammen (`306 cm`)** freistehend als Raumteiler (Blick West) | **Flache Wandhalterung (ohne Sideboard)** mittig an der hohen Westwand (`y = 1038 cm`) | **`2,45 m` frontal** | **Beste TV-/Heimkino-Ergonomie (`0°` frontal)** von allen Plätzen; keinerlei Fensterblendung auf dem Screen | Sofa-Rücken zeigt zum Essbereich (klare Zonierung, `62 cm` hinter Sofa zum Tisch / `1,08 m` zu Stühlen) |
-| **[Vorschlag 3](#vorschlag-3--fenster-gauben-lounge--freistehender-design-tv-stativständer-ohne-sideboard)** | **Zusammen (`306 cm`)** vor Süd-Gaube / Atelierfenster (Blick Nord) | **Freistehender Design-Dreibein-/Easel-Stativständer (ohne Sideboard)** vor Kaminpfeiler/Regal | `2,3 – 2,5 m` | Gleichzeitiger **Blick auf Kaminfeuer (`LEDA Corna PS`), `190 cm`-Bücherregal & TV**; `66 cm` Sofa bleibt unter `83 cm` Fensterbrüstung | TV-Stativ steht frei im Raum (Kabelkanal zum Boden/Kaminpfeiler nötig) |
+| **[Vorschlag 3](#vorschlag-3--ohne-ofen-raumteiler-sofa-blick-west-links-direkt-an-heizung--65-tv-über-durchgehendem-tv-regal)** | **Zusammen (`306 cm`)** freistehend (**Blick West**, linkes/südliches Ende **direkt an Heizung**, **ohne Kaminofen**) | **Flache Wandhalterung (`UK = 52 cm`, Bildmitte `93,4 cm`) + durchgehendes TV-Regal (`389×38×44 cm`)** an der Westwand | **`2,55 m` frontal** | **`0°` Frontalblick** auf den 65"-TV + **großzügiger `1,06 m`-Durchgang** im Norden (ohne Ofen) + durchgehender Stauraum über die gesamte Westwand | Verzicht auf den Kaminofen zugunsten freier Zugänglichkeit zum Wohnbereich & `190 cm`-Bücherregal |
 | **[Vorschlag 4](#vorschlag-4--getrennte-sofa-module-über-eck-offene-l-lounge--schwenk-tv-westwand-ohne-sideboard)** | **Getrennt (`2× 153 cm`) über Eck (`90°`)**: 1× Süd-Gaube (Blick Nord), 1× frei (Blick West) | **Schwenkbare Wandhalterung (ohne Sideboard)** an der Westwand (`20°` eingedreht) | `2,1 – 2,5 m` | Luftige, kommunikative Eck-Lounge; gesamtes `190 cm`-Bücherregal & `120 cm`-Dachschräge bleiben frei zugänglich | Ein Modul schaut frontal, das Eckmodul leicht schräg zum TV |
 | **[Vorschlag 5](#vorschlag-5--ohne-ofen-getrennte-sofa-module-vis-à-vis-kurze-lehne-beim-tisch--65-tv-über-durchgehendem-tv-regal)** | **Getrennt (`2× 153 cm`) Vis-à-Vis** (Nord ↔ Süd, **kurze Lehne Ost beim Tisch, offen zum TV**, **ohne Kaminofen**) | **Wandhalterung + durchgehendes TV-Regal (`389×38×44 cm`) über die gesamte Westwand** | `2,2 – 2,4 m` | Durchgehender Stauraum vom Bücherregal bis zum Kniestock; man lehnt sich an die Ost-Lehne (beim Tisch) und schaut völlig frei auf den 65"-TV; sehr großzügiger Durchgang ohne Ofen | Verzicht auf den Kaminofen zugunsten maximaler Offenheit |
 
@@ -47,16 +47,16 @@ Grundlage aller 5 Varianten sind die aktualisierten Raummaße und Oberflächen:
 
 ---
 
-## Vorschlag 3 – Fenster-/Gauben-Lounge & Freistehender Design-TV-Stativständer (ohne Sideboard)
+## Vorschlag 3 – Ohne Ofen: Raumteiler-Sofa (Blick West, links direkt an Heizung) & 65"-TV über durchgehendem TV-Regal
 
 - **Dateien**: [`vorschlag_3.yaml`](plans_converted/variants_living/vorschlag_3.yaml) | [`vorschlag_3.sh3d`](plans_converted/variants_living/vorschlag_3.sh3d)
-- **Konzept**: Da das Bolia `Cosima` nur **`66 cm` hoch** ist (deutlich niedriger als die **`83 cm` Brüstungshöhe** des Atelierfensters), steht das Sofa im Süden vor der Gaube (`30 cm` Luft vor dem Heizkörper) und blickt **nach Norden in den hohen Giebelraum** – direkt auf das **`190 cm`-Bücherregal**, den **`LEDA Corna PS` Panorama-Kaminofen** und den **65"-TV auf einem freistehenden Dreibein-/Easel-Stativständer** (ohne Sideboard).
+- **Konzept**: Das `306 cm` breite `Cosima`-Sofa schaut als **freistehender Raumteiler nach Westen** (`x = 1246 cm`), rückt aber nach Süden, sodass sein **linkes (südliches) Ende direkt bündig an den Heizkörper** vor dem Atelierfenster anschließt (`y = 935,8 .. 1241,8 cm`). Gleichzeitig **entfällt der Kaminofen**, wodurch am Kaminpfeiler ein **`1,06 m` breiter, völlig freier Durchgang** vor dem `190 cm`-Bücherregal in den Wohnbereich entsteht. An der Westwand läuft das **durchgehende Eiche-TV-Regal (`389 × 38 × 44 cm`)** über die gesamte Wandlänge; exakt mittig gegenüber dem Sofa (`y = 1088,8 cm`) hängt der **65"-TV auf optimaler Sitz-Augenhöhe (`UK = 52 cm` / `8 cm` über dem TV-Regal, Bildmitte `93,4 cm`, `15,7 cm` Luft unter der `40,36°`-Dachschräge)**.
 
-| 2D-Grundrissausschnitt | 3D-Ansicht A (Blick vom Sofa auf TV-Stativ, 190cm-Regal & Kaminfeuer) |
+| 2D-Grundrissausschnitt | 3D-Ansicht A (Blick über das Sofa auf den mittigen 65"-TV, 3,89m-TV-Regal & 190cm-Bücherregal) |
 |---|---|
 | ![Vorschlag 3 Grundriss](plans_converted/renders_living_proposals/v3_grundriss.png) | ![Vorschlag 3 Ansicht 1](plans_converted/renders_living_proposals/v3_ansicht_1.png) |
 
-![Vorschlag 3 Ansicht 2 – Blick vom Eingang am TV-Stativ vorbei auf Sofa & 6x4-Atelierfenster](plans_converted/renders_living_proposals/v3_ansicht_2.png)
+![Vorschlag 3 Ansicht 2 – Blick durch den freien 1,06m-Durchgang (ohne Ofen) auf Sofa an Heizung, durchgehendes TV-Regal & Atelierfenster](plans_converted/renders_living_proposals/v3_ansicht_2.png)
 
 ---
 
