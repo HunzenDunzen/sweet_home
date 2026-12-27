@@ -25,6 +25,7 @@ from .models_3d import (
     build_dff_reveal_led_obj,
     build_dining_chair_obj,
     build_dormer_exterior_obj,
+    build_dormer_niche_fill_obj,
     build_double_bed_obj,
     build_exterior_main_roof_obj,
     build_kermi_x2_plan_radiator_obj,
@@ -32,12 +33,14 @@ from .models_3d import (
     build_leda_corna_ps_obj,
     build_luminaire_obj,
     build_midyou_barstool_obj,
+    build_riffelglas_shower_obj,
     build_room_ceiling_obj,
     build_skogsta_table_obj,
     build_sloped_beam_bapi_obj,
     build_sloped_mirror_cabinet_obj,
     build_spotlight_shield_obj,
     build_steel_h_beam_lower_obj,
+    build_stone_windowsill_obj,
     build_tv_65_inch_obj,
     build_tv_floor_stand_obj,
     build_tv_wall_shelf_obj,
@@ -967,9 +970,37 @@ def build_home_xml(
     arch_icon_id = bundler.register_raw(_make_fallback_png())
     cu_color_ff = _normalize_hex(roof_cfg.get("dormer_copper_color_hex", "#6B584C"), prefix="FF")
     ceil_white_ff = _normalize_hex(ceil_surf.get("color_hex", f"#{RAL_9016_HEX}"), prefix="FF")
+    wall_white_ff = _normalize_hex(wall_surf.get("color_hex", f"#{RAL_9016_HEX}"), prefix="FF")
     tile_color_ff = _normalize_hex(roof_cfg.get("roof_tile_color_hex", "#8E4A3B"), prefix="FF")
 
     for d in dormer_list:
+        if bool(d.get("no_radiator_niche", False)):
+            niche_z_top = float(d.get("niche_fill_height_cm", 95.0))
+            n_mesh = build_dormer_niche_fill_obj(d, z_top=niche_z_top)
+            if n_mesh is not None:
+                n_raw, ncx, ncy, n_min_z, nw, nd, nh = n_mesh
+                n_mid = bundler.register_raw(n_raw)
+                n_el = etree.SubElement(
+                    home,
+                    "pieceOfFurniture",
+                    id=f"gaube_niche_fill_{d['id']}",
+                    level="level_dg",
+                    name=f"Durchgehende Kniestockwand unter Gaube ({d.get('room', d['id'])}, RAL 9016 matt)",
+                    creator="Trockenbau Kniestock 3D",
+                    model=n_mid,
+                    icon=arch_icon_id,
+                    modelSize=str(len(n_raw)),
+                    x=_fmt_float(ncx),
+                    y=_fmt_float(ncy),
+                    elevation=_fmt_float(n_min_z),
+                    angle="0.0",
+                    width=_fmt_float(nw),
+                    depth=_fmt_float(nd),
+                    height=_fmt_float(nh),
+                    movable="false",
+                )
+                etree.SubElement(n_el, "material", name="white", color=wall_white_ff, shininess=wall_shininess)
+
         d_mesh = build_dormer_exterior_obj(d, roof_cfg)
         if d_mesh is None:
             continue
@@ -1143,6 +1174,39 @@ def build_home_xml(
                 return (ap.read_bytes(), 235.0, 115.0)
         return generate_acacia_wood_png()
 
+    jura_candidates = [
+        Path(__file__).resolve().parents[2] / "plans" / "jura_marmor_hell.jpg",
+        Path("plans/jura_marmor_hell.jpg"),
+    ]
+
+    def _load_jura_marble_texture() -> tuple[bytes, float, float]:
+        for jp in jura_candidates:
+            if jp.is_file():
+                return (jp.read_bytes(), 55.0, 35.0)
+        return _load_slab_texture()
+
+    nero_candidates = [
+        Path(__file__).resolve().parents[2] / "plans" / "nero_assoluto_matt.jpg",
+        Path("plans/nero_assoluto_matt.jpg"),
+    ]
+
+    def _load_nero_assoluto_texture() -> tuple[bytes, float, float]:
+        for np_cand in nero_candidates:
+            if np_cand.is_file():
+                return (np_cand.read_bytes(), 32.0, 42.1)
+        return generate_db703_micaceous_iron_png()
+
+    riffelglas_candidates = [
+        Path(__file__).resolve().parents[2] / "plans" / "riffelglas.jpg",
+        Path("plans/riffelglas.jpg"),
+    ]
+
+    def _load_riffelglas_texture() -> tuple[bytes, float, float]:
+        for rp in riffelglas_candidates:
+            if rp.is_file():
+                return (rp.read_bytes(), 38.0, 25.0)
+        return generate_ceramic_tile_png("#DDE4E8", "#C3CDD3")
+
     def _get_material_tex(tex_key: str) -> tuple[str, float, float]:
         if tex_key not in material_tex_cache:
             if tex_key == "dekton_rem":
@@ -1159,6 +1223,12 @@ def build_home_xml(
                 png_b, tw, th = generate_db703_micaceous_iron_png()
             elif tex_key == "dark_aged_timber":
                 png_b, tw, th = generate_dark_aged_timber_png()
+            elif tex_key == "jura_marble":
+                png_b, tw, th = _load_jura_marble_texture()
+            elif tex_key == "nero_assoluto":
+                png_b, tw, th = _load_nero_assoluto_texture()
+            elif tex_key == "riffelglas":
+                png_b, tw, th = _load_riffelglas_texture()
             else:
                 raise ValueError(f"Unknown custom material texture key: {tex_key}")
             material_tex_cache[tex_key] = (bundler.register_raw(png_b), tw, th)
@@ -1573,6 +1643,61 @@ def build_home_xml(
             etree.SubElement(fx_el, "material", name="charcoal", color="FF2B2E32", shininess="0.12")
             return
 
+        if kind == "stone_windowsill":
+            depth_val = float(fx.get("depth", 16.0))
+            height_val = float(fx.get("height", 3.0))
+            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_stone_windowsill_obj(width=width_val, depth=depth_val, height=height_val)
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            stone_tex = str(fx.get("stone_texture", "jura_marble"))
+            default_label = (
+                "Fensterbrett Nero Assoluto matt (2 cm, 2,5 cm Überstand)"
+                if stone_tex == "nero_assoluto"
+                else "Fensterbrett heller Juramarmor matt (3 cm, 2,5 cm Überstand)"
+            )
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", default_label)),
+                creator="Naturstein-Fensterbank 3D (procedural)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="false",
+            )
+            sill_shine = _fmt_float(float(fx.get("shininess", 0.0)))
+            if stone_tex in ("jura_marble", "nero_assoluto"):
+                mat_stone = etree.SubElement(fx_el, "material", name="sand_stone", shininess=sill_shine)
+                t_id, tw, th = _get_material_tex(stone_tex)
+                tex_label = (
+                    "Nero Assoluto matt (plans/nero_assoluto_matt.jpg)"
+                    if stone_tex == "nero_assoluto"
+                    else "Heller Juramarmor matt (plans/jura_marmor_hell.jpg)"
+                )
+                etree.SubElement(
+                    mat_stone,
+                    "texture",
+                    name=tex_label,
+                    width=_fmt_float(tw),
+                    height=_fmt_float(th),
+                    image=t_id,
+                )
+            else:
+                sill_ff = _normalize_hex(fx.get("color_hex", "#D6CCBA"), prefix="FF")
+                etree.SubElement(fx_el, "material", name="sand_stone", color=sill_ff, shininess=sill_shine)
+            return
+
         if kind == "skogsta_table":
             depth_val = float(fx.get("depth", 100.0))
             height_val = float(fx.get("height", 74.0))
@@ -1601,21 +1726,22 @@ def build_home_xml(
                 movable="true",
             )
             wood_ff = _normalize_hex(fx.get("wood_color_hex", "#98663A"), prefix="FF")
+            table_shine = _fmt_float(float(fx.get("shininess", 0.0)))
             if fx.get("wood_texture", "acacia_wood") == "acacia_wood":
-                mat_wood = etree.SubElement(fx_el, "material", name="tan", shininess="0.06")
+                mat_wood = etree.SubElement(fx_el, "material", name="tan", shininess=table_shine)
                 t_id, tw, th = _get_material_tex("acacia_wood")
                 etree.SubElement(
                     mat_wood,
                     "texture",
-                    name="Akazie massiv Bohlen (plans/acacia_table.jpg)",
+                    name="Akazie massiv Bohlen matt (plans/acacia_table.jpg)",
                     width=_fmt_float(tw),
                     height=_fmt_float(th),
                     image=t_id,
                 )
             else:
-                etree.SubElement(fx_el, "material", name="tan", color=wood_ff, shininess="0.0")
+                etree.SubElement(fx_el, "material", name="tan", color=wood_ff, shininess=table_shine)
             base_ff = _normalize_hex(fx.get("base_color_hex", "#181A1C"), prefix="FF")
-            etree.SubElement(fx_el, "material", name="charcoal", color=base_ff, shininess="0.18")
+            etree.SubElement(fx_el, "material", name="charcoal", color=base_ff, shininess="0.06")
             return
 
         if kind == "dining_chair":
@@ -1703,17 +1829,18 @@ def build_home_xml(
                 height=_fmt_float(height_val),
                 movable="false",
             )
-            mat_timb = etree.SubElement(fx_el, "material", name="tan", shininess="0.04")
+            timb_shine = _fmt_float(float(fx.get("shininess", 0.0)))
+            mat_timb = etree.SubElement(fx_el, "material", name="tan", shininess=timb_shine)
             t_id, tw, th = _get_material_tex("dark_aged_timber")
             etree.SubElement(
                 mat_timb,
                 "texture",
-                name="Bestands-Holzbalken dunkel",
+                name="Bestands-Holzbalken dunkel matt",
                 width=_fmt_float(tw),
                 height=_fmt_float(th),
                 image=t_id,
             )
-            etree.SubElement(fx_el, "material", name="charcoal", color="FF231710", shininess="0.02")
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF231710", shininess="0.0")
             return
 
         if kind == "double_bed":
@@ -1861,6 +1988,151 @@ def build_home_xml(
             etree.SubElement(fx_el, "material", name="flush_plate_frame", color="FFF4F3EF", shininess="0.06")
             etree.SubElement(fx_el, "material", name="flush_chrome", color="FFD0D4DA", shininess="0.82")
             etree.SubElement(fx_el, "material", name="flush_button", color="FFF8F7F4", shininess="0.12")
+            return
+
+        if kind == "wc_handwashbasin_50_side":
+            depth_val = float(fx.get("depth", 25.0))
+            height_val = float(fx.get("height", 27.0))
+            elev_val = float(fx.get("elevation", 66.0))
+            mkey = (kind, 0.0, 0.0, 0.0)
+            if mkey not in custom_mesh_cache:
+                raw_obj = (assets_models_dir / "wc_handwashbasin_50_ccby.obj").read_bytes()
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Handwaschbecken 50 cm mit seitlichem Einlauf & Raumsparsiphon")),
+                creator="Scopia (Sweet Home 3D CC-BY 3.0)",
+                license="CC-BY 3.0",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elev_val),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="false",
+            )
+            etree.SubElement(fx_el, "material", name="ceramic_white", color="FFFFFFFF", shininess="0.65")
+            etree.SubElement(fx_el, "material", name="chrome_faucet", color="FFD4D8DE", shininess="0.86")
+            etree.SubElement(fx_el, "material", name="chrome_drain", color="FFD0D4DA", shininess="0.82")
+            etree.SubElement(fx_el, "material", name="chrome_siphon", color="FFC9CDD3", shininess="0.80")
+            etree.SubElement(fx_el, "material", name="drain_dark", color="FF1A1C1E", shininess="0.05")
+            return
+
+        if kind == "durasenja_freestanding_bath":
+            depth_val = float(fx.get("depth", 80.0))
+            height_val = float(fx.get("height", 58.5))
+            mkey = (kind, 0.0, 0.0, 0.0)
+            if mkey not in custom_mesh_cache:
+                raw_obj = (assets_models_dir / "durasenja_freestanding_bath_ccby.obj").read_bytes()
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Duravit DuraSenja Badewanne Freistehend (170×80×58,5 cm, Sanitäracryl)")),
+                creator="Scopia / Duravit DuraSenja (Sweet Home 3D CC-BY 3.0)",
+                license="CC-BY 3.0",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="false",
+            )
+            etree.SubElement(fx_el, "material", name="acrylic_white", color="FFFCFCFA", shininess="0.58")
+            etree.SubElement(fx_el, "material", name="chrome_overflow_drain", color="FFD4D8DE", shininess="0.85")
+            etree.SubElement(fx_el, "material", name="overflow_slot_dark", color="FF1E2023", shininess="0.05")
+            return
+
+        if kind == "durasenja_floor_tap":
+            depth_val = float(fx.get("depth", 24.0))
+            height_val = float(fx.get("height", 88.0))
+            mkey = (kind, 0.0, 0.0, 0.0)
+            if mkey not in custom_mesh_cache:
+                raw_obj = (assets_models_dir / "durasenja_floor_tap_ccby.obj").read_bytes()
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Freistehende Stand-Wannenarmatur mit Handbrause (Chrom)")),
+                creator="Scopia (Sweet Home 3D CC-BY 3.0)",
+                license="CC-BY 3.0",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="false",
+            )
+            etree.SubElement(fx_el, "material", name="chrome_tap", color="FFD4D8DE", shininess="0.86")
+            etree.SubElement(fx_el, "material", name="chrome_hose", color="FFC4C8CE", shininess="0.72")
+            etree.SubElement(fx_el, "material", name="nozzle_grey", color="FF7A8086", shininess="0.15")
+            etree.SubElement(fx_el, "material", name="drain_dark", color="FF1E2023", shininess="0.05")
+            return
+
+        if kind == "riffelglas_shower":
+            depth_val = float(fx.get("depth", 100.0))
+            height_val = float(fx.get("height", 210.0))
+            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_riffelglas_shower_obj(width=width_val, depth=depth_val, height=height_val)
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Walk-in / Eck-Duschkabine aus Riffelglas 100×100 cm")),
+                creator="Bad-Architektur 3D (Riffelglas + Sunflow GlassShader)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="false",
+            )
+            etree.SubElement(fx_el, "material", name="white", color="FFF7F6F2", shininess="0.08")
+            etree.SubElement(fx_el, "material", name="silver", color="FFD2D6DC", shininess="0.82")
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF26292D", shininess="0.12")
+            mat_rg = etree.SubElement(fx_el, "material", name="riffelglas", shininess="0.45")
+            t_rg, tw_rg, th_rg = _get_material_tex("riffelglas")
+            etree.SubElement(
+                mat_rg,
+                "texture",
+                name="Riffelglas vertikal (plans/riffelglas.jpg)",
+                width=_fmt_float(tw_rg),
+                height=_fmt_float(th_rg),
+                image=t_rg,
+            )
             return
 
         if kind == "sloped_mirror_cabinet":

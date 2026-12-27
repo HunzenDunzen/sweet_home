@@ -76,6 +76,7 @@ furniture_groups:
     angle_deg: 180
     wood_texture: acacia_wood
     wood_color_hex: '#98663A'
+    shininess: 0.0
     base_color_hex: '#181A1C'
   - id: dining_chair_n1
     kind: dining_chair

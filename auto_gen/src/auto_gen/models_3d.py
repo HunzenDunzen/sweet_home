@@ -1168,12 +1168,17 @@ def build_kermi_x2_plan_radiator_obj(
     reveal_t = min(0.35, depth * 0.06)
     z_front0 = hz - front_t
     z_body1 = z_front0 - reveal_t
-    z_body0 = -hz + (0.9 if depth >= 9.0 else 0.0)
+    is_type33 = depth >= 16.5 and height >= 40.0
+    bracket_gap = 2.5 if is_type33 else (2.0 if depth >= 11.5 else (0.9 if depth >= 9.0 else 0.0))
+    z_body0 = -hz + bracket_gap
 
-    # 1. Smooth flat Planfront (+Z) and rear flat plate (-Z, also clean when viewed through floor-to-ceiling glass)
+    # 1. Smooth flat Planfront (+Z), rear plate (-Z), and center 3rd water plate for Typ 33 (3-plate / 3-convector)
     b.add_box("plan_front", "white", bx0, bx1, 0.0, height, z_front0, hz)
     b.add_box("shadow_reveal", "silver", bx0 + 0.35, bx1 - 0.35, 0.35, height - 0.25, z_body1, z_front0)
     b.add_box("rear_plate", "white", bx0, bx1, 0.0, height, z_body0, z_body0 + front_t)
+    if is_type33:
+        z_mid = 0.5 * (z_body0 + front_t + z_body1)
+        b.add_box("mid_plate_t33", "white", bx0 + 0.9, bx1 - 0.9, 0.8, height - 0.55, z_mid - 0.45, z_mid + 0.45)
 
     # 2. Closed side covers (Seitenblenden) & dark internal convector core
     side_t = 0.8
@@ -2137,6 +2142,7 @@ def build_sloped_beam_bapi_obj(
     return _finalize_world_mesh(b)
 
 
+
 def build_dff_reveal_led_obj(
     rw: dict[str, Any],
     roof_cfg: dict[str, Any],
@@ -2234,20 +2240,21 @@ def build_atelier_window_obj(
     transom_h = 2.4  # horizontal steel muntin bar height (3 bars -> 4 rows)
     frame_z = min(3.4, hz)
 
-    # 1. Bottom steel/stone window sill reveal spanning full wall depth [-hz..+hz] so bbox depth == wall thickness
-    sill_h = 1.8
-    b.add_box("sill_plate", "charcoal", -hx, hx, 0.0, sill_h, -hz, hz)
-    # Top lintel reveal anchor across [-hz..+hz]
+    # 1. Exterior sill plate [-hz..frame_z] (leaves interior reveal [+frame_z..+hz] clear for 2 cm Nero Assoluto sill)
+    sill_h = 2.0
+    b.add_box("sill_plate", "charcoal", -hx, hx, 0.0, sill_h, -hz, frame_z)
+    # Top lintel reveal anchor across [-hz..+hz] so bbox depth == wall thickness
     b.add_box("top_anchor", "charcoal", -hx, hx, height - 0.8, height, -hz, hz)
 
-    # 2. Outer Jansen steel perimeter frame (left, right, bottom rail, top rail)
+    # 2. Outer Jansen steel perimeter frame (left, right, bottom rail above 2 cm stone sill, top rail)
+    bot_rail_y1 = sill_h + 2.8
     b.add_box("frame_left", "charcoal", -hx, -hx + outer_w, sill_h, height - 0.8, -frame_z, frame_z)
     b.add_box("frame_right", "charcoal", hx - outer_w, hx, sill_h, height - 0.8, -frame_z, frame_z)
-    b.add_box("frame_bot", "charcoal", -hx + outer_w, hx - outer_w, sill_h, outer_w, -frame_z, frame_z)
+    b.add_box("frame_bot", "charcoal", -hx + outer_w, hx - outer_w, sill_h, bot_rail_y1, -frame_z, frame_z)
     b.add_box("frame_top", "charcoal", -hx + outer_w, hx - outer_w, height - outer_w, height - 0.8, -frame_z, frame_z)
 
     ix0, ix1 = -hx + outer_w, hx - outer_w
-    iy0, iy1 = outer_w, height - outer_w
+    iy0, iy1 = bot_rail_y1, height - outer_w
     clear_w = ix1 - ix0
     clear_h = iy1 - iy0
 
@@ -2420,25 +2427,32 @@ def build_room_ceiling_obj(
             if min_px < qx < max_px:
                 x_set.add(round(qx, 3))
 
-    # Dormer breaklines
+    # Dormer breaklines (include dormer window reveal even when lower radiator niche is closed in room.points)
     dormer_specs: list[tuple[float, float, float, float, float, float, str]] = []
+    dormer_pockets: list[tuple[float, float, float, float]] = []
     for d in room_dormers:
         gx0 = float(d["x_inner_left"])
         gx1 = float(d["x_inner_right"])
         yf = float(d["y_front_inner"])
         yk = float(d["y_kneewall_inner"])
+        yk_l = float(d.get("y_kneewall_left", yk))
+        yk_r = float(d.get("y_kneewall_right", yk))
         fh = float(d.get("front_ceiling_height", 238.0))
         dtan = math.tan(math.radians(float(d.get("pitch_deg", 10.0))))
         side = str(d.get("side", "north")).lower()
         yi = compute_dormer_roof_intersection_y(d, roof_cfg, outer=False)
         dormer_specs.append((gx0, gx1, yf, yi, fh, dtan, side))
+        if side == "north":
+            dormer_pockets.append((gx0, gx1, yf, max(yk, yk_l, yk_r) + 0.5))
+        else:
+            dormer_pockets.append((gx0, gx1, min(yk, yk_l, yk_r) - 0.5, yf))
         x_set.update((round(gx0, 3), round(gx1, 3)))
-        for yv in (yf, yk, yi):
-            if min_py - 0.1 <= yv <= max_py + 0.1:
-                y_set.add(round(yv, 3))
+        y_set.update((round(yf, 3), round(yk, 3), round(yk_l, 3), round(yk_r, 3)))
+        if min(min_py, yf) - 0.1 <= yi <= max(max_py, yf) + 0.1:
+            y_set.add(round(yi, 3))
         if cap_h > fh and dtan > 1e-6:
             y_dcap = yf + (cap_h - fh) / dtan if side == "north" else yf - (cap_h - fh) / dtan
-            if min_py < y_dcap < max_py:
+            if min(min_py, yf) < y_dcap < max(max_py, yf):
                 y_set.add(round(y_dcap, 3))
 
     # DFF skylight cut-out rectangles (matching inner reveal of _make_skylight_dff_obj)
@@ -2500,6 +2514,9 @@ def build_room_ceiling_obj(
     def is_in_dff(xm: float, ym: float) -> bool:
         return any(dx0 < xm < dx1 and dy0 < ym < dy1 for dx0, dx1, dy0, dy1 in dff_holes)
 
+    def is_in_dormer_pocket(xm: float, ym: float) -> bool:
+        return any(px0 < xm < px1 and py0 < ym < py1 for px0, px1, py0, py1 in dormer_pockets)
+
     b = ObjBuilder(f"Interior 3D ceiling & dormer reveals for {rname}")
 
     # 1. Ceiling & dormer soffit faces (normals pointing DOWN/INWARD into room)
@@ -2513,7 +2530,7 @@ def build_room_ceiling_obj(
             if yb - ya < 0.05:
                 continue
             ym = 0.5 * (ya + yb)
-            if not _point_in_polygon(xm, ym, poly) or is_in_dff(xm, ym):
+            if not (_point_in_polygon(xm, ym, poly) or is_in_dormer_pocket(xm, ym)) or is_in_dff(xm, ym):
                 continue
             # Behind the 80 cm drywall Kniestock in the two lateral side strips, the cavity is boxed in vertically
             if ceil_mode == "sloped_with_quergiebel" and (xm < qg_gx0 or xm > qg_gx1):
@@ -2709,6 +2726,7 @@ def build_room_ceiling_obj(
     return _finalize_world_mesh(b)
 
 
+
 def build_dormer_exterior_obj(
     dormer: dict[str, Any],
     roof_cfg: dict[str, Any],
@@ -2809,6 +2827,7 @@ def build_dormer_exterior_obj(
             b.add_face("cheek_cu", "bronze", c2, c1, c5, c6)
 
     return _finalize_world_mesh(b)
+
 
 
 def build_exterior_main_roof_obj(
@@ -2944,6 +2963,7 @@ def build_exterior_main_roof_obj(
                 b.add_face("qg_cheek_ext", "redbrick", c2, c1, c4, c3)
 
     return _finalize_world_mesh(b)
+
 
 
 def build_dark_timber_post_obj(
@@ -3129,6 +3149,7 @@ def build_bath_vorwand_120_obj(
     return _finalize_world_mesh(b)
 
 
+
 def build_sloped_mirror_cabinet_obj(
     x_front: float,
     x_wall: float,
@@ -3220,5 +3241,321 @@ def build_sloped_mirror_cabinet_obj(
             )
 
     return _finalize_world_mesh(b)
+
+
+def build_dormer_niche_fill_obj(
+    dormer: dict[str, Any],
+    z_top: float = 95.0,
+) -> tuple[bytes, float, float, float, float, float, float] | None:
+    """Fill the lower radiator niche (Z = 0 .. z_top) across a Schleppgaube flush with the room's continuous kneewall plane."""
+    gx0 = float(dormer["x_inner_left"])
+    gx1 = float(dormer["x_inner_right"])
+    yf = float(dormer["y_front_inner"])
+    yk = float(dormer["y_kneewall_inner"])
+    yk_l = float(dormer.get("y_kneewall_left", yk))
+    yk_r = float(dormer.get("y_kneewall_right", yk))
+    side = str(dormer.get("side", "north")).lower()
+
+    if gx1 <= gx0 + 1.0 or z_top <= 1.0:
+        return None
+
+    # Overlap 0.25 cm laterally into the 15 cm dormer_cheek walls and 0.25 cm into the 25 cm dormer_front wall
+    pad_x = 0.25
+    xa, xb = gx0 - pad_x, gx1 + pad_x
+    slope_yx = (yk_r - yk_l) / (gx1 - gx0)
+    yk_xa = yk_l - slope_yx * pad_x
+    yk_xb = yk_r + slope_yx * pad_x
+    y_back = (yf - 0.25) if side == "north" else (yf + 0.25)
+
+    b = ObjBuilder(f"Flush Dormer Kneewall Fill (no radiator niche) {dormer.get('id', 'gaube')} H=0..{z_top} cm")
+    if side == "north":
+        ya_l, ya_r = y_back, y_back
+        yb_l, yb_r = max(y_back + 1.0, yk_xa), max(y_back + 1.0, yk_xb)
+    else:
+        ya_l, ya_r = min(y_back - 1.0, yk_xa), min(y_back - 1.0, yk_xb)
+        yb_l, yb_r = y_back, y_back
+
+    v1 = b.add_vert(xa, 0.0, ya_l)
+    v2 = b.add_vert(xb, 0.0, ya_r)
+    v3 = b.add_vert(xb, 0.0, yb_r)
+    v4 = b.add_vert(xa, 0.0, yb_l)
+    v5 = b.add_vert(xa, z_top, ya_l)
+    v6 = b.add_vert(xb, z_top, ya_r)
+    v7 = b.add_vert(xb, z_top, yb_r)
+    v8 = b.add_vert(xa, z_top, yb_l)
+    b.add_face("niche_wall_s", "white", v4, v3, v7, v8)
+    b.add_face("niche_wall_n", "white", v2, v1, v5, v6)
+    b.add_face("niche_wall_e", "white", v3, v2, v6, v7)
+    b.add_face("niche_wall_w", "white", v1, v4, v8, v5)
+    b.add_face("niche_wall_top", "white", v8, v7, v6, v5)
+    b.add_face("niche_wall_bot", "white", v1, v2, v3, v4)
+
+    return _finalize_world_mesh(b)
+
+
+def build_stone_windowsill_obj(
+    width: float = 125.0,
+    depth: float = 16.0,
+    height: float = 3.0,
+) -> bytes:
+    """Build a natural-stone window sill ('Fensterbrett') with fine 2.0 mm chamfered front & lateral edges (Fasen)."""
+    b = ObjBuilder(f"Natural Stone Window Sill ({width}x{depth}x{height} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+    ch = min(0.20, height * 0.14, width * 0.02, depth * 0.03)
+
+    def add_frustum_y(
+        grp: str,
+        mtl: str,
+        y0: float,
+        y1: float,
+        xa0: float,
+        xa1: float,
+        za0: float,
+        za1: float,
+        xb0: float,
+        xb1: float,
+        zb0: float,
+        zb1: float,
+        cap_bot: bool,
+        cap_top: bool,
+    ) -> None:
+        v1 = b.add_vert(xa0, y0, za0)
+        v2 = b.add_vert(xa1, y0, za0)
+        v3 = b.add_vert(xa1, y0, za1)
+        v4 = b.add_vert(xa0, y0, za1)
+        v5 = b.add_vert(xb0, y1, zb0)
+        v6 = b.add_vert(xb1, y1, zb0)
+        v7 = b.add_vert(xb1, y1, zb1)
+        v8 = b.add_vert(xb0, y1, zb1)
+        b.add_face(grp, mtl, v4, v3, v7, v8)  # Front (+Z)
+        b.add_face(grp, mtl, v2, v1, v5, v6)  # Back (-Z)
+        b.add_face(grp, mtl, v3, v2, v6, v7)  # Right (+X)
+        b.add_face(grp, mtl, v1, v4, v8, v5)  # Left (-X)
+        if cap_top:
+            b.add_face(grp, mtl, v8, v7, v6, v5)
+        if cap_bot:
+            b.add_face(grp, mtl, v1, v2, v3, v4)
+
+    add_frustum_y(
+        "sill_chamfer_bot",
+        "sand_stone",
+        0.0,
+        ch,
+        -hx + ch,
+        hx - ch,
+        -hz,
+        hz - ch,
+        -hx,
+        hx,
+        -hz,
+        hz,
+        cap_bot=True,
+        cap_top=False,
+    )
+    add_frustum_y(
+        "sill_body",
+        "sand_stone",
+        ch,
+        height - ch,
+        -hx,
+        hx,
+        -hz,
+        hz,
+        -hx,
+        hx,
+        -hz,
+        hz,
+        cap_bot=False,
+        cap_top=False,
+    )
+    add_frustum_y(
+        "sill_top",
+        "sand_stone",
+        height - ch,
+        height,
+        -hx,
+        hx,
+        -hz,
+        hz,
+        -hx + ch,
+        hx - ch,
+        -hz,
+        hz - ch,
+        cap_bot=False,
+        cap_top=True,
+    )
+    return b.to_bytes()
+
+
+def build_riffelglas_shower_obj(
+    width: float = 100.0,
+    depth: float = 100.0,
+    height: float = 210.0,
+) -> bytes:
+    """Build a 100x100x210 cm walk-in / corner shower cabin made of vertical fluted glass ('Riffelglas').
+
+    At angle_deg=0 in the NW corner of Bad:
+      - -X (-hx) sits against the West tiled shaft wall; -Z (-hz) sits against the North tiled bathroom wall.
+      - +X (+hx) is the East Riffelglas front (fixed panel + hinged Riffelglas door with vertical bar handle).
+      - +Z (+hz) is the South full-width Riffelglas side wall facing the freestanding DuraSenja bathtub.
+      - Combines real 3D curved vertical refractive glass ribs ('sweethome3d_window_pane', eta=1.55) with fine
+        textured Riffelglas valley micro-grooves ('usemtl riffelglas' -> plans/riffelglas.jpg).
+    """
+    b = ObjBuilder(f"Riffelglas Corner Shower Cabin ({width}x{depth}x{height} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+
+    tray_h = 2.4
+    glass_y0 = tray_h
+    glass_y1 = height - 3.5
+
+    # 1. Ultra-flat flush mineral-cast shower tray + brushed stainless linear wall drain ('Duschrinne')
+    b.add_box("shower_tray", "white", -hx, hx, 0.0, tray_h - 0.35, -hz, hz)
+    # Perimeter slim threshold rim (leaving central shallow basin & linear drain slot along West wall)
+    rim_w = 3.5
+    b.add_box("tray_rim_s", "white", -hx, hx, tray_h - 0.35, tray_h, hz - rim_w, hz)
+    b.add_box("tray_rim_e", "white", hx - rim_w, hx, tray_h - 0.35, tray_h, -hz, hz - rim_w)
+    b.add_box("tray_rim_n", "white", -hx, hx - rim_w, tray_h - 0.35, tray_h, -hz, -hz + rim_w)
+    b.add_box("tray_rim_w", "white", -hx, -hx + 2.2, tray_h - 0.35, tray_h, -hz + rim_w, hz - rim_w)
+    b.add_box("drain_slot_dark", "charcoal", -hx + 2.4, -hx + 6.8, tray_h - 0.35, tray_h - 0.12, -hz + 9.0, hz - 9.0)
+    b.add_box("drain_grate", "silver", -hx + 2.8, -hx + 6.4, tray_h - 0.10, tray_h + 0.02, -hz + 9.5, hz - 9.5)
+
+    # 2. Slim brushed-chrome wall mounting channels & upper corner stabilizer bar
+    b.add_box("wall_profile_sw", "silver", -hx, -hx + 1.8, glass_y0, glass_y1, hz - 2.2, hz)
+    b.add_box("wall_profile_ne", "silver", hx - 2.2, hx, glass_y0, glass_y1, -hz, -hz + 1.8)
+    b.add_box("corner_post", "silver", hx - 2.0, hx, glass_y0, glass_y1 + 0.6, hz - 2.0, hz)
+    # Slim horizontal overhead stabilizer rods at y = glass_y1 + 0.6..2.0
+    b.add_box("stabilizer_s", "silver", -hx, hx, glass_y1 + 0.5, glass_y1 + 1.9, hz - 1.7, hz - 0.4)
+    b.add_box("stabilizer_e", "silver", hx - 1.7, hx - 0.4, glass_y1 + 0.5, glass_y1 + 1.9, -hz, hz)
+
+    def add_fluted_panel_along_x(
+        tag: str,
+        x_start: float,
+        x_end: float,
+        y0: float,
+        y1: float,
+        z_in: float,
+        z_base: float,
+        flute_amp: float = 0.38,
+        pitch: float = 1.75,
+    ) -> None:
+        """Vertical Riffelglas panel spanning X in [x_start..x_end], smooth inner face z_in, fluted outer face +Z."""
+        span = x_end - x_start
+        n_flutes = max(6, int(round(span / pitch)))
+        dx = span / n_flutes
+        groove_w = min(0.18, dx * 0.11)
+        rib_w = dx - groove_w
+
+        # Build continuous profile points (x, z_out) from left to right
+        prof_pts: list[tuple[float, float, bool]] = []
+        for k in range(n_flutes):
+            xb = x_start + k * dx
+            # 3-segment curved convex flute arch across [xb .. xb + rib_w]
+            for s_idx in range(4):
+                t = s_idx / 3.0
+                xp = xb + t * rib_w
+                zp = z_base + flute_amp * math.sin(math.pi * t)
+                prof_pts.append((xp, zp, False))
+            # Frosted valley fillet across [xb + rib_w .. xb + dx]
+            prof_pts.append((xb + dx, z_base, True))
+
+        bot_o = [b.add_vert(px, y0, pz) for px, pz, _ in prof_pts]
+        top_o = [b.add_vert(px, y1, pz) for px, pz, _ in prof_pts]
+        bot_i = [b.add_vert(px, y0, z_in) for px, _, _ in prof_pts]
+        top_i = [b.add_vert(px, y1, z_in) for px, _, _ in prof_pts]
+
+        for i in range(len(prof_pts) - 1):
+            is_valley = prof_pts[i + 1][2]
+            grp = f"{tag}_valley" if is_valley else f"sweethome3d_window_pane_{tag}"
+            mtl = "riffelglas" if is_valley else "glasstransparent"
+            # Outer fluted face (+Z), inner smooth glass face (-Z), top & bottom caps
+            b.add_face(grp, mtl, bot_o[i], bot_o[i + 1], top_o[i + 1], top_o[i])
+            b.add_face(f"sweethome3d_window_pane_{tag}_in", "glasstransparent", bot_i[i + 1], bot_i[i], top_i[i], top_i[i + 1])
+            b.add_face(f"sweethome3d_window_pane_{tag}_top", "glasstransparent", top_o[i], top_o[i + 1], top_i[i + 1], top_i[i])
+            b.add_face(f"sweethome3d_window_pane_{tag}_bot", "glasstransparent", bot_i[i], bot_i[i + 1], bot_o[i + 1], bot_o[i])
+
+        b.add_face(f"sweethome3d_window_pane_{tag}_l", "glasstransparent", bot_i[0], bot_o[0], top_o[0], top_i[0])
+        b.add_face(f"sweethome3d_window_pane_{tag}_r", "glasstransparent", bot_o[-1], bot_i[-1], top_i[-1], top_o[-1])
+
+    def add_fluted_panel_along_z(
+        tag: str,
+        z_start: float,
+        z_end: float,
+        y0: float,
+        y1: float,
+        x_in: float,
+        x_base: float,
+        flute_amp: float = 0.38,
+        pitch: float = 1.75,
+    ) -> None:
+        """Vertical Riffelglas panel spanning Z in [z_start..z_end], smooth inner face x_in, fluted outer face +X."""
+        span = z_end - z_start
+        n_flutes = max(6, int(round(span / pitch)))
+        dz = span / n_flutes
+        groove_w = min(0.18, dz * 0.11)
+        rib_w = dz - groove_w
+
+        prof_pts: list[tuple[float, float, bool]] = []
+        for k in range(n_flutes):
+            zb = z_start + k * dz
+            for s_idx in range(4):
+                t = s_idx / 3.0
+                zp = zb + t * rib_w
+                xp = x_base + flute_amp * math.sin(math.pi * t)
+                prof_pts.append((xp, zp, False))
+            prof_pts.append((x_base, zb + dz, True))
+
+        bot_o = [b.add_vert(px, y0, pz) for px, pz, _ in prof_pts]
+        top_o = [b.add_vert(px, y1, pz) for px, pz, _ in prof_pts]
+        bot_i = [b.add_vert(x_in, y0, pz) for _, pz, _ in prof_pts]
+        top_i = [b.add_vert(x_in, y1, pz) for _, pz, _ in prof_pts]
+
+        for i in range(len(prof_pts) - 1):
+            is_valley = prof_pts[i + 1][2]
+            grp = f"{tag}_valley" if is_valley else f"sweethome3d_window_pane_{tag}"
+            mtl = "riffelglas" if is_valley else "glasstransparent"
+            # Note: along Z ascending (z_start -> z_end), outward normal is +X!
+            b.add_face(grp, mtl, bot_o[i + 1], bot_o[i], top_o[i], top_o[i + 1])
+            b.add_face(f"sweethome3d_window_pane_{tag}_in", "glasstransparent", bot_i[i], bot_i[i + 1], top_i[i + 1], top_i[i])
+            b.add_face(f"sweethome3d_window_pane_{tag}_top", "glasstransparent", top_o[i + 1], top_o[i], top_i[i], top_i[i + 1])
+            b.add_face(f"sweethome3d_window_pane_{tag}_bot", "glasstransparent", bot_i[i + 1], bot_i[i], bot_o[i], bot_o[i + 1])
+
+        b.add_face(f"sweethome3d_window_pane_{tag}_n", "glasstransparent", bot_o[0], bot_i[0], top_i[0], top_o[0])
+        b.add_face(f"sweethome3d_window_pane_{tag}_s", "glasstransparent", bot_i[-1], bot_o[-1], top_o[-1], top_i[-1])
+
+    # 3. South Riffelglas Side Wall (+Z, x in [-hx+1.8 .. hx-2.0])
+    add_fluted_panel_along_x("south_glass", -hx + 1.8, hx - 2.0, glass_y0, glass_y1, hz - 1.55, hz - 0.65)
+
+    # 4. East Riffelglas Front (+X): 36 cm fixed glass panel (South) + 60 cm Riffelglas door (North) with narrow 0.4 cm gap
+    z_split = 11.5
+    add_fluted_panel_along_z("east_fixed", z_split + 0.25, hz - 2.0, glass_y0, glass_y1, hx - 1.55, hx - 0.65)
+    add_fluted_panel_along_z("east_door", -hz + 1.8, z_split - 0.25, glass_y0 + 0.4, glass_y1 - 0.2, hx - 1.55, hx - 0.65)
+
+    # Chrome glass-to-wall door hinges & sleek vertical door pull handle on East Riffelglas door
+    for hy_c in (34.0, 174.0):
+        b.add_box("door_hinge", "silver", hx - 2.1, hx + 0.1, hy_c - 2.8, hy_c + 2.8, -hz + 1.4, -hz + 6.2)
+    z_hdl = z_split - 7.5
+    for hy_s in (86.0, 126.0):
+        b.add_box("handle_standoff", "silver", hx - 3.6, hx + 2.4, hy_s - 0.7, hy_s + 0.7, z_hdl - 0.7, z_hdl + 0.7)
+    b.add_cylinder_y("handle_outer", "silver", hx + 2.0, z_hdl, 0.85, 0.85, 83.0, 129.0, n_sides=12)
+    b.add_cylinder_y("handle_inner", "silver", hx - 3.2, z_hdl, 0.85, 0.85, 83.0, 129.0, n_sides=12)
+
+    # 5. Thermostatic Rain-Shower Column mounted on West tiled shaft wall (-X, centered at Z = 0)
+    b.add_cylinder_z("thermostat_bar", "silver", -hx + 5.5, 108.0, 1.85, -13.5, 13.5, n_sides=12)
+    b.add_box("wall_rosette_l", "silver", -hx, -hx + 5.0, 106.0, 110.0, -10.0, -6.0)
+    b.add_box("wall_rosette_r", "silver", -hx, -hx + 5.0, 106.0, 110.0, 6.0, 10.0)
+    b.add_cylinder_y("riser_pipe", "silver", -hx + 4.8, 0.0, 0.95, 0.95, 109.5, 203.0, n_sides=10)
+    b.add_box("riser_bracket", "silver", -hx, -hx + 4.8, 178.0, 180.0, -1.0, 1.0)
+    b.add_box("overhead_arm", "silver", -hx + 4.2, -hx + 38.0, 201.6, 203.4, -1.1, 1.1)
+    # Slim 26 cm overhead rain showerhead
+    b.add_cylinder_y("rain_head", "silver", -hx + 35.0, 0.0, 13.0, 13.0, 199.4, 200.8, n_sides=18)
+    b.add_cylinder_y("rain_joint", "silver", -hx + 35.0, 0.0, 1.8, 1.8, 200.8, 202.0, n_sides=10)
+    # Hand shower bracket + sleek cylindrical hand shower wand
+    b.add_box("hand_slider", "silver", -hx + 4.0, -hx + 8.2, 136.0, 139.0, 0.8, 4.8)
+    b.add_cylinder_y("hand_wand", "silver", -hx + 7.2, 4.2, 1.15, 1.45, 132.0, 152.0, n_sides=10)
+
+    return b.to_bytes()
+
 
 

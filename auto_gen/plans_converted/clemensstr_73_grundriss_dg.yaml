@@ -106,7 +106,11 @@ dormers:
   x_inner_right: 1626.1
   y_front_inner: 959.1
   y_front_outer: 984.1
-  y_kneewall_inner: 951.2
+  y_kneewall_inner: 951.25
+  y_kneewall_left: 951.3
+  y_kneewall_right: 951.2
+  no_radiator_niche: true
+  niche_fill_height_cm: 95.0
   front_ceiling_height: 238.0
   pitch_deg: 10.0
 - id: gaube_bad
@@ -126,7 +130,11 @@ dormers:
   x_inner_right: 541.9
   y_front_inner: 965.3
   y_front_outer: 990.3
-  y_kneewall_inner: 951.6
+  y_kneewall_inner: 951.65
+  y_kneewall_left: 951.4
+  y_kneewall_right: 951.9
+  no_radiator_niche: true
+  niche_fill_height_cm: 95.0
   front_ceiling_height: 238.0
   pitch_deg: 10.0
 - id: gaube_kind1
@@ -136,7 +144,11 @@ dormers:
   x_inner_right: 1613.5
   y_front_inner: 62.3
   y_front_outer: 37.3
-  y_kneewall_inner: 75.7
+  y_kneewall_inner: 75.75
+  y_kneewall_left: 75.7
+  y_kneewall_right: 75.8
+  no_radiator_niche: true
+  niche_fill_height_cm: 95.0
   front_ceiling_height: 238.0
   pitch_deg: 10.0
 - id: gaube_schlafen_west
@@ -146,7 +158,11 @@ dormers:
   x_inner_right: 1266.3
   y_front_inner: 62.3
   y_front_outer: 37.3
-  y_kneewall_inner: 75.7
+  y_kneewall_inner: 75.75
+  y_kneewall_left: 75.8
+  y_kneewall_right: 75.7
+  no_radiator_niche: true
+  niche_fill_height_cm: 95.0
   front_ceiling_height: 238.0
   pitch_deg: 10.0
 - id: gaube_schlafen_ost
@@ -156,7 +172,11 @@ dormers:
   x_inner_right: 1031.7
   y_front_inner: 62.3
   y_front_outer: 37.3
-  y_kneewall_inner: 75.7
+  y_kneewall_inner: 75.75
+  y_kneewall_left: 75.7
+  y_kneewall_right: 75.8
+  no_radiator_niche: true
+  niche_fill_height_cm: 95.0
   front_ceiling_height: 238.0
   pitch_deg: 10.0
 walls:
@@ -166,20 +186,20 @@ walls:
   x_end: 1771.0
   y_end: 513.0
   thickness: 30.0
-  height: 98.0
-  height_at_end: 466.0
+  height: 98.3
+  height_at_end: 470.8
   kind: exterior_masonry
-  comment: Außenwand Ost Südhälfte (Giebelschräge 98 -> 466 cm)
+  comment: Außenwand Ost Südhälfte exakt bündig unter 40,36° Dachschräge (98,3 -> 470,8 cm)
 - id: w_ext_west_s
   x_start: 1771.0
   y_start: 513.0
   x_end: 1771.0
   y_end: 68.3
   thickness: 30.0
-  height: 466.0
-  height_at_end: 98.0
+  height: 470.8
+  height_at_end: 99.0
   kind: exterior_masonry
-  comment: Außenwand Ost Nordhälfte (Giebelschräge 466 -> 98 cm)
+  comment: Außenwand Ost Nordhälfte exakt bündig unter 40,36° Dachschräge (470,8 -> 99,0 cm)
 - id: w_ext_east_terrasse
   x_start: 15.0
   y_start: 983.0
@@ -286,10 +306,10 @@ walls:
   x_end: 1633.6
   y_end: 958.7
   thickness: 15.0
-  height: 98.0
-  height_at_end: 98.0
+  height: 98.3
+  height_at_end: 98.3
   kind: exterior_kneewall
-  comment: Kniestock Süd Kind 2 links der Gaube (H=98 cm)
+  comment: Kniestock Süd Kind 2 links der Gaube bündig unter Dachschräge (H=98,3 cm)
 - id: w_nw_gaube1_l
   x_start: 1633.6
   y_start: 958.7
@@ -326,10 +346,10 @@ walls:
   x_end: 1375.2
   y_end: 958.8
   thickness: 15.0
-  height: 98.0
-  height_at_end: 98.0
+  height: 98.3
+  height_at_end: 98.3
   kind: exterior_kneewall
-  comment: Kniestock Süd zwischen Gaube Kind 2 und Gaube Bad (H=98 cm)
+  comment: Kniestock Süd zwischen Gaube Kind 2 und Gaube Bad bündig unter Dachschräge (H=98,3 cm)
 - id: w_nw_gaube2_l
   x_start: 1375.2
   y_start: 958.8
@@ -366,30 +386,30 @@ walls:
   x_end: 1043.0
   y_end: 958.5
   thickness: 15.0
-  height: 98.0
-  height_at_end: 98.0
+  height: 98.3
+  height_at_end: 98.3
   kind: exterior_kneewall
-  comment: Kniestock Süd Bad rechts der Gaube (H=98 cm)
+  comment: Kniestock Süd Bad rechts der Gaube bündig unter Dachschräge (H=98,3 cm)
 - id: w_ne_wc
   x_start: 743.0
   y_start: 959.4
   x_end: 549.4
   y_end: 959.4
   thickness: 15.0
-  height: 98.0
-  height_at_end: 98.0
+  height: 98.3
+  height_at_end: 98.3
   kind: exterior_kneewall
-  comment: Kniestock Süd WC & priv. Arbeiten links der Gaube (H=98 cm)
+  comment: Kniestock Süd WC & priv. Arbeiten links der Gaube bündig unter Dachschräge (H=98,3 cm)
 - id: w_wc_vorwand
   x_start: 743.0
   y_start: 914.4
   x_end: 617.8
   y_end: 914.4
   thickness: 15.0
-  height: 129.3
-  height_at_end: 129.3
+  height: 135.8
+  height_at_end: 135.8
   kind: sanitary_wall
-  comment: Vorwandinstallation WC unter Dachschräge (H=129,3 cm)
+  comment: Vorwandinstallation WC exakt bündig bis unter 40,36° Dachschräge bei y=906,9 cm (H=135,8 cm)
 - id: w_ne_gaube3_l
   x_start: 549.4
   y_start: 959.4
@@ -456,10 +476,10 @@ walls:
   x_end: 1621.1
   y_end: 68.3
   thickness: 15.0
-  height: 98.0
-  height_at_end: 98.0
+  height: 99.0
+  height_at_end: 99.0
   kind: exterior_kneewall
-  comment: Kniestock Nord Kind 1 links der Gaube (H=98 cm)
+  comment: Kniestock Nord Kind 1 links der Gaube bündig unter Dachschräge (H=99,0 cm)
 - id: w_sw_gaube4_l
   x_start: 1621.1
   y_start: 68.3
@@ -496,10 +516,10 @@ walls:
   x_end: 1273.8
   y_end: 68.2
   thickness: 15.0
-  height: 98.0
-  height_at_end: 98.0
+  height: 99.0
+  height_at_end: 99.0
   kind: exterior_kneewall
-  comment: Kniestock Nord zwischen Gaube Kind 1 und Gaube Schlafen Ost (H=98 cm)
+  comment: Kniestock Nord zwischen Gaube Kind 1 und Gaube Schlafen Ost bündig unter Dachschräge (H=99,0 cm)
 - id: w_sw_gaube5_l
   x_start: 1273.8
   y_start: 68.2
@@ -536,10 +556,10 @@ walls:
   x_end: 1039.2
   y_end: 68.3
   thickness: 15.0
-  height: 98.0
-  height_at_end: 98.0
+  height: 99.0
+  height_at_end: 99.0
   kind: exterior_kneewall
-  comment: Kniestock Nord zwischen beiden Gauben in Schlafen (H=98 cm)
+  comment: Kniestock Nord zwischen beiden Gauben in Schlafen bündig unter Dachschräge (H=99,0 cm)
 - id: w_sw_gaube6_l
   x_start: 1039.2
   y_start: 68.3
@@ -576,10 +596,10 @@ walls:
   x_end: 796.0
   y_end: 68.2
   thickness: 15.0
-  height: 98.0
-  height_at_end: 98.0
+  height: 99.0
+  height_at_end: 99.0
   kind: exterior_kneewall
-  comment: Kniestock Nord Schlafen rechts bis Mittelmauer (H=98 cm)
+  comment: Kniestock Nord Schlafen rechts bis Mittelmauer bündig unter Dachschräge (H=99,0 cm)
 - id: w_se_south_w
   x_start: 796.0
   y_start: 15.0
@@ -616,30 +636,30 @@ walls:
   x_end: 1407.5
   y_end: 765.2
   thickness: 15.0
-  height: 98.0
-  height_at_end: 256.1
+  height: 98.3
+  height_at_end: 256.3
   kind: interior_drywall
-  comment: Trennwand Kind 2 / Bad unter 40,36° Dachschräge (98 -> 256,1 cm)
+  comment: Trennwand Kind 2 / Bad exakt bündig unter 40,36° Dachschräge (98,3 -> 256,3 cm)
 - id: w_chimney_west
   x_start: 1435.6
   y_start: 765.2
   x_end: 1435.6
   y_end: 658.8
   thickness: 60.0
-  height: 256.1
-  height_at_end: 346.6
+  height: 256.3
+  height_at_end: 346.8
   kind: chimney
-  comment: Kaminblock zwischen Kind 2 und Bad (256,1 -> 346,6 cm)
+  comment: Kaminblock zwischen Kind 2 und Bad (256,3 -> 346,8 cm)
 - id: w_kind2_flur
   x_start: 1465.4
   y_start: 658.8
   x_end: 1465.4
   y_end: 507.6
   thickness: 15.0
-  height: 346.6
-  height_at_end: 466.0
+  height: 346.8
+  height_at_end: 475.4
   kind: interior_drywall
-  comment: Wand Kind 2 / Flur mit Türe F (346,6 -> 466 cm)
+  comment: Wand Kind 2 / Flur mit Türe F exakt bündig unter 40,36° Dachschräge (346,8 -> 475,4 cm)
 - id: w_kind2_kind1
   x_start: 1771.0
   y_start: 507.6
@@ -686,20 +706,20 @@ walls:
   x_end: 896.0
   y_end: 525.1
   thickness: 15.0
-  height: 460.2
-  height_at_end: 460.2
+  height: 466.2
+  height_at_end: 466.2
   kind: interior_drywall
-  comment: Flurwand Nord zu Kind 1 & Schlafen mit Türe A & B (H=460,2 cm)
+  comment: Flurwand Nord zu Kind 1 & Schlafen mit Türe A & B bündig bis Firstdecke (H=466,2 cm)
 - id: w_spine_mid
   x_start: 896.0
   y_start: 515.6
   x_end: 626.6
   y_end: 515.6
   thickness: 24.0
-  height: 466.0
-  height_at_end: 466.0
+  height: 466.2
+  height_at_end: 466.2
   kind: interior_masonry
-  comment: Tragende Mittelwand im Firstbereich (H=466 cm, Schnitt C-C)
+  comment: Tragende Mittelwand im Firstbereich (H=466,2 cm, Schnitt C-C)
 - id: w_chimney_center
   x_start: 626.6
   y_start: 497.7
@@ -716,20 +736,20 @@ walls:
   x_end: 1313.5
   y_end: 513.0
   thickness: 15.0
-  height: 460.2
-  height_at_end: 466.0
+  height: 466.2
+  height_at_end: 470.8
   kind: interior_drywall
-  comment: Trennwand Kind 1 / Schlafen Südteil bis First (460,2 -> 466,0 cm)
+  comment: Trennwand Kind 1 / Schlafen Südteil bis First exakt bündig unter Decke (466,2 -> 470,8 cm)
 - id: w_kind1_schlafen
   x_start: 1313.5
   y_start: 513.0
   x_end: 1313.5
   y_end: 68.2
   thickness: 15.0
-  height: 466.0
-  height_at_end: 94.0
+  height: 470.8
+  height_at_end: 93.0
   kind: interior_drywall
-  comment: Trennwand Kind 1 / Schlafen ab First unter 40,36° Dachschräge (466 -> 94 cm)
+  comment: Trennwand Kind 1 / Schlafen ab First exakt bündig unter 40,36° Dachschräge (470,8 -> 93,0 cm, tan=0,85)
 - id: w_schlafen_wohnen_n
   x_start: 796.0
   y_start: 515.6
@@ -826,18 +846,18 @@ walls:
   x_end: 479.7
   y_end: 513.0
   thickness: 15.0
-  height: 358.5
-  height_at_end: 466.0
+  height: 358.6
+  height_at_end: 470.8
   kind: interior_drywall
-  comment: Trennwand Flur / Wohnen Südteil mit Türe G (349,3 -> 466 cm)
+  comment: Trennwand Flur / Wohnen Südteil mit Türe G exakt bündig unter 40,36° Dachschräge (358,6 -> 470,8 cm)
 - id: w_flur_wohnen_s
   x_start: 479.7
   y_start: 513.0
   x_end: 479.7
   y_end: 467.7
   thickness: 15.0
-  height: 466.0
-  height_at_end: 432.0
+  height: 470.8
+  height_at_end: 432.3
   kind: interior_drywall
   comment: Trennwand Flur / Wohnen Nordteil am Kamin (466 -> 432 cm)
 doors:
@@ -1176,8 +1196,6 @@ rooms:
   points:
   - [1756.0, 951.2]
   - [1626.1, 951.2]
-  - [1626.1, 959.1]
-  - [1501.1, 959.1]
   - [1501.1, 951.3]
   - [1415.0, 951.3]
   - [1415.0, 765.2]
@@ -1225,8 +1243,6 @@ rooms:
   points:
   - [610.3, 951.9]
   - [541.9, 951.9]
-  - [541.9, 965.3]
-  - [416.9, 965.3]
   - [416.9, 951.4]
   - [331.7, 951.4]
   - [331.7, 768.2]
@@ -1259,8 +1275,6 @@ rooms:
   - [1321.0, 517.6]
   - [1321.0, 75.7]
   - [1488.5, 75.7]
-  - [1488.5, 62.3]
-  - [1613.5, 62.3]
   - [1613.5, 75.8]
   - [1756.0, 75.8]
 - id: room_schlafen
@@ -1276,12 +1290,8 @@ rooms:
   - [801.0, 503.6]
   - [801.0, 75.7]
   - [906.7, 75.7]
-  - [906.7, 62.3]
-  - [1031.7, 62.3]
   - [1031.7, 75.8]
   - [1141.3, 75.8]
-  - [1141.3, 62.3]
-  - [1266.3, 62.3]
   - [1266.3, 75.7]
   - [1306.0, 75.7]
 - id: room_flur
@@ -1355,27 +1365,38 @@ rooms:
   - [322.1, 634.2]
 fixtures:
 - id: fix_bad_wanne
-  kind: bathtub
-  label: Badewanne
+  kind: durasenja_freestanding_bath
+  label: Duravit DuraSenja Badewanne Freistehend (170×80×58,5 cm, Sanitäracryl oval)
   room: Bad
-  x: 1157.3
-  y: 882.4
+  x: 1153.0
+  y: 885.0
   width: 170.0
-  depth: 70.0
-  height: 60.0
+  depth: 80.0
+  height: 58.5
+  elevation: 0.0
+  angle_deg: 180
+- id: fix_bad_wanne_armatur
+  kind: durasenja_floor_tap
+  label: Freistehende Stand-Wannenarmatur mit Handbrause für DuraSenja
+  room: Bad
+  x: 1153.0
+  y: 928.0
+  width: 23.0
+  depth: 24.0
+  height: 88.0
   elevation: 0.0
   angle_deg: 180
 - id: fix_bad_dusche
-  kind: shower
-  label: Dusche 100x100
+  kind: riffelglas_shower
+  label: Duschkabine aus Riffelglas 100×100 cm (plans/riffelglas.jpg + 3D-Riffelglas)
   room: Bad
-  x: 1140.3
-  y: 715.5
+  x: 1140.2
+  y: 708.9
   width: 100.0
   depth: 100.0
   height: 210.0
   elevation: 0.0
-  angle_deg: 270
+  angle_deg: 0
 - id: fix_bad_abkofferung_120
   kind: bath_vorwand_120
   label: Abkofferung / Vorwandinstallation Bad H=120 cm (bündig an linke Gaubenwand angeschlossen, RAL 9016 matt)
@@ -1464,16 +1485,16 @@ fixtures:
   elevation: 0.0
   angle_deg: 180
 - id: fix_wc_sink
-  kind: washbasin
-  label: Handwaschbecken WC
+  kind: wc_handwashbasin_50_side
+  label: Handwaschbecken WC 50×25 cm mit seitlichem Einlauf & Raumsparsiphon
   room: WC
-  x: 717.0
+  x: 715.5
   y: 773.4
-  width: 36.0
-  depth: 22.0
-  height: 85.0
-  elevation: 0.0
-  angle_deg: 270
+  width: 50.0
+  depth: 25.0
+  height: 27.0
+  elevation: 66.0
+  angle_deg: 90
 - id: fix_wc_handtuch_hk
   kind: towel_radiator
   label: Handtuch-Heizkörper B=50cm
@@ -1512,26 +1533,28 @@ fixtures:
   color_hex: '#3D4144'
 - id: fix_hk_kind2
   kind: radiator
-  label: Heizkörper Kermi X2 Plan Vmulti B=1,10m
+  label: Heizkörper Kermi X2 Plan Vmulti Typ 33 B=1,10m (15,5 cm Bautiefe, vor der Wandebene)
   room: Kind 2
-  x: 1562.6
-  y: 954.1
+  x: 1563.6
+  y: 942.25
   width: 110.0
-  depth: 10.0
+  depth: 18.0
   height: 80.0
   elevation: 10.0
   angle_deg: 180
+  radiator_type: 33
 - id: fix_hk_arbeiten
   kind: radiator
-  label: Heizkörper Kermi X2 Plan Vmulti B=1,10m
+  label: Heizkörper Kermi X2 Plan Vmulti Typ 33 B=1,10m (15,5 cm Bautiefe, vor der Wandebene)
   room: priv. Arbeiten
-  x: 484.4
-  y: 954.1
+  x: 479.4
+  y: 942.65
   width: 110.0
-  depth: 10.0
+  depth: 18.0
   height: 80.0
   elevation: 10.0
   angle_deg: 180
+  radiator_type: 33
 - id: fix_hk_terrasse_stufe
   kind: radiator_step
   label: Heizkörper Kermi X2 Plan Vmulti (Stufe) B=2,00m
@@ -1545,37 +1568,40 @@ fixtures:
   angle_deg: 180
 - id: fix_hk_kind1
   kind: radiator
-  label: Heizkörper Kermi X2 Plan Vmulti B=1,10m
+  label: Heizkörper Kermi X2 Plan Vmulti Typ 33 B=1,10m (15,5 cm Bautiefe, vor der Wandebene)
   room: Kind 1
-  x: 1549.5
-  y: 71.9
+  x: 1551.0
+  y: 84.75
   width: 110.0
-  depth: 10.0
+  depth: 18.0
   height: 80.0
   elevation: 10.0
   angle_deg: 0
+  radiator_type: 33
 - id: fix_hk_schlafen_w
   kind: radiator
-  label: Heizkörper Kermi X2 Plan Vmulti B=1,10m
+  label: Heizkörper Kermi X2 Plan Vmulti Typ 33 B=1,10m (15,5 cm Bautiefe, vor der Wandebene)
   room: Schlafen
-  x: 1202.6
-  y: 71.9
+  x: 1203.8
+  y: 84.75
   width: 110.0
-  depth: 10.0
+  depth: 18.0
   height: 80.0
   elevation: 10.0
   angle_deg: 0
+  radiator_type: 33
 - id: fix_hk_schlafen_e
   kind: radiator
-  label: Heizkörper Kermi X2 Plan Vmulti B=1,10m
+  label: Heizkörper Kermi X2 Plan Vmulti Typ 33 B=1,10m (15,5 cm Bautiefe, vor der Wandebene)
   room: Schlafen
-  x: 968.1
-  y: 71.9
+  x: 969.2
+  y: 84.75
   width: 110.0
-  depth: 10.0
+  depth: 18.0
   height: 80.0
   elevation: 10.0
   angle_deg: 0
+  radiator_type: 33
 - id: fix_hk_atelier
   kind: radiator
   label: Heizkörper Kermi X2 Plan Vmulti B=2,60m
@@ -1587,6 +1613,90 @@ fixtures:
   height: 80.0
   elevation: 2.0
   angle_deg: 0
+- id: fix_fensterbrett_kind2
+  kind: stone_windowsill
+  label: Fensterbrett heller Juramarmor matt (3 cm Dicke, 2,5 cm Überstand, Kind 2)
+  room: Kind 2
+  x: 1563.6
+  y: 953.93
+  width: 125.2
+  depth: 10.35
+  height: 3.0
+  elevation: 95.0
+  angle_deg: 180
+  stone_texture: jura_marble
+  shininess: 0.0
+  overhang_cm: 2.5
+- id: fix_fensterbrett_arbeiten
+  kind: stone_windowsill
+  label: Fensterbrett heller Juramarmor matt (3 cm Dicke, 2,5 cm Überstand, priv. Arbeiten)
+  room: priv. Arbeiten
+  x: 479.4
+  y: 957.23
+  width: 125.2
+  depth: 16.15
+  height: 3.0
+  elevation: 95.0
+  angle_deg: 180
+  stone_texture: jura_marble
+  shininess: 0.0
+  overhang_cm: 2.5
+- id: fix_fensterbrett_kind1
+  kind: stone_windowsill
+  label: Fensterbrett heller Juramarmor matt (3 cm Dicke, 2,5 cm Überstand, Kind 1)
+  room: Kind 1
+  x: 1551.0
+  y: 70.28
+  width: 125.2
+  depth: 15.95
+  height: 3.0
+  elevation: 95.0
+  angle_deg: 0
+  stone_texture: jura_marble
+  shininess: 0.0
+  overhang_cm: 2.5
+- id: fix_fensterbrett_schlafen_o
+  kind: stone_windowsill
+  label: Fensterbrett heller Juramarmor matt (3 cm Dicke, 2,5 cm Überstand, Schlafen Ost)
+  room: Schlafen
+  x: 1203.8
+  y: 70.28
+  width: 125.2
+  depth: 15.95
+  height: 3.0
+  elevation: 95.0
+  angle_deg: 0
+  stone_texture: jura_marble
+  shininess: 0.0
+  overhang_cm: 2.5
+- id: fix_fensterbrett_schlafen_w
+  kind: stone_windowsill
+  label: Fensterbrett heller Juramarmor matt (3 cm Dicke, 2,5 cm Überstand, Schlafen West)
+  room: Schlafen
+  x: 969.2
+  y: 70.28
+  width: 125.2
+  depth: 15.95
+  height: 3.0
+  elevation: 95.0
+  angle_deg: 0
+  stone_texture: jura_marble
+  shininess: 0.0
+  overhang_cm: 2.5
+- id: fix_fensterbrett_atelier
+  kind: stone_windowsill
+  label: Fensterbrett Nero Assoluto matt (2 cm Dicke, 2,5 cm Überstand, Atelierfenster)
+  room: Wohnen / Essen / Kochen
+  x: 401.9
+  y: 25.35
+  width: 305.2
+  depth: 14.3
+  height: 2.0
+  elevation: 83.02
+  angle_deg: 0
+  stone_texture: nero_assoluto
+  shininess: 0.0
+  overhang_cm: 2.5
 - id: fix_holzbalken_schlafen
   kind: dark_timber_post
   label: Senkrechter Bestands-Holzbalken dunkel 15×15 cm (Stütze Mittelpfette Raummitte Schlafen)
