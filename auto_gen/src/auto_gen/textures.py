@@ -630,3 +630,35 @@ def generate_db703_micaceous_iron_png(tile_cm: float = 24.0, px_per_cm: float = 
     # Soft 50% blend with 3x3 neighbor average for crisp realistic metallic grit without aliasing
     blended = np.clip(0.65 * raw + 0.35 * _box_blur_3x3(raw), 32.0, 108.0).astype(np.uint8)
     return _encode_rgb_array_to_png(blended), tile_cm, tile_cm
+
+
+def generate_dark_aged_timber_png(tile_cm: float = 40.0, px_per_cm: float = 14.0) -> tuple[bytes, float, float]:
+    """Generate a seamless dark aged historic timber beam texture ('Bestands-Holzbalken dunkel')."""
+    n = int(round(tile_cm * px_per_cm))
+    rng = np.random.default_rng(1898073)
+    tau = np.float32(2.0 * math.pi)
+    t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
+    tx, ty = np.meshgrid(t, t)
+
+    # Vertical wood fibers (along Y) + wavy annual latewood/earlywood rings + dry-ice-blasted relief
+    wave = np.sin(tau * ty * 2.0) * 0.035 + np.cos(tau * ty * 5.0) * 0.015
+    rings = np.sin(tau * (tx * 7.0 + wave)) * 0.11 + np.sin(tau * (tx * 19.0 - wave * 1.4)) * 0.05
+    fibers = np.sin(tau * tx * 88.0 + np.cos(tau * ty * 4.0) * 0.9) * 0.045
+    fine_grain = rng.normal(0.0, 0.035, size=(n, n)).astype(np.float32)
+
+    # Subtle historic vertical shrinkage check (Trockenriss)
+    crack_dist = np.abs((tx - np.float32(0.37) + np.sin(tau * ty * 1.0) * np.float32(0.008) + 0.5) % 1.0 - 0.5)
+    crack = np.where(crack_dist < 0.006, -0.28, 0.0).astype(np.float32)
+
+    shade = np.clip(1.0 + rings + fibers + fine_grain + crack, 0.52, 1.30)
+    raw = np.stack(
+        [
+            np.float32(64.0) * shade,
+            np.float32(45.0) * shade,
+            np.float32(33.0) * shade,
+        ],
+        axis=-1,
+    )
+    blended = np.clip(0.75 * raw + 0.25 * _box_blur_3x3(raw), 16.0, 110.0).astype(np.uint8)
+    return _encode_rgb_array_to_png(blended), tile_cm, tile_cm
+

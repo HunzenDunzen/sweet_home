@@ -1,0 +1,4 @@
+Third-party 3D bathroom models bundled from https://www.sweethome3d.com/freeModels.jsp:
+- washbasin_vanity_ccby.obj: based on mobilettoLavaboWenge.obj by LucaPresidente (CC-BY 3.0 / Free Art License)
+- modern_wall_wc_ccby.obj: based on water.obj by LucaPresidente (CC-BY 3.0 / Free Art License)
+- mirror.jpg: from bathroom_cupboard_mirror.zip by Ola-Kristian HOFF & Emmanuel Puybaret / eTeks (CC-BY 3.0 / Free Art License)

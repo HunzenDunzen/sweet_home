@@ -586,15 +586,32 @@ def build_kitchen_unit_obj(
     width: float,
     depth: float,
     height: float,
+    omit_worktop: bool = False,
 ) -> bytes:
     """Build procedural Schüller SAA Salona kitchen unit OBJ models."""
-    b = ObjBuilder(f"Schueller SAA Salona {kind} ({width}x{depth}x{height} cm)")
+    b = ObjBuilder(f"Schueller SAA Salona {kind} ({width}x{depth}x{height} cm, omit_wt={omit_worktop})")
     hx = width / 2.0
     hz = depth / 2.0
     plinth_h = 10.0
     front_th = 2.0
     gap = 0.35
     ap_h = 4.0
+
+    if kind == "kitchen_island_worktop":
+        # Monolithic continuous 203.2 x 118.5 x 4.0 cm Cosentino Dekton REM island worktop slab
+        # with exact 52 x 38 cm undermount sink cutout (X in [-26..+26], Z in [+11..+49] at angle_deg=90).
+        sx0, sx1 = -26.0, 26.0
+        sz0, sz1 = 11.0, 49.0
+        b.add_box("worktop", "sand_stone", -hx, sx0, 0.0, height, -hz, hz)
+        b.add_box("worktop", "sand_stone", sx1, hx, 0.0, height, -hz, hz)
+        b.add_box("worktop", "sand_stone", sx0, sx1, 0.0, height, -hz, sz0)
+        b.add_box("worktop", "sand_stone", sx0, sx1, 0.0, height, sz1, hz)
+        return b.to_bytes()
+
+    if kind == "kitchen_wall_worktop":
+        # Monolithic continuous 321.6 x 60.0 x 4.0 cm Cosentino Dekton REM wall-row worktop slab
+        b.add_box("worktop", "sand_stone", -hx, hx, 0.0, height, -hz, hz)
+        return b.to_bytes()
 
     if kind == "kitchen_tall_filler":
         b.add_box("plinth", "bone", -hx, hx, 0.0, plinth_h, -hz, hz - 5.0)
@@ -638,13 +655,13 @@ def build_kitchen_unit_obj(
         return b.to_bytes()
 
     if kind in ("kitchen_base_drawers", "kitchen_base_cooktop", "kitchen_base_dishwasher", "kitchen_base_cabinet"):
-        cab_top = height - ap_h
+        cab_top = height if (omit_worktop and kind != "kitchen_base_cooktop") else (height - ap_h if not omit_worktop else 90.0)
         z_cab_front = hz - 1.5
         z_f0 = z_cab_front - front_th
         b.add_box("plinth", "bone", -hx + 0.2, hx - 0.2, 0.0, plinth_h, -hz, z_cab_front - 5.0)
         b.add_box("corpus", "white", -hx, hx, plinth_h, cab_top, -hz, z_f0)
-        # Taj Mahal worktop
-        b.add_box("worktop", "sand_stone", -hx, hx, cab_top, height, -hz, hz)
+        if not omit_worktop:
+            b.add_box("worktop", "sand_stone", -hx, hx, cab_top, height, -hz, hz)
 
         if kind in ("kitchen_base_drawers", "kitchen_base_cooktop"):
             # 3-drawer layout matching Page 2: bottom pull-out (10..42), mid pull-out (42..74), top drawer (74..90)
@@ -655,11 +672,12 @@ def build_kitchen_unit_obj(
             for yc in (y1 - 4.5, y2 - 4.5, cab_top - 4.5):
                 b._add_handle_horiz(0.0, yc, z_cab_front, length=20.0)
             if kind == "kitchen_base_cooktop":
+                wt_top = 94.0 if omit_worktop else height
                 cw = min(width - 8.0, 74.0) / 2.0
                 cd = min(depth - 12.0, 48.0) / 2.0
-                b.add_box("cooktop", "black", -cw, cw, height, height + 0.4, -cd, cd)
+                b.add_box("cooktop", "black", -cw, cw, wt_top, wt_top + 0.4, -cd, cd)
                 # Central downdraft extractor slot
-                b.add_box("downdraft", "charcoal", -7.0, 7.0, height + 0.4, height + 0.65, -cd + 6.0, cd - 6.0)
+                b.add_box("downdraft", "charcoal", -7.0, 7.0, wt_top + 0.4, wt_top + 0.65, -cd + 6.0, cd - 6.0)
         elif kind == "kitchen_base_dishwasher":
             b.add_box("front", "white", -hx + gap, hx - gap, plinth_h + gap, cab_top - gap, z_f0, z_cab_front)
             b._add_handle_horiz(0.0, cab_top - 4.5, z_cab_front, length=20.0)
@@ -698,11 +716,12 @@ def build_kitchen_unit_obj(
         b._add_handle_horiz(0.0, y_mid - 4.5, z_cab_front, length=20.0)
         b._add_handle_horiz(0.0, cab_top - 4.5, z_cab_front, length=20.0)
 
-        # Taj Mahal worktop in 4 strips around the undermount sink cutout (zero overlap!)
-        b.add_box("worktop", "sand_stone", -hx, sx0, cab_top, counter_y, -hz, hz)
-        b.add_box("worktop", "sand_stone", sx1, hx, cab_top, counter_y, -hz, hz)
-        b.add_box("worktop", "sand_stone", sx0, sx1, cab_top, counter_y, -hz, sz0)
-        b.add_box("worktop", "sand_stone", sx0, sx1, cab_top, counter_y, sz1, hz)
+        # Taj Mahal / Dekton REM worktop in 4 strips around the undermount sink cutout (omitted when monolithic island slab is used)
+        if not omit_worktop:
+            b.add_box("worktop", "sand_stone", -hx, sx0, cab_top, counter_y, -hz, hz)
+            b.add_box("worktop", "sand_stone", sx1, hx, cab_top, counter_y, -hz, hz)
+            b.add_box("worktop", "sand_stone", sx0, sx1, cab_top, counter_y, -hz, sz0)
+            b.add_box("worktop", "sand_stone", sx0, sx1, cab_top, counter_y, sz1, hz)
 
         # Stainless / dark-metallic sink bowl walls & floor
         b.add_box("sink_basin", "silver", sx0 - 1.0, sx1 + 1.0, basin_bot - 1.2, basin_bot, sz0 - 1.0, sz1 + 1.0)
@@ -737,10 +756,11 @@ def build_kitchen_unit_obj(
         return b.to_bytes()
 
     if kind == "kitchen_island_overhang":
-        # Open breakfast bar overhang: 4 cm Taj Mahal top + waterfall side cheek (+X = outer South end at angle=90) + back panel (-Z)
-        cab_top = height - ap_h
-        b.add_box("worktop", "sand_stone", -hx, hx, cab_top, height, -hz, hz)
-        # Waterfall side panel on outer South end (+X when angle=90)
+        # Open breakfast bar overhang: 4 cm top (if not monolithic) + waterfall side cheek (+X) + back panel (-Z)
+        cab_top = height if omit_worktop else (height - ap_h)
+        if not omit_worktop:
+            b.add_box("worktop", "sand_stone", -hx, hx, cab_top, height, -hz, hz)
+        # Waterfall side panel on outer bar end (+X)
         b.add_box("cheek", "sand_stone", hx - 3.0, hx, 0.0, cab_top, -hz, hz)
         # Recessed back modesty panel against kitchen-side cabinets (-Z)
         b.add_box("back_panel", "white", -hx, hx - 3.0, 0.0, cab_top, -hz, -hz + 3.0)
@@ -2924,3 +2944,281 @@ def build_exterior_main_roof_obj(
                 b.add_face("qg_cheek_ext", "redbrick", c2, c1, c4, c3)
 
     return _finalize_world_mesh(b)
+
+
+def build_dark_timber_post_obj(
+    width: float = 15.0,
+    depth: float = 15.0,
+    height_neg_z: float = 274.0,
+    height_pos_z: float = 286.8,
+) -> bytes:
+    """Build a vertical dark historic 15x15 cm timber post ('Bestands-Holzbalken / Stütze Bestand').
+
+    Features 45-deg chamfered corners (Fasen), subtle historic drying-check grooves, and a sloped top bevel
+    (height_neg_z at -Z_local, height_pos_z at +Z_local) so the post meets the 40.36-deg sloped ceiling flush.
+    """
+    b = ObjBuilder(f"Bestands-Holzbalken {width}x{depth} cm (H={height_neg_z:.1f}..{height_pos_z:.1f} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+    ch = min(0.8, min(width, depth) * 0.055)
+
+    def top_y(z_val: float) -> float:
+        t = (z_val + hz) / max(depth, 1e-3)
+        return height_neg_z + t * (height_pos_z - height_neg_z)
+
+    # 8-point CCW footprint in (x, z) looking from +Y down:
+    # front (+hz), right (+hx), back (-hz), left (-hx) so side quads have outward CCW normals
+    ring_xz = [
+        (-hx + ch, hz),
+        (hx - ch, hz),
+        (hx, hz - ch),
+        (hx, -hz + ch),
+        (hx - ch, -hz),
+        (-hx + ch, -hz),
+        (-hx, -hz + ch),
+        (-hx, hz - ch),
+    ]
+    bot_v = [b.add_vert(px, 0.0, pz) for px, pz in ring_xz]
+    top_v = [b.add_vert(px, top_y(pz), pz) for px, pz in ring_xz]
+
+    n_pts = len(ring_xz)
+    for k in range(n_pts):
+        kn = (k + 1) % n_pts
+        b.add_face("timber_post", "tan", bot_v[k], bot_v[kn], top_v[kn], top_v[k])
+    b.add_face("timber_top", "tan", *reversed(top_v))
+    b.add_face("timber_bot", "tan", *bot_v)
+
+    # Subtle dark historic shrinkage check recess on front/right faces
+    y_chk_top = min(height_neg_z, height_pos_z) - 18.0
+    if y_chk_top > 35.0:
+        b.add_box("drying_check_f", "charcoal", -1.4, -0.9, 22.0, y_chk_top, hz - 0.35, hz + 0.02)
+        b.add_box("drying_check_r", "charcoal", hx - 0.35, hx + 0.02, 34.0, y_chk_top - 12.0, 0.6, 1.1)
+
+    return b.to_bytes()
+
+
+def build_double_bed_obj(
+    width: float = 180.0,
+    depth: float = 200.0,
+    height: float = 94.0,
+) -> bytes:
+    """Build a 180 x 200 cm bed with headboard at -Z_local (-hz) and foot end at +Z_local (+hz)."""
+    b = ObjBuilder(f"Doppelbett {width}x{depth}x{height} cm")
+    hx = width / 2.0
+    hz = depth / 2.0
+
+    leg_h = 16.0
+    leg_w = 5.5
+    rail_y0 = leg_h
+    rail_y1 = 33.0
+    rail_t = 3.8
+    hb_d = 6.5
+
+    # 1. Headboard at -hz (oiled oak frame + soft linen-upholstered backrest panel)
+    b.add_box("headboard_wood", "tan", -hx, hx, leg_h * 0.5, height, -hz, -hz + 3.2)
+    b.add_pillowed_box(
+        "headboard_pad",
+        "bone",
+        -hx + 5.0,
+        hx - 5.0,
+        rail_y1 + 14.0,
+        height - 4.5,
+        -hz + 3.0,
+        -hz + hb_d,
+        bevel=2.0,
+        crown=0.5,
+    )
+
+    # 2. Four solid oak corner legs & perimeter bed frame
+    for lx0, lx1 in ((-hx + 2.0, -hx + 2.0 + leg_w), (hx - 2.0 - leg_w, hx - 2.0)):
+        b.add_box("leg_head", "tan", lx0, lx1, 0.0, rail_y0, -hz, -hz + leg_w)
+        b.add_box("leg_foot", "tan", lx0, lx1, 0.0, rail_y0, hz - leg_w - 1.5, hz - 1.5)
+
+    b.add_box("rail_left", "tan", -hx, -hx + rail_t, rail_y0, rail_y1, -hz + 3.2, hz)
+    b.add_box("rail_right", "tan", hx - rail_t, hx, rail_y0, rail_y1, -hz + 3.2, hz)
+    b.add_box("rail_foot", "tan", -hx + rail_t, hx - rail_t, rail_y0, rail_y1, hz - rail_t, hz)
+    b.add_box("slat_base", "tan", -hx + rail_t, hx - rail_t, rail_y0 + 3.0, rail_y0 + 6.0, -hz + 3.2, hz - rail_t)
+
+    # 3. Mattress (inset inside rails, Y = 29 .. 51 cm)
+    mx = hx - 2.4
+    mz0 = -hz + hb_d + 0.4
+    mz1 = hz - 2.4
+    b.add_pillowed_box("mattress", "white", -mx, mx, 29.0, 51.0, mz0, mz1, bevel=2.8, crown=0.7)
+
+    # 4. Two sleeping pillows at the headboard (-hz side)
+    b.add_pillowed_box("pillow_l", "bone", -mx + 4.0, -3.0, 50.8, 63.0, mz0 + 2.5, mz0 + 40.5, bevel=3.5, crown=1.2)
+    b.add_pillowed_box("pillow_r", "bone", 3.0, mx - 4.0, 50.8, 63.0, mz0 + 2.5, mz0 + 40.5, bevel=3.5, crown=1.2)
+
+    # 5. Duvet / comforter + folded foot throw blanket
+    b.add_pillowed_box("duvet", "bone", -mx - 1.2, mx + 1.2, 48.0, 55.8, mz0 + 43.0, mz1 + 1.0, bevel=3.2, crown=1.0)
+    b.add_pillowed_box("throw", "dkblue", -mx - 1.6, mx + 1.6, 48.5, 57.2, mz1 - 46.0, mz1 + 1.4, bevel=2.0, crown=0.5)
+
+    return b.to_bytes()
+
+
+def _add_world_y_prism(
+    b: ObjBuilder,
+    grp: str,
+    mtl: str,
+    xa: float,
+    xb: float,
+    ya: float,
+    yb: float,
+    z0a: float,
+    z0b: float,
+    z1a: float,
+    z1b: float,
+) -> None:
+    """Add a watertight world-space (x_plan, z_up, y_plan) prism segment with linearly varying top/bottom heights."""
+    if xb <= xa + 0.02 or yb <= ya + 0.02:
+        return
+    if z1a <= z0a + 0.02 and z1b <= z0b + 0.02:
+        return
+    z1a_c = max(z0a + 0.05, z1a)
+    z1b_c = max(z0b + 0.05, z1b)
+    v1 = b.add_vert(xa, z0a, ya)
+    v2 = b.add_vert(xb, z0a, ya)
+    v3 = b.add_vert(xb, z0b, yb)
+    v4 = b.add_vert(xa, z0b, yb)
+    v5 = b.add_vert(xa, z1a_c, ya)
+    v6 = b.add_vert(xb, z1a_c, ya)
+    v7 = b.add_vert(xb, z1b_c, yb)
+    v8 = b.add_vert(xa, z1b_c, yb)
+    b.add_face(grp, mtl, v4, v3, v7, v8)  # +Y_plan (South)
+    b.add_face(grp, mtl, v2, v1, v5, v6)  # -Y_plan (North)
+    b.add_face(grp, mtl, v3, v2, v6, v7)  # +X_plan (East / wall)
+    b.add_face(grp, mtl, v1, v4, v8, v5)  # -X_plan (West / into Bad)
+    b.add_face(grp, mtl, v8, v7, v6, v5)  # +Z_up   (Top shelf / sloped top)
+    b.add_face(grp, mtl, v1, v2, v3, v4)  # -Z_up   (Bottom)
+
+
+def build_bath_vorwand_120_obj(
+    x_front: float,
+    x_wall: float,
+    y_north: float,
+    y_south: float,
+    ledge_height: float,
+    roof_cfg: dict[str, Any],
+) -> tuple[bytes, float, float, float, float, float, float] | None:
+    """Build 120 cm high bathroom pre-wall box-out ('Abkofferung 120 cm') flush with the left Gaubenwand.
+
+    Automatically bevels its South end beneath the 40.36-deg sloped ceiling so it never pierces the roof.
+    """
+    xa, xb = min(x_front, x_wall), max(x_front, x_wall)
+    ya, yb = min(y_north, y_south), max(y_north, y_south)
+    ridge_y = float(roof_cfg.get("ridge_y", 513.0))
+    apex = float(roof_cfg.get("apex_theoretical_cm", 470.5))
+    main_tan = float(roof_cfg.get("main_slope_tan", 0.85))
+    qg_side = str(roof_cfg.get("quergiebel_side", "north")).lower()
+
+    def z_ceil(yv: float) -> float:
+        return apex - main_tan * abs(yv - ridge_y)
+
+    # Breakpoint where Z = ledge_height hits the 40.36-deg roof slope
+    dy_hit = (apex - ledge_height) / main_tan
+    y_hit = (ridge_y + dy_hit) if qg_side == "north" else (ridge_y - dy_hit)
+
+    b = ObjBuilder(f"Bad Abkofferung H={ledge_height} cm ({xa}..{xb}, {ya}..{yb})")
+    ys = sorted({ya, yb} | ({round(y_hit, 3)} if ya + 0.5 < y_hit < yb - 0.5 else set()))
+    for i in range(len(ys) - 1):
+        y0, y1 = ys[i], ys[i + 1]
+        zt0 = min(ledge_height, z_ceil(y0) - 0.1)
+        zt1 = min(ledge_height, z_ceil(y1) - 0.1)
+        _add_world_y_prism(b, "vorwand_120", "white", xa, xb, y0, y1, 0.0, 0.0, zt0, zt1)
+
+    return _finalize_world_mesh(b)
+
+
+def build_sloped_mirror_cabinet_obj(
+    x_front: float,
+    x_wall: float,
+    y_north: float,
+    z_bot: float,
+    z_top: float,
+    roof_cfg: dict[str, Any],
+) -> tuple[bytes, float, float, float, float, float, float] | None:
+    """Build a custom bathroom mirror cabinet ('Spiegelschrank bis in die Dachschräge') with true raytraced mirrors.
+
+    Uses Sweet Home 3D's native MIRROR_SHAPE_PREFIX ('sweethome3d_window_mirror_*') so both OpenGL 3D view
+    and PhotoRenderer (Sunflow MirrorShader) render real 3D mirror reflections in a single-file OBJ.
+    """
+    xa, xb = min(x_front, x_wall), max(x_front, x_wall)
+    ridge_y = float(roof_cfg.get("ridge_y", 513.0))
+    apex = float(roof_cfg.get("apex_theoretical_cm", 470.5))
+    main_tan = float(roof_cfg.get("main_slope_tan", 0.85))
+
+    def z_slope(yv: float) -> float:
+        return apex - main_tan * abs(yv - ridge_y)
+
+    # Exact Y where the 40.36-deg sloped ceiling meets z_top and z_bot (on the South slope y > ridge_y)
+    y_top_hit = ridge_y + (apex - (z_top + 0.25)) / main_tan
+    y_bot_hit = ridge_y + (apex - (z_bot + 0.65)) / main_tan
+    ya = float(y_north)
+    yb = round(y_bot_hit, 2)
+    if yb <= ya + 20.0:
+        return None
+
+    def z_cab_top(yv: float) -> float:
+        return min(z_top, z_slope(yv) - 0.25)
+
+    b = ObjBuilder(f"Spiegelschrank bis in die Dachschraege ({ya}..{yb} cm, H={z_bot}..{z_top} cm)")
+    door_th = 1.25
+    x_carc0 = xa + door_th + 0.15
+
+    # 1. Matte-white recessed cabinet carcass (split at y_top_hit where flat top transitions into 40.36-deg roof slope)
+    c_ys = sorted({ya, yb} | ({round(y_top_hit, 2)} if ya + 1.0 < y_top_hit < yb - 1.0 else set()))
+    for i in range(len(c_ys) - 1):
+        s0, s1 = c_ys[i], c_ys[i + 1]
+        _add_world_y_prism(b, "cabinet_body", "white", x_carc0, xb, s0, s1, z_bot, z_bot, z_cab_top(s0), z_cab_top(s1))
+
+    # 2. Four frameless raytraced mirror doors (3 full/trapezoidal doors + 1 triangular/trapezoidal door into the Dachschräge)
+    n_doors = 4
+    total_w = yb - ya
+    door_step = total_w / n_doors
+    gap = 0.28
+    bevel_d = 0.30
+
+    for k in range(n_doors):
+        dy0 = ya + k * door_step + (gap if k > 0 else 0.0)
+        dy1 = ya + (k + 1) * door_step - (gap if k < n_doors - 1 else 0.0)
+        d_segs = sorted({round(dy0, 2), round(dy1, 2)} | ({round(y_top_hit, 2)} if dy0 + 0.5 < y_top_hit < dy1 - 0.5 else set()))
+        for j in range(len(d_segs) - 1):
+            sy0, sy1 = d_segs[j], d_segs[j + 1]
+            zt_a = z_cab_top(sy0) - 0.2
+            zt_b = z_cab_top(sy1) - 0.2
+            zb_a = z_bot + 0.2
+            zb_b = z_bot + 0.2
+            if max(zt_a - zb_a, zt_b - zb_b) < 1.2:
+                continue
+            # Glass edge backing (xa + bevel_d .. xa + door_th)
+            _add_world_y_prism(
+                b,
+                f"door_edge_{k}",
+                "charcoal",
+                xa + bevel_d,
+                xa + door_th,
+                sy0,
+                sy1,
+                zb_a,
+                zb_b,
+                max(zb_a + 0.4, zt_a),
+                max(zb_b + 0.4, zt_b),
+            )
+            # Native Sweet Home 3D raytraced mirror front slab ('sweethome3d_window_mirror_*')
+            _add_world_y_prism(
+                b,
+                f"sweethome3d_window_mirror_{k}_{j}",
+                "silver",
+                xa,
+                xa + bevel_d,
+                sy0,
+                sy1,
+                zb_a,
+                zb_b,
+                max(zb_a + 0.4, zt_a),
+                max(zb_b + 0.4, zt_b),
+            )
+
+    return _finalize_world_mesh(b)
+
+

@@ -1376,28 +1376,60 @@ fixtures:
   height: 210.0
   elevation: 0.0
   angle_deg: 270
-- id: fix_bad_wc
-  kind: toilet
-  label: WC Bad
+- id: fix_bad_abkofferung_120
+  kind: bath_vorwand_120
+  label: Abkofferung / Vorwandinstallation Bad H=120 cm (bündig an linke Gaubenwand angeschlossen, RAL 9016 matt)
   room: Bad
-  x: 1370.0
-  y: 897.0
-  width: 38.0
-  depth: 56.0
-  height: 62.0
+  x: 1383.85
+  y: 848.15
+  x_front: 1367.7
+  x_wall: 1400.0
+  y_north: 745.0
+  y_south: 951.3
+  width: 206.3
+  depth: 32.3
+  height: 120.0
+  elevation: 0.0
+  angle_deg: 90
+  color_hex: '#F1F0EA'
+- id: fix_bad_spiegelschrank
+  kind: sloped_mirror_cabinet
+  label: Spiegelschrank über 120cm-Abkofferung bis in die 40,36°-Dachschräge (4 Spiegeltüren)
+  room: Bad
+  x: 1390.5
+  y: 835.6
+  x_front: 1381.0
+  x_wall: 1400.0
+  y_north: 746.0
+  z_top: 206.0
+  width: 179.0
+  depth: 19.0
+  height: 85.9
+  elevation: 120.1
+  angle_deg: 90
+- id: fix_bad_wc
+  kind: modern_wall_wc
+  label: Modernes Wand-WC mit Unterputz-Spülkasten & Drückerplatte (Bad)
+  room: Bad
+  x: 1341.2
+  y: 890.0
+  width: 37.0
+  depth: 53.0
+  height: 107.2
   elevation: 0.0
   angle_deg: 90
 - id: fix_bad_waschtisch
-  kind: washbasin
-  label: Waschtisch Bad
+  kind: modern_washbasin_vanity
+  label: Rechteckiges Waschbecken mit weiß stumpfmattem Unterschrank (90×46 cm)
   room: Bad
-  x: 1371.0
-  y: 800.3
+  x: 1344.7
+  y: 798.0
   width: 90.0
-  depth: 48.0
-  height: 85.0
+  depth: 46.0
+  height: 98.0
   elevation: 0.0
   angle_deg: 90
+  cabinet_color_hex: '#F4F3EF'
 - id: fix_bad_wm_wt
   kind: washer_dryer
   label: WM / WT
@@ -1421,14 +1453,14 @@ fixtures:
   elevation: 80.0
   angle_deg: 270
 - id: fix_wc_toilet
-  kind: toilet
-  label: WC
+  kind: modern_wall_wc
+  label: Modernes Wand-WC mit Unterputz-Spülkasten & Drückerplatte (WC)
   room: WC
   x: 676.6
-  y: 857.8
-  width: 38.0
-  depth: 56.0
-  height: 62.0
+  y: 880.4
+  width: 37.0
+  depth: 53.0
+  height: 107.2
   elevation: 0.0
   angle_deg: 180
 - id: fix_wc_sink
@@ -1555,3 +1587,37 @@ fixtures:
   height: 80.0
   elevation: 2.0
   angle_deg: 0
+- id: fix_holzbalken_schlafen
+  kind: dark_timber_post
+  label: Senkrechter Bestands-Holzbalken dunkel 15×15 cm (Stütze Mittelpfette Raummitte Schlafen)
+  room: Schlafen
+  x: 1076.5
+  y: 289.0
+  width: 15.0
+  depth: 15.0
+  elevation: 0.0
+  angle_deg: 0
+  comment: Freistehende senkrechte Bestands-Holzstütze (15×15 cm, dunkel) unter der Mittelpfette im Schlafzimmer gemäß Grundriss
+- id: fix_holzbalken_kind1
+  kind: dark_timber_post
+  label: Senkrechter Bestands-Holzbalken dunkel 15×15 cm (Stütze Mittelpfette Raummitte Kind 1)
+  room: Kind 1
+  x: 1573.5
+  y: 289.0
+  width: 15.0
+  depth: 15.0
+  elevation: 0.0
+  angle_deg: 0
+  comment: Freistehende senkrechte Bestands-Holzstütze (15×15 cm, dunkel) unter der Mittelpfette in Kind 1 gemäß Grundriss
+- id: fix_bett_kind1
+  kind: double_bed
+  label: Bett 180×200 cm (Kopfende an Ostwand Kind 1)
+  room: Kind 1
+  x: 1656.0
+  y: 398.5
+  width: 180.0
+  depth: 200.0
+  height: 94.0
+  elevation: 0.0
+  angle_deg: 90
+  comment: Doppelbett 2,00 m × 1,80 m mit Kopfende bündig an der Ostwand (x = 1756,0 cm), südlich neben dem Bestands-Holzbalken

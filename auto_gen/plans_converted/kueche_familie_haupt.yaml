@@ -152,13 +152,14 @@ furniture_groups:
     plinth_color_hex: '#E5E3DD'
   - id: kueche_us_80_1
     kind: kitchen_base_drawers
-    label: Auszugs-Unterschrank 80 cm (Dekton REM AP)
+    label: Auszugs-Unterschrank 80 cm
     room: Wohnen / Essen / Kochen
     x: 60.0
     y: 458.8
     width: 80.0
     depth: 60.0
-    height: 94.0
+    height: 90.0
+    omit_worktop: true
     elevation: 0.0
     angle_deg: 270
     front_color_hex: '#F3F2EE'
@@ -174,7 +175,8 @@ furniture_groups:
     y: 378.8
     width: 80.0
     depth: 60.0
-    height: 94.0
+    height: 94.65
+    omit_worktop: true
     elevation: 0.0
     angle_deg: 270
     front_color_hex: '#F3F2EE'
@@ -184,13 +186,14 @@ furniture_groups:
     plinth_color_hex: '#E5E3DD'
   - id: kueche_us_80_3
     kind: kitchen_base_drawers
-    label: Auszugs-Unterschrank 80 cm (Dekton REM AP)
+    label: Auszugs-Unterschrank 80 cm
     room: Wohnen / Essen / Kochen
     x: 60.0
     y: 298.8
     width: 80.0
     depth: 60.0
-    height: 94.0
+    height: 90.0
+    omit_worktop: true
     elevation: 0.0
     angle_deg: 270
     front_color_hex: '#F3F2EE'
@@ -206,7 +209,8 @@ furniture_groups:
     y: 218.0
     width: 81.6
     depth: 60.0
-    height: 94.0
+    height: 90.0
+    omit_worktop: true
     elevation: 0.0
     angle_deg: 270
     front_color_hex: '#F3F2EE'
@@ -214,6 +218,19 @@ furniture_groups:
     worktop_texture: dekton_rem
     worktop_color_hex: '#EAE4D8'
     plinth_color_hex: '#E5E3DD'
+  - id: kueche_wandzeile_arbeitsplatte
+    kind: kitchen_wall_worktop
+    label: Durchgängige Arbeitsplatte Küchenzeile Cosentino Dekton REM (321,6×60,0×4,0 cm)
+    room: Wohnen / Essen / Kochen
+    x: 60.0
+    y: 338.0
+    width: 321.6
+    depth: 60.0
+    height: 4.0
+    elevation: 90.0
+    angle_deg: 270
+    worktop_texture: dekton_rem
+    worktop_color_hex: '#EAE4D8'
   - id: kueche_nischenrueckwand_dekton_rem
     kind: kitchen_backsplash
     label: Nischenrückwand Cosentino Dekton REM (321,6×50,0 cm, H=94–144 cm)
@@ -251,7 +268,8 @@ furniture_groups:
     y: 510.5
     width: 61.6
     depth: 58.5
-    height: 94.0
+    height: 90.0
+    omit_worktop: true
     elevation: 0.0
     angle_deg: 90
     front_color_hex: '#F3F2EE'
@@ -268,6 +286,7 @@ furniture_groups:
     width: 80.0
     depth: 58.5
     height: 124.0
+    omit_worktop: true
     elevation: 0.0
     angle_deg: 90
     front_color_hex: '#F3F2EE'
@@ -283,7 +302,8 @@ furniture_groups:
     y: 368.9
     width: 61.6
     depth: 58.5
-    height: 94.0
+    height: 90.0
+    omit_worktop: true
     elevation: 0.0
     angle_deg: 90
     front_color_hex: '#F3F2EE'
@@ -299,7 +319,8 @@ furniture_groups:
     y: 500.5
     width: 81.6
     depth: 60.0
-    height: 94.0
+    height: 90.0
+    omit_worktop: true
     elevation: 0.0
     angle_deg: 270
     front_color_hex: '#F3F2EE'
@@ -309,16 +330,30 @@ furniture_groups:
     plinth_color_hex: '#E5E3DD'
   - id: kueche_insel_theke_120
     kind: kitchen_island_overhang
-    label: Insel-Sitztheke 120 cm (Dekton REM Überstand & Wange)
+    label: Insel-Sitztheke 120 cm (Unterbau & Wange)
     room: Wohnen / Essen / Kochen
     x: 282.0
     y: 398.9
     width: 121.6
     depth: 60.0
-    height: 94.0
+    height: 90.0
+    omit_worktop: true
     elevation: 0.0
     angle_deg: 270
     front_color_hex: '#F3F2EE'
+    worktop_texture: dekton_rem
+    worktop_color_hex: '#EAE4D8'
+  - id: kueche_insel_arbeitsplatte
+    kind: kitchen_island_worktop
+    label: Durchgängige Insel-Arbeitsplatte Cosentino Dekton REM (203,2×118,5×4,0 cm)
+    room: Wohnen / Essen / Kochen
+    x: 252.75
+    y: 439.7
+    width: 203.2
+    depth: 118.5
+    height: 4.0
+    elevation: 90.0
+    angle_deg: 90
     worktop_texture: dekton_rem
     worktop_color_hex: '#EAE4D8'
 - id: group_kueche_barhocker

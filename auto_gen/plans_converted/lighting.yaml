@@ -1010,16 +1010,16 @@ lighting_groups:
   - id: light_dg_j_b1
     code: DG-J-B1
     kind: light_wall_mirror
-    product_type: Spiegelleuchte Bad (h=1,80m, schalt-/dimmbar)
-    label: DG-J-B1 – Spiegelleuchte über Waschtisch Bad (h=1,80m)
+    product_type: Spiegelleuchte Bad über Spiegelschrank (schalt-/dimmbar)
+    label: DG-J-B1 – Spiegelleuchte über Spiegelschrank Bad
     room: Bad
     mount: wall
-    x: 1397.0
-    y: 799.8
-    width: 64.0
+    x: 1378.0
+    y: 785.0
+    width: 72.0
     depth: 6.0
     height: 4.5
-    elevation: 180.0
+    elevation: 207.0
     angle_deg: 90
     power: 0.08
   - id: light_dg_j_c1_w
