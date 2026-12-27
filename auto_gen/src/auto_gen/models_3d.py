@@ -89,6 +89,95 @@ class ObjBuilder:
         self.add_face(group, mtl, *top_ring)
         self.add_face(group, mtl, *reversed(bot_ring))
 
+    def add_open_tube_y(
+        self,
+        group_out: str,
+        mtl_out: str,
+        group_baffle: str,
+        mtl_baffle: str,
+        xc: float,
+        zc: float,
+        r_in: float,
+        r_out: float,
+        y0: float,
+        y1: float,
+        y_emit: float,
+        n_sides: int = 16,
+    ) -> None:
+        """Open-bottom, closed-top cylindrical spotlight housing for physical raytraced directional light cones."""
+        if y1 <= y0 or r_out <= r_in or r_in <= 0.0:
+            return
+        y_em = max(y0 + 0.2, min(y1 - 0.1, y_emit))
+        bot_o: list[int] = []
+        top_o: list[int] = []
+        bot_i: list[int] = []
+        top_i: list[int] = []
+        for k in range(n_sides):
+            ang = 2.0 * math.pi * k / n_sides
+            ca, sa = math.cos(ang), math.sin(ang)
+            bot_o.append(self.add_vert(xc + r_out * ca, y0, zc - r_out * sa))
+            top_o.append(self.add_vert(xc + r_out * ca, y1, zc - r_out * sa))
+            bot_i.append(self.add_vert(xc + r_in * ca, y0, zc - r_in * sa))
+            top_i.append(self.add_vert(xc + r_in * ca, y_em, zc - r_in * sa))
+        vc_top = self.add_vert(xc, y1, zc)
+        vc_em = self.add_vert(xc, y_em, zc)
+        for k in range(n_sides):
+            kn = (k + 1) % n_sides
+            self.add_face(group_out, mtl_out, bot_o[k], bot_o[kn], top_o[kn], top_o[k])
+            self.add_face(group_baffle, mtl_baffle, bot_i[k], top_i[k], top_i[kn], bot_i[kn])
+            self.add_face(group_out, mtl_out, bot_o[k], bot_i[k], bot_i[kn], bot_o[kn])
+            # Explicit watertight double-sided triangle fan caps (prevents any upward ray leakage)
+            self.add_face(group_out, mtl_out, vc_top, top_o[k], top_o[kn])
+            self.add_face(group_out, mtl_out, vc_top, top_o[kn], top_o[k])
+            self.add_face("emitter", "bone", vc_em, top_i[kn], top_i[k])
+
+    def add_aimed_open_tube(
+        self,
+        group_out: str,
+        mtl_out: str,
+        group_baffle: str,
+        mtl_baffle: str,
+        xc: float,
+        y_top: float,
+        z_top: float,
+        tilt_rad: float,
+        tube_len: float,
+        r_in: float,
+        r_out: float,
+        n_sides: int = 14,
+    ) -> tuple[float, float, float]:
+        """Open-aperture cylindrical spotlight head tilted from -Y toward +Z by tilt_rad."""
+        ct, st = math.cos(tilt_rad), math.sin(tilt_rad)
+
+        def ring_pt(s_dist: float, rad: float, ca: float, sa: float) -> int:
+            px = xc + rad * ca
+            py = y_top - s_dist * ct + rad * sa * st
+            pz = z_top + s_dist * st + rad * sa * ct
+            return self.add_vert(px, py, pz)
+
+        s_emit = 0.55
+        top_o, bot_o, top_i, bot_i = [], [], [], []
+        for k in range(n_sides):
+            ang = 2.0 * math.pi * k / n_sides
+            ca, sa = math.cos(ang), math.sin(ang)
+            top_o.append(ring_pt(0.0, r_out, ca, sa))
+            bot_o.append(ring_pt(tube_len, r_out, ca, sa))
+            top_i.append(ring_pt(s_emit, r_in, ca, sa))
+            bot_i.append(ring_pt(tube_len, r_in, ca, sa))
+        vc_top = self.add_vert(xc, y_top, z_top)
+        vc_em = self.add_vert(xc, y_top - s_emit * ct, z_top + s_emit * st)
+        for k in range(n_sides):
+            kn = (k + 1) % n_sides
+            self.add_face(group_out, mtl_out, bot_o[k], bot_o[kn], top_o[kn], top_o[k])
+            self.add_face(group_baffle, mtl_baffle, bot_i[k], top_i[k], top_i[kn], bot_i[kn])
+            self.add_face(group_out, mtl_out, bot_o[k], bot_i[k], bot_i[kn], bot_o[kn])
+            self.add_face(group_out, mtl_out, vc_top, top_o[k], top_o[kn])
+            self.add_face(group_out, mtl_out, vc_top, top_o[kn], top_o[k])
+            self.add_face("emitter", "bone", vc_em, top_i[kn], top_i[k])
+
+        s_light = min(tube_len * 0.36, s_emit + 1.65)
+        return (xc, y_top - s_light * ct, z_top + s_light * st)
+
     def add_cylinder_z(
         self,
         group: str,
@@ -247,6 +336,95 @@ class ObjBuilder:
             self.add_face(group, mtl, bot_ring[k], bot_ring[kn], top_ring[kn], top_ring[k])
         self.add_face(group, mtl, *top_ring)
         self.add_face(group, mtl, *reversed(bot_ring))
+
+    def add_open_tube_y(
+        self,
+        group_out: str,
+        mtl_out: str,
+        group_baffle: str,
+        mtl_baffle: str,
+        xc: float,
+        zc: float,
+        r_in: float,
+        r_out: float,
+        y0: float,
+        y1: float,
+        y_emit: float,
+        n_sides: int = 16,
+    ) -> None:
+        """Open-bottom, closed-top cylindrical spotlight housing for physical raytraced directional light cones."""
+        if y1 <= y0 or r_out <= r_in or r_in <= 0.0:
+            return
+        y_em = max(y0 + 0.2, min(y1 - 0.1, y_emit))
+        bot_o: list[int] = []
+        top_o: list[int] = []
+        bot_i: list[int] = []
+        top_i: list[int] = []
+        for k in range(n_sides):
+            ang = 2.0 * math.pi * k / n_sides
+            ca, sa = math.cos(ang), math.sin(ang)
+            bot_o.append(self.add_vert(xc + r_out * ca, y0, zc - r_out * sa))
+            top_o.append(self.add_vert(xc + r_out * ca, y1, zc - r_out * sa))
+            bot_i.append(self.add_vert(xc + r_in * ca, y0, zc - r_in * sa))
+            top_i.append(self.add_vert(xc + r_in * ca, y_em, zc - r_in * sa))
+        vc_top = self.add_vert(xc, y1, zc)
+        vc_em = self.add_vert(xc, y_em, zc)
+        for k in range(n_sides):
+            kn = (k + 1) % n_sides
+            self.add_face(group_out, mtl_out, bot_o[k], bot_o[kn], top_o[kn], top_o[k])
+            self.add_face(group_baffle, mtl_baffle, bot_i[k], top_i[k], top_i[kn], bot_i[kn])
+            self.add_face(group_out, mtl_out, bot_o[k], bot_i[k], bot_i[kn], bot_o[kn])
+            # Explicit watertight double-sided triangle fan caps (prevents any upward ray leakage)
+            self.add_face(group_out, mtl_out, vc_top, top_o[k], top_o[kn])
+            self.add_face(group_out, mtl_out, vc_top, top_o[kn], top_o[k])
+            self.add_face("emitter", "bone", vc_em, top_i[kn], top_i[k])
+
+    def add_aimed_open_tube(
+        self,
+        group_out: str,
+        mtl_out: str,
+        group_baffle: str,
+        mtl_baffle: str,
+        xc: float,
+        y_top: float,
+        z_top: float,
+        tilt_rad: float,
+        tube_len: float,
+        r_in: float,
+        r_out: float,
+        n_sides: int = 14,
+    ) -> tuple[float, float, float]:
+        """Open-aperture cylindrical spotlight head tilted from -Y toward +Z by tilt_rad."""
+        ct, st = math.cos(tilt_rad), math.sin(tilt_rad)
+
+        def ring_pt(s_dist: float, rad: float, ca: float, sa: float) -> int:
+            px = xc + rad * ca
+            py = y_top - s_dist * ct + rad * sa * st
+            pz = z_top + s_dist * st + rad * sa * ct
+            return self.add_vert(px, py, pz)
+
+        s_emit = 0.55
+        top_o, bot_o, top_i, bot_i = [], [], [], []
+        for k in range(n_sides):
+            ang = 2.0 * math.pi * k / n_sides
+            ca, sa = math.cos(ang), math.sin(ang)
+            top_o.append(ring_pt(0.0, r_out, ca, sa))
+            bot_o.append(ring_pt(tube_len, r_out, ca, sa))
+            top_i.append(ring_pt(s_emit, r_in, ca, sa))
+            bot_i.append(ring_pt(tube_len, r_in, ca, sa))
+        vc_top = self.add_vert(xc, y_top, z_top)
+        vc_em = self.add_vert(xc, y_top - s_emit * ct, z_top + s_emit * st)
+        for k in range(n_sides):
+            kn = (k + 1) % n_sides
+            self.add_face(group_out, mtl_out, bot_o[k], bot_o[kn], top_o[kn], top_o[k])
+            self.add_face(group_baffle, mtl_baffle, bot_i[k], top_i[k], top_i[kn], bot_i[kn])
+            self.add_face(group_out, mtl_out, bot_o[k], bot_i[k], bot_i[kn], bot_o[kn])
+            self.add_face(group_out, mtl_out, vc_top, top_o[k], top_o[kn])
+            self.add_face(group_out, mtl_out, vc_top, top_o[kn], top_o[k])
+            self.add_face("emitter", "bone", vc_em, top_i[kn], top_i[k])
+
+        s_light = min(tube_len * 0.36, s_emit + 1.65)
+        return (xc, y_top - s_light * ct, z_top + s_light * st)
 
     def add_cylinder_z(
         self,
@@ -543,6 +721,19 @@ def build_kitchen_unit_obj(
     if kind == "kitchen_backsplash":
         # 50 cm high Cosentino Dekton REM wall backsplash slab behind the base-cabinet worktop
         b.add_box("backsplash", "sand_stone", -hx, hx, 0.0, height, -hz, hz)
+        return b.to_bytes()
+
+    if kind == "kitchen_wood_shelf":
+        # Floating oiled-oak wall shelf ('Regalbrett aus Holz') above kitchen backsplash with routed underside LED groove
+        g_y1 = min(1.2, height * 0.34)
+        g_z0 = 2.0
+        g_z1 = min(hz - 3.0, 5.6)
+        end_cap = 2.5
+        b.add_box("shelf_top", "tan", -hx, hx, g_y1, height, -hz, hz)
+        b.add_box("shelf_rear", "tan", -hx, hx, 0.0, g_y1, -hz, g_z0)
+        b.add_box("shelf_front_lip", "tan", -hx, hx, 0.0, g_y1, g_z1, hz)
+        b.add_box("shelf_cap_l", "tan", -hx, -hx + end_cap, 0.0, g_y1, g_z0, g_z1)
+        b.add_box("shelf_cap_r", "tan", hx - end_cap, hx, 0.0, g_y1, g_z0, g_z1)
         return b.to_bytes()
 
     if kind == "kitchen_island_overhang":
@@ -1473,38 +1664,40 @@ def build_luminaire_obj(
     hz = depth / 2.0
 
     if kind == "light_dot28":
-        # Frameless System Dot 28 micro-downlight (Ø 28 mm aperture, clear drop at y=0 keeps PointLight unoccluded)
-        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.15, 0.15, 0.0, 0.15, -0.15, 0.15)
-        y0 = 0.35
+        # Directional frameless System Dot 28 micro-downlight (42mm tube encloses R=0.775cm SphereLight -> exact 55 deg cone)
         r_out = min(hx, hz)
-        r_in = max(0.8, r_out * 0.62)
-        b.add_cylinder_y("bezel", "bronze", 0.0, 0.0, r_out, r_out, y0, height, n_sides=12)
-        b.add_cylinder_y("baffle", "charcoal", 0.0, 0.0, r_in, r_in * 0.8, y0 + 0.02, height, n_sides=12)
-        b.add_cylinder_y("emitter", "bone", 0.0, 0.0, r_in * 0.78, r_in * 0.78, y0, y0 + 0.2, n_sides=12)
+        r_in = max(1.32, min(1.42, r_out * 0.67))
+        b.add_open_tube_y("bezel", "bronze", "baffle", "black", 0.0, 0.0, r_in, r_out, 0.0, height, height - 0.35, n_sides=14)
         return b.to_bytes()
 
     if kind == "light_downlight_rd":
-        # Round recessed downlight De_Li-EN_RD (Ø 84 mm white trim, clear drop at y=0 keeps PointLight unoccluded)
-        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.15, 0.15, 0.0, 0.15, -0.15, 0.15)
-        y0 = 0.35
+        # Directional round recessed downlight De_Li-EN_RD (white trim + anti-glare baffle -> ~89 deg cone)
         r_out = min(hx, hz)
-        r_in = r_out * 0.74
-        b.add_cylinder_y("trim_ring", "white", 0.0, 0.0, r_out, r_out, y0, height, n_sides=16)
-        b.add_cylinder_y("baffle", "charcoal", 0.0, 0.0, r_in, r_in * 0.75, y0 + 0.02, height, n_sides=16)
-        b.add_cylinder_y("emitter", "bone", 0.0, 0.0, r_in * 0.72, r_in * 0.72, y0, y0 + 0.2, n_sides=16)
+        r_in = min(r_out - 0.55, 2.65)
+        b.add_open_tube_y("trim_ring", "white", "baffle", "black", 0.0, 0.0, r_in, r_out, 0.0, height, height - 0.35, n_sides=16)
         return b.to_bytes()
 
     if kind == "light_downlight_sq":
-        # Square recessed downlight We_Du-PL (85x85 mm white frame, clear drop at y=0 keeps PointLight unoccluded)
-        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.15, 0.15, 0.0, 0.15, -0.15, 0.15)
-        y0 = 0.35
-        rim = min(1.1, width * 0.14)
-        b.add_box("frame_n", "white", -hx, hx, y0, height, -hz, -hz + rim)
-        b.add_box("frame_s", "white", -hx, hx, y0, height, hz - rim, hz)
-        b.add_box("frame_w", "white", -hx, -hx + rim, y0, height, -hz + rim, hz - rim)
-        b.add_box("frame_e", "white", hx - rim, hx, y0, height, -hz + rim, hz - rim)
-        b.add_box("housing", "charcoal", -hx + rim, hx - rim, y0 + 0.15, height, -hz + rim, hz - rim)
-        b.add_cylinder_y("emitter", "bone", 0.0, 0.0, min(hx, hz) * 0.52, min(hx, hz) * 0.52, y0, y0 + 0.2, n_sides=14)
+        # Directional square recessed downlight We_Du-PL (85x85 mm white square trim + open circular GU10 baffle cone)
+        rim = min(1.2, width * 0.15)
+        b.add_box("frame_n", "white", -hx, hx, 0.0, height, -hz, -hz + rim)
+        b.add_box("frame_s", "white", -hx, hx, y0=0.0, y1=height, z0=hz - rim, z1=hz)
+        b.add_box("frame_w", "white", -hx, -hx + rim, 0.0, height, -hz + rim, hz - rim)
+        b.add_box("frame_e", "white", hx - rim, hx, 0.0, height, -hz + rim, hz - rim)
+        r_out = min(hx - rim + 0.15, hz - rim + 0.15)
+        r_in = min(r_out - 0.35, 2.45)
+        b.add_open_tube_y("inner_collar", "charcoal", "baffle", "black", 0.0, 0.0, r_in, r_out, 0.0, height, height - 0.35, n_sides=16)
+        return b.to_bytes()
+
+    if kind == "light_kitchen_shelf_led":
+        # Recessed underside aluminum U-channel LED strip (open bottom y=0 -> washes backsplash & worktop below)
+        rail_w = 0.35
+        b.add_box("alu_top", "silver", -hx, hx, height - 0.25, height, -hz, hz)
+        b.add_box("alu_side_b", "silver", -hx, hx, 0.0, height - 0.25, -hz, -hz + rail_w)
+        b.add_box("alu_side_f", "silver", -hx, hx, 0.0, height - 0.25, hz - rail_w, hz)
+        b.add_box("alu_end_l", "silver", -hx, -hx + 0.4, 0.0, height - 0.25, -hz + rail_w, hz - rail_w)
+        b.add_box("alu_end_r", "silver", hx - 0.4, hx, 0.0, height - 0.25, -hz + rail_w, hz - rail_w)
+        b.add_box("opal_diffuser", "bone", -hx + 0.4, hx - 0.4, height - 0.45, height - 0.25, -hz + rail_w, hz - rail_w)
         return b.to_bytes()
 
     if kind == "light_wall_viqu":
@@ -1533,33 +1726,45 @@ def build_luminaire_obj(
         return b.to_bytes()
 
     if kind == "light_track_st6":
-        # 48V Aufbau-Stromschiene St-ST6 (26.2 x 28.7 mm matte black rail) + De_Li-SP_M26_LO cylindrical spots
-        rail_h = min(2.9, height * 0.28)
+        # 48V Aufbau-Stromschiene St-ST6 + directional De_Li-SP_M26_LO cylindrical reflector spots (~53 deg beam cone each)
+        rail_h = min(2.9, height * 0.25)
         rail_hz = min(1.35, hz)
         y_rail0 = height - rail_h
         b.add_box("track_rail", "charcoal", -hx, hx, y_rail0, height, -rail_hz, rail_hz)
         b.add_box("track_slot", "black", -hx + 0.5, hx - 0.5, y_rail0 - 0.1, y_rail0 + 0.4, -0.6, 0.6)
         count = max(2, n_spots)
-        r_head = min(1.95, hz * 0.75)
-        head_h = max(4.5, y_rail0 - 1.6)
+        r_head = min(1.95, hz * 0.78)
+        r_in = max(1.25, r_head - 0.40)
+        head_top = max(5.2, y_rail0 - 1.4)
+        y_emit = min(head_top - 0.4, 3.8)
         for k in range(count):
             xc = -hx + width * ((k + 0.5) / count)
-            # 166 mm adapter + stem + Ø 39 mm x 92 mm cylindrical spotlight head (1.5 cm above y=0 clear drop)
             b.add_box("adapter", "charcoal", xc - 8.0, xc + 8.0, y_rail0 - 0.6, y_rail0 + 0.2, -0.8, 0.8)
-            b.add_cylinder_y("joint", "charcoal", xc, 0.0, 0.65, 0.65, head_h, y_rail0 - 0.6, n_sides=10)
-            b.add_cylinder_y("spot_head", "charcoal", xc, 0.0, r_head, r_head, 1.6, head_h, n_sides=14)
-            b.add_cylinder_y("spot_lens", "bone", xc, 0.0, r_head * 0.78, r_head * 0.78, 1.35, 1.65, n_sides=14)
-        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.2, 0.2, 0.0, 0.25, -0.2, 0.2)
+            b.add_cylinder_y("joint", "charcoal", xc, 0.0, 0.65, 0.65, head_top, y_rail0 - 0.6, n_sides=10)
+            b.add_open_tube_y("spot_head", "charcoal", "spot_baffle", "black", xc, 0.0, r_in, r_head, 0.0, head_top, y_emit, n_sides=14)
         return b.to_bytes()
 
     if kind == "light_spot_magnetic":
-        # Single De_Li-SP_M26_LO spotlight with 166 mm magnetic H-beam adapter
-        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.2, 0.2, 0.0, 0.25, -0.2, 0.2)
+        # Aimed directional De_Li-SP_M26_LO spotlight (35 deg tilt toward +Z) with 166 mm magnetic H-beam adapter
+        # Tiny clear anchor at (-hx..+hx, y=0) locks normalized bounding box strictly to [-hx..hx] x [0..height] x [-hz..hz]
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -hx, -hx + 0.08, 0.0, 0.08, -hz, -hz + 0.08)
+        b.add_box("sweethome3d_window_pane", "glasstransparent", hx - 0.08, hx, 0.0, 0.08, hz - 0.08, hz)
         b.add_box("mag_adapter", "charcoal", -1.1, 1.1, height - 2.2, height, -hz, hz)
-        b.add_cylinder_y("joint", "charcoal", 0.0, 0.0, 0.7, 0.7, height - 3.6, height - 2.2, n_sides=10)
-        # Slightly angled spotlight cylinder aiming toward +Z
-        b.add_z_slanted_prism("spot_body", "charcoal", -1.95, 1.95, 1.6, height - 3.4, 1.2, 5.1, -1.8, 2.1)
-        b.add_box("spot_lens", "bone", -1.5, 1.5, 1.3, 1.65, 1.6, 4.7)
+        b.add_cylinder_y("joint", "charcoal", 0.0, -1.0, 0.7, 0.7, height - 4.0, height - 2.2, n_sides=10)
+        b.add_aimed_open_tube(
+            "spot_body",
+            "charcoal",
+            "spot_baffle",
+            "black",
+            0.0,
+            height - 3.6,
+            -1.0,
+            math.radians(35.0),
+            6.8,
+            1.65,
+            2.00,
+            n_sides=14,
+        )
         return b.to_bytes()
 
     if kind == "light_pendant_island":
@@ -1674,9 +1879,61 @@ def build_luminaire_obj(
         return b.to_bytes()
 
     # Fallback / light_wall_exterior (anthracite up/down architectural wall cube)
-    b.add_box("housing", "charcoal", -hx, hx, 0.2, height - 0.2, -hz, hz)
+    b.add_box("sweethome3d_window_pane", "glasstransparent", -0.15, 0.15, 0.0, 0.15, -0.15, 0.15)
+    b.add_box("housing", "charcoal", -hx, hx, 0.45, height - 0.2, -hz, hz)
     b.add_box("lens_top", "bone", -hx + 1.2, hx - 1.2, height - 0.2, height, -hz + 1.5, hz - 1.0)
-    b.add_box("lens_bot", "bone", -hx + 1.2, hx - 1.2, 0.0, 0.2, -hz + 1.5, hz - 1.0)
+    b.add_box("lens_bot", "bone", -hx + 1.2, hx - 1.2, 0.35, 0.45, -hz + 1.5, hz - 1.0)
+    return b.to_bytes()
+
+
+def build_spotlight_shield_obj(
+    kind: str,
+    width: float,
+    depth: float,
+    height: float,
+) -> bytes:
+    """Build nested opaque anti-glare reflector shield (HomePieceOfFurniture on level_ceilings).
+
+    Because PhotoRenderer never strips <20 cm subparts from HomePieceOfFurniture, this nested 0.03 cm-inset
+    reflector hood guarantees 100% physical ray-blocking in Sunflow for micro-downlights (System Dot 28,
+    De_Li-EN_RD, We_Du-PL) and aimed magnetic spots (De_Li-SP_M26_LO) with zero OpenGL Z-fighting.
+    """
+    b = ObjBuilder(f"Directional Spotlight Ray Shield {kind} ({width}x{depth}x{height} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+    # Tiny clear corner anchors preserve identical [width x height x depth] normalization box
+    b.add_box("sweethome3d_window_pane", "glasstransparent", -hx, -hx + 0.06, 0.0, 0.06, -hz, -hz + 0.06)
+    b.add_box("sweethome3d_window_pane", "glasstransparent", hx - 0.06, hx, height - 0.06, height, hz - 0.06, hz)
+
+    if kind == "light_spot_magnetic":
+        b.add_aimed_open_tube(
+            "shield_out",
+            "black",
+            "shield_in",
+            "black",
+            0.0,
+            height - 3.63,
+            -0.98,
+            math.radians(35.0),
+            6.72,
+            1.68,
+            1.96,
+            n_sides=14,
+        )
+        return b.to_bytes()
+
+    if kind == "light_dot28":
+        r_out = min(hx, hz) - 0.04
+        r_in = max(1.35, min(1.45, min(hx, hz) * 0.67 + 0.03))
+    elif kind == "light_downlight_rd":
+        r_out = min(hx, hz) - 0.04
+        r_in = min(min(hx, hz) - 0.51, 2.68)
+    else:
+        rim = min(1.2, width * 0.15)
+        r_out = min(hx - rim + 0.11, hz - rim + 0.11)
+        r_in = min(r_out - 0.30, 2.48)
+
+    b.add_open_tube_y("shield_out", "black", "shield_in", "black", 0.0, 0.0, r_in, r_out, 0.03, height - 0.04, height - 0.28, n_sides=16)
     return b.to_bytes()
 
 
@@ -1724,6 +1981,82 @@ def build_sloped_beam_bapi_obj(
     b.add_box("sweethome3d_window_pane", "glasstransparent", x_world - 0.15, x_world + 0.15, zm_low, zm_low + 0.2, ym - 0.15, ym + 0.15)
 
     return _finalize_world_mesh(b)
+
+
+def build_dff_reveal_led_obj(
+    rw: dict[str, Any],
+    roof_cfg: dict[str, Any],
+) -> tuple[bytes, float, float, float, float, float, float, list[tuple[float, float, float]]] | None:
+    """Build recessed linear LED strips (Pr-ML_DryWall + Tr-LL_FL8_PRE) along BOTH long sloped side reveals of a DFF."""
+    ridge_y = float(roof_cfg.get("ridge_y", 785.0))
+    apex = float(roof_cfg.get("apex_theoretical_cm", 470.5))
+    main_tan = float(roof_cfg.get("main_slope_tan", 0.85))
+    cap_h = float(roof_cfg.get("ridge_clear_height_cm", 466.0))
+
+    rx, ry = float(rw["x"]), float(rw["y"])
+    rw_w = float(rw["width"])
+    sloped_l = float(rw.get("sloped_length", 119.0))
+    p_rad = math.radians(float(rw.get("pitch_deg", 40.36)))
+
+    hx = max(10.0, rw_w / 2.0 - 5.5)
+    hy = max(10.0, (sloped_l / 2.0 - 5.5) * math.cos(p_rad))
+    dx0, dx1 = rx - hx, rx + hx
+    ya, yb = ry - hy + 3.0, ry + hy - 3.0
+    if yb <= ya + 4.0:
+        return None
+
+    za = min(cap_h, apex - main_tan * abs(ya - ridge_y))
+    zb = min(cap_h, apex - main_tan * abs(yb - ridge_y))
+
+    b = ObjBuilder(f"DFF Long-Edge Reveal LED Strips ({rw.get('id', 'dff')})")
+
+    def add_sloped_bar(grp: str, mtl: str, xa: float, xb: float, dz0: float, dz1: float) -> None:
+        v1 = b.add_vert(xa, za + dz0, ya)
+        v2 = b.add_vert(xb, za + dz0, ya)
+        v3 = b.add_vert(xb, zb + dz0, yb)
+        v4 = b.add_vert(xa, zb + dz0, yb)
+        v5 = b.add_vert(xa, za + dz1, ya)
+        v6 = b.add_vert(xb, za + dz1, ya)
+        v7 = b.add_vert(xb, zb + dz1, yb)
+        v8 = b.add_vert(xa, zb + dz1, yb)
+        b.add_face(grp, mtl, v4, v3, v7, v8)
+        b.add_face(grp, mtl, v2, v1, v5, v6)
+        b.add_face(grp, mtl, v3, v2, v6, v7)
+        b.add_face(grp, mtl, v1, v4, v8, v5)
+        b.add_face(grp, mtl, v8, v7, v6, v5)
+        b.add_face(grp, mtl, v1, v2, v3, v4)
+
+    # Recessed inside visible interior DFF frame reveal below glass pane (-4.25 .. -2.55 cm below z_slope)
+    # Upper aluminum lip (-2.55 .. -2.25 cm) shields direct upward glare against the glass while washing the white Laibung
+    add_sloped_bar("alu_profile_l", "silver", dx0 + 0.04, dx0 + 0.42, -4.25, -2.25)
+    add_sloped_bar("alu_lip_l", "silver", dx0 + 0.42, dx0 + 1.35, -2.55, -2.25)
+    add_sloped_bar("led_diffuser_l", "bone", dx0 + 0.42, dx0 + 1.05, -4.15, -2.55)
+
+    add_sloped_bar("alu_profile_r", "silver", dx1 - 0.42, dx1 - 0.04, -4.25, -2.25)
+    add_sloped_bar("alu_lip_r", "silver", dx1 - 1.35, dx1 - 0.42, -2.55, -2.25)
+    add_sloped_bar("led_diffuser_r", "bone", dx1 - 1.05, dx1 - 0.42, -4.15, -2.55)
+
+    fin = _finalize_world_mesh(b)
+    if fin is None:
+        return None
+    raw_obj, cx, cy, min_z, w_box, d_box, h_box = fin
+    min_x = cx - w_box / 2.0
+    min_y = cy - d_box / 2.0
+
+    # 4 evenly spaced LED points along EACH 119 cm long reveal edge (8 total per DFF) for continuous linear glow
+    norm_sources: list[tuple[float, float, float]] = []
+    n_pts_edge = 4
+    for wx in (dx0 + 1.45, dx1 - 1.45):
+        ls_x = max(0.02, min(0.98, (wx - min_x) / max(1.0, w_box)))
+        for k in range(n_pts_edge):
+            t = (k + 0.5) / n_pts_edge
+            wy = ya + t * (yb - ya)
+            wz = (za + t * (zb - za)) - 3.40
+            ls_y = max(0.02, min(0.98, (wy - min_y) / max(1.0, d_box)))
+            ls_z = max(0.05, min(0.95, (wz - min_z) / max(1.0, h_box)))
+            norm_sources.append((ls_x, ls_y, ls_z))
+
+    return (raw_obj, cx, cy, min_z, w_box, d_box, h_box, norm_sources)
 
 
 def build_atelier_window_obj(

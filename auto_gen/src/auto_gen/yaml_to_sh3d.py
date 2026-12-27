@@ -20,6 +20,7 @@ from .models_3d import (
     build_atelier_window_obj,
     build_builtin_bookcase_obj,
     build_cosima_module_obj,
+    build_dff_reveal_led_obj,
     build_dining_chair_obj,
     build_dormer_exterior_obj,
     build_exterior_main_roof_obj,
@@ -31,6 +32,7 @@ from .models_3d import (
     build_room_ceiling_obj,
     build_skogsta_table_obj,
     build_sloped_beam_bapi_obj,
+    build_spotlight_shield_obj,
     build_tv_65_inch_obj,
     build_tv_floor_stand_obj,
     build_tv_wall_shelf_obj,
@@ -654,6 +656,7 @@ def build_home_xml(
         lightColor="00DCDCDC",
         ceillingLightColor="00DCDCDC",
         wallsAlpha="0.0",
+        subpartSizeUnderLight="0.0",
         photoWidth="1024",
         photoHeight="768",
         photoAspectRatio="VIEW_3D_RATIO",
@@ -1238,6 +1241,17 @@ def build_home_xml(
             else:
                 etree.SubElement(fx_el, "material", name="sand_stone", color=worktop_ff, shininess="0.16")
             etree.SubElement(fx_el, "material", name="bone", color=plinth_ff, shininess="0.05")
+            if fx.get("wood_texture") == "oak_wood" or kind == "kitchen_wood_shelf":
+                mat_oak = etree.SubElement(fx_el, "material", name="tan", shininess="0.0")
+                t_oak, tw_o, th_o = _get_material_tex("oak_wood")
+                etree.SubElement(
+                    mat_oak,
+                    "texture",
+                    name="Eiche massiv geölt",
+                    width=_fmt_float(tw_o),
+                    height=_fmt_float(th_o),
+                    image=t_oak,
+                )
             etree.SubElement(fx_el, "material", name="black", color="FF1A1C1E", shininess="0.55")
             etree.SubElement(fx_el, "material", name="charcoal", color="FF2C3136", shininess="0.65")
             etree.SubElement(fx_el, "material", name="silver", color="FFBFC2C6", shininess="0.5")
@@ -1723,6 +1737,7 @@ def build_home_xml(
             _emit_furniture_item(grp_el, item)
 
     room_lookup: dict[str, dict[str, Any]] = {str(r.get("name", "")): r for r in plan.get("rooms", [])}
+    dff_lookup: dict[str, dict[str, Any]] = {str(rw.get("id", "")): rw for rw in plan.get("roof_windows", [])}
 
     def _emit_light_item(parent_el: etree._Element, lt: dict[str, Any]) -> None:
         kind = str(lt.get("kind", "light_downlight_rd"))
@@ -1731,7 +1746,20 @@ def build_home_xml(
         angle = math.radians(float(lt.get("angle_deg", 0.0)))
         power_val = float(lt.get("power", 0.0))
 
-        if kind == "light_sloped_bapi" or mount == "sloped_beam":
+        if kind == "light_dff_reveal_led" or mount == "dff_reveal":
+            rw_item = dff_lookup.get(str(lt.get("dff_id", "")))
+            if rw_item is None:
+                return
+            dff_mesh = build_dff_reveal_led_obj(rw_item, roof_cfg)
+            if dff_mesh is None:
+                return
+            raw_obj, lcx, lcy, l_min_z, lw, ld, lh, light_sources = dff_mesh
+            mid_id = bundler.register_raw(raw_obj)
+            msize = len(raw_obj)
+            x_pos, y_pos, elev_val = lcx, lcy, l_min_z
+            width_val, depth_val, height_val = lw, ld, lh
+            angle = 0.0
+        elif kind == "light_sloped_bapi" or mount == "sloped_beam":
             xw = float(lt["x"])
             ys = float(lt["y_start"])
             ye = float(lt["y_end"])
@@ -1744,37 +1772,68 @@ def build_home_xml(
             msize = len(raw_obj)
             x_pos, y_pos, elev_val = lcx, lcy, l_min_z
             width_val, depth_val, height_val = lw, ld, lh
-            ls_x, ls_y, ls_z = 0.5, 0.5, 0.005
+            light_sources = [(0.5, 0.5, 0.005)]
         else:
             x_pos = float(lt["x"])
             y_pos = float(lt["y"])
             width_val = float(lt.get("width", 8.4))
             depth_val = float(lt.get("depth", width_val))
             z_ceil = eval_ceiling_height_at(x_pos, y_pos, r_obj, roof_cfg, dormer_list)
+            n_sp = int(lt.get("n_spots", 3))
 
             if mount == "ceiling_recessed":
-                # Visible trim sits flush on ceiling underside; clear drop at y=0 places PointLight at z=0.01 unoccluded
-                height_val = 1.3
-                elev_val = float(lt.get("elevation", z_ceil - 1.2))
-                ls_x, ls_y, ls_z = 0.5, 0.5, 0.01
+                # 4.2 cm open-bottom directional baffle tube completely encloses PhotoRenderer's R=0.775 cm SphereLight
+                # (y_light = 2.70 cm -> top of SphereLight = 3.475 cm < y_emit = 3.85 cm < y_top = 4.20 cm!)
+                is_flat_ceil = bool(r_obj and str(r_obj.get("ceiling_mode", "")).lower() == "flat")
+                sloped_pad = 0.14 if is_flat_ceil else 0.52
+                height_val = 4.2
+                elev_val = float(lt.get("elevation", z_ceil - height_val - sloped_pad))
+                light_sources = [(0.5, 0.5, (height_val - 1.50) / height_val)]
+            elif kind == "light_track_st6":
+                height_val = float(lt.get("height", 12.5))
+                elev_val = float(lt.get("elevation", z_ceil - height_val))
+                cnt = max(2, n_sp)
+                light_sources = [((k + 0.5) / cnt, 0.5, min(0.65, 2.5 / height_val)) for k in range(cnt)]
+            elif kind == "light_spot_magnetic":
+                height_val = float(lt.get("height", 11.5))
+                elev_val = float(lt.get("elevation", z_ceil - height_val))
+                s_lt = min(6.8 * 0.38, 0.55 + 1.85)
+                ly_m = (height_val - 3.6) - s_lt * math.cos(math.radians(35.0))
+                lz_m = -1.0 + s_lt * math.sin(math.radians(35.0))
+                light_sources = [
+                    (0.5, max(0.05, min(0.95, 0.5 + lz_m / depth_val)), max(0.05, min(0.95, ly_m / height_val)))
+                ]
+            elif kind == "light_kitchen_shelf_led":
+                height_val = float(lt.get("height", 1.15))
+                elev_val = float(lt.get("elevation", 144.0))
+                light_sources = [((k + 0.5) / 10, 0.5, 0.35) for k in range(10)]
             elif mount == "ceiling_surface":
                 height_val = float(lt.get("height", 12.0))
                 elev_val = float(lt.get("elevation", z_ceil - height_val))
-                ls_x, ls_y, ls_z = 0.5, 0.5, 0.01
+                if kind == "light_voute_brass" and width_val >= 150.0:
+                    light_sources = [((k + 0.5) / 10, 0.5, 0.01) for k in range(10)]
+                elif kind == "light_linear_bapi" and width_val >= 150.0:
+                    light_sources = [(frac, 0.5, 0.01) for frac in (0.125, 0.375, 0.625, 0.875)]
+                else:
+                    light_sources = [(0.5, 0.5, 0.01)]
             elif mount == "ceiling_pendant":
                 bot_elev = float(lt.get("bottom_elevation", 170.0))
                 height_val = max(25.0, z_ceil - bot_elev)
                 elev_val = bot_elev
-                ls_x, ls_y, ls_z = 0.5, 0.5, 0.005
+                if kind == "light_pendant_maze":
+                    light_sources = [(0.38, 0.38, 0.005), (0.62, 0.62, 0.005)]
+                else:
+                    light_sources = [(0.5, 0.5, 0.005)]
             else:
                 height_val = float(lt.get("height", 10.0))
                 elev_val = float(lt.get("elevation", 180.0))
                 if kind == "light_library_maos":
-                    ls_x, ls_y, ls_z = 0.5, 0.92, 0.55
+                    light_sources = [(0.5, 0.92, 0.55)]
+                elif kind == "light_linear_bapi" and width_val >= 150.0:
+                    light_sources = [(frac, 0.78, 0.01) for frac in (0.15, 0.50, 0.85)]
                 else:
-                    ls_x, ls_y, ls_z = 0.5, 0.78, 0.01
+                    light_sources = [(0.5, 0.78, 0.01)]
 
-            n_sp = int(lt.get("n_spots", 3))
             mkey = (f"{kind}_{n_sp}", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
             if mkey not in custom_mesh_cache:
                 raw_obj = build_luminaire_obj(
@@ -1786,6 +1845,34 @@ def build_home_xml(
                 )
                 custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
             mid_id, msize = custom_mesh_cache[mkey]
+
+            if kind in ("light_dot28", "light_downlight_rd", "light_downlight_sq", "light_spot_magnetic"):
+                skey = (f"shield_{kind}", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+                if skey not in custom_mesh_cache:
+                    s_raw = build_spotlight_shield_obj(kind=kind, width=width_val, depth=depth_val, height=height_val)
+                    custom_mesh_cache[skey] = (bundler.register_raw(s_raw), len(s_raw))
+                s_mid, s_size = custom_mesh_cache[skey]
+                sh_el = etree.SubElement(
+                    home,
+                    "pieceOfFurniture",
+                    id=f"shield_{lt['id']}",
+                    level="level_ceilings",
+                    name=f"Reflektortubus {lt.get('code', lt['id'])}",
+                    creator="MWL Optik-Tubus",
+                    model=s_mid,
+                    icon=_get_custom_icon(),
+                    modelSize=str(s_size),
+                    x=_fmt_float(x_pos),
+                    y=_fmt_float(y_pos),
+                    elevation=_fmt_float(elev_val - roof_lvl_elev),
+                    angle=_fmt_float(angle),
+                    width=_fmt_float(width_val),
+                    depth=_fmt_float(depth_val),
+                    height=_fmt_float(height_val),
+                    movable="false",
+                )
+                etree.SubElement(sh_el, "material", name="black", color="FF0C0E10", shininess="0.0")
+                etree.SubElement(sh_el, "material", name="bone", color="FFFFF7E4", shininess="0.15")
 
         l_el = etree.SubElement(
             parent_el,
@@ -1809,26 +1896,36 @@ def build_home_xml(
             movable="true",
         )
         # Child order per SweetHome3D.dtd: (lightSource*, lightSourceMaterial*, property*, textStyle?, texture?, material*, transformation*)
-        # Omitting diameter uses crisp, fast analytic PointLight in PhotoRenderer (zero Monte-Carlo grain!)
+        # For directional baffle spotlights, explicit diameter="0.20" shrinks PhotoRenderer's SphereLight radius from the
+        # 1.55 cm default down to ~0.4-0.8 cm so the entire emitting sphere stays 100% inside the opaque reflector tube!
         light_color = _normalize_hex(lt.get("light_color_hex", "#FAF3E4"), prefix="00")
-        etree.SubElement(
-            l_el,
-            "lightSource",
-            x=_fmt_float(ls_x),
-            y=_fmt_float(ls_y),
-            z=_fmt_float(ls_z),
-            color=light_color,
-        )
+        spot_diam_map = {
+            "light_dot28": "0.24",
+            "light_downlight_rd": "0.20",
+            "light_downlight_sq": "0.20",
+            "light_spot_magnetic": "0.10",
+        }
+        spot_diam = spot_diam_map.get(kind)
+        for ls_x, ls_y, ls_z in light_sources:
+            ls_attrs = {
+                "x": _fmt_float(ls_x),
+                "y": _fmt_float(ls_y),
+                "z": _fmt_float(ls_z),
+                "color": light_color,
+            }
+            if spot_diam is not None:
+                ls_attrs["diameter"] = spot_diam
+            etree.SubElement(l_el, "lightSource", **ls_attrs)
         if lt.get("code"):
             etree.SubElement(l_el, "property", name="MWLPosition", value=str(lt["code"]))
         if lt.get("product_type"):
             etree.SubElement(l_el, "property", name="Leuchtentyp", value=str(lt["product_type"]))
 
-        # Hardware & diffuser materials
-        etree.SubElement(l_el, "material", name="white", color="FFF5F4F0", shininess="0.08")
-        etree.SubElement(l_el, "material", name="bone", color="FFFFF5DF", shininess="0.25")
-        etree.SubElement(l_el, "material", name="charcoal", color="FF1E2023", shininess="0.20")
-        etree.SubElement(l_el, "material", name="black", color="FF0E1012", shininess="0.10")
+        # Hardware & diffuser materials (shininess="0.0" on black anti-glare baffle interior)
+        etree.SubElement(l_el, "material", name="white", color="FFF5F4F0", shininess="0.0")
+        etree.SubElement(l_el, "material", name="bone", color="FFFFF7E4", shininess="0.15")
+        etree.SubElement(l_el, "material", name="charcoal", color="FF1E2023", shininess="0.15")
+        etree.SubElement(l_el, "material", name="black", color="FF0C0E10", shininess="0.0")
         etree.SubElement(l_el, "material", name="silver", color="FFD2D5DA", shininess="0.55")
         etree.SubElement(l_el, "material", name="bronze", color="FFD4AA46", shininess="0.62")
 

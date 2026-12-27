@@ -130,10 +130,21 @@ def render_overlay(
             shape.finish(color=(0.85, 0.0, 0.55), fill=(0.95, 0.2, 0.7), fill_opacity=0.25, width=1.0)
 
         # 7. Luminaires from lighting.yaml (warm amber / gold)
+        dff_by_id = {str(rw["id"]): rw for rw in plan.get("roof_windows", [])}
         all_lights: list[dict[str, Any]] = list(plan.get("lights", []))
         for lgrp in plan.get("lighting_groups", []):
             all_lights.extend(lgrp.get("items", []))
         for lt in all_lights:
+            if lt.get("mount") == "dff_reveal" and lt.get("dff_id") in dff_by_id:
+                rw = dff_by_id[str(lt["dff_id"])]
+                rx, ry = float(rw["x"]), float(rw["y"])
+                rw_w, rw_d = float(rw["width"]), float(rw["depth"])
+                for sx in (rx - rw_w / 2.0 + 4.0, rx + rw_w / 2.0 - 4.0):
+                    p0 = cm_to_pt(sx - 1.5, ry - rw_d / 2.0 + 4.0)
+                    p1 = cm_to_pt(sx + 1.5, ry + rw_d / 2.0 - 4.0)
+                    shape.draw_rect(pymupdf.Rect(p0, p1))
+                    shape.finish(color=(0.85, 0.52, 0.0), fill=(1.0, 0.78, 0.0), fill_opacity=0.65, width=0.8)
+                continue
             if lt.get("mount") == "sloped_beam" or "y_start" in lt:
                 lx = float(lt["x"])
                 ys, ye = float(lt["y_start"]), float(lt["y_end"])

@@ -221,6 +221,20 @@ furniture_groups:
         worktop_texture: "dekton_rem"
         worktop_color_hex: "#EAE4D8"
 
+      - id: kueche_wandregal_eiche
+        kind: kitchen_wood_shelf
+        label: "Wandregalbrett Eiche massiv geölt über Küchenzeile mit LED-Nut (321,6×24,0×3,8 cm)"
+        room: "Wohnen / Essen / Kochen"
+        x: 1744.0
+        y: 960.0
+        width: 321.6
+        depth: 24.0
+        height: 3.8
+        elevation: 144.0
+        angle_deg: 90
+        wood_texture: "oak_wood"
+        wood_color_hex: "#B28656"
+
   - id: group_kueche_insel
     name: "Schüller Küche – Spüleninsel mit Sitztheke (203×119 cm)"
     items:

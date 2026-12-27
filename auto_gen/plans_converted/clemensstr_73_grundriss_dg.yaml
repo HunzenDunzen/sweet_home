@@ -189,19 +189,19 @@ walls:
   y_end: 785.0
   thickness: 30.0
   height: 286.0
-  height_at_end: 466.0
+  height_at_end: 470.8
   kind: exterior_masonry
-  comment: Außenwand Ost Küche bis First (279,4 -> 466 cm)
+  comment: Außenwand Ost Küche bis First exakt bündig unter 40,36° Dachschräge
 - id: w_ext_east_mid
   x_start: 1771.0
   y_start: 785.0
   x_end: 1771.0
   y_end: 1244.4
   thickness: 30.0
-  height: 466.0
-  height_at_end: 80.0
+  height: 470.8
+  height_at_end: 80.3
   kind: exterior_masonry
-  comment: Außenwand Ost First bis 80cm-Kniestock Südost unter 40,36° Dachschräge (466 -> 80 cm)
+  comment: Außenwand Ost First bis 80cm-Kniestock Südost exakt bündig unter 40,36° Dachschräge (tan=0,85)
 - id: w_ext_east_s
   x_start: 1771.0
   y_start: 1244.4
