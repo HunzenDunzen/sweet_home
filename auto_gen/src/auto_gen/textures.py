@@ -598,3 +598,35 @@ def generate_brown_woven_fabric_png(tile_cm: float = 16.0, px_per_cm: float = 16
 
     rgb = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
     return _encode_rgb_array_to_png(rgb), tile_cm, tile_cm
+
+
+def generate_db703_micaceous_iron_png(tile_cm: float = 24.0, px_per_cm: float = 12.0) -> tuple[bytes, float, float]:
+    """Generate a seamless DB 703 Eisenglimmer (micaceous iron oxide anthracite-metallic) steel coating texture."""
+    n = int(round(tile_cm * px_per_cm))
+    rng = np.random.default_rng(7032026)
+
+    # Fine micro-crystalline metallic iron-mica sparkle flakes over DB 703 anthracite base (~RGB 61, 65, 68)
+    fine_mica = rng.normal(0.0, 4.8, size=(n, n)).astype(np.float32)
+    bright_flakes = (rng.random((n, n)) > 0.935).astype(np.float32) * rng.uniform(7.0, 15.0, size=(n, n)).astype(
+        np.float32
+    )
+    dark_flakes = (rng.random((n, n)) < 0.055).astype(np.float32) * rng.uniform(-9.0, -4.0, size=(n, n)).astype(
+        np.float32
+    )
+    tau = np.float32(2.0 * math.pi)
+    t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
+    tx, ty = np.meshgrid(t, t)
+    roll_sheen = (np.sin(tau * tx * 2.0) * 1.4 + np.cos(tau * ty * 1.0) * 0.9).astype(np.float32)
+
+    delta = fine_mica + bright_flakes + dark_flakes + roll_sheen
+    raw = np.stack(
+        [
+            np.float32(61.0) + delta * np.float32(0.96),
+            np.float32(65.0) + delta * np.float32(1.00),
+            np.float32(68.0) + delta * np.float32(1.04),
+        ],
+        axis=-1,
+    )
+    # Soft 50% blend with 3x3 neighbor average for crisp realistic metallic grit without aliasing
+    blended = np.clip(0.65 * raw + 0.35 * _box_blur_3x3(raw), 32.0, 108.0).astype(np.uint8)
+    return _encode_rgb_array_to_png(blended), tile_cm, tile_cm

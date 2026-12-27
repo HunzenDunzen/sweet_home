@@ -1,15 +1,16 @@
-# 5 Einrichtungsvorschläge fürs Wohnzimmer (Position Sofa & 65"-TV)
+# 6 Einrichtungsvorschläge fürs Wohnzimmer (Position Sofa & 65"-TV)
 
-Grundlage aller 5 Varianten sind die aktualisierten Raummaße und Oberflächen:
+Grundlage aller 6 Varianten sind die aktualisierten Raummaße und Oberflächen:
+- **Sichtbarer Stahlträger unter der Decke (`fix_stahltraeger_wohnen`)**: Über die gesamte Raumbreite (`x = 995,0 .. 1756,0 cm` bei `y = 991,5 cm`) verläuft der **HEB-200-Stahlträger**, der **zur unteren Hälfte (`10,0 cm`, `Z = 285,0 .. 295,0 cm`) unter der Decke herausschaut** und in **DB 703 Eisenglimmer (`#3D4144`)** lackiert ist (inkl. direkt am Unterflansch haftender Magnetstrahler `DG-E-G1`).
 - **Einbau-Bücherregal (`living_buecherregal`)**: **`190,0 × 61,0 × 295,0 cm`** in Weiß stumpfmatt (`shininess = 0.0`, bis `2,30 m` offenes Regal mit rückseitiger Kaminausklinkung rechts, darüber grifflose Klappen bis zur `2,95 m`-Decke).
 - **Dachschrägen neben der breiten Atelierfenster-Gaube**: **Westseite (neben TV/Sofa) `120,0 cm` breit** (`x = 995,0 .. 1115,0 cm`, Kniestock `H = 80,0 cm`), Ostseite (Küche) `90,0 cm` breit (`x = 1666,0 .. 1756,0 cm`, Kniestock `H = 80,0 cm`), dazwischen die **`5,51 m` breite Gaube (`H = 295,0 cm`)** mit dem `3,00 × 2,00 m` (`6 × 4` quadratischen) Jansen-Atelierfenster (verbleibender voller Wandpfeiler links vom Atelierfenster: **`119,0 cm`** von `x = 1115,0` bis `1234,0 cm`).
-- **Sofa-Module & matte Oberflächen**: 2× **Bolia `Cosima Eckmodul - Gross`** (`je 153 × 123 × 66 cm`) in **komplett mattem Cord-Stoff Petrol (`shininess = 0.0`, ohne Spiegelung)** – wahlweise **zusammen (`306 × 123 cm`)** oder **getrennt (`2× 153 × 123 cm`)** – auf **matt geöltem Echtholz-Eichen-Fischgrätparkett mit Fries** ([`plans/oak_oiled.jpg`](plans/oak_oiled.jpg)) vor **matt weiß gestrichenen Wänden und Decken**.
+- **Sofa-Module & matte Oberflächen**: 2× **Bolia `Cosima Eckmodul - Gross`** (`je 153 × 123 × 66 cm`) in **komplett mattem Cord-Stoff Petrol (`shininess = 0.0`, ohne Spiegelung)** – wahlweise **zusammen (`306 × 123 cm`)** oder **getrennt (`2× 153 × 123 cm`)** – auf **matt geöltem Echtholz-Eichen-Fischgrätparkett mit Fries** ([`plans/oak_oiled.jpg`](plans/oak_oiled.jpg)) vor **matt mit RAL 9016 gestrichenen Wänden und Dachschrägen**.
 
-> Alle 5 Vorschläge liegen zusätzlich als direkt in Sweet Home 3D begehbare `.sh3d`-Dateien unter [`plans_converted/variants_living/`](plans_converted/variants_living/) bereit.
+> Alle 6 Vorschläge liegen zusätzlich als direkt in Sweet Home 3D begehbare `.sh3d`-Dateien unter [`plans_converted/variants_living/`](plans_converted/variants_living/) bereit.
 
 ---
 
-## Schnellvergleich der 5 Vorschläge
+## Schnellvergleich der 6 Vorschläge
 
 | Vorschlag | Sofa-Aufstellung (`Cosima`) | 65"-TV-Montage & Position | Sehabstand | Größte Stärke | Zu beachten |
 |---|---|---|---|---|---|
@@ -18,6 +19,7 @@ Grundlage aller 5 Varianten sind die aktualisierten Raummaße und Oberflächen:
 | **[Vorschlag 3](#vorschlag-3--ohne-ofen-raumteiler-sofa-blick-west-links-direkt-an-heizung--65-tv-über-durchgehendem-tv-regal)** | **Zusammen (`306 cm`)** freistehend (**Blick West**, linkes/südliches Ende **direkt an Heizung**, **ohne Kaminofen**) | **Flache Wandhalterung (`UK = 52 cm`, Bildmitte `93,4 cm`) + durchgehendes TV-Regal (`389×38×44 cm`)** an der Westwand | **`2,55 m` frontal** | **`0°` Frontalblick** auf den 65"-TV + **großzügiger `1,06 m`-Durchgang** im Norden (ohne Ofen) + durchgehender Stauraum über die gesamte Westwand | Verzicht auf den Kaminofen zugunsten freier Zugänglichkeit zum Wohnbereich & `190 cm`-Bücherregal |
 | **[Vorschlag 4](#vorschlag-4--getrennte-sofa-module-über-eck-offene-l-lounge--schwenk-tv-westwand-ohne-sideboard)** | **Getrennt (`2× 153 cm`) über Eck (`90°`)**: 1× Süd-Gaube (Blick Nord), 1× frei (Blick West) | **Schwenkbare Wandhalterung (ohne Sideboard)** an der Westwand (`20°` eingedreht) | `2,1 – 2,5 m` | Luftige, kommunikative Eck-Lounge; gesamtes `190 cm`-Bücherregal & `120 cm`-Dachschräge bleiben frei zugänglich | Ein Modul schaut frontal, das Eckmodul leicht schräg zum TV |
 | **[Vorschlag 5](#vorschlag-5--ohne-ofen-getrennte-sofa-module-vis-à-vis-kurze-lehne-beim-tisch--65-tv-über-durchgehendem-tv-regal)** | **Getrennt (`2× 153 cm`) Vis-à-Vis** (Nord ↔ Süd, **kurze Lehne Ost beim Tisch, offen zum TV**, **ohne Kaminofen**) | **Wandhalterung + durchgehendes TV-Regal (`389×38×44 cm`) über die gesamte Westwand** | `2,2 – 2,4 m` | Durchgehender Stauraum vom Bücherregal bis zum Kniestock; man lehnt sich an die Ost-Lehne (beim Tisch) und schaut völlig frei auf den 65"-TV; sehr großzügiger Durchgang ohne Ofen | Verzicht auf den Kaminofen zugunsten maximaler Offenheit |
+| **[Vorschlag 6](#vorschlag-6--sofa-auf-der-nordseite-blick-süd--65-tv-gegenüber-an-der-südwand-ein-stückchen-vor-heizung--fenster)** | **Zusammen (`306 cm`) auf der Nordseite** (**Blick Richtung Süden**, `~79 cm` Lesegang vor dem `190 cm`-Regal) | **Wandabstandshalterung fest am Südwand-Gaubenpfeiler (`x = 1174..1210 cm`)**, Bildschirm `~6 cm` vor Heizung / linkem Atelierfensterrand | **`2,45 m` frontal** | **Volle Raumhöhe (`2,39–2,95 m`)** auf dem gesamten Sofa + Blick nach Süden zum Atelierfenster & TV + Kaminofen & Bücherregal bleiben erhalten | Rechter TV-Rand (`~31 cm`) ragt mit `6 cm` Abstand leicht vor den linken Rand von Fenster/Heizkörper |
 
 ---
 
@@ -83,3 +85,16 @@ Grundlage aller 5 Varianten sind die aktualisierten Raummaße und Oberflächen:
 | ![Vorschlag 5 Grundriss](plans_converted/renders_living_proposals/v5_grundriss.png) | ![Vorschlag 5 Ansicht 1](plans_converted/renders_living_proposals/v5_ansicht_1.png) |
 
 ![Vorschlag 5 Ansicht 2 – Blick vom offenen Kaminpfeiler (ohne Ofen) über Lounge & durchgehendes TV-Regal zum Atelierfenster](plans_converted/renders_living_proposals/v5_ansicht_2.png)
+
+---
+
+## Vorschlag 6 – Sofa auf der Nordseite (Blick Süd) & 65"-TV gegenüber an der Südwand (ein Stückchen vor Heizung / Fenster)
+
+- **Dateien**: [`vorschlag_6.yaml`](plans_converted/variants_living/vorschlag_6.yaml) | [`vorschlag_6.sh3d`](plans_converted/variants_living/vorschlag_6.sh3d)
+- **Konzept**: Beide `Cosima`-Module stehen zusammen (`306 × 123 × 66 cm`) auf der **Nordseite** des Wohnbereichs (`x = 996,0 .. 1302,0 cm`, `y = 934,0 .. 1057,0 cm`) und **schauen nach Süden** Richtung Atelierfenster. Hinter dem Sofa verbleibt ein bequemer **`78,6 cm` breiter Lesegang** vor dem `190 cm`-Bücherregal, und auch unter der westlichen `120 cm`-Dachschräge besteht auf der gesamten Sofatiefe volle Stehhöhe (`2,39–2,95 m`). Direkt gegenüber auf der **Südwand** ist die Wandplatte der Halterung fest im massiven **`119 cm` breiten Mauerwerkspfeiler links vom Atelierfenster (`x = 1174 .. 1210 cm`)** verankert; über die `32 cm` tiefe Abstandshalterung schwebt das **65"-Display (`x = 1119,3 .. 1264,7 cm`, `UK = 62 cm`, Bildmitte `103,4 cm`)** kollisionsfrei **`6,0 cm` vor der Vorderkante des Heizkörpers** und `~31 cm` vor dem linken Rand des Atelierfensters (`~2,45 m` frontaler Sehabstand).
+
+| 2D-Grundrissausschnitt | 3D-Ansicht A (Blick über das Nord-Sofa nach Süden auf den Wand-TV vor Heizung/Atelierfenster & DB-703-Träger) |
+|---|---|
+| ![Vorschlag 6 Grundriss](plans_converted/renders_living_proposals/v6_grundriss.png) | ![Vorschlag 6 Ansicht 1](plans_converted/renders_living_proposals/v6_ansicht_1.png) |
+
+![Vorschlag 6 Ansicht 2 – Diagonale Raumansicht von Südost über Wand-TV, Nord-Sofa, Kaminofen & DB-703-Stahlträger](plans_converted/renders_living_proposals/v6_ansicht_2.png)

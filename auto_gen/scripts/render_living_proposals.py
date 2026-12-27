@@ -77,6 +77,16 @@ PROPOSALS = [
             ("plans_converted/renders_living_proposals/v5_ansicht_2.png", 1365.0, 832.0, 152.0, 26.0, 5.0, 92.0),
         ],
     },
+    {
+        "id": 6,
+        "yaml": "plans_converted/variants_living/vorschlag_6.yaml",
+        "sh3d": "plans_converted/variants_living/vorschlag_6.sh3d",
+        "plan_png": "plans_converted/renders_living_proposals/v6_grundriss.png",
+        "views": [
+            ("plans_converted/renders_living_proposals/v6_ansicht_1.png", 1165.0, 925.0, 144.0, 353.0, 5.0, 94.0),
+            ("plans_converted/renders_living_proposals/v6_ansicht_2.png", 1535.0, 1218.0, 146.0, 125.0, 2.0, 92.0),
+        ],
+    },
 ]
 
 REPLACE_GROUP_IDS = {"group_couch_cosima", "group_living_tv_sideboard", "group_living_tv"}

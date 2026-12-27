@@ -259,20 +259,39 @@ lighting_groups:
         height: 9.3
         power: 0.14
 
-      - id: light_dg_a_b1
+      - id: light_dg_a_b1_w
         code: "DG-A-B1"
         kind: light_voute_brass
         product_type: "Wi-VO_GI-ME + Tr-LL_FL8_PRE"
-        label: "DG-A-B1 – Messing-Lichtvoute Flur Süd (Wi-VO_GI-ME)"
+        label: "DG-A-B1 West – Messing-Lichtvoute Flur Südwand Westabschnitt (5,62 m, Wi-VO_GI-ME)"
         room: "Flur"
-        mount: ceiling_surface
-        x: 813.5
-        y: 762.5
-        width: 968.0
-        depth: 5.5
-        height: 3.5
-        angle_deg: 180
-        power: 0.024
+        mount: cove_recessed
+        x: 609.15
+        y: 763.3
+        width: 561.7
+        depth: 4.2
+        height: 4.2
+        elevation: 255.8
+        angle_deg: 0
+        light_color_hex: "#F9CE74"
+        power: 0.045
+
+      - id: light_dg_a_b1_e
+        code: "DG-A-B1"
+        kind: light_voute_brass
+        product_type: "Wi-VO_GI-ME + Tr-LL_FL8_PRE"
+        label: "DG-A-B1 Ost – Messing-Lichtvoute Flur Südwand Ostabschnitt (4,09 m, Wi-VO_GI-ME)"
+        room: "Flur"
+        mount: cove_recessed
+        x: 1094.3
+        y: 768.3
+        width: 408.6
+        depth: 4.2
+        height: 4.2
+        elevation: 255.8
+        angle_deg: 0
+        light_color_hex: "#F9CE74"
+        power: 0.045
 
   # =========================================================================
   # B: WC (DG-B-*)
@@ -489,15 +508,15 @@ lighting_groups:
         code: "DG-E-C1"
         kind: light_linear_bapi
         product_type: "Ba-PI + Tr-LL_FL8_PRE"
-        label: "DG-E-C1 – LED-Profil am Quergiebel-H-Träger (indirekt in Giebelschräge)"
+        label: "DG-E-C1 – LED-Profil auf DB-703-Unterflansch am H-Träger (indirekt in Giebelschräge)"
         room: "Wohnen / Essen / Kochen"
         mount: wall
         x: 1535.0
-        y: 988.0
+        y: 985.5
         width: 438.0
         depth: 4.5
         height: 3.0
-        elevation: 298.0
+        elevation: 286.6
         angle_deg: 180
         power: 0.03
 
@@ -505,14 +524,15 @@ lighting_groups:
         code: "DG-E-G1"
         kind: light_spot_magnetic
         product_type: "De_Li-SP_M26_LO (Magnethalter)"
-        label: "DG-E-G1 West – Gerichteter Magnetstrahler an H-Träger (Richtung Bücherregal)"
+        label: "DG-E-G1 West – Gerichteter Magnetstrahler am DB-703-Stahlträger (Richtung Bücherregal)"
         room: "Wohnen / Essen / Kochen"
         mount: ceiling_surface
         x: 1255.9
-        y: 995.8
+        y: 991.5
         width: 6.0
         depth: 16.6
         height: 11.5
+        elevation: 273.5
         angle_deg: 165
         power: 0.18
 
@@ -520,14 +540,15 @@ lighting_groups:
         code: "DG-E-G1"
         kind: light_spot_magnetic
         product_type: "De_Li-SP_M26_LO (Magnethalter)"
-        label: "DG-E-G1 Ost – Gerichteter Magnetstrahler an H-Träger (Richtung Kamin/Regal)"
+        label: "DG-E-G1 Ost – Gerichteter Magnetstrahler am DB-703-Stahlträger (Richtung Kamin/Regal)"
         room: "Wohnen / Essen / Kochen"
         mount: ceiling_surface
         x: 1275.8
-        y: 995.8
+        y: 991.5
         width: 6.0
         depth: 16.6
         height: 11.5
+        elevation: 273.5
         angle_deg: 165
         power: 0.18
 

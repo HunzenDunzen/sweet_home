@@ -1349,7 +1349,7 @@ fixtures:
   depth: 100.0
   height: 210.0
   elevation: 0.0
-  angle_deg: 270
+  angle_deg: 90
 - id: fix_bad_wc
   kind: toilet
   label: WC Bad
@@ -1439,6 +1439,19 @@ fixtures:
   elevation: 0.0
   angle_deg: 0
   color_hex: '#1E2022'
+- id: fix_stahltraeger_wohnen
+  kind: steel_h_beam_lower
+  label: Stahlträger HEB 200 (untere Hälfte sichtbar, DB 703 Eisenglimmer lackiert)
+  room: Wohnen / Essen / Kochen
+  x: 1375.5
+  y: 991.5
+  width: 761.0
+  depth: 20.0
+  height: 10.0
+  elevation: 285.0
+  angle_deg: 0
+  color_code: DB 703
+  color_hex: '#3D4144'
 - id: fix_hk_kind2
   kind: radiator
   label: Heizkörper Kermi X2 Plan Vmulti B=1,10m

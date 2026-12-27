@@ -937,6 +937,60 @@ def build_tv_wall_shelf_obj(
     return b.to_bytes()
 
 
+def build_steel_h_beam_lower_obj(
+    width: float = 761.0,
+    depth: float = 20.0,
+    height: float = 10.0,
+) -> bytes:
+    """Build the exposed lower half (inverted-T '⊥') of an HEB 200 structural steel H-beam (DB 703).
+
+    Upper half (top flange + upper web) sits embedded inside the ceiling structure above y=height;
+    lower half (height = 10.0 cm) protrudes below the ceiling with a 20.0 cm bottom flange (t_f = 1.5 cm),
+    rolled root fillets, and 1.0 cm central vertical web.
+    """
+    b = ObjBuilder(f"Exposed Lower Half HEB 200 Steel Beam DB 703 ({width}x{depth}x{height} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+
+    tf = min(1.5, height * 0.25)
+    tw = min(1.0, depth * 0.12)
+    fillet = min(1.6, (hz - tw * 0.5) * 0.35, (height - tf) * 0.35)
+
+    # 1. Full-width bottom flange (Unterflansch, y = 0 .. tf) with subtle 0.15 cm top/bottom rolled edge bevel
+    b.add_box("flange_bot", "charcoal", -hx, hx, 0.0, tf, -hz, hz)
+
+    # 2. 45-degree rolled root fillets (Walzrundung) on North (-Z) and South (+Z) sides of the web
+    if fillet > 0.2:
+        b.add_z_slanted_prism(
+            "fillet_n",
+            "charcoal",
+            -hx,
+            hx,
+            tf,
+            tf + fillet,
+            -tw * 0.5 - fillet,
+            -tw * 0.5,
+            -tw * 0.5 - 0.1,
+            -tw * 0.5,
+        )
+        b.add_z_slanted_prism(
+            "fillet_s",
+            "charcoal",
+            -hx,
+            hx,
+            tf,
+            tf + fillet,
+            tw * 0.5,
+            tw * 0.5 + fillet,
+            tw * 0.5,
+            tw * 0.5 + 0.1,
+        )
+
+    # 3. Central vertical steel web (Steg, y = tf .. height) disappearing cleanly into the ceiling plane
+    b.add_box("web", "charcoal", -hx, hx, tf, height, -tw * 0.5, tw * 0.5)
+    return b.to_bytes()
+
+
 def build_tv_65_inch_obj(
     width: float = 145.4,
     depth: float = 24.0,
@@ -1709,12 +1763,18 @@ def build_luminaire_obj(
         return b.to_bytes()
 
     if kind == "light_voute_brass":
-        # Voute Wi-VO_GI-ME (brushed brass L-cove profile + concealed 2700K linear LED strip)
-        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.15, 0.15, 0.0, 0.15, -0.15, 0.15)
-        y0 = 0.4
-        b.add_box("brass_lip", "bronze", -hx, hx, y0, height, hz - 0.8, hz)
-        b.add_box("brass_shelf", "bronze", -hx, hx, y0, y0 + 0.6, -hz, hz - 0.8)
-        b.add_box("led_strip", "bone", -hx + 0.5, hx - 0.5, y0 + 0.6, height * 0.82, -hz + 0.6, hz - 1.4)
+        # Voute Wi-VO_GI-ME (Pages 7-8 of MWL Leuchtenübersicht: wall-mounted brushed-brass L-reflector inside
+        # recessed 12.5mm drywall ceiling edge cove + concealed 2700K/3000K Tr-LL_FL8_PRE LED strip).
+        # At angle_deg=0, +hz sits flush on the South wall of the Flur; -hz faces North into the recessed cove slot.
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -hx, -hx + 0.08, 0.0, 0.08, -hz, -hz + 0.08)
+        b.add_box("sweethome3d_window_pane", "glasstransparent", hx - 0.08, hx, height - 0.08, height, hz - 0.08, hz)
+        # Vertical brushed-brass wall drop leg (+hz-0.25 .. +hz, drops 1.2 cm below 257 cm ceiling plane on wall)
+        b.add_box("brass_wall_leg", "bronze", -hx, hx, 0.0, height * 0.94, hz - 0.25, hz)
+        # Horizontal brushed-brass reflector lip at ceiling soffit height (y = 1.05 .. 1.30 cm, extends 1.2 cm from wall)
+        b.add_box("brass_reflector_shelf", "bronze", -hx, hx, 1.05, 1.30, hz - 1.45, hz - 0.25)
+        # Concealed upper LED channel & warm opal tape inside cove pocket facing the brass wall reflector
+        b.add_box("alu_carrier", "silver", -hx + 0.2, hx - 0.2, height * 0.68, height * 0.90, -hz + 0.10, -hz + 0.40)
+        b.add_box("led_strip", "bone", -hx + 0.4, hx - 0.4, height * 0.70, height * 0.88, -hz + 0.40, -hz + 0.75)
         return b.to_bytes()
 
     if kind == "light_linear_bapi":
@@ -2307,11 +2367,21 @@ def build_room_ceiling_obj(
         x_set.update((fx0, fx1))
         y_set.update((fy0, fy1))
 
+    # Flur South-edge recessed ceiling cove slot (Deckenvoute Wi-VO_GI-ME, 5.8 cm wide x 4.5 cm recessed above 257 cm)
+    is_flur_cove = ceil_mode == "flat" and rname == "Flur"
+    if is_flur_cove:
+        x_set.add(890.0)
+        y_set.update((759.6, 764.6))
+
     xs = sorted(x_set)
     ys = sorted(y_set)
 
     def eval_z(x_eval: float, y_eval: float, xm_cell: float, ym_cell: float) -> float:
         if ceil_mode == "flat":
+            if is_flur_cove:
+                cove_y_edge = 759.6 if xm_cell < 890.0 else 764.6
+                if ym_cell > cove_y_edge:
+                    return flat_h + 4.5
             return flat_h
         for fx0, fx1, fy0, fy1, fh_z in flat_zones:
             if fx0 < xm_cell < fx1 and fy0 < ym_cell < fy1:

@@ -33,6 +33,7 @@ from .models_3d import (
     build_skogsta_table_obj,
     build_sloped_beam_bapi_obj,
     build_spotlight_shield_obj,
+    build_steel_h_beam_lower_obj,
     build_tv_65_inch_obj,
     build_tv_floor_stand_obj,
     build_tv_wall_shelf_obj,
@@ -46,6 +47,7 @@ from .textures import (
     generate_brown_woven_fabric_png,
     generate_ceramic_tile_png,
     generate_chicco_greige_tile_png,
+    generate_db703_micaceous_iron_png,
     generate_dekton_rem_png,
     generate_herringbone_oak_with_fries_png,
     generate_oak_wood_png,
@@ -1121,6 +1123,8 @@ def build_home_xml(
                 png_b, tw, th = generate_acacia_wood_png()
             elif tex_key == "brown_woven_fabric":
                 png_b, tw, th = generate_brown_woven_fabric_png()
+            elif tex_key == "db703_iron":
+                png_b, tw, th = generate_db703_micaceous_iron_png()
             else:
                 raise ValueError(f"Unknown custom material texture key: {tex_key}")
             material_tex_cache[tex_key] = (bundler.register_raw(png_b), tw, th)
@@ -1347,6 +1351,45 @@ def build_home_xml(
             etree.SubElement(fx_el, "material", name="navy_blue", color="FF1E3A52", shininess="0.0")
             etree.SubElement(fx_el, "material", name="dkblue", color="FF174B56", shininess="0.0")
             etree.SubElement(fx_el, "material", name="redbrick", color="FF9C4634", shininess="0.0")
+            return
+
+        if kind == "steel_h_beam_lower":
+            depth_val = float(fx.get("depth", 20.0))
+            height_val = float(fx.get("height", 10.0))
+            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_steel_h_beam_lower_obj(width=width_val, depth=depth_val, height=height_val)
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_ceilings",
+                name=str(fx.get("label", "Stahlträger HEB 200 (untere Hälfte sichtbar, DB 703)")),
+                creator="Tragwerksplanung 3D (DB 703)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation - roof_lvl_elev),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="false",
+            )
+            mat_steel = etree.SubElement(fx_el, "material", name="charcoal", shininess="0.22")
+            t_id, tw, th = _get_material_tex("db703_iron")
+            etree.SubElement(
+                mat_steel,
+                "texture",
+                name="DB 703 Eisenglimmer lackiert",
+                width=_fmt_float(tw),
+                height=_fmt_float(th),
+                image=t_id,
+            )
             return
 
         if kind in ("tv_65_inch", "tv_58_inch"):
@@ -1807,12 +1850,15 @@ def build_home_xml(
                 height_val = float(lt.get("height", 1.15))
                 elev_val = float(lt.get("elevation", 144.0))
                 light_sources = [((k + 0.5) / 10, 0.5, 0.35) for k in range(10)]
+            elif mount == "cove_recessed" or kind == "light_voute_brass":
+                height_val = float(lt.get("height", 4.2))
+                elev_val = float(lt.get("elevation", z_ceil - 1.2))
+                n_pts = max(6, int(round(width_val / 42.0)))
+                light_sources = [((k + 0.5) / n_pts, 0.36, 0.68) for k in range(n_pts)]
             elif mount == "ceiling_surface":
                 height_val = float(lt.get("height", 12.0))
                 elev_val = float(lt.get("elevation", z_ceil - height_val))
-                if kind == "light_voute_brass" and width_val >= 150.0:
-                    light_sources = [((k + 0.5) / 10, 0.5, 0.01) for k in range(10)]
-                elif kind == "light_linear_bapi" and width_val >= 150.0:
+                if kind == "light_linear_bapi" and width_val >= 150.0:
                     light_sources = [(frac, 0.5, 0.01) for frac in (0.125, 0.375, 0.625, 0.875)]
                 else:
                     light_sources = [(0.5, 0.5, 0.01)]
@@ -1906,6 +1952,10 @@ def build_home_xml(
             "light_spot_magnetic": "0.10",
         }
         spot_diam = spot_diam_map.get(kind)
+        if kind == "light_voute_brass":
+            # Sweet Home 3D scales <lightSource diameter> by piece width; 0.8 / width gives an exact 0.8 cm (R=0.4 cm) sphere
+            # tucked completely inside the Z=257..261.5 cm recessed cove slot!
+            spot_diam = _fmt_float(0.8 / max(width_val, 1.0))
         for ls_x, ls_y, ls_z in light_sources:
             ls_attrs = {
                 "x": _fmt_float(ls_x),
@@ -2180,6 +2230,26 @@ def build_home_xml(
                 )
                 etree.SubElement(kp_el, "point", x=_fmt_float(p1[0]), y=_fmt_float(p1[1]))
                 etree.SubElement(kp_el, "point", x=_fmt_float(p2[0]), y=_fmt_float(p2[1]))
+
+    # 2D dashed projection lines for overhead structural steel H-beams (e.g. DB 703 HEB 200 in Wohnen)
+    for fx in plan.get("fixtures", []):
+        if str(fx.get("kind", "")) == "steel_h_beam_lower":
+            bx, by = float(fx["x"]), float(fx["y"])
+            bhw = float(fx["width"]) * 0.5
+            bhd = float(fx.get("depth", 20.0)) * 0.5
+            for side_lbl, py_b in (("n", by - bhd), ("s", by + bhd)):
+                bp_el = etree.SubElement(
+                    home,
+                    "polyline",
+                    id=f"poly_{fx['id']}_{side_lbl}",
+                    level="level_dg",
+                    thickness="1.2",
+                    dashStyle="DASH",
+                    color="FF3D4144",
+                    closedPath="false",
+                )
+                etree.SubElement(bp_el, "point", x=_fmt_float(bx - bhw), y=_fmt_float(py_b))
+                etree.SubElement(bp_el, "point", x=_fmt_float(bx + bhw), y=_fmt_float(py_b))
 
     # 9. label* (DFF labels)
     for rw in plan.get("roof_windows", []):
