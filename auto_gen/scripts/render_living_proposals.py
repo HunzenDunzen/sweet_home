@@ -73,8 +73,8 @@ PROPOSALS = [
         "sh3d": "plans_converted/variants_living/vorschlag_5.sh3d",
         "plan_png": "plans_converted/renders_living_proposals/v5_grundriss.png",
         "views": [
-            ("plans_converted/renders_living_proposals/v5_ansicht_1.png", 1360.0, 1067.0, 146.0, 90.0, 4.0, 92.0),
-            ("plans_converted/renders_living_proposals/v5_ansicht_2.png", 1365.0, 835.0, 152.0, 24.0, 4.5, 90.0),
+            ("plans_converted/renders_living_proposals/v5_ansicht_1.png", 1365.0, 1066.0, 148.0, 90.0, 5.0, 94.0),
+            ("plans_converted/renders_living_proposals/v5_ansicht_2.png", 1365.0, 832.0, 152.0, 26.0, 5.0, 92.0),
         ],
     },
 ]
@@ -85,28 +85,40 @@ REPLACE_GROUP_IDS = {"group_couch_cosima", "group_living_tv_sideboard", "group_l
 def main() -> int:
     sh3d_dir = find_sh3d_dir(None)
     java_exe = find_java_exe(None)
-    base_yaml = REPO_DIR / "plans_converted" / "clemensstr_73_grundriss_dg.yaml"
-
-    # 1. Regenerate main .sh3d (with 190 cm bookcase, 120 cm West Dachschräge, and Vorschlag 1 default)
-    sh3d_main, xml_main, rep_main = convert_yaml_to_sh3d(base_yaml)
-    print(f"[OK] Main SH3D regenerated: {sh3d_main} (DTD={rep_main.dtd_valid}, Semantic={rep_main.semantic_valid})")
-
-    base_plan = load_merged_plan(base_yaml)
     jar = find_furniture_jar()
+    if jar is not None and "--allow-fallback" not in sys.argv:
+        with zipfile.ZipFile(jar, "r"):
+            pass
 
     only_ids: set[int] | None = None
     for arg in sys.argv[1:]:
         if arg.startswith("--only="):
             only_ids = {int(x) for x in arg.split("=", 1)[1].split(",") if x.strip()}
 
+    base_yaml = REPO_DIR / "plans_converted" / "clemensstr_73_grundriss_dg.yaml"
+
+    # 1. Regenerate main .sh3d when running full batch (skipped when --only=... targets specific variants)
+    if only_ids is None:
+        sh3d_main, xml_main, rep_main = convert_yaml_to_sh3d(base_yaml)
+        print(f"[OK] Main SH3D regenerated: {sh3d_main} (DTD={rep_main.dtd_valid}, Semantic={rep_main.semantic_valid})")
+
+    base_plan = load_merged_plan(base_yaml)
+
     spec_lines: list[str] = []
     for prop in PROPOSALS:
+        if only_ids is not None and prop["id"] not in only_ids:
+            continue
         v_yaml_path = REPO_DIR / prop["yaml"]
         v_sh3d_path = REPO_DIR / prop["sh3d"]
         v_plan_png = REPO_DIR / prop["plan_png"]
         v_data = yaml.safe_load(v_yaml_path.read_text(encoding="utf-8"))
 
         plan_copy = copy.deepcopy(base_plan)
+        excl_fx = set(v_data.get("exclude_fixture_ids", []) or [])
+        if excl_fx:
+            plan_copy["fixtures"] = [
+                f for f in plan_copy.get("fixtures", []) if str(f.get("id", "")) not in excl_fx
+            ]
         kept_groups = [
             g for g in plan_copy.get("furniture_groups", []) if str(g.get("id", "")) not in REPLACE_GROUP_IDS
         ]

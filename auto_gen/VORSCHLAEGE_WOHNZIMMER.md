@@ -17,7 +17,7 @@ Grundlage aller 5 Varianten sind die aktualisierten Raummaße und Oberflächen:
 | **[Vorschlag 2](#vorschlag-2--freistehendes-raumteiler-sofa--frontal-tv-flach-an-der-westwand-ohne-sideboard)** | **Zusammen (`306 cm`)** freistehend als Raumteiler (Blick West) | **Flache Wandhalterung (ohne Sideboard)** mittig an der hohen Westwand (`y = 1038 cm`) | **`2,45 m` frontal** | **Beste TV-/Heimkino-Ergonomie (`0°` frontal)** von allen Plätzen; keinerlei Fensterblendung auf dem Screen | Sofa-Rücken zeigt zum Essbereich (klare Zonierung, `62 cm` hinter Sofa zum Tisch / `1,08 m` zu Stühlen) |
 | **[Vorschlag 3](#vorschlag-3--fenster-gauben-lounge--freistehender-design-tv-stativständer-ohne-sideboard)** | **Zusammen (`306 cm`)** vor Süd-Gaube / Atelierfenster (Blick Nord) | **Freistehender Design-Dreibein-/Easel-Stativständer (ohne Sideboard)** vor Kaminpfeiler/Regal | `2,3 – 2,5 m` | Gleichzeitiger **Blick auf Kaminfeuer (`LEDA Corna PS`), `190 cm`-Bücherregal & TV**; `66 cm` Sofa bleibt unter `83 cm` Fensterbrüstung | TV-Stativ steht frei im Raum (Kabelkanal zum Boden/Kaminpfeiler nötig) |
 | **[Vorschlag 4](#vorschlag-4--getrennte-sofa-module-über-eck-offene-l-lounge--schwenk-tv-westwand-ohne-sideboard)** | **Getrennt (`2× 153 cm`) über Eck (`90°`)**: 1× Süd-Gaube (Blick Nord), 1× frei (Blick West) | **Schwenkbare Wandhalterung (ohne Sideboard)** an der Westwand (`20°` eingedreht) | `2,1 – 2,5 m` | Luftige, kommunikative Eck-Lounge; gesamtes `190 cm`-Bücherregal & `120 cm`-Dachschräge bleiben frei zugänglich | Ein Modul schaut frontal, das Eckmodul leicht schräg zum TV |
-| **[Vorschlag 5](#vorschlag-5--getrennte-sofa-module-vis-à-vis--schwenk-tv-mit-flachem-eiche-lowboard-an-der-westwand)** | **Getrennt (`2× 153 cm`) Vis-à-Vis** gegenüber (Nord ↔ Süd) | **Schwenkbare Wandhalterung + flaches Eiche-Lowboard (`165×36×44 cm`)** mittig an der Westwand | `1,9 – 2,3 m` | Hochwertige **Gesprächs- & Kaminlounge** mit Stauraum im Lowboard und freier Blickachse zum Atelierfenster | Zum Fernsehen legt/setzt man sich auf den Modulen leicht Richtung Westwand |
+| **[Vorschlag 5](#vorschlag-5--ohne-ofen-getrennte-sofa-module-vis-à-vis-kurze-lehne-beim-tisch--65-tv-über-durchgehendem-tv-regal)** | **Getrennt (`2× 153 cm`) Vis-à-Vis** (Nord ↔ Süd, **kurze Lehne Ost beim Tisch, offen zum TV**, **ohne Kaminofen**) | **Wandhalterung + durchgehendes TV-Regal (`389×38×44 cm`) über die gesamte Westwand** | `2,2 – 2,4 m` | Durchgehender Stauraum vom Bücherregal bis zum Kniestock; man lehnt sich an die Ost-Lehne (beim Tisch) und schaut völlig frei auf den 65"-TV; sehr großzügiger Durchgang ohne Ofen | Verzicht auf den Kaminofen zugunsten maximaler Offenheit |
 
 ---
 
@@ -73,13 +73,13 @@ Grundlage aller 5 Varianten sind die aktualisierten Raummaße und Oberflächen:
 
 ---
 
-## Vorschlag 5 – Getrennte Sofa-Module Vis-à-Vis & Schwenk-TV mit flachem Eiche-Lowboard an der Westwand
+## Vorschlag 5 – Ohne Ofen: Getrennte Sofa-Module Vis-à-Vis (kurze Lehne beim Tisch) & 65"-TV über durchgehendem TV-Regal
 
 - **Dateien**: [`vorschlag_5.yaml`](plans_converted/variants_living/vorschlag_5.yaml) | [`vorschlag_5.sh3d`](plans_converted/variants_living/vorschlag_5.sh3d)
-- **Konzept**: Beide `153 cm`-`Cosima`-Module stehen sich **Vis-à-Vis (Nord ↔ Süd)** mit `1,15 m` Lounge-Abstand gegenüber – eine klassische, sehr kommunikative Salon-/Kamin-Anordnung, die weder das Atelierfenster noch das `190 cm`-Bücherregal zustellt. Mittig an der Westwand steht unter der `120 cm`-Schräge ein **flaches Eiche-Lowboard (`165 × 36 × 44 cm`)** und darüber der **65"-TV an einer schwenkbaren Wandhalterung**.
+- **Konzept**: Der **Kaminofen entfällt**, wodurch der Übergang zwischen Eingang/Küche und Wohnbereich völlig frei wird. Beide `153 cm`-`Cosima`-Module stehen sich **Vis-à-Vis (Nord ↔ Süd)** gegenüber – mit **getauschten Seiten**, sodass die **kurze Seitenlehne (`30 cm`) jeweils auf der Ostseite beim Esstisch** liegt (als gemütliche Rückenlehne zum Fernsehen!) und beide Sofas **zum Fernseher hin komplett offen** sind. Unter dem **65"-Wand-TV** läuft ein **durchgehendes geöltes Eiche-TV-Regal (`389,0 × 38,0 × 44,0 cm`, 6 Felder mit offenen Regalfächern & grifflosen Schubladen)** über die **gesamte freie Länge der Westwand** – nahtlos vom `190 cm`-Bücherregal (`y = 855,4 cm`) bis zum `80 cm`-Kniestock (`y = 1244,4 cm`).
 
-| 2D-Grundrissausschnitt | 3D-Ansicht A (Blick zwischen den Vis-à-Vis-Modulen auf Lowboard & Wand-TV) |
+| 2D-Grundrissausschnitt | 3D-Ansicht A (Blick zwischen den zum TV offenen Vis-à-Vis-Modulen auf das 3,89m-TV-Regal & 65"-TV) |
 |---|---|
 | ![Vorschlag 5 Grundriss](plans_converted/renders_living_proposals/v5_grundriss.png) | ![Vorschlag 5 Ansicht 1](plans_converted/renders_living_proposals/v5_ansicht_1.png) |
 
-![Vorschlag 5 Ansicht 2 – Blick vom Kamin über die Vis-à-Vis-Lounge zum Atelierfenster](plans_converted/renders_living_proposals/v5_ansicht_2.png)
+![Vorschlag 5 Ansicht 2 – Blick vom offenen Kaminpfeiler (ohne Ofen) über Lounge & durchgehendes TV-Regal zum Atelierfenster](plans_converted/renders_living_proposals/v5_ansicht_2.png)

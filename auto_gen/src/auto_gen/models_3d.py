@@ -668,6 +668,84 @@ def build_wooden_sideboard_obj(
     return b.to_bytes()
 
 
+def build_tv_wall_shelf_obj(
+    width: float = 389.0,
+    depth: float = 38.0,
+    height: float = 44.0,
+) -> bytes:
+    """Build a continuous wall-length oiled-oak TV shelf / lowboard ('TV-Regal über die ganze Wandlänge').
+
+    Features a recessed shadow plinth, continuous solid-oak top board, lower handleless push-to-open drawers,
+    and an upper row of open shelf compartments ('offene Regalfächer') across proportional ~64 cm bays.
+    """
+    b = ObjBuilder(f"Full-Wall-Length Oiled Oak TV Shelf ({width}x{depth}x{height} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+
+    plinth_h = 5.5
+    board_t = 2.0
+    top_t = 2.2
+    div_t = 1.8
+    front_th = 1.8
+    gap = 0.32
+
+    # 1. Recessed matte-dark shadow plinth (flush at ends -hx..+hx so wall-to-wall fit is seamless)
+    b.add_box("plinth", "charcoal", -hx, hx, 0.0, plinth_h, -hz, hz - 3.2)
+
+    # 2. Continuous solid-oak bottom deck, middle shelf, top slab, end panels & back panel
+    y_bot_top = plinth_h + board_t
+    y_top_bot = height - top_t
+    y_mid0 = plinth_h + (height - plinth_h) * 0.49
+    y_mid1 = y_mid0 + div_t
+
+    b.add_box("bottom_board", "tan", -hx, hx, plinth_h, y_bot_top, -hz, hz)
+    b.add_box("top_slab", "tan", -hx, hx, y_top_bot, height, -hz, hz)
+    b.add_box("end_left", "tan", -hx, -hx + board_t, y_bot_top, y_top_bot, -hz, hz)
+    b.add_box("end_right", "tan", hx - board_t, hx, y_bot_top, y_top_bot, -hz, hz)
+    b.add_box("back_panel", "tan", -hx + board_t, hx - board_t, y_bot_top, y_top_bot, -hz, -hz + 1.4)
+    b.add_box("mid_shelf", "tan", -hx + board_t, hx - board_t, y_mid0, y_mid1, -hz + 1.4, hz - 0.3)
+
+    # 3. Proportional ~64 cm bays: lower handleless drawers + upper open shelf compartments
+    n_bays = max(3, int(round(width / 64.0)))
+    inner_w = width - 2.0 * board_t
+    bay_step = inner_w / n_bays
+    book_mats = ("bone", "navy_blue", "dkblue", "redbrick", "charcoal")
+
+    for k in range(n_bays):
+        bx0 = -hx + board_t + k * bay_step + (div_t * 0.5 if k > 0 else 0.0)
+        bx1 = -hx + board_t + (k + 1) * bay_step - (div_t * 0.5 if k < n_bays - 1 else 0.0)
+        if k > 0:
+            dx = -hx + board_t + k * bay_step
+            # Vertical divider in lower drawer carcass & upper open shelf
+            b.add_box("divider_low", "tan", dx - div_t * 0.5, dx + div_t * 0.5, y_bot_top, y_mid0, -hz + 1.4, hz - front_th - 0.2)
+            b.add_box("divider_hi", "tan", dx - div_t * 0.5, dx + div_t * 0.5, y_mid1, y_top_bot, -hz + 1.4, hz - 0.4)
+
+        # Lower handleless push-to-open drawer front
+        b.add_box(
+            "drawer_front",
+            "tan",
+            bx0 + gap,
+            bx1 - gap,
+            y_bot_top + gap,
+            y_mid0 - gap,
+            hz - front_th - 0.2,
+            hz - 0.2,
+        )
+
+        # Subtle horizontal book stacks / media console inside selected open upper shelf niches
+        bc = 0.5 * (bx0 + bx1)
+        if k == n_bays // 2:
+            # Slim dark media / streaming receiver in center TV bay
+            b.add_box("media_box", "charcoal", bc - 13.0, bc + 13.0, y_mid1, y_mid1 + 3.6, -2.0, hz - 5.0)
+        elif k in (1, n_bays - 2):
+            m1 = book_mats[k % len(book_mats)]
+            m2 = book_mats[(k + 2) % len(book_mats)]
+            b.add_box("shelf_books", m1, bc - 12.5, bc + 11.5, y_mid1, y_mid1 + 2.4, -3.0, hz - 4.5)
+            b.add_box("shelf_books", m2, bc - 11.0, bc + 10.5, y_mid1 + 2.4, y_mid1 + 4.5, -2.5, hz - 5.0)
+
+    return b.to_bytes()
+
+
 def build_tv_65_inch_obj(
     width: float = 145.4,
     depth: float = 24.0,

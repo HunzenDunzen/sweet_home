@@ -33,6 +33,7 @@ from .models_3d import (
     build_sloped_beam_bapi_obj,
     build_tv_65_inch_obj,
     build_tv_floor_stand_obj,
+    build_tv_wall_shelf_obj,
     build_tv_wall_swivel_obj,
     build_wooden_sideboard_obj,
     compute_dormer_roof_intersection_y,
@@ -507,6 +508,9 @@ def load_merged_plan(
         for k in list_keys:
             if sub.get(k):
                 plan.setdefault(k, []).extend(sub[k])
+        excl_fx = set(sub.get("exclude_fixture_ids", []) or [])
+        if excl_fx and plan.get("fixtures"):
+            plan["fixtures"] = [f for f in plan["fixtures"] if str(f.get("id", "")) not in excl_fx]
 
     for inc in plan.get("includes", []) or []:
         inc_p = Path(inc)
@@ -1281,6 +1285,54 @@ def build_home_xml(
             else:
                 etree.SubElement(fx_el, "material", name="tan", color=wood_ff, shininess="0.0")
             etree.SubElement(fx_el, "material", name="charcoal", color="FF222426", shininess="0.25")
+            return
+
+        if kind == "tv_wall_shelf":
+            depth_val = float(fx.get("depth", 38.0))
+            height_val = float(fx.get("height", 44.0))
+            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_tv_wall_shelf_obj(width=width_val, depth=depth_val, height=height_val)
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Durchgehendes TV-Regal Eiche geölt")),
+                creator="Wohnzimmer 3D",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            wood_ff = _normalize_hex(fx.get("wood_color_hex", "#B28656"), prefix="FF")
+            if fx.get("wood_texture", "oak_wood") == "oak_wood":
+                mat_wood = etree.SubElement(fx_el, "material", name="tan", shininess="0.0")
+                t_id, tw, th = _get_material_tex("oak_wood")
+                etree.SubElement(
+                    mat_wood,
+                    "texture",
+                    name="Eiche massiv geölt",
+                    width=_fmt_float(tw),
+                    height=_fmt_float(th),
+                    image=t_id,
+                )
+            else:
+                etree.SubElement(fx_el, "material", name="tan", color=wood_ff, shininess="0.0")
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF202225", shininess="0.06")
+            etree.SubElement(fx_el, "material", name="bone", color="FFEBE4D6", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="navy_blue", color="FF1E3A52", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="dkblue", color="FF174B56", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="redbrick", color="FF9C4634", shininess="0.0")
             return
 
         if kind in ("tv_65_inch", "tv_58_inch"):

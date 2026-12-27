@@ -1,19 +1,22 @@
-# Vorschlag 5: Getrennte Sofa-Module Vis-à-Vis (Gegenüber) + Schwenk-TV mit flachem Eiche-Lowboard an der Westwand
+# Vorschlag 5: Ohne Kaminofen – Getrennte Sofa-Module Vis-à-Vis (kurze Lehne beim Tisch, offen zum TV) + durchgehendes TV-Regal über die ganze Wandlänge
 metadata:
   proposal_id: 5
-  title: "Vorschlag 5 – Getrennte Sofa-Module Vis-à-Vis (Kamin- & Gesprächslounge) & Schwenk-TV + flaches Lowboard"
-  summary: "Beide 153 cm Cosima-Module gegenüberliegend (Nord ↔ Süd) als kommunikative Lounge zwischen Bücherregal, Kaminofen und Atelierfenster; mittig an der Westwand ein flaches Eiche-Lowboard (165 cm) mit schwenkbarem 65-Zoll-Wand-TV."
+  title: "Vorschlag 5 – Ohne Ofen: Vis-à-Vis-Sofas (kurze Lehne beim Tisch) & durchgehendes TV-Regal über die gesamte Westwand"
+  summary: "Ohne Kaminofen; beide 153 cm Cosima-Module gegenüberliegend (Nord ↔ Süd) mit getauschten Seiten, sodass die kurze Seitenlehne jeweils beim Esstisch liegt und beide Sofas zum Fernseher hin komplett offen sind; an der Westwand ein durchgehendes TV-Regal (389×38×44 cm) vom Bücherregal bis zum Kniestock mit 65-Zoll-Wand-TV darüber."
+
+exclude_fixture_ids:
+  - fix_kaminofen
 
 furniture_groups:
   - id: group_couch_cosima
-    name: "Bolia Cosima Sofa – Getrennte Module Vis-à-Vis (Nord & Süd)"
+    name: "Bolia Cosima Sofa – Vis-à-Vis (kurze Lehne beim Tisch, offen zum TV)"
     items:
-      - id: cosima_eckmodul_gross_links
-        kind: cosima_corner_large_left
-        label: "Cosima Modul Nord (Blick Süd zum Atelierfenster)"
+      - id: cosima_eckmodul_gross_rechts
+        kind: cosima_corner_large_right
+        label: "Cosima Modul Nord (Blick Süd, kurze Lehne Ost beim Tisch, offen zum TV)"
         room: "Wohnen / Essen / Kochen"
-        x: 1185.0
-        y: 948.0
+        x: 1202.0
+        y: 952.0
         width: 153.0
         depth: 123.0
         height: 66.0
@@ -22,11 +25,11 @@ furniture_groups:
         fabric_texture: "petrol_corduroy"
         fabric_color_hex: "#144852"
         seam_color_hex: "#0D3037"
-      - id: cosima_eckmodul_gross_rechts
-        kind: cosima_corner_large_right
-        label: "Cosima Modul Süd (Blick Nord zu Kamin & Bücherregal)"
+      - id: cosima_eckmodul_gross_links
+        kind: cosima_corner_large_left
+        label: "Cosima Modul Süd (Blick Nord, kurze Lehne Ost beim Tisch, offen zum TV)"
         room: "Wohnen / Essen / Kochen"
-        x: 1185.0
+        x: 1202.0
         y: 1186.0
         width: 153.0
         depth: 123.0
@@ -38,16 +41,16 @@ furniture_groups:
         seam_color_hex: "#0D3037"
 
   - id: group_living_tv
-    name: "65-Zoll-Schwenk-TV mit flachem Eiche-Lowboard an der Westwand"
+    name: "65-Zoll-Wand-TV über durchgehendem TV-Regal (gesamte Westwand 389 cm)"
     items:
-      - id: living_wooden_sideboard
-        kind: wooden_sideboard
-        label: "Flaches Eiche-Lowboard (165×36×44 cm)"
+      - id: living_tv_wall_shelf
+        kind: tv_wall_shelf
+        label: "Durchgehendes TV-Regal Eiche geölt über die gesamte Westwand (389×38×44 cm)"
         room: "Wohnen / Essen / Kochen"
-        x: 1013.0
-        y: 1067.0
-        width: 165.0
-        depth: 36.0
+        x: 1014.0
+        y: 1049.9
+        width: 389.0
+        depth: 38.0
         height: 44.0
         elevation: 0.0
         angle_deg: 270
@@ -55,12 +58,12 @@ furniture_groups:
         wood_color_hex: "#B28656"
       - id: living_tv_65_inch
         kind: tv_wall_swivel
-        label: "65-Zoll-TV (145,4×82,8 cm) mit schwenkbarer Wandhalterung über Eiche-Lowboard"
+        label: "65-Zoll-TV (145,4×82,8 cm) an Wandhalterung über durchgehendem TV-Regal"
         room: "Wohnen / Essen / Kochen"
-        x: 1014.0
-        y: 1067.0
+        x: 1003.0
+        y: 1062.0
         width: 145.4
-        depth: 24.0
+        depth: 14.0
         height: 82.8
-        elevation: 60.0
-        angle_deg: 280
+        elevation: 56.0
+        angle_deg: 270
