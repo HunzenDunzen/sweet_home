@@ -51,9 +51,18 @@ def render_overlay(
     pt_to_cm = float(meta_tf.get("pt_to_cm", 127.0 / 72.0))
     origin_pt = meta_tf.get("origin_pt", [0.0, 0.0])
     x0_pt, y0_pt = float(origin_pt[0]), float(origin_pt[1])
+    rot_180 = int(meta_tf.get("rotation_deg", 0)) == 180
+    rot_x_sum = float(meta_tf.get("rot180_x_sum_cm", 1786.0))
+    rot_y_sum = float(meta_tf.get("rot180_y_sum_cm", 1298.0))
 
     def cm_to_pt(x_cm: float, y_cm: float) -> pymupdf.Point:
+        if rot_180:
+            x_cm = rot_x_sum - x_cm
+            y_cm = rot_y_sum - y_cm
         return pymupdf.Point(x0_pt + x_cm / pt_to_cm, y0_pt + y_cm / pt_to_cm)
+
+    def _rect(p0: pymupdf.Point, p1: pymupdf.Point) -> pymupdf.Rect:
+        return pymupdf.Rect(min(p0.x, p1.x), min(p0.y, p1.y), max(p0.x, p1.x), max(p0.y, p1.y))
 
     doc = pymupdf.open(str(pdf_path))
     try:
@@ -94,7 +103,7 @@ def render_overlay(
                 p0, p1 = cm_to_pt(cx - w_cm / 2.0, cy - th / 2.0), cm_to_pt(cx + w_cm / 2.0, cy + th / 2.0)
             else:
                 p0, p1 = cm_to_pt(cx - th / 2.0, cy - w_cm / 2.0), cm_to_pt(cx + th / 2.0, cy + w_cm / 2.0)
-            shape.draw_rect(pymupdf.Rect(p0, p1))
+            shape.draw_rect(_rect(p0, p1))
             shape.finish(color=(0.95, 0.4, 0.0), fill=(1.0, 0.55, 0.0), fill_opacity=0.65, width=1.2)
 
         # 4. Facade / Dormer Windows (yellow)
@@ -105,7 +114,7 @@ def render_overlay(
                 p0, p1 = cm_to_pt(cx - w_cm / 2.0, cy - th / 2.0), cm_to_pt(cx + w_cm / 2.0, cy + th / 2.0)
             else:
                 p0, p1 = cm_to_pt(cx - th / 2.0, cy - w_cm / 2.0), cm_to_pt(cx + th / 2.0, cy + w_cm / 2.0)
-            shape.draw_rect(pymupdf.Rect(p0, p1))
+            shape.draw_rect(_rect(p0, p1))
             shape.finish(color=(0.8, 0.6, 0.0), fill=(1.0, 0.9, 0.0), fill_opacity=0.7, width=1.2)
 
         # 5. Roof Windows / DFF (purple dashed)
@@ -113,7 +122,7 @@ def render_overlay(
             cx, cy = float(rw["x"]), float(rw["y"])
             w_cm, d_cm = float(rw["width"]), float(rw["depth"])
             p0, p1 = cm_to_pt(cx - w_cm / 2.0, cy - d_cm / 2.0), cm_to_pt(cx + w_cm / 2.0, cy + d_cm / 2.0)
-            shape.draw_rect(pymupdf.Rect(p0, p1))
+            shape.draw_rect(_rect(p0, p1))
             shape.finish(color=(0.6, 0.0, 0.8), width=1.3, dashes="[3 2] 0")
 
         # 6. Fixtures & grouped furniture (magenta / cyan)
@@ -126,7 +135,7 @@ def render_overlay(
             ang = round(float(fx.get("angle_deg", 0.0))) % 180
             ew, ed = (d_cm, w_cm) if ang == 90 else (w_cm, d_cm)
             p0, p1 = cm_to_pt(cx - ew / 2.0, cy - ed / 2.0), cm_to_pt(cx + ew / 2.0, cy + ed / 2.0)
-            shape.draw_rect(pymupdf.Rect(p0, p1))
+            shape.draw_rect(_rect(p0, p1))
             shape.finish(color=(0.85, 0.0, 0.55), fill=(0.95, 0.2, 0.7), fill_opacity=0.25, width=1.0)
 
         # 7. Luminaires from lighting.yaml (warm amber / gold)
@@ -142,7 +151,7 @@ def render_overlay(
                 for sx in (rx - rw_w / 2.0 + 4.0, rx + rw_w / 2.0 - 4.0):
                     p0 = cm_to_pt(sx - 1.5, ry - rw_d / 2.0 + 4.0)
                     p1 = cm_to_pt(sx + 1.5, ry + rw_d / 2.0 - 4.0)
-                    shape.draw_rect(pymupdf.Rect(p0, p1))
+                    shape.draw_rect(_rect(p0, p1))
                     shape.finish(color=(0.85, 0.52, 0.0), fill=(1.0, 0.78, 0.0), fill_opacity=0.65, width=0.8)
                 continue
             if lt.get("mount") == "sloped_beam" or "y_start" in lt:
@@ -157,10 +166,12 @@ def render_overlay(
                 ang = round(float(lt.get("angle_deg", 0.0))) % 180
                 ew, ed = (d_cm, w_cm) if ang == 90 else (w_cm, d_cm)
                 p0, p1 = cm_to_pt(cx - ew / 2.0, cy - ed / 2.0), cm_to_pt(cx + ew / 2.0, cy + ed / 2.0)
-            shape.draw_rect(pymupdf.Rect(p0, p1))
+            shape.draw_rect(_rect(p0, p1))
             shape.finish(color=(0.85, 0.52, 0.0), fill=(1.0, 0.78, 0.0), fill_opacity=0.45, width=0.9)
 
         shape.commit()
+        if rot_180:
+            page.set_rotation((page.rotation + 180) % 360)
         out_png.parent.mkdir(parents=True, exist_ok=True)
         page.get_pixmap(dpi=dpi).save(str(out_png))
     finally:

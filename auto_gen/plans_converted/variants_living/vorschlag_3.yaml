@@ -1,69 +1,70 @@
-# Vorschlag 3: Ohne Kaminofen – Freistehendes Sofa (Blick West, linkes Ende direkt an Heizung) + 65"-TV über durchgehendem TV-Regal
+# Vorschlag 3: Ohne Kaminofen – Freistehendes Sofa (Blick Ost, linkes Ende direkt an Heizung) + 65"-TV über durchgehendem TV-Regal
+
 metadata:
   proposal_id: 3
-  title: "Vorschlag 3 – Ohne Ofen: Freistehendes Sofa (Blick West, an Heizung anschließend) & durchgehendes TV-Regal"
-  summary: "Ohne Kaminofen (dadurch 1,06 m breiter freier Durchgang am Bücherregal); beide Cosima-Module zusammen (306×123 cm) mit Blick nach Westen und dem linken/südlichen Ende direkt an den Heizkörper anschließend; an der Westwand das durchgehende TV-Regal (389×38×44 cm) mit mittig gegenüber dem Sofa auf Sitz-Augenhöhe (UK 52 cm, Bildmitte 93,4 cm) montiertem 65-Zoll-TV."
-
+  title: 'Vorschlag 3 – Ohne Ofen: Freistehendes Sofa (Blick Ost, an Heizung anschließend) & durchgehendes TV-Regal'
+  summary: Ohne Kaminofen (dadurch 1,06 m breiter freier Durchgang am Bücherregal); beide Cosima-Module zusammen (306×123
+    cm) mit Blick nach Osten und dem linken/nördlichen Ende direkt an den Heizkörper anschließend; an der Ostwand das durchgehende
+    TV-Regal (389×38×44 cm) mit mittig gegenüber dem Sofa auf Sitz-Augenhöhe (UK 52 cm, Bildmitte 93,4 cm) montiertem 65-Zoll-TV.
+  rotated_180: true
 exclude_fixture_ids:
-  - fix_kaminofen
-
+- fix_kaminofen
 furniture_groups:
-  - id: group_couch_cosima
-    name: "Bolia Cosima Sofa – Freistehend (Blick West, Südende direkt an Heizung)"
-    items:
-      - id: cosima_eckmodul_gross_links
-        kind: cosima_corner_large_left
-        label: "Cosima Eckmodul - Gross (Nord / rechts, Cord Petrol)"
-        room: "Wohnen / Essen / Kochen"
-        x: 1246.0
-        y: 1012.3
-        width: 153.0
-        depth: 123.0
-        height: 66.0
-        elevation: 0.0
-        angle_deg: 90
-        fabric_texture: "petrol_corduroy"
-        fabric_color_hex: "#144852"
-        seam_color_hex: "#0D3037"
-      - id: cosima_eckmodul_gross_rechts
-        kind: cosima_corner_large_right
-        label: "Cosima Eckmodul - Gross (Süd / links an Heizung, Cord Petrol)"
-        room: "Wohnen / Essen / Kochen"
-        x: 1246.0
-        y: 1165.3
-        width: 153.0
-        depth: 123.0
-        height: 66.0
-        elevation: 0.0
-        angle_deg: 90
-        fabric_texture: "petrol_corduroy"
-        fabric_color_hex: "#144852"
-        seam_color_hex: "#0D3037"
-
-  - id: group_living_tv
-    name: "65-Zoll-Wand-TV in Sitz-Augenhöhe über durchgehendem TV-Regal (389 cm)"
-    items:
-      - id: living_tv_wall_shelf
-        kind: tv_wall_shelf
-        label: "Durchgehendes TV-Regal Eiche geölt über die gesamte Westwand (389×38×44 cm)"
-        room: "Wohnen / Essen / Kochen"
-        x: 1014.0
-        y: 1049.9
-        width: 389.0
-        depth: 38.0
-        height: 44.0
-        elevation: 0.0
-        angle_deg: 270
-        wood_texture: "oak_wood"
-        wood_color_hex: "#B28656"
-      - id: living_tv_65_inch
-        kind: tv_wall_swivel
-        label: "65-Zoll-TV (145,4×82,8 cm) an Wandhalterung mittig vor Sofa (UK 52 cm)"
-        room: "Wohnen / Essen / Kochen"
-        x: 1003.0
-        y: 1088.8
-        width: 145.4
-        depth: 14.0
-        height: 82.8
-        elevation: 52.0
-        angle_deg: 270
+- id: group_couch_cosima
+  name: Bolia Cosima Sofa – Freistehend (Blick Ost, Nordende direkt an Heizung)
+  items:
+  - id: cosima_eckmodul_gross_links
+    kind: cosima_corner_large_left
+    label: Cosima Eckmodul - Gross (Süd / rechts, Cord Petrol)
+    room: Wohnen / Essen / Kochen
+    x: 540.0
+    y: 285.7
+    width: 153.0
+    depth: 123.0
+    height: 66.0
+    elevation: 0.0
+    angle_deg: 270
+    fabric_texture: petrol_corduroy
+    fabric_color_hex: '#144852'
+    seam_color_hex: '#0D3037'
+  - id: cosima_eckmodul_gross_rechts
+    kind: cosima_corner_large_right
+    label: Cosima Eckmodul - Gross (Nord / links an Heizung, Cord Petrol)
+    room: Wohnen / Essen / Kochen
+    x: 540.0
+    y: 132.7
+    width: 153.0
+    depth: 123.0
+    height: 66.0
+    elevation: 0.0
+    angle_deg: 270
+    fabric_texture: petrol_corduroy
+    fabric_color_hex: '#144852'
+    seam_color_hex: '#0D3037'
+- id: group_living_tv
+  name: 65-Zoll-Wand-TV in Sitz-Augenhöhe über durchgehendem TV-Regal (389 cm)
+  items:
+  - id: living_tv_wall_shelf
+    kind: tv_wall_shelf
+    label: Durchgehendes TV-Regal Eiche geölt über die gesamte Ostwand (389×38×44 cm)
+    room: Wohnen / Essen / Kochen
+    x: 772.0
+    y: 248.1
+    width: 389.0
+    depth: 38.0
+    height: 44.0
+    elevation: 0.0
+    angle_deg: 90
+    wood_texture: oak_wood
+    wood_color_hex: '#B28656'
+  - id: living_tv_65_inch
+    kind: tv_wall_swivel
+    label: 65-Zoll-TV (145,4×82,8 cm) an Wandhalterung mittig vor Sofa (UK 52 cm)
+    room: Wohnen / Essen / Kochen
+    x: 783.0
+    y: 209.2
+    width: 145.4
+    depth: 14.0
+    height: 82.8
+    elevation: 52.0
+    angle_deg: 90

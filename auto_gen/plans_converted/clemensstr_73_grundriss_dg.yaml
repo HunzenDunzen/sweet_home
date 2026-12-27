@@ -13,17 +13,24 @@ metadata:
   scale: '1:50'
   pdf_transform:
     pt_to_cm: 1.76388889
-    origin_pt: [99.153114, 32.638561]
-    origin_cm_raw: [174.895077, 57.570796]
+    origin_pt:
+    - 99.153114
+    - 32.638561
+    origin_cm_raw:
+    - 174.895077
+    - 57.570796
+    rotation_deg: 180
+    rot180_x_sum_cm: 1786.0
+    rot180_y_sum_cm: 1298.0
   notes:
   - Dachschrägen, Kniestock-, Gauben-, First- und Quergiebelhöhen aus Schnitt A-A, B-B und C-C (M 1:20) übernommen.
   - Schlafgalerien (in Kind 2 und Kind 1) sind gemäß Vorgabe ignoriert.
-  - 'Oberflächen: Wände weiß gestrichen (Q3), Türen & Türrahmen lackiert RAL 9016 Verkehrsweiß, Boden Parkett Fischgrät
-    mit Fries Eiche massiv.'
+  - 'Oberflächen: Wände weiß gestrichen (Q3), Türen & Türrahmen lackiert RAL 9016 Verkehrsweiß, Boden Parkett Fischgrät mit
+    Fries Eiche massiv.'
 includes:
-  - kueche_familie_haupt.yaml
-  - furniture_living_room.yaml
-  - lighting.yaml
+- kueche_familie_haupt.yaml
+- furniture_living_room.yaml
+- lighting.yaml
 surfaces:
   walls:
     description: Gipskarton Q3 / Mauerwerk neu verputzt, matt weiß gestrichen
@@ -68,7 +75,7 @@ surfaces:
     color_ral: RAL 9016
     color_hex: '#F4F3EE'
 roof_geometry:
-  ridge_y: 785.0
+  ridge_y: 513.0
   main_pitch_deg: 40.36
   main_slope_tan: 0.85
   apex_theoretical_cm: 470.5
@@ -83,768 +90,769 @@ roof_geometry:
   roof_tile_color_hex: '#8E4A3B'
   flur_suspended_ceiling_cm: 257.0
   quergiebel_ceiling_cm: 295.0
-  quergiebel_transition_y: 991.5
-  quergiebel_gaube_x_min: 1115.0
-  quergiebel_gaube_x_max: 1666.0
-  quergiebel_side_width_west_cm: 120.0
-  quergiebel_side_width_east_cm: 90.0
+  quergiebel_transition_y: 306.5
+  quergiebel_gaube_x_min: 120.0
+  quergiebel_gaube_x_max: 671.0
+  quergiebel_side_width_west_cm: 90.0
+  quergiebel_side_width_east_cm: 120.0
   quergiebel_side_kneewall_cm: 80.0
   terrasse_parapet_height_cm: 110.0
+  quergiebel_side: north
 dormers:
 - id: gaube_kind2
   room: Kind 2
-  side: north
-  x_inner_left: 159.9
-  x_inner_right: 284.9
-  y_front_inner: 338.9
-  y_front_outer: 313.9
-  y_kneewall_inner: 346.8
+  side: south
+  x_inner_left: 1501.1
+  x_inner_right: 1626.1
+  y_front_inner: 959.1
+  y_front_outer: 984.1
+  y_kneewall_inner: 951.2
   front_ceiling_height: 238.0
   pitch_deg: 10.0
 - id: gaube_bad
   room: Bad
-  side: north
-  x_inner_left: 418.3
-  x_inner_right: 543.3
-  y_front_inner: 338.9
-  y_front_outer: 313.9
-  y_kneewall_inner: 346.8
+  side: south
+  x_inner_left: 1242.7
+  x_inner_right: 1367.7
+  y_front_inner: 959.1
+  y_front_outer: 984.1
+  y_kneewall_inner: 951.2
   front_ceiling_height: 238.0
   pitch_deg: 10.0
 - id: gaube_arbeiten
   room: priv. Arbeiten
-  side: north
-  x_inner_left: 1244.1
-  x_inner_right: 1369.1
-  y_front_inner: 332.7
-  y_front_outer: 307.7
-  y_kneewall_inner: 346.4
+  side: south
+  x_inner_left: 416.9
+  x_inner_right: 541.9
+  y_front_inner: 965.3
+  y_front_outer: 990.3
+  y_kneewall_inner: 951.6
   front_ceiling_height: 238.0
   pitch_deg: 10.0
 - id: gaube_kind1
   room: Kind 1
-  side: south
-  x_inner_left: 172.5
-  x_inner_right: 297.5
-  y_front_inner: 1235.7
-  y_front_outer: 1260.7
-  y_kneewall_inner: 1222.3
+  side: north
+  x_inner_left: 1488.5
+  x_inner_right: 1613.5
+  y_front_inner: 62.3
+  y_front_outer: 37.3
+  y_kneewall_inner: 75.7
   front_ceiling_height: 238.0
   pitch_deg: 10.0
 - id: gaube_schlafen_west
   room: Schlafen
-  side: south
-  x_inner_left: 519.7
-  x_inner_right: 644.7
-  y_front_inner: 1235.7
-  y_front_outer: 1260.7
-  y_kneewall_inner: 1222.3
+  side: north
+  x_inner_left: 1141.3
+  x_inner_right: 1266.3
+  y_front_inner: 62.3
+  y_front_outer: 37.3
+  y_kneewall_inner: 75.7
   front_ceiling_height: 238.0
   pitch_deg: 10.0
 - id: gaube_schlafen_ost
   room: Schlafen
-  side: south
-  x_inner_left: 754.3
-  x_inner_right: 879.3
-  y_front_inner: 1235.7
-  y_front_outer: 1260.7
-  y_kneewall_inner: 1222.3
+  side: north
+  x_inner_left: 906.7
+  x_inner_right: 1031.7
+  y_front_inner: 62.3
+  y_front_outer: 37.3
+  y_kneewall_inner: 75.7
   front_ceiling_height: 238.0
   pitch_deg: 10.0
 walls:
 - id: w_ext_west_n
-  x_start: 15.0
-  y_start: 339.3
-  x_end: 15.0
-  y_end: 785.0
+  x_start: 1771.0
+  y_start: 958.7
+  x_end: 1771.0
+  y_end: 513.0
   thickness: 30.0
   height: 98.0
   height_at_end: 466.0
   kind: exterior_masonry
-  comment: Außenwand West Nordhälfte (Giebelschräge 98 -> 466 cm)
+  comment: Außenwand Ost Südhälfte (Giebelschräge 98 -> 466 cm)
 - id: w_ext_west_s
-  x_start: 15.0
-  y_start: 785.0
-  x_end: 15.0
-  y_end: 1229.7
+  x_start: 1771.0
+  y_start: 513.0
+  x_end: 1771.0
+  y_end: 68.3
   thickness: 30.0
   height: 466.0
   height_at_end: 98.0
   kind: exterior_masonry
-  comment: Außenwand West Südhälfte (Giebelschräge 466 -> 98 cm)
+  comment: Außenwand Ost Nordhälfte (Giebelschräge 466 -> 98 cm)
 - id: w_ext_east_terrasse
-  x_start: 1771.0
-  y_start: 315.0
-  x_end: 1771.0
-  y_end: 560.2
+  x_start: 15.0
+  y_start: 983.0
+  x_end: 15.0
+  y_end: 737.8
   thickness: 30.0
   height: 110.0
   height_at_end: 286.0
   kind: exterior_masonry
-  comment: Außenwand Ost Bereich Terrasse (110 -> 286,0 cm)
+  comment: Außenwand West Bereich Terrasse (110 -> 286,0 cm)
 - id: w_ext_east_n
-  x_start: 1771.0
-  y_start: 560.2
-  x_end: 1771.0
-  y_end: 785.0
+  x_start: 15.0
+  y_start: 737.8
+  x_end: 15.0
+  y_end: 513.0
   thickness: 30.0
   height: 286.0
   height_at_end: 470.8
   kind: exterior_masonry
-  comment: Außenwand Ost Küche bis First exakt bündig unter 40,36° Dachschräge
+  comment: Außenwand West Küche bis First exakt bündig unter 40,36° Dachschräge
 - id: w_ext_east_mid
-  x_start: 1771.0
-  y_start: 785.0
-  x_end: 1771.0
-  y_end: 1244.4
+  x_start: 15.0
+  y_start: 513.0
+  x_end: 15.0
+  y_end: 53.6
   thickness: 30.0
   height: 470.8
   height_at_end: 80.3
   kind: exterior_masonry
-  comment: Außenwand Ost First bis 80cm-Kniestock Südost exakt bündig unter 40,36° Dachschräge (tan=0,85)
+  comment: Außenwand West First bis 80cm-Kniestock Nordwest exakt bündig unter 40,36° Dachschräge (tan=0,85)
 - id: w_ext_east_s
-  x_start: 1771.0
-  y_start: 1244.4
-  x_end: 1771.0
-  y_end: 1283.0
+  x_start: 15.0
+  y_start: 53.6
+  x_end: 15.0
+  y_end: 15.0
   thickness: 30.0
   height: 80.0
   height_at_end: 80.0
   kind: exterior_masonry
-  comment: Außenwand Ost Kniestock Südost neben breiter Gaube (H=80 cm)
+  comment: Außenwand West Kniestock Nordwest neben breiter Gaube (H=80 cm)
 - id: w_stair_north
-  x_start: 733.0
-  y_start: 25.0
-  x_end: 1053.0
-  y_end: 25.0
-  thickness: 50.0
-  height: 330.0
-  height_at_end: 330.0
-  kind: stairwell_masonry
-  comment: Treppenhaus Nordwand
-- id: w_stair_west_top
-  x_start: 733.0
-  y_start: 25.0
-  x_end: 733.0
-  y_end: 339.5
-  thickness: 50.0
-  height: 330.0
-  height_at_end: 330.0
-  kind: stairwell_masonry
-  comment: Treppenhaus Westwand außen
-- id: w_stair_west_low
-  x_start: 743.0
-  y_start: 339.5
-  x_end: 743.0
-  y_end: 635.0
-  thickness: 30.0
-  height: 330.0
-  height_at_end: 343.0
-  kind: stairwell_masonry
-  comment: Treppenhaus Westwand zum Bad
-- id: w_stair_east_top
   x_start: 1053.0
-  y_start: 25.0
+  y_start: 1273.0
+  x_end: 733.0
+  y_end: 1273.0
+  thickness: 50.0
+  height: 330.0
+  height_at_end: 330.0
+  kind: stairwell_masonry
+  comment: Treppenhaus Südwand
+- id: w_stair_west_top
+  x_start: 1053.0
+  y_start: 1273.0
   x_end: 1053.0
-  y_end: 338.6
+  y_end: 958.5
   thickness: 50.0
   height: 330.0
   height_at_end: 330.0
   kind: stairwell_masonry
   comment: Treppenhaus Ostwand außen
-- id: w_stair_east_low
+- id: w_stair_west_low
   x_start: 1043.0
-  y_start: 338.6
+  y_start: 958.5
   x_end: 1043.0
-  y_end: 635.0
+  y_end: 663.0
   thickness: 30.0
   height: 330.0
   height_at_end: 343.0
   kind: stairwell_masonry
-  comment: Treppenhaus Ostwand zum WC
-- id: w_stair_south
+  comment: Treppenhaus Ostwand zum Bad
+- id: w_stair_east_top
+  x_start: 733.0
+  y_start: 1273.0
+  x_end: 733.0
+  y_end: 959.4
+  thickness: 50.0
+  height: 330.0
+  height_at_end: 330.0
+  kind: stairwell_masonry
+  comment: Treppenhaus Westwand außen
+- id: w_stair_east_low
   x_start: 743.0
-  y_start: 635.0
-  x_end: 1043.0
-  y_end: 635.0
+  y_start: 959.4
+  x_end: 743.0
+  y_end: 663.0
+  thickness: 30.0
+  height: 330.0
+  height_at_end: 343.0
+  kind: stairwell_masonry
+  comment: Treppenhaus Westwand zum WC
+- id: w_stair_south
+  x_start: 1043.0
+  y_start: 663.0
+  x_end: 743.0
+  y_end: 663.0
   thickness: 30.0
   height: 343.0
   height_at_end: 343.0
   kind: stairwell_masonry
-  comment: Treppenhaus Südwand zum Flur (mit Wohnungseingangstür)
+  comment: Treppenhaus Nordwand zum Flur (mit Wohnungseingangstür)
 - id: w_nw_1
-  x_start: 15.0
-  y_start: 339.3
-  x_end: 152.4
-  y_end: 339.3
+  x_start: 1771.0
+  y_start: 958.7
+  x_end: 1633.6
+  y_end: 958.7
   thickness: 15.0
   height: 98.0
   height_at_end: 98.0
   kind: exterior_kneewall
-  comment: Kniestock Nord Kind 2 links der Gaube (H=98 cm)
+  comment: Kniestock Süd Kind 2 links der Gaube (H=98 cm)
 - id: w_nw_gaube1_l
-  x_start: 152.4
-  y_start: 339.3
-  x_end: 152.4
-  y_end: 326.4
+  x_start: 1633.6
+  y_start: 958.7
+  x_end: 1633.6
+  y_end: 971.6
   thickness: 15.0
   height: 240.3
   height_at_end: 238.0
   kind: dormer_cheek
   comment: Gaube Kind 2 Wange links (10° Gaubendach)
 - id: w_nw_gaube1_f
-  x_start: 152.4
-  y_start: 326.4
-  x_end: 292.4
-  y_end: 326.4
+  x_start: 1633.6
+  y_start: 971.6
+  x_end: 1493.6
+  y_end: 971.6
   thickness: 25.0
   height: 238.0
   height_at_end: 238.0
   kind: dormer_front
   comment: Gaube Kind 2 Frontwand (H=238 cm)
 - id: w_nw_gaube1_r
-  x_start: 292.4
-  y_start: 326.4
-  x_end: 292.4
-  y_end: 339.2
+  x_start: 1493.6
+  y_start: 971.6
+  x_end: 1493.6
+  y_end: 958.8
   thickness: 15.0
   height: 238.0
   height_at_end: 240.3
   kind: dormer_cheek
   comment: Gaube Kind 2 Wange rechts (10° Gaubendach)
 - id: w_nw_2
-  x_start: 292.4
-  y_start: 339.2
-  x_end: 410.8
-  y_end: 339.2
+  x_start: 1493.6
+  y_start: 958.8
+  x_end: 1375.2
+  y_end: 958.8
   thickness: 15.0
   height: 98.0
   height_at_end: 98.0
   kind: exterior_kneewall
-  comment: Kniestock Nord zwischen Gaube Kind 2 und Gaube Bad (H=98 cm)
+  comment: Kniestock Süd zwischen Gaube Kind 2 und Gaube Bad (H=98 cm)
 - id: w_nw_gaube2_l
-  x_start: 410.8
-  y_start: 339.2
-  x_end: 410.8
-  y_end: 326.4
+  x_start: 1375.2
+  y_start: 958.8
+  x_end: 1375.2
+  y_end: 971.6
   thickness: 15.0
   height: 240.3
   height_at_end: 238.0
   kind: dormer_cheek
   comment: Gaube Bad Wange links (10° Gaubendach)
 - id: w_nw_gaube2_f
-  x_start: 410.8
-  y_start: 326.4
-  x_end: 550.8
-  y_end: 326.4
+  x_start: 1375.2
+  y_start: 971.6
+  x_end: 1235.2
+  y_end: 971.6
   thickness: 25.0
   height: 238.0
   height_at_end: 238.0
   kind: dormer_front
   comment: Gaube Bad Frontwand (H=238 cm)
 - id: w_nw_gaube2_r
-  x_start: 550.8
-  y_start: 326.4
-  x_end: 550.8
-  y_end: 339.5
+  x_start: 1235.2
+  y_start: 971.6
+  x_end: 1235.2
+  y_end: 958.5
   thickness: 15.0
   height: 238.0
   height_at_end: 240.3
   kind: dormer_cheek
   comment: Gaube Bad Wange rechts (10° Gaubendach)
 - id: w_nw_3
-  x_start: 550.8
-  y_start: 339.5
-  x_end: 743.0
-  y_end: 339.5
+  x_start: 1235.2
+  y_start: 958.5
+  x_end: 1043.0
+  y_end: 958.5
   thickness: 15.0
   height: 98.0
   height_at_end: 98.0
   kind: exterior_kneewall
-  comment: Kniestock Nord Bad rechts der Gaube (H=98 cm)
+  comment: Kniestock Süd Bad rechts der Gaube (H=98 cm)
 - id: w_ne_wc
-  x_start: 1043.0
-  y_start: 338.6
-  x_end: 1236.6
-  y_end: 338.6
+  x_start: 743.0
+  y_start: 959.4
+  x_end: 549.4
+  y_end: 959.4
   thickness: 15.0
   height: 98.0
   height_at_end: 98.0
   kind: exterior_kneewall
-  comment: Kniestock Nord WC & priv. Arbeiten links der Gaube (H=98 cm)
+  comment: Kniestock Süd WC & priv. Arbeiten links der Gaube (H=98 cm)
 - id: w_wc_vorwand
-  x_start: 1043.0
-  y_start: 383.6
-  x_end: 1168.2
-  y_end: 383.6
+  x_start: 743.0
+  y_start: 914.4
+  x_end: 617.8
+  y_end: 914.4
   thickness: 15.0
   height: 129.3
   height_at_end: 129.3
   kind: sanitary_wall
   comment: Vorwandinstallation WC unter Dachschräge (H=129,3 cm)
 - id: w_ne_gaube3_l
-  x_start: 1236.6
-  y_start: 338.6
-  x_end: 1236.6
-  y_end: 320.2
+  x_start: 549.4
+  y_start: 959.4
+  x_end: 549.4
+  y_end: 977.8
   thickness: 15.0
   height: 241.2
   height_at_end: 238.0
   kind: dormer_cheek
   comment: Gaube priv. Arbeiten Wange links (10° Gaubendach)
 - id: w_ne_gaube3_f
-  x_start: 1236.6
-  y_start: 320.2
-  x_end: 1376.6
-  y_end: 320.2
+  x_start: 549.4
+  y_start: 977.8
+  x_end: 409.4
+  y_end: 977.8
   thickness: 25.0
   height: 238.0
   height_at_end: 238.0
   kind: dormer_front
   comment: Gaube priv. Arbeiten Frontwand (H=238 cm)
 - id: w_ne_gaube3_r
-  x_start: 1376.6
-  y_start: 320.2
-  x_end: 1376.6
-  y_end: 339.1
+  x_start: 409.4
+  y_start: 977.8
+  x_end: 409.4
+  y_end: 958.9
   thickness: 15.0
   height: 238.0
   height_at_end: 241.3
   kind: dormer_cheek
   comment: Gaube priv. Arbeiten Wange rechts (10° Gaubendach)
 - id: w_ne_arb
-  x_start: 1376.6
-  y_start: 339.1
-  x_end: 1463.5
-  y_end: 339.1
+  x_start: 409.4
+  y_start: 958.9
+  x_end: 322.5
+  y_end: 958.9
   thickness: 15.0
   height: 98.0
   height_at_end: 98.0
   kind: exterior_kneewall
-  comment: Kniestock Nord priv. Arbeiten rechts der Gaube (H=98 cm)
+  comment: Kniestock Süd priv. Arbeiten rechts der Gaube (H=98 cm)
 - id: w_terrasse_north
-  x_start: 1463.5
-  y_start: 315.0
-  x_end: 1771.0
-  y_end: 315.0
+  x_start: 322.5
+  y_start: 983.0
+  x_end: 15.0
+  y_end: 983.0
   thickness: 30.0
   height: 110.0
   height_at_end: 110.0
   kind: terrace_parapet
-  comment: Brüstung Dachterrasse Nord (mind. 1,10 m lt. Schnitt C-C)
+  comment: Brüstung Dachterrasse Süd (mind. 1,10 m lt. Schnitt C-C)
 - id: w_terrasse_east
-  x_start: 1689.5
-  y_start: 315.0
-  x_end: 1689.5
-  y_end: 560.2
+  x_start: 96.5
+  y_start: 983.0
+  x_end: 96.5
+  y_end: 737.8
   thickness: 15.0
   height: 110.0
   height_at_end: 286.0
   kind: exterior_insulated
-  comment: Terrassenwand Ost mit Holzverkleidung (110 -> 286,0 cm)
+  comment: Terrassenwand West mit Holzverkleidung (110 -> 286,0 cm)
 - id: w_sw_1
-  x_start: 15.0
-  y_start: 1229.7
-  x_end: 164.9
-  y_end: 1229.7
+  x_start: 1771.0
+  y_start: 68.3
+  x_end: 1621.1
+  y_end: 68.3
   thickness: 15.0
   height: 98.0
   height_at_end: 98.0
   kind: exterior_kneewall
-  comment: Kniestock Süd Kind 1 links der Gaube (H=98 cm)
+  comment: Kniestock Nord Kind 1 links der Gaube (H=98 cm)
 - id: w_sw_gaube4_l
-  x_start: 164.9
-  y_start: 1229.7
-  x_end: 164.9
-  y_end: 1248.2
+  x_start: 1621.1
+  y_start: 68.3
+  x_end: 1621.1
+  y_end: 49.8
   thickness: 15.0
   height: 241.3
   height_at_end: 238.0
   kind: dormer_cheek
   comment: Gaube Kind 1 Wange links (10° Gaubendach)
 - id: w_sw_gaube4_f
-  x_start: 164.9
-  y_start: 1248.2
-  x_end: 305.0
-  y_end: 1248.2
+  x_start: 1621.1
+  y_start: 49.8
+  x_end: 1481.0
+  y_end: 49.8
   thickness: 25.0
   height: 238.0
   height_at_end: 238.0
   kind: dormer_front
   comment: Gaube Kind 1 Frontwand (H=238 cm)
 - id: w_sw_gaube4_r
-  x_start: 305.0
-  y_start: 1248.2
-  x_end: 305.0
-  y_end: 1229.8
+  x_start: 1481.0
+  y_start: 49.8
+  x_end: 1481.0
+  y_end: 68.2
   thickness: 15.0
   height: 238.0
   height_at_end: 241.2
   kind: dormer_cheek
   comment: Gaube Kind 1 Wange rechts (10° Gaubendach)
 - id: w_sw_2
-  x_start: 305.0
-  y_start: 1229.8
-  x_end: 512.2
-  y_end: 1229.8
+  x_start: 1481.0
+  y_start: 68.2
+  x_end: 1273.8
+  y_end: 68.2
   thickness: 15.0
   height: 98.0
   height_at_end: 98.0
   kind: exterior_kneewall
-  comment: Kniestock Süd zwischen Gaube Kind 1 und Gaube Schlafen West (H=98 cm)
+  comment: Kniestock Nord zwischen Gaube Kind 1 und Gaube Schlafen Ost (H=98 cm)
 - id: w_sw_gaube5_l
-  x_start: 512.2
-  y_start: 1229.8
-  x_end: 512.2
-  y_end: 1248.2
+  x_start: 1273.8
+  y_start: 68.2
+  x_end: 1273.8
+  y_end: 49.8
   thickness: 15.0
   height: 241.2
   height_at_end: 238.0
   kind: dormer_cheek
-  comment: Gaube Schlafen West Wange links (10° Gaubendach)
-- id: w_sw_gaube5_f
-  x_start: 512.2
-  y_start: 1248.2
-  x_end: 652.2
-  y_end: 1248.2
-  thickness: 25.0
-  height: 238.0
-  height_at_end: 238.0
-  kind: dormer_front
-  comment: Gaube Schlafen West Frontwand (H=238 cm)
-- id: w_sw_gaube5_r
-  x_start: 652.2
-  y_start: 1248.2
-  x_end: 652.2
-  y_end: 1229.7
-  thickness: 15.0
-  height: 238.0
-  height_at_end: 241.3
-  kind: dormer_cheek
-  comment: Gaube Schlafen West Wange rechts (10° Gaubendach)
-- id: w_sw_3
-  x_start: 652.2
-  y_start: 1229.7
-  x_end: 746.8
-  y_end: 1229.7
-  thickness: 15.0
-  height: 98.0
-  height_at_end: 98.0
-  kind: exterior_kneewall
-  comment: Kniestock Süd zwischen beiden Gauben in Schlafen (H=98 cm)
-- id: w_sw_gaube6_l
-  x_start: 746.8
-  y_start: 1229.7
-  x_end: 746.8
-  y_end: 1248.2
-  thickness: 15.0
-  height: 241.3
-  height_at_end: 238.0
-  kind: dormer_cheek
   comment: Gaube Schlafen Ost Wange links (10° Gaubendach)
-- id: w_sw_gaube6_f
-  x_start: 746.8
-  y_start: 1248.2
-  x_end: 886.8
-  y_end: 1248.2
+- id: w_sw_gaube5_f
+  x_start: 1273.8
+  y_start: 49.8
+  x_end: 1133.8
+  y_end: 49.8
   thickness: 25.0
   height: 238.0
   height_at_end: 238.0
   kind: dormer_front
   comment: Gaube Schlafen Ost Frontwand (H=238 cm)
-- id: w_sw_gaube6_r
-  x_start: 886.8
-  y_start: 1248.2
-  x_end: 886.8
-  y_end: 1229.8
+- id: w_sw_gaube5_r
+  x_start: 1133.8
+  y_start: 49.8
+  x_end: 1133.8
+  y_end: 68.3
   thickness: 15.0
   height: 238.0
-  height_at_end: 241.2
+  height_at_end: 241.3
   kind: dormer_cheek
   comment: Gaube Schlafen Ost Wange rechts (10° Gaubendach)
-- id: w_sw_4
-  x_start: 886.8
-  y_start: 1229.8
-  x_end: 990.0
-  y_end: 1229.8
+- id: w_sw_3
+  x_start: 1133.8
+  y_start: 68.3
+  x_end: 1039.2
+  y_end: 68.3
   thickness: 15.0
   height: 98.0
   height_at_end: 98.0
   kind: exterior_kneewall
-  comment: Kniestock Süd Schlafen rechts bis Mittelmauer (H=98 cm)
+  comment: Kniestock Nord zwischen beiden Gauben in Schlafen (H=98 cm)
+- id: w_sw_gaube6_l
+  x_start: 1039.2
+  y_start: 68.3
+  x_end: 1039.2
+  y_end: 49.8
+  thickness: 15.0
+  height: 241.3
+  height_at_end: 238.0
+  kind: dormer_cheek
+  comment: Gaube Schlafen West Wange links (10° Gaubendach)
+- id: w_sw_gaube6_f
+  x_start: 1039.2
+  y_start: 49.8
+  x_end: 899.2
+  y_end: 49.8
+  thickness: 25.0
+  height: 238.0
+  height_at_end: 238.0
+  kind: dormer_front
+  comment: Gaube Schlafen West Frontwand (H=238 cm)
+- id: w_sw_gaube6_r
+  x_start: 899.2
+  y_start: 49.8
+  x_end: 899.2
+  y_end: 68.2
+  thickness: 15.0
+  height: 238.0
+  height_at_end: 241.2
+  kind: dormer_cheek
+  comment: Gaube Schlafen West Wange rechts (10° Gaubendach)
+- id: w_sw_4
+  x_start: 899.2
+  y_start: 68.2
+  x_end: 796.0
+  y_end: 68.2
+  thickness: 15.0
+  height: 98.0
+  height_at_end: 98.0
+  kind: exterior_kneewall
+  comment: Kniestock Nord Schlafen rechts bis Mittelmauer (H=98 cm)
 - id: w_se_south_w
-  x_start: 990.0
-  y_start: 1283.0
-  x_end: 1115.0
-  y_end: 1283.0
+  x_start: 796.0
+  y_start: 15.0
+  x_end: 671.0
+  y_end: 15.0
   thickness: 30.0
   height: 80.0
   height_at_end: 80.0
   kind: exterior_masonry
-  comment: Südwand Kniestock links neben breiter Atelierfenster-Gaube (Breite innen 120 cm, H=80 cm)
+  comment: Nordwand Kniestock links neben breiter Atelierfenster-Gaube (Breite innen 120 cm, H=80 cm)
 - id: w_se_south_mid
-  x_start: 1115.0
-  y_start: 1283.0
-  x_end: 1666.0
-  y_end: 1283.0
+  x_start: 671.0
+  y_start: 15.0
+  x_end: 120.0
+  y_end: 15.0
   thickness: 30.0
   height: 295.0
   height_at_end: 295.0
   kind: exterior_masonry
-  comment: Südwand breite Gaube Wohnen/Essen (B=5,51 m, H=295 cm) mit 3m×2m Atelierfenster (6×4)
+  comment: Nordwand breite Gaube Wohnen/Essen (B=5,51 m, H=295 cm) mit 3m×2m Atelierfenster (6×4)
 - id: w_se_south_e
-  x_start: 1666.0
-  y_start: 1283.0
-  x_end: 1771.0
-  y_end: 1283.0
+  x_start: 120.0
+  y_start: 15.0
+  x_end: 15.0
+  y_end: 15.0
   thickness: 30.0
   height: 80.0
   height_at_end: 80.0
   kind: exterior_masonry
-  comment: Südwand Kniestock rechts neben breiter Atelierfenster-Gaube (Breite innen 90 cm, H=80 cm)
+  comment: Nordwand Kniestock rechts neben breiter Atelierfenster-Gaube (Breite innen 90 cm, H=80 cm)
 - id: w_kind2_bad
-  x_start: 378.5
-  y_start: 339.2
-  x_end: 378.5
-  y_end: 532.8
+  x_start: 1407.5
+  y_start: 958.8
+  x_end: 1407.5
+  y_end: 765.2
   thickness: 15.0
   height: 98.0
   height_at_end: 256.1
   kind: interior_drywall
   comment: Trennwand Kind 2 / Bad unter 40,36° Dachschräge (98 -> 256,1 cm)
 - id: w_chimney_west
-  x_start: 350.4
-  y_start: 532.8
-  x_end: 350.4
-  y_end: 639.2
+  x_start: 1435.6
+  y_start: 765.2
+  x_end: 1435.6
+  y_end: 658.8
   thickness: 60.0
   height: 256.1
   height_at_end: 346.6
   kind: chimney
   comment: Kaminblock zwischen Kind 2 und Bad (256,1 -> 346,6 cm)
 - id: w_kind2_flur
-  x_start: 320.6
-  y_start: 639.2
-  x_end: 320.6
-  y_end: 790.4
+  x_start: 1465.4
+  y_start: 658.8
+  x_end: 1465.4
+  y_end: 507.6
   thickness: 15.0
   height: 346.6
   height_at_end: 466.0
   kind: interior_drywall
   comment: Wand Kind 2 / Flur mit Türe F (346,6 -> 466 cm)
 - id: w_kind2_kind1
-  x_start: 15.0
-  y_start: 790.4
-  x_end: 320.6
-  y_end: 790.4
+  x_start: 1771.0
+  y_start: 507.6
+  x_end: 1465.4
+  y_end: 507.6
   thickness: 15.0
   height: 466.0
   height_at_end: 466.0
   kind: interior_drywall
   comment: Firstnahe Trennwand Kind 2 / Kind 1 (H=466 cm)
 - id: w_bad_flur_door
-  x_start: 320.6
-  y_start: 646.7
-  x_end: 585.0
-  y_end: 646.7
+  x_start: 1465.4
+  y_start: 651.3
+  x_end: 1201.0
+  y_end: 651.3
   thickness: 15.0
   height: 359.5
   height_at_end: 359.5
   kind: interior_drywall
   comment: Wand Bad / Flur mit Türe D (bis Dachschräge H=359,5 cm)
 - id: w_bad_flur_thin
-  x_start: 585.0
-  y_start: 642.9
-  x_end: 743.0
-  y_end: 642.9
+  x_start: 1201.0
+  y_start: 655.1
+  x_end: 1043.0
+  y_end: 655.1
   thickness: 7.5
   height: 353.0
   height_at_end: 353.0
   kind: interior_drywall
   comment: Dünne Wand unter Dusche (7,5 cm, H=353,0 cm)
 - id: w_bad_shaft
-  x_start: 711.9
-  y_start: 532.4
-  x_end: 711.9
-  y_end: 639.2
+  x_start: 1074.1
+  y_start: 765.6
+  x_end: 1074.1
+  y_end: 658.8
   thickness: 32.2
   height: 257.0
   height_at_end: 257.0
   kind: shaft
   comment: Installationsschacht HLS/DD im Bad (unter Baddecke 257 cm)
 - id: w_spine_west
-  x_start: 320.6
-  y_start: 772.9
-  x_end: 890.0
-  y_end: 772.9
+  x_start: 1465.4
+  y_start: 525.1
+  x_end: 896.0
+  y_end: 525.1
   thickness: 15.0
   height: 460.2
   height_at_end: 460.2
   kind: interior_drywall
-  comment: Flurwand Süd zu Kind 1 & Schlafen mit Türe A & B (H=460,2 cm)
+  comment: Flurwand Nord zu Kind 1 & Schlafen mit Türe A & B (H=460,2 cm)
 - id: w_spine_mid
-  x_start: 890.0
-  y_start: 782.4
-  x_end: 1159.4
-  y_end: 782.4
+  x_start: 896.0
+  y_start: 515.6
+  x_end: 626.6
+  y_end: 515.6
   thickness: 24.0
   height: 466.0
   height_at_end: 466.0
   kind: interior_masonry
   comment: Tragende Mittelwand im Firstbereich (H=466 cm, Schnitt C-C)
 - id: w_chimney_center
-  x_start: 1159.4
-  y_start: 800.3
-  x_end: 1306.3
-  y_end: 800.3
+  x_start: 626.6
+  y_start: 497.7
+  x_end: 479.7
+  y_end: 497.7
   thickness: 60.0
   height: 457.5
   height_at_end: 457.5
   kind: chimney
   comment: Zentraler 3-zügiger Kaminblock beim Kaminofen (H=457,5 cm)
 - id: w_kind1_schlafen_n
-  x_start: 472.5
-  y_start: 772.9
-  x_end: 472.5
-  y_end: 785.0
+  x_start: 1313.5
+  y_start: 525.1
+  x_end: 1313.5
+  y_end: 513.0
   thickness: 15.0
   height: 460.2
   height_at_end: 466.0
   kind: interior_drywall
-  comment: Trennwand Kind 1 / Schlafen Nordteil bis First (460,2 -> 466,0 cm)
+  comment: Trennwand Kind 1 / Schlafen Südteil bis First (460,2 -> 466,0 cm)
 - id: w_kind1_schlafen
-  x_start: 472.5
-  y_start: 785.0
-  x_end: 472.5
-  y_end: 1229.8
+  x_start: 1313.5
+  y_start: 513.0
+  x_end: 1313.5
+  y_end: 68.2
   thickness: 15.0
   height: 466.0
   height_at_end: 94.0
   kind: interior_drywall
   comment: Trennwand Kind 1 / Schlafen ab First unter 40,36° Dachschräge (466 -> 94 cm)
 - id: w_schlafen_wohnen_n
-  x_start: 990.0
-  y_start: 782.4
-  x_end: 990.0
-  y_end: 1223.2
+  x_start: 796.0
+  y_start: 515.6
+  x_end: 796.0
+  y_end: 74.8
   thickness: 10.0
   height: 473.0
   height_at_end: 98.3
   kind: interior_masonry
   comment: Mauerwerk Schlafen / Wohnen exakt bündig unter 40,36° Dachschräge (tan=0,85)
 - id: w_schlafen_wohnen_m
-  x_start: 990.0
-  y_start: 1223.2
-  x_end: 990.0
-  y_end: 1244.4
+  x_start: 796.0
+  y_start: 74.8
+  x_end: 796.0
+  y_end: 53.6
   thickness: 10.0
   height: 98.3
   height_at_end: 80.3
   kind: interior_masonry
   comment: Mauerwerk Schlafen / Wohnen unter 120cm-Seitenschräge bis 80cm-Kniestock (98,3 -> 80,3 cm)
 - id: w_schlafen_wohnen_s
-  x_start: 990.0
-  y_start: 1244.4
-  x_end: 990.0
-  y_end: 1283.0
+  x_start: 796.0
+  y_start: 53.6
+  x_end: 796.0
+  y_end: 15.0
   thickness: 10.0
   height: 80.3
   height_at_end: 80.0
   kind: interior_masonry
-  comment: Mauerwerk Schlafen / Wohnen hinter 80cm-Kniestock Südwest (H=80 cm)
+  comment: Mauerwerk Schlafen / Wohnen hinter 80cm-Kniestock Nordost (H=80 cm)
 - id: w_wc_arbeiten
-  x_start: 1168.2
-  y_start: 338.6
-  x_end: 1168.2
-  y_end: 645.2
+  x_start: 617.8
+  y_start: 959.4
+  x_end: 617.8
+  y_end: 652.8
   thickness: 15.0
   height: 98.0
   height_at_end: 358.5
   kind: interior_drywall
   comment: Trennwand WC / priv. Arbeiten unter 40,36° Dachschräge (98 -> 358,5 cm)
 - id: w_wc_arb_flur
-  x_start: 1043.0
-  y_start: 645.2
-  x_end: 1285.0
-  y_end: 645.2
+  x_start: 743.0
+  y_start: 652.8
+  x_end: 501.0
+  y_end: 652.8
   thickness: 15.0
   height: 358.5
   height_at_end: 358.5
   kind: interior_drywall
   comment: Wand WC & priv. Arbeiten zum Flur mit Türe E & C (H=358,5 cm)
 - id: w_arb_elv_flur
-  x_start: 1285.0
-  y_start: 642.4
-  x_end: 1403.9
-  y_end: 642.4
+  x_start: 501.0
+  y_start: 655.6
+  x_end: 382.1
+  y_end: 655.6
   thickness: 20.5
   height: 358.5
   height_at_end: 358.5
   kind: interior_drywall
   comment: Verstärkte Wand El. V (20,5 cm, H=358,5 cm)
 - id: w_chimney_east
-  x_start: 1433.9
-  y_start: 529.8
-  x_end: 1433.9
-  y_end: 663.8
+  x_start: 352.1
+  y_start: 768.2
+  x_end: 352.1
+  y_end: 634.2
   thickness: 60.0
   height: 253.6
   height_at_end: 367.5
   kind: chimney
   comment: 3-zügiger Kaminblock priv. Arbeiten / Wohnen (253,6 -> 367,5 cm)
 - id: w_arb_terrasse
-  x_start: 1463.5
-  y_start: 315.0
-  x_end: 1463.5
-  y_end: 560.2
+  x_start: 322.5
+  y_start: 983.0
+  x_end: 322.5
+  y_end: 737.8
   thickness: 18.5
   height: 110.0
   height_at_end: 286.0
   kind: exterior_insulated
   comment: Gedämmte Terrassenwange zu priv. Arbeiten (110 -> 286,0 cm)
 - id: w_terrasse_south
-  x_start: 1463.5
-  y_start: 560.2
-  x_end: 1771.0
-  y_end: 560.2
+  x_start: 322.5
+  y_start: 737.8
+  x_end: 15.0
+  y_end: 737.8
   thickness: 15.0
   height: 286.0
   height_at_end: 286.0
   kind: exterior_insulated
-  comment: Terrassenwand Süd mit Terrassentür (H=286,0 cm)
+  comment: Terrassenwand Nord mit Terrassentür (H=286,0 cm)
 - id: w_flur_wohnen_n
-  x_start: 1306.3
-  y_start: 642.4
-  x_end: 1306.3
-  y_end: 785.0
+  x_start: 479.7
+  y_start: 655.6
+  x_end: 479.7
+  y_end: 513.0
   thickness: 15.0
   height: 358.5
   height_at_end: 466.0
   kind: interior_drywall
-  comment: Trennwand Flur / Wohnen Nordteil mit Türe G (349,3 -> 466 cm)
+  comment: Trennwand Flur / Wohnen Südteil mit Türe G (349,3 -> 466 cm)
 - id: w_flur_wohnen_s
-  x_start: 1306.3
-  y_start: 785.0
-  x_end: 1306.3
-  y_end: 830.3
+  x_start: 479.7
+  y_start: 513.0
+  x_end: 479.7
+  y_end: 467.7
   thickness: 15.0
   height: 466.0
   height_at_end: 432.0
   kind: interior_drywall
-  comment: Trennwand Flur / Wohnen Südteil am Kamin (466 -> 432 cm)
+  comment: Trennwand Flur / Wohnen Nordteil am Kamin (466 -> 432 cm)
 doors:
 - id: door_bestand
   label: Türe Bestand (Wohnungseingang)
   kind: front_door
-  x: 972.9
-  y: 635.0
+  x: 813.1
+  y: 663.0
   width: 90.0
   height: 208.5
   elevation: 0.0
   wall_thickness: 30.0
   wall_orientation: horizontal
-  hinge: west
-  swing_towards: south
+  hinge: east
+  swing_towards: north
   color_ral: RAL 9016
   color_hex: '#F1F0EA'
   connects:
@@ -853,15 +861,15 @@ doors:
 - id: door_a
   label: Türe A
   kind: interior_door
-  x: 398.7
-  y: 772.9
+  x: 1387.3
+  y: 525.1
   width: 88.5
   height: 208.5
   elevation: 0.0
   wall_thickness: 15.0
   wall_orientation: horizontal
-  hinge: east
-  swing_towards: south
+  hinge: west
+  swing_towards: north
   color_ral: RAL 9016
   color_hex: '#F1F0EA'
   connects:
@@ -870,9 +878,43 @@ doors:
 - id: door_b
   label: Türe B
   kind: interior_door
-  x: 718.9
-  y: 772.9
+  x: 1067.1
+  y: 525.1
   width: 102.0
+  height: 208.5
+  elevation: 0.0
+  wall_thickness: 15.0
+  wall_orientation: horizontal
+  hinge: east
+  swing_towards: north
+  color_ral: RAL 9016
+  color_hex: '#F1F0EA'
+  connects:
+  - Flur
+  - Schlafen
+- id: door_c
+  label: Türe C
+  kind: interior_door
+  x: 551.3
+  y: 652.8
+  width: 88.0
+  height: 208.5
+  elevation: 0.0
+  wall_thickness: 15.0
+  wall_orientation: horizontal
+  hinge: east
+  swing_towards: south
+  color_ral: RAL 9016
+  color_hex: '#F1F0EA'
+  connects:
+  - Flur
+  - priv. Arbeiten
+- id: door_d
+  label: Türe D
+  kind: interior_door
+  x: 1250.6
+  y: 651.3
+  width: 88.5
   height: 208.5
   elevation: 0.0
   wall_thickness: 15.0
@@ -883,53 +925,19 @@ doors:
   color_hex: '#F1F0EA'
   connects:
   - Flur
-  - Schlafen
-- id: door_c
-  label: Türe C
-  kind: interior_door
-  x: 1234.7
-  y: 645.2
-  width: 88.0
-  height: 208.5
-  elevation: 0.0
-  wall_thickness: 15.0
-  wall_orientation: horizontal
-  hinge: west
-  swing_towards: north
-  color_ral: RAL 9016
-  color_hex: '#F1F0EA'
-  connects:
-  - Flur
-  - priv. Arbeiten
-- id: door_d
-  label: Türe D
-  kind: interior_door
-  x: 535.4
-  y: 646.7
-  width: 88.5
-  height: 208.5
-  elevation: 0.0
-  wall_thickness: 15.0
-  wall_orientation: horizontal
-  hinge: east
-  swing_towards: north
-  color_ral: RAL 9016
-  color_hex: '#F1F0EA'
-  connects:
-  - Flur
   - Bad
 - id: door_e
   label: Türe E
   kind: interior_door
-  x: 1109.6
-  y: 645.2
+  x: 676.4
+  y: 652.8
   width: 76.0
   height: 208.5
   elevation: 0.0
   wall_thickness: 15.0
   wall_orientation: horizontal
-  hinge: east
-  swing_towards: north
+  hinge: west
+  swing_towards: south
   color_ral: RAL 9016
   color_hex: '#F1F0EA'
   connects:
@@ -938,26 +946,9 @@ doors:
 - id: door_f
   label: Türe F
   kind: interior_door
-  x: 320.6
-  y: 709.6
+  x: 1465.4
+  y: 588.4
   width: 88.5
-  height: 208.5
-  elevation: 0.0
-  wall_thickness: 15.0
-  wall_orientation: vertical
-  hinge: south
-  swing_towards: west
-  color_ral: RAL 9016
-  color_hex: '#F1F0EA'
-  connects:
-  - Flur
-  - Kind 2
-- id: door_g
-  label: Türe G
-  kind: interior_door
-  x: 1306.3
-  y: 711.0
-  width: 88.0
   height: 208.5
   elevation: 0.0
   wall_thickness: 15.0
@@ -968,19 +959,36 @@ doors:
   color_hex: '#F1F0EA'
   connects:
   - Flur
+  - Kind 2
+- id: door_g
+  label: Türe G
+  kind: interior_door
+  x: 479.7
+  y: 587.0
+  width: 88.0
+  height: 208.5
+  elevation: 0.0
+  wall_thickness: 15.0
+  wall_orientation: vertical
+  hinge: south
+  swing_towards: west
+  color_ral: RAL 9016
+  color_hex: '#F1F0EA'
+  connects:
+  - Flur
   - Wohnen / Essen / Kochen
 - id: door_terrasse
   label: Terrassentür
   kind: terrace_double_door
-  x: 1583.4
-  y: 560.2
+  x: 202.6
+  y: 737.8
   width: 197.7
   height: 221.0
   elevation: 12.0
   wall_thickness: 15.0
   wall_orientation: horizontal
   hinge: double
-  swing_towards: south
+  swing_towards: north
   color_ral: RAL 9016
   color_hex: '#F1F0EA'
   connects:
@@ -991,34 +999,47 @@ windows:
   label: Gaubenfenster Kind 2
   kind: double_window
   room: Kind 2
-  x: 222.4
-  y: 326.4
+  x: 1563.6
+  y: 971.6
   width: 101.0
   height: 135.0
   elevation: 98.0
   wall_thickness: 25.0
   wall_orientation: horizontal
-  facing: north
+  facing: south
   color_hex: '#F1F0EA'
 - id: win_bad_north
   label: Gaubenfenster Bad
   kind: double_window
   room: Bad
-  x: 480.8
-  y: 326.4
+  x: 1305.2
+  y: 971.6
   width: 101.0
   height: 135.0
   elevation: 98.0
   wall_thickness: 25.0
   wall_orientation: horizontal
-  facing: north
+  facing: south
   color_hex: '#F1F0EA'
 - id: win_arbeiten_north
   label: Gaubenfenster priv. Arbeiten
   kind: double_window
   room: priv. Arbeiten
-  x: 1306.6
-  y: 320.2
+  x: 479.4
+  y: 977.8
+  width: 101.0
+  height: 135.0
+  elevation: 98.0
+  wall_thickness: 25.0
+  wall_orientation: horizontal
+  facing: south
+  color_hex: '#F1F0EA'
+- id: win_kind1_south
+  label: Gaubenfenster Kind 1
+  kind: double_window
+  room: Kind 1
+  x: 1551.0
+  y: 49.8
   width: 101.0
   height: 135.0
   elevation: 98.0
@@ -1026,51 +1047,38 @@ windows:
   wall_orientation: horizontal
   facing: north
   color_hex: '#F1F0EA'
-- id: win_kind1_south
-  label: Gaubenfenster Kind 1
-  kind: double_window
-  room: Kind 1
-  x: 235.0
-  y: 1248.2
-  width: 101.0
-  height: 135.0
-  elevation: 98.0
-  wall_thickness: 25.0
-  wall_orientation: horizontal
-  facing: south
-  color_hex: '#F1F0EA'
 - id: win_schlafen_west
-  label: Gaubenfenster Schlafen West
-  kind: double_window
-  room: Schlafen
-  x: 582.2
-  y: 1248.2
-  width: 101.0
-  height: 135.0
-  elevation: 98.0
-  wall_thickness: 25.0
-  wall_orientation: horizontal
-  facing: south
-  color_hex: '#F1F0EA'
-- id: win_schlafen_east
   label: Gaubenfenster Schlafen Ost
   kind: double_window
   room: Schlafen
-  x: 816.8
-  y: 1248.2
+  x: 1203.8
+  y: 49.8
   width: 101.0
   height: 135.0
   elevation: 98.0
   wall_thickness: 25.0
   wall_orientation: horizontal
-  facing: south
+  facing: north
+  color_hex: '#F1F0EA'
+- id: win_schlafen_east
+  label: Gaubenfenster Schlafen West
+  kind: double_window
+  room: Schlafen
+  x: 969.2
+  y: 49.8
+  width: 101.0
+  height: 135.0
+  elevation: 98.0
+  wall_thickness: 25.0
+  wall_orientation: horizontal
+  facing: north
   color_hex: '#F1F0EA'
 - id: win_atelier_south
   label: Atelierfenster 6×4 quadratisch (Stahlkonstruktion Fa. Jansen, 3,00×2,00 m)
   kind: atelier_window
   room: Wohnen / Essen / Kochen
-  x: 1384.1
-  y: 1283.0
+  x: 401.9
+  y: 15.0
   width: 300.2
   height: 200.0
   elevation: 83.0
@@ -1078,84 +1086,84 @@ windows:
   grid_rows: 4
   wall_thickness: 30.0
   wall_orientation: horizontal
-  facing: south
+  facing: north
   color_hex: '#383E42'
 roof_windows:
 - id: dff_kind2
   label: DFF
   room: Kind 2
-  x: 166.4
-  y: 718.6
+  x: 1619.6
+  y: 579.4
   width: 70.0
   depth: 93.5
   sloped_length: 119.0
-  slope_side: north
+  slope_side: south
   pitch_deg: 40.36
   center_elevation: 414.1
 - id: dff_kind1_west
   label: DFF
   room: Kind 1
-  x: 166.1
-  y: 876.2
+  x: 1619.9
+  y: 421.8
   width: 70.0
   depth: 93.5
   sloped_length: 119.0
-  slope_side: south
+  slope_side: north
   pitch_deg: 40.36
   center_elevation: 393.0
 - id: dff_kind1_east
   label: DFF
   room: Kind 1
-  x: 347.4
-  y: 876.2
+  x: 1438.6
+  y: 421.8
   width: 70.0
   depth: 93.5
   sloped_length: 119.0
-  slope_side: south
+  slope_side: north
   pitch_deg: 40.36
   center_elevation: 393.0
 - id: dff_schlafen_west
   label: DFF
   room: Schlafen
-  x: 602.6
-  y: 879.4
+  x: 1183.4
+  y: 418.6
   width: 70.0
   depth: 93.5
   sloped_length: 119.0
-  slope_side: south
+  slope_side: north
   pitch_deg: 40.36
   center_elevation: 390.3
 - id: dff_schlafen_east
   label: DFF
   room: Schlafen
-  x: 867.9
-  y: 877.2
+  x: 918.1
+  y: 420.8
   width: 70.0
   depth: 93.5
   sloped_length: 119.0
-  slope_side: south
+  slope_side: north
   pitch_deg: 40.36
   center_elevation: 392.1
 - id: dff_wohnen_west
   label: DFF
   room: Wohnen / Essen / Kochen
-  x: 1520.2
-  y: 715.2
+  x: 265.8
+  y: 582.8
   width: 70.0
   depth: 93.5
   sloped_length: 119.0
-  slope_side: north
+  slope_side: south
   pitch_deg: 40.36
   center_elevation: 411.2
 - id: dff_wohnen_east
   label: DFF
   room: Wohnen / Essen / Kochen
-  x: 1611.2
-  y: 715.2
+  x: 174.8
+  y: 582.8
   width: 70.0
   depth: 93.5
   sloped_length: 119.0
-  slope_side: north
+  slope_side: south
   pitch_deg: 40.36
   center_elevation: 411.2
 rooms:
@@ -1166,18 +1174,18 @@ rooms:
   area_plan_living_m2: 12.7
   area_plan_floor_m2: 13.8
   points:
-  - [30.0, 346.8]
-  - [159.9, 346.8]
-  - [159.9, 338.9]
-  - [284.9, 338.9]
-  - [284.9, 346.7]
-  - [371.0, 346.7]
-  - [371.0, 532.8]
-  - [320.4, 532.8]
-  - [320.4, 639.2]
-  - [313.1, 639.2]
-  - [313.1, 782.9]
-  - [30.0, 782.9]
+  - [1756.0, 951.2]
+  - [1626.1, 951.2]
+  - [1626.1, 959.1]
+  - [1501.1, 959.1]
+  - [1501.1, 951.3]
+  - [1415.0, 951.3]
+  - [1415.0, 765.2]
+  - [1465.6, 765.2]
+  - [1465.6, 658.8]
+  - [1472.9, 658.8]
+  - [1472.9, 515.1]
+  - [1756.0, 515.1]
 - id: room_bad
   name: Bad
   floor_material: Fliese Chicco Greige 30x30x0,9 cm
@@ -1186,28 +1194,28 @@ rooms:
   area_plan_living_m2: 8.3
   area_plan_floor_m2: 9.5
   points:
-  - [386.0, 346.7]
-  - [418.3, 346.7]
-  - [418.3, 338.9]
-  - [543.3, 338.9]
-  - [543.3, 347.0]
-  - [728.0, 347.0]
-  - [728.0, 532.4]
-  - [695.8, 532.4]
-  - [695.8, 639.2]
-  - [380.4, 639.2]
-  - [380.4, 532.8]
-  - [386.0, 532.8]
+  - [1400.0, 951.3]
+  - [1367.7, 951.3]
+  - [1367.7, 959.1]
+  - [1242.7, 959.1]
+  - [1242.7, 951.0]
+  - [1058.0, 951.0]
+  - [1058.0, 765.6]
+  - [1090.2, 765.6]
+  - [1090.2, 658.8]
+  - [1405.6, 658.8]
+  - [1405.6, 765.2]
+  - [1400.0, 765.2]
 - id: room_wc
   name: WC
   floor_material: Fliese Chicco Greige 30x30x0,9 cm
   ceiling_mode: sloped
   area_plan_living_m2: 1.7
   points:
-  - [1058.0, 391.1]
-  - [1160.7, 391.1]
-  - [1160.7, 637.8]
-  - [1058.0, 637.8]
+  - [728.0, 906.9]
+  - [625.3, 906.9]
+  - [625.3, 660.2]
+  - [728.0, 660.2]
 - id: room_arbeiten
   name: priv. Arbeiten
   floor_material: Parkett Fischgrät mit Fries, Eiche massiv
@@ -1215,18 +1223,18 @@ rooms:
   area_plan_living_m2: 7.0
   area_plan_floor_m2: 8.0
   points:
-  - [1175.7, 346.1]
-  - [1244.1, 346.1]
-  - [1244.1, 332.7]
-  - [1369.1, 332.7]
-  - [1369.1, 346.6]
-  - [1454.3, 346.6]
-  - [1454.3, 529.8]
-  - [1403.9, 529.8]
-  - [1403.9, 632.1]
-  - [1285.0, 632.1]
-  - [1285.0, 637.8]
-  - [1175.7, 637.8]
+  - [610.3, 951.9]
+  - [541.9, 951.9]
+  - [541.9, 965.3]
+  - [416.9, 965.3]
+  - [416.9, 951.4]
+  - [331.7, 951.4]
+  - [331.7, 768.2]
+  - [382.1, 768.2]
+  - [382.1, 665.9]
+  - [501.0, 665.9]
+  - [501.0, 660.2]
+  - [610.3, 660.2]
 - id: room_terrasse
   name: Terrasse
   floor_material: Holzrost
@@ -1234,10 +1242,10 @@ rooms:
   area_plan_living_m2: 2.3
   area_plan_floor_m2: 4.5
   points:
-  - [1472.8, 330.0]
-  - [1682.0, 330.0]
-  - [1682.0, 552.7]
-  - [1472.8, 552.7]
+  - [313.2, 968.0]
+  - [104.0, 968.0]
+  - [104.0, 745.3]
+  - [313.2, 745.3]
 - id: room_kind1
   name: Kind 1
   floor_material: Parkett Fischgrät mit Fries, Eiche massiv
@@ -1245,16 +1253,16 @@ rooms:
   area_plan_living_m2: 17.1
   area_plan_floor_m2: 19.1
   points:
-  - [30.0, 797.9]
-  - [328.4, 797.9]
-  - [328.4, 780.4]
-  - [465.0, 780.4]
-  - [465.0, 1222.3]
-  - [297.5, 1222.3]
-  - [297.5, 1235.7]
-  - [172.5, 1235.7]
-  - [172.5, 1222.2]
-  - [30.0, 1222.2]
+  - [1756.0, 500.1]
+  - [1457.6, 500.1]
+  - [1457.6, 517.6]
+  - [1321.0, 517.6]
+  - [1321.0, 75.7]
+  - [1488.5, 75.7]
+  - [1488.5, 62.3]
+  - [1613.5, 62.3]
+  - [1613.5, 75.8]
+  - [1756.0, 75.8]
 - id: room_schlafen
   name: Schlafen
   floor_material: Parkett Fischgrät mit Fries, Eiche massiv
@@ -1262,20 +1270,20 @@ rooms:
   area_plan_living_m2: 19.7
   area_plan_floor_m2: 21.1
   points:
-  - [480.0, 780.4]
-  - [890.0, 780.4]
-  - [890.0, 794.4]
-  - [985.0, 794.4]
-  - [985.0, 1222.3]
-  - [879.3, 1222.3]
-  - [879.3, 1235.7]
-  - [754.3, 1235.7]
-  - [754.3, 1222.2]
-  - [644.7, 1222.2]
-  - [644.7, 1235.7]
-  - [519.7, 1235.7]
-  - [519.7, 1222.3]
-  - [480.0, 1222.3]
+  - [1306.0, 517.6]
+  - [896.0, 517.6]
+  - [896.0, 503.6]
+  - [801.0, 503.6]
+  - [801.0, 75.7]
+  - [906.7, 75.7]
+  - [906.7, 62.3]
+  - [1031.7, 62.3]
+  - [1031.7, 75.8]
+  - [1141.3, 75.8]
+  - [1141.3, 62.3]
+  - [1266.3, 62.3]
+  - [1266.3, 75.7]
+  - [1306.0, 75.7]
 - id: room_flur
   name: Flur
   floor_material: Parkett Fischgrät mit Fries, Eiche massiv
@@ -1283,249 +1291,267 @@ rooms:
   ceiling_height: 257.0
   area_plan_living_m2: 13.9
   points:
-  - [328.1, 654.2]
-  - [585.0, 654.2]
-  - [585.0, 646.7]
-  - [728.0, 646.7]
-  - [728.0, 650.0]
-  - [1058.0, 650.0]
-  - [1058.0, 652.7]
-  - [1298.8, 652.7]
-  - [1298.8, 770.3]
-  - [1159.4, 770.3]
-  - [1159.4, 770.4]
-  - [890.0, 770.4]
-  - [890.0, 765.4]
-  - [328.1, 765.4]
+  - [1457.9, 643.8]
+  - [1201.0, 643.8]
+  - [1201.0, 651.3]
+  - [1058.0, 651.3]
+  - [1058.0, 648.0]
+  - [728.0, 648.0]
+  - [728.0, 645.3]
+  - [487.2, 645.3]
+  - [487.2, 527.7]
+  - [626.6, 527.7]
+  - [626.6, 527.6]
+  - [896.0, 527.6]
+  - [896.0, 532.6]
+  - [1457.9, 532.6]
+  flat_zones:
+  - x_min: 896.0
+    x_max: 1457.9
+    y_min: 532.6
+    y_max: 538.4
+    height_cm: 261.5
+    comment: Deckenrand-Voutennut Ostabschnitt Flur Nordseite (Wi-VO_GI-ME)
+  - x_min: 487.2
+    x_max: 896.0
+    y_min: 527.6
+    y_max: 533.4
+    height_cm: 261.5
+    comment: Deckenrand-Voutennut Westabschnitt Flur Nordseite (Wi-VO_GI-ME)
 - id: room_wohnen
   name: Wohnen / Essen / Kochen
   floor_material: Parkett Fischgrät mit Fries, Eiche massiv
   ceiling_mode: sloped_with_quergiebel
   flat_zones:
-  - x_min: 995.0
-    x_max: 1313.8
-    y_min: 794.4
-    y_max: 991.5
+  - x_min: 472.2
+    x_max: 791.0
+    y_min: 306.5
+    y_max: 503.6
     height_cm: 295.0
-    plan_edge_line: [1313.8, 830.3, 1313.8, 991.5]
-    comment: Waagrechte abgehängte Decke (H=295,0 cm, erhöht passend zum 2,00m Atelierfenster) über Couch und Bücherregal gemäß VK abgeh. Decke bei x=1313,8 cm
+    plan_edge_line:
+    - 472.2
+    - 467.7
+    - 472.2
+    - 306.5
+    comment: Waagrechte abgehängte Decke (H=295,0 cm, erhöht passend zum 2,00m Atelierfenster) über Couch und Bücherregal
+      gemäß VK abgeh. Decke bei x=1313,8 cm
   area_plan_living_m2: 41.2
   points:
-  - [1463.9, 567.7]
-  - [1756.0, 567.7]
-  - [1756.0, 785.0]
-  - [1756.0, 991.5]
-  - [1756.0, 1268.0]
-  - [995.0, 1268.0]
-  - [995.0, 991.5]
-  - [995.0, 794.4]
-  - [1159.4, 794.4]
-  - [1159.4, 830.3]
-  - [1313.8, 830.3]
-  - [1313.8, 785.0]
-  - [1313.8, 652.7]
-  - [1403.9, 652.7]
-  - [1403.9, 663.8]
-  - [1463.9, 663.8]
+  - [322.1, 730.3]
+  - [30.0, 730.3]
+  - [30.0, 513.0]
+  - [30.0, 306.5]
+  - [30.0, 30.0]
+  - [791.0, 30.0]
+  - [791.0, 306.5]
+  - [791.0, 503.6]
+  - [626.6, 503.6]
+  - [626.6, 467.7]
+  - [472.2, 467.7]
+  - [472.2, 513.0]
+  - [472.2, 645.3]
+  - [382.1, 645.3]
+  - [382.1, 634.2]
+  - [322.1, 634.2]
 fixtures:
 - id: fix_bad_wanne
   kind: bathtub
   label: Badewanne
   room: Bad
-  x: 628.7
-  y: 415.6
+  x: 1157.3
+  y: 882.4
   width: 170.0
   depth: 70.0
   height: 60.0
   elevation: 0.0
-  angle_deg: 0
+  angle_deg: 180
 - id: fix_bad_dusche
   kind: shower
   label: Dusche 100x100
   room: Bad
-  x: 645.7
-  y: 582.5
+  x: 1140.3
+  y: 715.5
   width: 100.0
   depth: 100.0
   height: 210.0
   elevation: 0.0
-  angle_deg: 90
+  angle_deg: 270
 - id: fix_bad_wc
   kind: toilet
   label: WC Bad
   room: Bad
-  x: 416.0
-  y: 401.0
+  x: 1370.0
+  y: 897.0
   width: 38.0
   depth: 56.0
   height: 62.0
   elevation: 0.0
-  angle_deg: 270
+  angle_deg: 90
 - id: fix_bad_waschtisch
   kind: washbasin
   label: Waschtisch Bad
   room: Bad
-  x: 415.0
-  y: 497.7
+  x: 1371.0
+  y: 800.3
   width: 90.0
   depth: 48.0
   height: 85.0
   elevation: 0.0
-  angle_deg: 270
+  angle_deg: 90
 - id: fix_bad_wm_wt
   kind: washer_dryer
   label: WM / WT
   room: Bad
-  x: 419.9
-  y: 601.6
+  x: 1366.1
+  y: 696.4
   width: 60.0
   depth: 60.0
   height: 85.0
   elevation: 0.0
-  angle_deg: 0
+  angle_deg: 180
 - id: fix_bad_handtuch_hk
   kind: towel_radiator
   label: Handtuch-Heizkörper B=70cm
   room: Bad
-  x: 704.2
-  y: 492.2
+  x: 1081.8
+  y: 805.8
   width: 70.0
   depth: 8.0
   height: 120.0
   elevation: 80.0
-  angle_deg: 90
+  angle_deg: 270
 - id: fix_wc_toilet
   kind: toilet
   label: WC
   room: WC
-  x: 1109.4
-  y: 440.2
+  x: 676.6
+  y: 857.8
   width: 38.0
   depth: 56.0
   height: 62.0
   elevation: 0.0
-  angle_deg: 0
+  angle_deg: 180
 - id: fix_wc_sink
   kind: washbasin
   label: Handwaschbecken WC
   room: WC
-  x: 1069.0
-  y: 524.6
+  x: 717.0
+  y: 773.4
   width: 36.0
   depth: 22.0
   height: 85.0
   elevation: 0.0
-  angle_deg: 90
+  angle_deg: 270
 - id: fix_wc_handtuch_hk
   kind: towel_radiator
   label: Handtuch-Heizkörper B=50cm
   room: WC
-  x: 1148.4
-  y: 510.5
+  x: 637.6
+  y: 787.5
   width: 50.0
   depth: 8.0
   height: 120.0
   elevation: 80.0
-  angle_deg: 90
+  angle_deg: 270
 - id: fix_kaminofen
   kind: leda_corna_ps
   label: Kaminofen LEDA Corna PS (Gusseisen schwarz matt, 38x38x152,5 cm)
   room: Wohnen / Essen / Kochen
-  x: 1273.2
-  y: 864.8
+  x: 512.8
+  y: 433.2
   width: 58.1
   depth: 69.0
   height: 202.0
   elevation: 0.0
-  angle_deg: 0
+  angle_deg: 180
   color_hex: '#1E2022'
 - id: fix_stahltraeger_wohnen
   kind: steel_h_beam_lower
   label: Stahlträger HEB 200 (untere Hälfte sichtbar, DB 703 Eisenglimmer lackiert)
   room: Wohnen / Essen / Kochen
-  x: 1375.5
-  y: 991.5
+  x: 410.5
+  y: 306.5
   width: 761.0
   depth: 20.0
   height: 10.0
   elevation: 285.0
-  angle_deg: 0
+  angle_deg: 180
   color_code: DB 703
   color_hex: '#3D4144'
 - id: fix_hk_kind2
   kind: radiator
   label: Heizkörper Kermi X2 Plan Vmulti B=1,10m
   room: Kind 2
-  x: 223.4
-  y: 343.9
+  x: 1562.6
+  y: 954.1
   width: 110.0
   depth: 10.0
   height: 80.0
   elevation: 10.0
-  angle_deg: 0
+  angle_deg: 180
 - id: fix_hk_arbeiten
   kind: radiator
   label: Heizkörper Kermi X2 Plan Vmulti B=1,10m
   room: priv. Arbeiten
-  x: 1301.6
-  y: 343.9
+  x: 484.4
+  y: 954.1
   width: 110.0
   depth: 10.0
   height: 80.0
   elevation: 10.0
-  angle_deg: 0
+  angle_deg: 180
 - id: fix_hk_terrasse_stufe
   kind: radiator_step
   label: Heizkörper Kermi X2 Plan Vmulti (Stufe) B=2,00m
   room: Wohnen / Essen / Kochen
-  x: 1575.0
-  y: 579.2
+  x: 211.0
+  y: 718.8
   width: 190.2
   depth: 22.1
   height: 12.0
   elevation: 0.0
-  angle_deg: 0
+  angle_deg: 180
 - id: fix_hk_kind1
   kind: radiator
   label: Heizkörper Kermi X2 Plan Vmulti B=1,10m
   room: Kind 1
-  x: 236.5
-  y: 1226.1
+  x: 1549.5
+  y: 71.9
   width: 110.0
   depth: 10.0
   height: 80.0
   elevation: 10.0
-  angle_deg: 180
+  angle_deg: 0
 - id: fix_hk_schlafen_w
   kind: radiator
   label: Heizkörper Kermi X2 Plan Vmulti B=1,10m
   room: Schlafen
-  x: 583.4
-  y: 1226.1
+  x: 1202.6
+  y: 71.9
   width: 110.0
   depth: 10.0
   height: 80.0
   elevation: 10.0
-  angle_deg: 180
+  angle_deg: 0
 - id: fix_hk_schlafen_e
   kind: radiator
   label: Heizkörper Kermi X2 Plan Vmulti B=1,10m
   room: Schlafen
-  x: 817.9
-  y: 1226.1
+  x: 968.1
+  y: 71.9
   width: 110.0
   depth: 10.0
   height: 80.0
   elevation: 10.0
-  angle_deg: 180
+  angle_deg: 0
 - id: fix_hk_atelier
   kind: radiator
   label: Heizkörper Kermi X2 Plan Vmulti B=2,60m
   room: Wohnen / Essen / Kochen
-  x: 1384.3
-  y: 1248.3
+  x: 401.7
+  y: 49.7
   width: 260.0
   depth: 12.6
   height: 80.0
   elevation: 2.0
-  angle_deg: 180
+  angle_deg: 0

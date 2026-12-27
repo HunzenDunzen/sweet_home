@@ -2,11 +2,13 @@
 
  Vollständige visuelle Raumübersicht aller Innenräume des Dachgeschosses aus dem automatisch generierten Sweet-Home-3D-Modell ([`plans_converted/clemensstr_73_grundriss_dg.sh3d`](plans_converted/clemensstr_73_grundriss_dg.sh3d)).
 
-Alle Aufnahmen werden reproduzierbar direkt über den nativen Raytracer (`PhotoRenderer` / Sunflow) von Sweet Home 3D erzeugt:
+Alle Aufnahmen werden reproduzierbar (und mit `--workers 4` parallel über mehrere JVM-Prozesse) direkt über den nativen Raytracer (`PhotoRenderer` / Sunflow) von Sweet Home 3D erzeugt:
 
 ```powershell
-uv run python scripts/check_sh3d_native.py plans_converted/clemensstr_73_grundriss_dg.sh3d --render-interior-dir
+uv run python scripts/check_sh3d_native.py plans_converted/clemensstr_73_grundriss_dg.sh3d --render-interior-dir --workers 4
 ```
+
+> **Hinweis zur 180°-Drehung & geneigten Gauben-Spots**: Die gesamte Wohnung, alle Kamerapositionen sowie die um `16°` zu den seitlichen Gaubeninnenwänden geneigten Gauben-Spots (`12× System Dot 28` + `4× We_Du-PL`) sind in den YAML- und `.sh3d`-Dateien bereits auf die um **180° gedrehte Ausrichtung** (`ehemals Süden → jetzt Norden`) aktualisiert; die eingebetteten PNG-Renderings werden beim nächsten Render-Lauf neu gerechnet.
 
 ---
 

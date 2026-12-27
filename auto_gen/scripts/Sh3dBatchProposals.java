@@ -76,10 +76,10 @@ public class Sh3dBatchProposals {
                                 g2.fillRect(0, 0, pref.width, pref.height);
                                 pc.paint(g2);
                                 g2.dispose();
-                                // Crop right-bottom living/dining/kitchen area
-                                int cx0 = (int) Math.round(pref.width * 0.52);
-                                int cy0 = (int) Math.round(pref.height * 0.36);
-                                BufferedImage crop = full.getSubimage(cx0, cy0, pref.width - cx0, pref.height - cy0);
+                                // Crop top-left (North-West after 180° apartment rotation) living/dining/kitchen area
+                                int cw = Math.min(pref.width, (int) Math.round(pref.width * 0.50));
+                                int ch = Math.min(pref.height, (int) Math.round(pref.height * 0.66));
+                                BufferedImage crop = full.getSubimage(0, 0, cw, ch);
                                 File fPlan = new File(planPngPath);
                                 if (fPlan.getParentFile() != null) fPlan.getParentFile().mkdirs();
                                 ImageIO.write(crop, "png", fPlan);

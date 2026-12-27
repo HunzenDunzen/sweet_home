@@ -4,10 +4,24 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import os
 import shutil
 import subprocess
 from pathlib import Path
+
+ALL_INTERIOR_PREFIXES = (
+    "01_wohnen",
+    "02_kueche",
+    "03_wohnzimmer",
+    "04_schlafen",
+    "05_kind1",
+    "06_kind2",
+    "07_bad",
+    "08_flur",
+    "09_arbeiten",
+    "10_wc",
+)
 
 DEFAULT_SH3D_DIRS = [
     Path(r"C:\tools\Sweet Home 3D"),
@@ -87,6 +101,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional comma-separated filename prefixes/substrings to filter interior gallery views (e.g. '01,02,03')",
     )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=min(4, max(1, (os.cpu_count() or 4) // 4)),
+        help="Number of parallel JVM worker processes for multi-view 3D rendering (default: auto up to 4)",
+    )
     parser.add_argument("--sh3d-dir", default=None, help="Sweet Home 3D installation directory")
     parser.add_argument("--java", default=None, help="Path to Java 11+ executable")
     args = parser.parse_args(argv)
@@ -129,25 +149,61 @@ def main(argv: list[str] | None = None) -> int:
             else Path(args.render_interior_dir).resolve()
         )
 
-    cmd = [
-        str(java_exe),
-        "--enable-native-access=ALL-UNNAMED",
-        f"-Djava.library.path={lib_paths}",
-        "-cp",
-        classpath,
-        str(java_src),
-        str(sh3d_file),
-        png_2d,
-        png_3d_top,
-        png_3d_int,
-        png_3d_gauben,
-        png_3d_roof,
-        int_dir,
-        args.interior_filter or "-",
-    ]
+    # Build independent JVM job tuples: (png_2d, top, int_v, gauben, roof, int_dir, filter_str)
+    jobs: list[tuple[str, str, str, str, str, str, str]] = []
+    max_w = max(1, int(args.workers))
 
-    proc = subprocess.run(cmd, check=False)
-    return proc.returncode
+    if max_w > 1 and (args.render_3d or int_dir != "-"):
+        if int_dir != "-":
+            if args.interior_filter:
+                tokens = [t.strip() for t in args.interior_filter.split(",") if t.strip()]
+            else:
+                tokens = list(ALL_INTERIOR_PREFIXES)
+        else:
+            tokens = []
+
+        if png_2d != "-" or args.render_3d:
+            # Split overview 3D views into 2 jobs if workers >= 2 so heavy interior/gauben don't serialize behind top/roof
+            if args.render_3d and max_w >= 2:
+                jobs.append((png_2d, png_3d_top, png_3d_int, "-", "-", "-", "-"))
+                jobs.append(("-", "-", "-", png_3d_gauben, png_3d_roof, "-", "-"))
+            else:
+                jobs.append((png_2d, png_3d_top, png_3d_int, png_3d_gauben, png_3d_roof, "-", "-"))
+
+        if tokens:
+            rem_workers = max(1, min(max_w, len(tokens)))
+            for wi in range(rem_workers):
+                shard = tokens[wi::rem_workers]
+                if shard:
+                    jobs.append(("-", "-", "-", "-", "-", int_dir, ",".join(shard)))
+    else:
+        jobs.append((png_2d, png_3d_top, png_3d_int, png_3d_gauben, png_3d_roof, int_dir, args.interior_filter or "-"))
+
+    active_workers = min(max_w, len(jobs))
+    cores_per_jvm = max(2, (os.cpu_count() or 4) // active_workers)
+
+    def _run_job(job: tuple[str, str, str, str, str, str, str]) -> int:
+        cmd = [
+            str(java_exe),
+            "--enable-native-access=ALL-UNNAMED",
+            f"-XX:ActiveProcessorCount={cores_per_jvm}",
+            f"-Djava.library.path={lib_paths}",
+            "-cp",
+            classpath,
+            str(java_src),
+            str(sh3d_file),
+            *job,
+        ]
+        proc = subprocess.run(cmd, check=False)
+        return proc.returncode
+
+    if active_workers == 1:
+        return _run_job(jobs[0])
+
+    print(f"[INFO] Running {len(jobs)} Sweet Home 3D render shards across {active_workers} parallel JVM workers ({cores_per_jvm} threads/JVM)...")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=active_workers) as pool:
+        codes = list(pool.map(_run_job, jobs))
+    return next((c for c in codes if c != 0), 0)
 
 
 if __name__ == "__main__":

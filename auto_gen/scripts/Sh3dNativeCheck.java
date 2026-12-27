@@ -146,10 +146,10 @@ public class Sh3dNativeCheck {
                 System.out.println("[OK] Rendered 3D interior view (Wohnen/Küche/Cosima): " + fInt.getAbsolutePath());
             }
             if (png3dGauben != null) {
-                // Inside Schlafen looking South at BOTH Schleppgauben, Gaubenwangen, 40.36° Dachschräge & DFF openings
+                // Inside Schlafen looking North (after 180° apartment rotation) at BOTH Schleppgauben & 40.36° Dachschräge
                 ObserverCamera camGauben = new ObserverCamera(
-                    700f, 825f, 145f,
-                    0f, (float) Math.toRadians(-3.0), (float) Math.toRadians(86.0)
+                    1086f, 473f, 145f,
+                    (float) Math.PI, (float) Math.toRadians(-3.0), (float) Math.toRadians(86.0)
                 );
                 BufferedImage imgG = new BufferedImage(900, 620, BufferedImage.TYPE_INT_RGB);
                 rendererInt.render(imgG, camGauben, null);
@@ -162,16 +162,16 @@ public class Sh3dNativeCheck {
                 File dir = new File(interiorDir);
                 dir.mkdirs();
                 Object[][] views = new Object[][] {
-                    {"01_wohnen_gesamt.png", 1645f, 1238f, 148f, 136.0, 1.5, 92.0},
-                    {"02_kueche_dekton_rem.png", 1355f, 1020f, 152f, 247.0, 4.0, 84.0},
-                    {"03_wohnzimmer_atelierfenster.png", 1384f, 815f, 152f, 2.0, 1.5, 94.0},
-                    {"04_schlafen_gauben.png", 700f, 825f, 145f, 0.0, -3.0, 86.0},
-                    {"05_kind1.png", 355f, 820f, 142f, 21.0, -1.0, 86.0},
-                    {"06_kind2.png", 265f, 745f, 142f, 169.0, -1.0, 86.0},
-                    {"07_bad.png", 575f, 618f, 145f, 156.0, 4.0, 88.0},
-                    {"08_flur.png", 355f, 709f, 145f, 270.0, 1.0, 84.0},
-                    {"09_arbeiten.png", 1260f, 618f, 145f, 193.0, 1.0, 86.0},
-                    {"10_wc.png", 1118f, 622f, 142f, 173.0, 6.0, 92.0},
+                    {"01_wohnen_gesamt.png", 141f, 60f, 148f, 316.0, 1.5, 92.0},
+                    {"02_kueche_dekton_rem.png", 431f, 278f, 152f, 67.0, 4.0, 84.0},
+                    {"03_wohnzimmer_atelierfenster.png", 402f, 483f, 152f, 182.0, 1.5, 94.0},
+                    {"04_schlafen_gauben.png", 1086f, 473f, 145f, 180.0, -3.0, 86.0},
+                    {"05_kind1.png", 1431f, 478f, 142f, 201.0, -1.0, 86.0},
+                    {"06_kind2.png", 1521f, 553f, 142f, 349.0, -1.0, 86.0},
+                    {"07_bad.png", 1211f, 680f, 145f, 336.0, 4.0, 88.0},
+                    {"08_flur.png", 1431f, 589f, 145f, 90.0, 1.0, 84.0},
+                    {"09_arbeiten.png", 526f, 680f, 145f, 13.0, 1.0, 86.0},
+                    {"10_wc.png", 668f, 676f, 142f, 353.0, 6.0, 92.0},
                 };
                 for (Object[] v : views) {
                     String fname = (String) v[0];

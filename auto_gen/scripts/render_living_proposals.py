@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import concurrent.futures
 import copy
 import os
 import subprocess
@@ -33,8 +34,8 @@ PROPOSALS = [
         "sh3d": "plans_converted/variants_living/vorschlag_1.sh3d",
         "plan_png": "plans_converted/renders_living_proposals/v1_grundriss.png",
         "views": [
-            ("plans_converted/renders_living_proposals/v1_ansicht_1.png", 1415.0, 885.0, 152.0, 30.0, 4.0, 90.0),
-            ("plans_converted/renders_living_proposals/v1_ansicht_2.png", 1635.0, 1235.0, 148.0, 128.0, 2.0, 92.0),
+            ("plans_converted/renders_living_proposals/v1_ansicht_1.png", 371.0, 413.0, 152.0, 210.0, 4.0, 90.0),
+            ("plans_converted/renders_living_proposals/v1_ansicht_2.png", 151.0, 63.0, 148.0, 308.0, 2.0, 92.0),
         ],
     },
     {
@@ -43,8 +44,8 @@ PROPOSALS = [
         "sh3d": "plans_converted/variants_living/vorschlag_2.sh3d",
         "plan_png": "plans_converted/renders_living_proposals/v2_grundriss.png",
         "views": [
-            ("plans_converted/renders_living_proposals/v2_ansicht_1.png", 1320.0, 1135.0, 138.0, 106.0, 2.0, 92.0),
-            ("plans_converted/renders_living_proposals/v2_ansicht_2.png", 1145.0, 875.0, 148.0, 348.0, 5.0, 92.0),
+            ("plans_converted/renders_living_proposals/v2_ansicht_1.png", 466.0, 163.0, 138.0, 286.0, 2.0, 92.0),
+            ("plans_converted/renders_living_proposals/v2_ansicht_2.png", 641.0, 423.0, 148.0, 168.0, 5.0, 92.0),
         ],
     },
     {
@@ -53,8 +54,8 @@ PROPOSALS = [
         "sh3d": "plans_converted/variants_living/vorschlag_3.sh3d",
         "plan_png": "plans_converted/renders_living_proposals/v3_grundriss.png",
         "views": [
-            ("plans_converted/renders_living_proposals/v3_ansicht_1.png", 1315.0, 1155.0, 138.0, 108.0, 3.5, 94.0),
-            ("plans_converted/renders_living_proposals/v3_ansicht_2.png", 1330.0, 842.0, 150.0, 22.0, 5.0, 94.0),
+            ("plans_converted/renders_living_proposals/v3_ansicht_1.png", 471.0, 143.0, 138.0, 288.0, 3.5, 94.0),
+            ("plans_converted/renders_living_proposals/v3_ansicht_2.png", 456.0, 456.0, 150.0, 202.0, 5.0, 94.0),
         ],
     },
     {
@@ -63,8 +64,8 @@ PROPOSALS = [
         "sh3d": "plans_converted/variants_living/vorschlag_4.sh3d",
         "plan_png": "plans_converted/renders_living_proposals/v4_grundriss.png",
         "views": [
-            ("plans_converted/renders_living_proposals/v4_ansicht_1.png", 1150.0, 875.0, 150.0, 355.0, 5.0, 92.0),
-            ("plans_converted/renders_living_proposals/v4_ansicht_2.png", 1490.0, 1240.0, 148.0, 124.0, 2.5, 92.0),
+            ("plans_converted/renders_living_proposals/v4_ansicht_1.png", 636.0, 423.0, 150.0, 175.0, 5.0, 92.0),
+            ("plans_converted/renders_living_proposals/v4_ansicht_2.png", 296.0, 58.0, 148.0, 304.0, 2.5, 92.0),
         ],
     },
     {
@@ -73,8 +74,8 @@ PROPOSALS = [
         "sh3d": "plans_converted/variants_living/vorschlag_5.sh3d",
         "plan_png": "plans_converted/renders_living_proposals/v5_grundriss.png",
         "views": [
-            ("plans_converted/renders_living_proposals/v5_ansicht_1.png", 1365.0, 1066.0, 148.0, 90.0, 5.0, 94.0),
-            ("plans_converted/renders_living_proposals/v5_ansicht_2.png", 1365.0, 832.0, 152.0, 26.0, 5.0, 92.0),
+            ("plans_converted/renders_living_proposals/v5_ansicht_1.png", 421.0, 232.0, 148.0, 270.0, 5.0, 94.0),
+            ("plans_converted/renders_living_proposals/v5_ansicht_2.png", 421.0, 466.0, 152.0, 206.0, 5.0, 92.0),
         ],
     },
     {
@@ -83,8 +84,8 @@ PROPOSALS = [
         "sh3d": "plans_converted/variants_living/vorschlag_6.sh3d",
         "plan_png": "plans_converted/renders_living_proposals/v6_grundriss.png",
         "views": [
-            ("plans_converted/renders_living_proposals/v6_ansicht_1.png", 1165.0, 925.0, 144.0, 353.0, 5.0, 94.0),
-            ("plans_converted/renders_living_proposals/v6_ansicht_2.png", 1535.0, 1218.0, 146.0, 125.0, 2.0, 92.0),
+            ("plans_converted/renders_living_proposals/v6_ansicht_1.png", 621.0, 373.0, 144.0, 173.0, 5.0, 94.0),
+            ("plans_converted/renders_living_proposals/v6_ansicht_2.png", 251.0, 80.0, 146.0, 305.0, 2.0, 92.0),
         ],
     },
 ]
@@ -101,9 +102,12 @@ def main() -> int:
             pass
 
     only_ids: set[int] | None = None
+    max_workers = min(4, max(1, (os.cpu_count() or 4) // 4))
     for arg in sys.argv[1:]:
         if arg.startswith("--only="):
             only_ids = {int(x) for x in arg.split("=", 1)[1].split(",") if x.strip()}
+        elif arg.startswith("--workers="):
+            max_workers = max(1, int(arg.split("=", 1)[1]))
 
     base_yaml = REPO_DIR / "plans_converted" / "clemensstr_73_grundriss_dg.yaml"
 
@@ -114,7 +118,7 @@ def main() -> int:
 
     base_plan = load_merged_plan(base_yaml)
 
-    spec_lines: list[str] = []
+    proposal_blocks: list[list[str]] = []
     for prop in PROPOSALS:
         if only_ids is not None and prop["id"] not in only_ids:
             continue
@@ -152,21 +156,13 @@ def main() -> int:
             bundler.close()
 
         print(f"[OK] Built & validated Proposal {prop['id']}: {v_sh3d_path}")
-        if only_ids is not None and prop["id"] not in only_ids:
-            continue
-        spec_lines.append(f"SH3D|{v_sh3d_path}|{v_plan_png}")
-        if only_ids is not None and prop["id"] in (1, 4):
-            # Only 2D wall clearance changed slightly for 1 & 4; skip re-raytracing unchanged 3D views if PNGs exist
-            if all((REPO_DIR / r).is_file() for r, *_ in prop["views"]):
-                continue
+        block = [f"SH3D|{v_sh3d_path}|{v_plan_png}"]
         for out_rel, x, y, z, yaw, pitch, fov in prop["views"]:
             out_abs = REPO_DIR / out_rel
-            spec_lines.append(f"VIEW|{out_abs}|{x}|{y}|{z}|{yaw}|{pitch}|{fov}")
+            block.append(f"VIEW|{out_abs}|{x}|{y}|{z}|{yaw}|{pitch}|{fov}")
+        proposal_blocks.append(block)
 
-    spec_file = REPO_DIR / "plans_converted" / "variants_living" / "_render_spec.txt"
-    spec_file.write_text("\n".join(spec_lines) + "\n", encoding="utf-8")
-
-    if "--build-only" in sys.argv:
+    if "--build-only" in sys.argv or not proposal_blocks:
         return 0
 
     java_src = Path(__file__).with_name("Sh3dBatchProposals.java").resolve()
@@ -181,19 +177,42 @@ def main() -> int:
     classpath = f"{lib_dir / '*'}{sep}{j3d_dir / '*'}"
     lib_paths = f"{j3d_dir}{sep}{yafaray_dir}" if yafaray_dir.is_dir() else str(j3d_dir)
 
-    cmd = [
-        str(java_exe),
-        "--enable-native-access=ALL-UNNAMED",
-        f"-Djava.library.path={lib_paths}",
-        "-cp",
-        classpath,
-        str(java_src),
-        str(spec_file),
-    ]
-    proc = subprocess.run(cmd, check=False)
-    if spec_file.is_file():
-        spec_file.unlink()
-    return proc.returncode
+    active_workers = min(max_workers, len(proposal_blocks))
+    cores_per_jvm = max(2, (os.cpu_count() or 4) // active_workers)
+    spec_files: list[Path] = []
+    for wi in range(active_workers):
+        shard_blocks = proposal_blocks[wi::active_workers]
+        sf = REPO_DIR / "plans_converted" / "variants_living" / f"_render_spec_w{wi}.txt"
+        sf.write_text("\n".join(line for blk in shard_blocks for line in blk) + "\n", encoding="utf-8")
+        spec_files.append(sf)
+
+    def _run_shard(sf: Path) -> int:
+        cmd = [
+            str(java_exe),
+            "--enable-native-access=ALL-UNNAMED",
+            f"-XX:ActiveProcessorCount={cores_per_jvm}",
+            f"-Djava.library.path={lib_paths}",
+            "-cp",
+            classpath,
+            str(java_src),
+            str(sf),
+        ]
+        try:
+            return subprocess.run(cmd, check=False).returncode
+        finally:
+            if sf.is_file():
+                sf.unlink()
+
+    if active_workers == 1:
+        return _run_shard(spec_files[0])
+
+    print(
+        f"[INFO] Rendering {len(proposal_blocks)} proposals across {active_workers} parallel JVM workers "
+        f"({cores_per_jvm} threads/JVM)..."
+    )
+    with concurrent.futures.ThreadPoolExecutor(max_workers=active_workers) as pool:
+        codes = list(pool.map(_run_shard, spec_files))
+    return next((c for c in codes if c != 0), 0)
 
 
 if __name__ == "__main__":

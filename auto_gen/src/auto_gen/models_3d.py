@@ -1664,6 +1664,7 @@ def eval_ceiling_height_at(
     main_tan = float(roof_cfg.get("main_slope_tan", 0.85))
     ridge_cap_h = float(roof_cfg.get("ridge_clear_height_cm", 466.0))
     qg_y = float(roof_cfg.get("quergiebel_transition_y", 991.5))
+    qg_side = str(roof_cfg.get("quergiebel_side", "south")).lower()
     qg_h = float(roof_cfg.get("quergiebel_ceiling_cm", 295.0))
     qg_gx0 = float(roof_cfg.get("quergiebel_gaube_x_min", 1115.0))
     qg_gx1 = float(roof_cfg.get("quergiebel_gaube_x_max", 1666.0))
@@ -1671,17 +1672,18 @@ def eval_ceiling_height_at(
     knee_h = float(roof_cfg.get("kneewall_height_cm", 98.0))
     flat_default = float(roof_cfg.get("flur_suspended_ceiling_cm", 257.0))
 
-    ceil_mode = str(room.get("ceiling_mode", "sloped")).lower() if room else "sloped"
-    if ceil_mode == "flat":
-        return float(room.get("ceiling_height", flat_default)) if room else flat_default
-
     if room:
         for fz in room.get("flat_zones", []) or []:
             if float(fz["x_min"]) <= x <= float(fz["x_max"]) and float(fz["y_min"]) <= y <= float(fz["y_max"]):
                 return float(fz.get("height_cm", qg_h))
 
+    ceil_mode = str(room.get("ceiling_mode", "sloped")).lower() if room else "sloped"
+    if ceil_mode == "flat":
+        return float(room.get("ceiling_height", flat_default)) if room else flat_default
+
     cap_h = float(room.get("ceiling_cap_cm", ridge_cap_h)) if room else ridge_cap_h
-    if ceil_mode == "sloped_with_quergiebel" and y >= qg_y:
+    in_qg_y = (y <= qg_y) if qg_side == "north" else (y >= qg_y)
+    if ceil_mode == "sloped_with_quergiebel" and in_qg_y:
         if qg_gx0 <= x <= qg_gx1:
             return qg_h
         return max(qg_knee_h, min(cap_h, apex - main_tan * abs(y - ridge_y)))
@@ -1711,15 +1713,36 @@ def build_luminaire_obj(
     depth: float,
     height: float,
     n_spots: int = 3,
+    tilt_deg: float = 0.0,
 ) -> bytes:
     """Build procedural 3D OBJ models for all Markus Widmann Licht (MWL) luminaire types."""
-    b = ObjBuilder(f"MWL Luminaire {kind} ({width}x{depth}x{height} cm)")
+    b = ObjBuilder(f"MWL Luminaire {kind} ({width}x{depth}x{height} cm, tilt={tilt_deg} deg)")
     hx = width / 2.0
     hz = depth / 2.0
 
     if kind == "light_dot28":
-        # Directional frameless System Dot 28 micro-downlight (42mm tube encloses R=0.775cm SphereLight -> exact 55 deg cone)
+        # Directional frameless System Dot 28 micro-downlight (optional tilt_deg toward +Z / lateral Gaubeninnenwand)
         r_out = min(hx, hz)
+        if tilt_deg > 0.5:
+            b.add_box("sweethome3d_window_pane", "glasstransparent", -hx, -hx + 0.06, 0.0, 0.06, -hz, -hz + 0.06)
+            b.add_box("sweethome3d_window_pane", "glasstransparent", hx - 0.06, hx, height - 0.06, height, hz - 0.06, hz)
+            r_t_out = min(1.85, r_out - 0.06)
+            r_t_in = max(1.28, min(1.36, r_t_out - 0.42))
+            b.add_aimed_open_tube(
+                "bezel",
+                "bronze",
+                "baffle",
+                "black",
+                0.0,
+                min(height - 0.55, 4.00),
+                -0.45,
+                math.radians(tilt_deg),
+                3.20,
+                r_t_in,
+                r_t_out,
+                n_sides=14,
+            )
+            return b.to_bytes()
         r_in = max(1.32, min(1.42, r_out * 0.67))
         b.add_open_tube_y("bezel", "bronze", "baffle", "black", 0.0, 0.0, r_in, r_out, 0.0, height, height - 0.35, n_sides=14)
         return b.to_bytes()
@@ -1732,8 +1755,31 @@ def build_luminaire_obj(
         return b.to_bytes()
 
     if kind == "light_downlight_sq":
-        # Directional square recessed downlight We_Du-PL (85x85 mm white square trim + open circular GU10 baffle cone)
+        # Directional square recessed downlight We_Du-PL (85x85 mm white square trim + cardanic gimbal GU10 baffle cone)
         rim = min(1.2, width * 0.15)
+        if tilt_deg > 0.5:
+            b.add_box("sweethome3d_window_pane", "glasstransparent", -hx, -hx + 0.06, 0.0, 0.06, -hz, -hz + 0.06)
+            b.add_box("sweethome3d_window_pane", "glasstransparent", hx - 0.06, hx, height - 0.06, height, hz - 0.06, hz)
+            f_h = min(1.4, height * 0.32)
+            b.add_box("frame_n", "white", -hx, hx, 0.0, f_h, -hz, -hz + rim)
+            b.add_box("frame_s", "white", -hx, hx, 0.0, f_h, hz - rim, hz)
+            b.add_box("frame_w", "white", -hx, -hx + rim, 0.0, f_h, -hz + rim, hz - rim)
+            b.add_box("frame_e", "white", hx - rim, hx, 0.0, f_h, -hz + rim, hz - rim)
+            b.add_aimed_open_tube(
+                "inner_collar",
+                "charcoal",
+                "baffle",
+                "black",
+                0.0,
+                min(height - 0.75, 4.00),
+                -0.45,
+                math.radians(tilt_deg),
+                3.15,
+                2.15,
+                2.65,
+                n_sides=16,
+            )
+            return b.to_bytes()
         b.add_box("frame_n", "white", -hx, hx, 0.0, height, -hz, -hz + rim)
         b.add_box("frame_s", "white", -hx, hx, y0=0.0, y1=height, z0=hz - rim, z1=hz)
         b.add_box("frame_w", "white", -hx, -hx + rim, 0.0, height, -hz + rim, hz - rim)
@@ -1951,6 +1997,7 @@ def build_spotlight_shield_obj(
     width: float,
     depth: float,
     height: float,
+    tilt_deg: float = 0.0,
 ) -> bytes:
     """Build nested opaque anti-glare reflector shield (HomePieceOfFurniture on level_ceilings).
 
@@ -1958,7 +2005,7 @@ def build_spotlight_shield_obj(
     reflector hood guarantees 100% physical ray-blocking in Sunflow for micro-downlights (System Dot 28,
     De_Li-EN_RD, We_Du-PL) and aimed magnetic spots (De_Li-SP_M26_LO) with zero OpenGL Z-fighting.
     """
-    b = ObjBuilder(f"Directional Spotlight Ray Shield {kind} ({width}x{depth}x{height} cm)")
+    b = ObjBuilder(f"Directional Spotlight Ray Shield {kind} ({width}x{depth}x{height} cm, tilt={tilt_deg} deg)")
     hx = width / 2.0
     hz = depth / 2.0
     # Tiny clear corner anchors preserve identical [width x height x depth] normalization box
@@ -1979,6 +2026,33 @@ def build_spotlight_shield_obj(
             1.68,
             1.96,
             n_sides=14,
+        )
+        return b.to_bytes()
+
+    if tilt_deg > 0.5 and kind in ("light_dot28", "light_downlight_sq", "light_downlight_rd"):
+        if kind == "light_dot28":
+            r_t_out = min(1.82, min(hx, hz) - 0.09)
+            r_t_in = max(1.31, min(1.39, r_t_out - 0.36))
+            y_t = min(height - 0.58, 3.97)
+            t_len = 3.14
+        else:
+            r_t_out = 2.61
+            r_t_in = 2.18
+            y_t = min(height - 0.78, 3.97)
+            t_len = 3.09
+        b.add_aimed_open_tube(
+            "shield_out",
+            "black",
+            "shield_in",
+            "black",
+            0.0,
+            y_t,
+            -0.43,
+            math.radians(tilt_deg),
+            t_len,
+            r_t_in,
+            r_t_out,
+            n_sides=16,
         )
         return b.to_bytes()
 
@@ -2279,11 +2353,16 @@ def build_room_ceiling_obj(
     ridge_cap_h = float(roof_cfg.get("ridge_clear_height_cm", 466.0))
     knee_h = float(roof_cfg.get("kneewall_height_cm", 98.0))
     qg_y = float(roof_cfg.get("quergiebel_transition_y", 991.5))
+    qg_side = str(roof_cfg.get("quergiebel_side", "south")).lower()
     qg_h = float(roof_cfg.get("quergiebel_ceiling_cm", 295.0))
     qg_gx0 = float(roof_cfg.get("quergiebel_gaube_x_min", 1115.0))
     qg_gx1 = float(roof_cfg.get("quergiebel_gaube_x_max", 1666.0))
     qg_knee_h = float(roof_cfg.get("quergiebel_side_kneewall_cm", 80.0))
-    y_qg_knee_s = round(ridge_y + (apex - qg_knee_h) / main_tan, 3)
+    y_qg_knee = (
+        round(ridge_y - (apex - qg_knee_h) / main_tan, 3)
+        if qg_side == "north"
+        else round(ridge_y + (apex - qg_knee_h) / main_tan, 3)
+    )
     flat_h = float(room.get("ceiling_height", roof_cfg.get("flur_suspended_ceiling_cm", 257.0)))
     cap_h = float(room.get("ceiling_cap_cm", ridge_cap_h))
 
@@ -2315,8 +2394,8 @@ def build_room_ceiling_obj(
     if ceil_mode == "sloped_with_quergiebel":
         if min_py < qg_y < max_py:
             y_set.add(round(qg_y, 3))
-        if min_py < y_qg_knee_s < max_py:
-            y_set.add(y_qg_knee_s)
+        if min_py < y_qg_knee < max_py:
+            y_set.add(y_qg_knee)
         for qx in (qg_gx0, qg_gx1):
             if min_px < qx < max_px:
                 x_set.add(round(qx, 3))
@@ -2357,7 +2436,7 @@ def build_room_ceiling_obj(
         x_set.update((dx0, dx1))
         y_set.update((dy0, dy1))
 
-    # Optional rectangular horizontal suspended ceiling zones (e.g. flat ceiling over Couch & Bücherregal)
+    # Optional rectangular horizontal ceiling / recessed cove zones (e.g. flat ceiling over Couch & Flur cove slot)
     flat_zones: list[tuple[float, float, float, float, float]] = []
     for fz in room.get("flat_zones", []) or []:
         fx0, fx1 = round(float(fz["x_min"]), 3), round(float(fz["x_max"]), 3)
@@ -2367,31 +2446,28 @@ def build_room_ceiling_obj(
         x_set.update((fx0, fx1))
         y_set.update((fy0, fy1))
 
-    # Flur South-edge recessed ceiling cove slot (Deckenvoute Wi-VO_GI-ME, 5.8 cm wide x 4.5 cm recessed above 257 cm)
-    is_flur_cove = ceil_mode == "flat" and rname == "Flur"
-    if is_flur_cove:
-        x_set.add(890.0)
-        y_set.update((759.6, 764.6))
-
     xs = sorted(x_set)
     ys = sorted(y_set)
 
     def eval_z(x_eval: float, y_eval: float, xm_cell: float, ym_cell: float) -> float:
-        if ceil_mode == "flat":
-            if is_flur_cove:
-                cove_y_edge = 759.6 if xm_cell < 890.0 else 764.6
-                if ym_cell > cove_y_edge:
-                    return flat_h + 4.5
-            return flat_h
         for fx0, fx1, fy0, fy1, fh_z in flat_zones:
             if fx0 < xm_cell < fx1 and fy0 < ym_cell < fy1:
                 return fh_z
-        if ceil_mode == "sloped_with_quergiebel" and ym_cell >= qg_y:
-            if qg_gx0 < xm_cell < qg_gx1:
-                return qg_h
-            return max(qg_knee_h, min(cap_h, apex - main_tan * abs(y_eval - ridge_y)))
-        if ceil_mode == "sloped_with_quergiebel" and xm_cell > qg_gx1 and ym_cell >= ridge_y:
-            return max(qg_knee_h, min(cap_h, apex - main_tan * abs(y_eval - ridge_y)))
+        if ceil_mode == "flat":
+            return flat_h
+        if ceil_mode == "sloped_with_quergiebel":
+            in_qg = (ym_cell <= qg_y) if qg_side == "north" else (ym_cell >= qg_y)
+            if in_qg:
+                if qg_gx0 < xm_cell < qg_gx1:
+                    return qg_h
+                return max(qg_knee_h, min(cap_h, apex - main_tan * abs(y_eval - ridge_y)))
+            in_kitchen_slope = (
+                (xm_cell < qg_gx0 and ym_cell <= ridge_y)
+                if qg_side == "north"
+                else (xm_cell > qg_gx1 and ym_cell >= ridge_y)
+            )
+            if in_kitchen_slope:
+                return max(qg_knee_h, min(cap_h, apex - main_tan * abs(y_eval - ridge_y)))
         z_main = max(knee_h, min(cap_h, apex - main_tan * abs(y_eval - ridge_y)))
         for gx0, gx1, yf, yi, fh, dtan, side in dormer_specs:
             if gx0 < xm_cell < gx1:
@@ -2419,9 +2495,11 @@ def build_room_ceiling_obj(
             ym = 0.5 * (ya + yb)
             if not _point_in_polygon(xm, ym, poly) or is_in_dff(xm, ym):
                 continue
-            # Behind the 80 cm drywall Kniestock in the two 90 cm side strips, the cavity is boxed in vertically
-            if ceil_mode == "sloped_with_quergiebel" and ym > y_qg_knee_s and (xm < qg_gx0 or xm > qg_gx1):
-                continue
+            # Behind the 80 cm drywall Kniestock in the two lateral side strips, the cavity is boxed in vertically
+            if ceil_mode == "sloped_with_quergiebel" and (xm < qg_gx0 or xm > qg_gx1):
+                behind_knee = (ym < y_qg_knee) if qg_side == "north" else (ym > y_qg_knee)
+                if behind_knee:
+                    continue
             z11 = eval_z(xa, ya, xm, ym)
             z21 = eval_z(xb, ya, xm, ym)
             z22 = eval_z(xb, yb, xm, ym)
@@ -2432,44 +2510,74 @@ def build_room_ceiling_obj(
             v4 = b.add_vert(xa, z12, yb)
             b.add_face("ceiling", "white", v1, v2, v3, v4)
 
-    # 1b. Closed 80 cm drywall Kniestock front & full-height Gaubenwange side cheeks for the two 90 cm lateral slopes
+    # 1b. Closed 80 cm drywall Kniestock front & full-height Gaubenwange side cheeks for the two lateral slopes
     if ceil_mode == "sloped_with_quergiebel":
-        # Left 90 cm strip (min_px .. qg_gx0): vertical 80 cm Kniestock front at y = y_qg_knee_s (normal -Z / North into room)
-        b.add_face(
-            "kniestock_w",
-            "white",
-            b.add_vert(min_px, 0.0, y_qg_knee_s),
-            b.add_vert(min_px, qg_knee_h, y_qg_knee_s),
-            b.add_vert(qg_gx0, qg_knee_h, y_qg_knee_s),
-            b.add_vert(qg_gx0, 0.0, y_qg_knee_s),
-        )
-        # Left Gaubenwange lower vertical cheek closing Kniestock side (y_qg_knee_s .. max_py, Z = 0 .. qg_knee_h, normal +X)
-        b.add_face(
-            "kniestock_wange_w",
-            "white",
-            b.add_vert(qg_gx0, qg_knee_h, y_qg_knee_s),
-            b.add_vert(qg_gx0, qg_knee_h, max_py),
-            b.add_vert(qg_gx0, 0.0, max_py),
-            b.add_vert(qg_gx0, 0.0, y_qg_knee_s),
-        )
-        # Right 90 cm strip (qg_gx1 .. max_px): vertical 80 cm Kniestock front at y = y_qg_knee_s (normal -Z / North into room)
-        b.add_face(
-            "kniestock_e",
-            "white",
-            b.add_vert(qg_gx1, 0.0, y_qg_knee_s),
-            b.add_vert(qg_gx1, qg_knee_h, y_qg_knee_s),
-            b.add_vert(max_px, qg_knee_h, y_qg_knee_s),
-            b.add_vert(max_px, 0.0, y_qg_knee_s),
-        )
-        # Right Gaubenwange lower vertical cheek closing Kniestock side (y_qg_knee_s .. max_py, Z = 0 .. qg_knee_h, normal -X)
-        b.add_face(
-            "kniestock_wange_e",
-            "white",
-            b.add_vert(qg_gx1, 0.0, max_py),
-            b.add_vert(qg_gx1, qg_knee_h, max_py),
-            b.add_vert(qg_gx1, qg_knee_h, y_qg_knee_s),
-            b.add_vert(qg_gx1, 0.0, y_qg_knee_s),
-        )
+        if qg_side == "north":
+            b.add_face(
+                "kniestock_w",
+                "white",
+                b.add_vert(min_px, 0.0, y_qg_knee),
+                b.add_vert(qg_gx0, 0.0, y_qg_knee),
+                b.add_vert(qg_gx0, qg_knee_h, y_qg_knee),
+                b.add_vert(min_px, qg_knee_h, y_qg_knee),
+            )
+            b.add_face(
+                "kniestock_wange_w",
+                "white",
+                b.add_vert(qg_gx0, 0.0, y_qg_knee),
+                b.add_vert(qg_gx0, 0.0, min_py),
+                b.add_vert(qg_gx0, qg_knee_h, min_py),
+                b.add_vert(qg_gx0, qg_knee_h, y_qg_knee),
+            )
+            b.add_face(
+                "kniestock_e",
+                "white",
+                b.add_vert(qg_gx1, 0.0, y_qg_knee),
+                b.add_vert(max_px, 0.0, y_qg_knee),
+                b.add_vert(max_px, qg_knee_h, y_qg_knee),
+                b.add_vert(qg_gx1, qg_knee_h, y_qg_knee),
+            )
+            b.add_face(
+                "kniestock_wange_e",
+                "white",
+                b.add_vert(qg_gx1, 0.0, min_py),
+                b.add_vert(qg_gx1, 0.0, y_qg_knee),
+                b.add_vert(qg_gx1, qg_knee_h, y_qg_knee),
+                b.add_vert(qg_gx1, qg_knee_h, min_py),
+            )
+        else:
+            b.add_face(
+                "kniestock_w",
+                "white",
+                b.add_vert(min_px, 0.0, y_qg_knee),
+                b.add_vert(min_px, qg_knee_h, y_qg_knee),
+                b.add_vert(qg_gx0, qg_knee_h, y_qg_knee),
+                b.add_vert(qg_gx0, 0.0, y_qg_knee),
+            )
+            b.add_face(
+                "kniestock_wange_w",
+                "white",
+                b.add_vert(qg_gx0, qg_knee_h, y_qg_knee),
+                b.add_vert(qg_gx0, qg_knee_h, max_py),
+                b.add_vert(qg_gx0, 0.0, max_py),
+                b.add_vert(qg_gx0, 0.0, y_qg_knee),
+            )
+            b.add_face(
+                "kniestock_e",
+                "white",
+                b.add_vert(qg_gx1, 0.0, y_qg_knee),
+                b.add_vert(qg_gx1, qg_knee_h, y_qg_knee),
+                b.add_vert(max_px, qg_knee_h, y_qg_knee),
+                b.add_vert(max_px, 0.0, y_qg_knee),
+            )
+            b.add_face(
+                "kniestock_wange_e",
+                "white",
+                b.add_vert(qg_gx1, 0.0, max_py),
+                b.add_vert(qg_gx1, qg_knee_h, max_py),
+                b.add_vert(qg_gx1, qg_knee_h, y_qg_knee),
+                b.add_vert(qg_gx1, 0.0, y_qg_knee),
+            )
 
     # 2. Inner hanging triangular Gaubenwangen (vertical step faces along x = gx0, x = gx1, or flat_zone X edge)
     for xi in xs[1:-1]:
@@ -2695,6 +2803,7 @@ def build_exterior_main_roof_obj(
     r_thick = float(roof_cfg.get("roof_structure_thickness_cm", 38.5))
     v_offset = r_thick / math.cos(main_pitch)  # ~50.5 cm vertical thickness
     qg_y = float(roof_cfg.get("quergiebel_transition_y", 991.5))
+    qg_side = str(roof_cfg.get("quergiebel_side", "south")).lower()
     qg_h_in = float(roof_cfg.get("quergiebel_ceiling_cm", 295.0))
     qg_gx0 = float(roof_cfg.get("quergiebel_gaube_x_min", 1115.0))
     qg_gx1 = float(roof_cfg.get("quergiebel_gaube_x_max", 1666.0))
@@ -2704,17 +2813,28 @@ def build_exterior_main_roof_obj(
     qg_out_x0 = round(qg_gx0 - 15.0, 2)
     qg_out_x1 = round(qg_gx1 + 15.0, 2)
 
-    # Building outer X/Y envelope
+    # Building outer X/Y envelope (supports both original South-Quergiebel and 180-deg rotated North-Quergiebel)
     x_min, x_max = 0.0, 1786.0
-    y_min, y_max = 324.0, 1298.0
-    y_south_eaves = 1245.0
-
-    cutouts: list[tuple[float, float, float, float]] = [
-        # Stairwell core (North-center)
-        (715.0, 1070.0, 0.0, 635.0),
-        # Roof terrace loggia (North-East)
-        (1454.0, 1705.0, 300.0, 562.0),
-    ]
+    if qg_side == "north":
+        y_min, y_max = 0.0, 974.0
+        y_qg_eaves = 53.0
+        x_wohnen_split = 801.0
+        cutouts: list[tuple[float, float, float, float]] = [
+            # Stairwell core (South-center after 180° rotation)
+            (716.0, 1071.0, 663.0, 1298.0),
+            # Roof terrace loggia (South-West after 180° rotation)
+            (81.0, 332.0, 736.0, 998.0),
+        ]
+    else:
+        y_min, y_max = 324.0, 1298.0
+        y_qg_eaves = 1245.0
+        x_wohnen_split = 985.0
+        cutouts = [
+            # Stairwell core (North-center)
+            (715.0, 1070.0, 0.0, 635.0),
+            # Roof terrace loggia (North-East)
+            (1454.0, 1705.0, 300.0, 562.0),
+        ]
     for d in plan.get("dormers", []):
         gx0 = float(d["x_inner_left"]) - cheek_w
         gx1 = float(d["x_inner_right"]) + cheek_w
@@ -2731,8 +2851,8 @@ def build_exterior_main_roof_obj(
         hy = (sloped_l / 2.0) * math.cos(p_rad) - 1.0
         cutouts.append((round(rx - hx, 2), round(rx + hx, 2), round(ry - hy, 2), round(ry + hy, 2)))
 
-    x_set: set[float] = {x_min, 985.0, qg_out_x0, qg_out_x1, x_max}
-    y_set: set[float] = {y_min, ridge_y, qg_y, y_south_eaves, y_max}
+    x_set: set[float] = {x_min, x_wohnen_split, qg_out_x0, qg_out_x1, x_max}
+    y_set: set[float] = {y_min, ridge_y, qg_y, y_qg_eaves, y_max}
     for cx0, cx1, cy0, cy1 in cutouts:
         if x_min < cx0 < x_max:
             x_set.add(cx0)
@@ -2750,9 +2870,11 @@ def build_exterior_main_roof_obj(
     z_qg_out = qg_h_in + r_thick
 
     def z_outer(y_eval: float, xm_cell: float, ym_cell: float) -> float:
-        if qg_out_x0 < xm_cell < qg_out_x1 and ym_cell >= qg_y:
+        in_qg = (ym_cell <= qg_y) if qg_side == "north" else (ym_cell >= qg_y)
+        if qg_out_x0 < xm_cell < qg_out_x1 and in_qg:
             return z_qg_out
-        min_eaves = (qg_knee_h if xm_cell >= 985.0 else knee_h) + r_thick
+        in_wohnen_x = (xm_cell <= x_wohnen_split) if qg_side == "north" else (xm_cell >= x_wohnen_split)
+        min_eaves = (qg_knee_h if in_wohnen_x else knee_h) + r_thick
         return max(min_eaves, apex + v_offset - main_tan * abs(y_eval - ridge_y))
 
     for ix in range(len(xs) - 1):
@@ -2765,9 +2887,12 @@ def build_exterior_main_roof_obj(
             if yb - ya < 0.05:
                 continue
             ym = 0.5 * (ya + yb)
-            # West of Wohnen (x < 985), roof stops at South eaves (y = 1245)
-            if xm < 985.0 and ym > y_south_eaves:
-                continue
+            if qg_side == "north":
+                if xm > x_wohnen_split and ym < y_qg_eaves:
+                    continue
+            else:
+                if xm < x_wohnen_split and ym > y_qg_eaves:
+                    continue
             if any(cx0 < xm < cx1 and cy0 < ym < cy1 for cx0, cx1, cy0, cy1 in cutouts):
                 continue
             za = z_outer(ya, xm, ym)
@@ -2784,8 +2909,9 @@ def build_exterior_main_roof_obj(
             b.add_face("roof_soffit", "redbrick", vb1, vb2, vb3, vb4)
 
     # Exterior vertical cheeks (Gaubenwangen) of the 5.81 m wide Atelierfenster-Gaube
+    cheek_y_segs = ((y_min, y_qg_eaves), (y_qg_eaves, qg_y)) if qg_side == "north" else ((qg_y, y_qg_eaves), (y_qg_eaves, y_max))
     for x_cheek, is_left in ((qg_out_x0, True), (qg_out_x1, False)):
-        for ya_c, yb_c in ((qg_y, y_south_eaves), (y_south_eaves, y_max)):
+        for ya_c, yb_c in cheek_y_segs:
             z_low_a = min(z_qg_out, z_outer(ya_c, x_cheek - 1.0 if is_left else x_cheek + 1.0, 0.5 * (ya_c + yb_c)) - slab_t)
             z_low_b = min(z_qg_out, z_outer(yb_c, x_cheek - 1.0 if is_left else x_cheek + 1.0, 0.5 * (ya_c + yb_c)) - slab_t)
             c1 = b.add_vert(x_cheek, z_low_a, ya_c)

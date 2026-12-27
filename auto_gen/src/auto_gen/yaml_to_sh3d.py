@@ -682,16 +682,17 @@ def build_home_xml(
     )
 
     # 4. (camera | observerCamera)*
-    # Wide-angle observerCamera in SE area of wide Gaube looking NW across the open living/dining/kitchen space:
+    # Wide-angle observerCamera in wide Gaube looking diagonally across the open living/dining/kitchen space:
+    is_north_qg = str(roof_cfg.get("quergiebel_side", "south")).lower() == "north"
     etree.SubElement(
         home,
         "observerCamera",
         attribute="observerCamera",
         lens="PINHOLE",
-        x="1645.0",
-        y="1238.0",
+        x="141.0" if is_north_qg else "1645.0",
+        y="60.0" if is_north_qg else "1238.0",
         z="148.0",
-        yaw=_fmt_float(math.radians(136.0)),
+        yaw=_fmt_float(math.radians(316.0 if is_north_qg else 136.0)),
         pitch=_fmt_float(math.radians(1.5)),
         fieldOfView=_fmt_float(math.radians(92.0)),
     )
@@ -1041,7 +1042,7 @@ def build_home_xml(
     has_explicit_lighting = bool(plan.get("lights") or plan.get("lighting_groups"))
     if not has_explicit_lighting:
         light_icon_id, light_model_id, light_model_size = bundler.register("lightSource")
-        room_lights: list[tuple[str, str, float, float, float, float]] = [
+        room_lights_south_qg: list[tuple[str, str, float, float, float, float]] = [
             ("light_kind2", "Raumlicht Kind 2", 185.0, 580.0, 185.0, 0.24),
             ("light_bad", "Raumlicht Bad", 520.0, 500.0, 180.0, 0.24),
             ("light_wc", "Raumlicht WC", 1110.0, 535.0, 180.0, 0.18),
@@ -1056,6 +1057,11 @@ def build_home_xml(
             ("light_wohnen_mitte", "Raumlicht Wohnen Mitte", 1410.0, 880.0, 205.0, 0.22),
             ("light_wohnen_kueche_gang", "Raumlicht Küchengang", 1645.0, 900.0, 185.0, 0.22),
         ]
+        room_lights = (
+            [(lid, lname, 1786.0 - lx, 1298.0 - ly, lz, lp) for lid, lname, lx, ly, lz, lp in room_lights_south_qg]
+            if is_north_qg
+            else room_lights_south_qg
+        )
         for lid, lname, lx, ly, lz_world, lpow in room_lights:
             l_el = etree.SubElement(
                 home,
@@ -1225,12 +1231,16 @@ def build_home_xml(
                 fx_x = float(fx["x"])
                 fx_y = float(fx["y"])
                 ang_d = round(float(fx.get("angle_deg", 0.0))) % 360
-                if ang_d == 90 and fx_x > 1650.0:
+                if ang_d == 270 and fx_x < 140.0:
+                    x_off = ((498.8 - (fx_y + width_val / 2.0)) / tw) % 1.0
+                elif ang_d == 90 and fx_x > 1650.0:
                     x_off = ((fx_y - width_val / 2.0 - 799.2) / tw) % 1.0
                 elif ang_d == 90:
-                    x_off = ((fx_y - width_val / 2.0 - 756.7) / tw) % 1.0
+                    base_y = 338.1 if is_north_qg else 756.7
+                    x_off = ((fx_y - width_val / 2.0 - base_y) / tw) % 1.0
                 elif ang_d == 270:
-                    x_off = ((959.9 - (fx_y + width_val / 2.0)) / tw) % 1.0
+                    top_y = 541.3 if is_north_qg else 959.9
+                    x_off = ((top_y - (fx_y + width_val / 2.0)) / tw) % 1.0
                 else:
                     x_off = 0.0
                 etree.SubElement(
@@ -1823,15 +1833,33 @@ def build_home_xml(
             depth_val = float(lt.get("depth", width_val))
             z_ceil = eval_ceiling_height_at(x_pos, y_pos, r_obj, roof_cfg, dormer_list)
             n_sp = int(lt.get("n_spots", 3))
+            tilt_deg = float(lt.get("tilt_deg", 0.0))
 
             if mount == "ceiling_recessed":
-                # 4.2 cm open-bottom directional baffle tube completely encloses PhotoRenderer's R=0.775 cm SphereLight
-                # (y_light = 2.70 cm -> top of SphereLight = 3.475 cm < y_emit = 3.85 cm < y_top = 4.20 cm!)
                 is_flat_ceil = bool(r_obj and str(r_obj.get("ceiling_mode", "")).lower() == "flat")
                 sloped_pad = 0.14 if is_flat_ceil else 0.52
-                height_val = 4.2
-                elev_val = float(lt.get("elevation", z_ceil - height_val - sloped_pad))
-                light_sources = [(0.5, 0.5, (height_val - 1.50) / height_val)]
+                if tilt_deg > 0.5:
+                    height_val = 4.6 if width_val < 6.0 else 4.8
+                    depth_val = max(depth_val, height_val)
+                    width_val = max(width_val, height_val) if kind == "light_dot28" else width_val
+                    elev_val = float(lt.get("elevation", z_ceil - height_val - sloped_pad))
+                    t_rad = math.radians(tilt_deg)
+                    y_top_t = min(height_val - (0.55 if kind == "light_dot28" else 0.75), 4.00)
+                    s_lt_t = 1.45
+                    ly_t = y_top_t - s_lt_t * math.cos(t_rad)
+                    lz_t = -0.45 + s_lt_t * math.sin(t_rad)
+                    light_sources = [
+                        (
+                            0.5,
+                            max(0.05, min(0.95, 0.5 + lz_t / depth_val)),
+                            max(0.05, min(0.95, ly_t / height_val)),
+                        )
+                    ]
+                else:
+                    # 4.2 cm open-bottom directional baffle tube completely encloses PhotoRenderer's SphereLight
+                    height_val = 4.2
+                    elev_val = float(lt.get("elevation", z_ceil - height_val - sloped_pad))
+                    light_sources = [(0.5, 0.5, (height_val - 1.50) / height_val)]
             elif kind == "light_track_st6":
                 height_val = float(lt.get("height", 12.5))
                 elev_val = float(lt.get("elevation", z_ceil - height_val))
@@ -1880,7 +1908,7 @@ def build_home_xml(
                 else:
                     light_sources = [(0.5, 0.78, 0.01)]
 
-            mkey = (f"{kind}_{n_sp}", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            mkey = (f"{kind}_{n_sp}_{round(tilt_deg, 1)}", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
             if mkey not in custom_mesh_cache:
                 raw_obj = build_luminaire_obj(
                     kind=kind,
@@ -1888,14 +1916,21 @@ def build_home_xml(
                     depth=depth_val,
                     height=height_val,
                     n_spots=n_sp,
+                    tilt_deg=tilt_deg,
                 )
                 custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
             mid_id, msize = custom_mesh_cache[mkey]
 
             if kind in ("light_dot28", "light_downlight_rd", "light_downlight_sq", "light_spot_magnetic"):
-                skey = (f"shield_{kind}", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+                skey = (f"shield_{kind}_{round(tilt_deg, 1)}", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
                 if skey not in custom_mesh_cache:
-                    s_raw = build_spotlight_shield_obj(kind=kind, width=width_val, depth=depth_val, height=height_val)
+                    s_raw = build_spotlight_shield_obj(
+                        kind=kind,
+                        width=width_val,
+                        depth=depth_val,
+                        height=height_val,
+                        tilt_deg=tilt_deg,
+                    )
                     custom_mesh_cache[skey] = (bundler.register_raw(s_raw), len(s_raw))
                 s_mid, s_size = custom_mesh_cache[skey]
                 sh_el = etree.SubElement(
@@ -2029,12 +2064,21 @@ def build_home_xml(
         etree.SubElement(home, "wall", **w_attrs)
 
     # 7. room* (with Parkett Fischgrät mit Fries Eiche massiv texture + sloped/flat/open ceiling)
-    default_label_offsets: dict[str, tuple[float, float]] = {
-        "Bad": (-25.0, 20.0),
-        "WC": (0.0, 35.0),
-        "Flur": (0.0, 12.0),
-        "Wohnen / Essen / Kochen": (95.0, 85.0),
-    }
+    default_label_offsets: dict[str, tuple[float, float]] = (
+        {
+            "Bad": (25.0, -20.0),
+            "WC": (0.0, -35.0),
+            "Flur": (0.0, -12.0),
+            "Wohnen / Essen / Kochen": (-95.0, -85.0),
+        }
+        if is_north_qg
+        else {
+            "Bad": (-25.0, 20.0),
+            "WC": (0.0, 35.0),
+            "Flur": (0.0, 12.0),
+            "Wohnen / Essen / Kochen": (95.0, 85.0),
+        }
+    )
     terrace_tex_cache: tuple[str, float, float] | None = None
     tile_tex_cache: tuple[str, float, float] | None = None
     chicco_tex_cache: tuple[str, float, float] | None = None
@@ -2213,10 +2257,11 @@ def build_home_xml(
             qg_y_p = float(roof_cfg.get("quergiebel_transition_y", 991.5))
             qg_gx0_p = float(roof_cfg.get("quergiebel_gaube_x_min", 1115.0))
             qg_gx1_p = float(roof_cfg.get("quergiebel_gaube_x_max", 1666.0))
+            y_qg_wall = 30.0 if is_north_qg else 1268.0
             for pid, p1, p2 in (
                 (f"poly_qg_flat_{r['id']}", (qg_gx0_p, qg_y_p), (qg_gx1_p, qg_y_p)),
-                (f"poly_qg_wange_w_{r['id']}", (qg_gx0_p, qg_y_p), (qg_gx0_p, 1268.0)),
-                (f"poly_qg_wange_e_{r['id']}", (qg_gx1_p, qg_y_p), (qg_gx1_p, 1268.0)),
+                (f"poly_qg_wange_w_{r['id']}", (qg_gx0_p, qg_y_p), (qg_gx0_p, y_qg_wall)),
+                (f"poly_qg_wange_e_{r['id']}", (qg_gx1_p, qg_y_p), (qg_gx1_p, y_qg_wall)),
             ):
                 kp_el = etree.SubElement(
                     home,

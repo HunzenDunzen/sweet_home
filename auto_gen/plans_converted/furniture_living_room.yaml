@@ -3,135 +3,127 @@
 # sowie den IKEA SKOGSTA Esstisch (Akazie/schwarz, 235×100 cm) mit 6 Esszimmerstühlen vor dem Atelierfenster.
 
 metadata:
-  name: "Wohnzimmer-Möblierung – Cosima Sofa (Cord Petrol), Bücherregal, 65-Zoll-TV & SKOGSTA Esstisch"
-  room: "Wohnen / Essen / Kochen"
-  units: "cm"
-
+  name: Wohnzimmer-Möblierung – Cosima Sofa (Cord Petrol), Bücherregal, 65-Zoll-TV & SKOGSTA Esstisch
+  room: Wohnen / Essen / Kochen
+  units: cm
+  rotated_180: true
 includes:
-  - couch_cosima.yaml
-
+- couch_cosima.yaml
 fixtures:
-  - id: living_buecherregal
-    kind: builtin_bookcase
-    label: "Einbau-Bücherregal weiß stumpfmatt mit Deckenklappen (190×61×295 cm)"
-    room: "Wohnen / Essen / Kochen"
-    x: 1090.0
-    y: 824.9
-    width: 190.0
-    depth: 61.0
-    height: 295.0
-    shelf_top_cm: 230.0
+- id: living_buecherregal
+  kind: builtin_bookcase
+  label: Einbau-Bücherregal weiß stumpfmatt mit Deckenklappen (190×61×295 cm)
+  room: Wohnen / Essen / Kochen
+  x: 696.0
+  y: 473.1
+  width: 190.0
+  depth: 61.0
+  height: 295.0
+  shelf_top_cm: 230.0
+  elevation: 0.0
+  angle_deg: 180
+  color_hex: '#F4F3EF'
+  shininess: 0.0
+  comment: 'Weiß stumpfmatt (shininess=0.0, Breite 190 cm): bis 2,30 m offenes Bücherregal (rechts mit Kamin-Ausklinkung),
+    darüber grifflose Klappen (2,30–2,95 m) bündig bis zur erhöhten waagrechten Decke; Tiefe 61 cm.
+
+    '
+furniture_groups:
+- id: group_living_tv_sideboard
+  name: Wohnzimmer – 65-Zoll-TV mit schwenkbarer Wandhalterung am Gaubenpfeiler (Vorschlag 1)
+  items:
+  - id: living_tv_65_inch
+    kind: tv_wall_swivel
+    label: 65-Zoll-Fernseher (16:9 4K, 145,4×82,8 cm) an schwenkbarer Gelenkarm-Wandhalterung
+    room: Wohnen / Essen / Kochen
+    x: 594.0
+    y: 52.0
+    width: 145.4
+    depth: 46.0
+    height: 82.8
+    elevation: 78.0
+    angle_deg: 332
+- id: group_living_dining_skogsta
+  name: Essbereich – IKEA SKOGSTA Esstisch Akazie/schwarz (235×100 cm) mit 6 Stühlen
+  items:
+  - id: dining_table_skogsta
+    kind: skogsta_table
+    label: IKEA SKOGSTA Esstisch, Akazie/schwarz (235×100×74 cm)
+    room: Wohnen / Essen / Kochen
+    source_url: https://www.ikea.com/de/de/p/skogsta-esstisch-akazie-schwarz-70419264/
+    x: 299.0
+    y: 186.0
+    width: 235.0
+    depth: 100.0
+    height: 74.0
+    elevation: 0.0
+    angle_deg: 180
+    wood_texture: acacia_wood
+    wood_color_hex: '#98663A'
+    base_color_hex: '#181A1C'
+  - id: dining_chair_n1
+    kind: dining_chair
+    label: Esszimmerstuhl Süd-Ost
+    room: Wohnen / Essen / Kochen
+    x: 371.0
+    y: 254.0
+    width: 46.0
+    depth: 50.0
+    height: 82.0
+    elevation: 0.0
+    angle_deg: 180
+  - id: dining_chair_n2
+    kind: dining_chair
+    label: Esszimmerstuhl Süd-Mitte
+    room: Wohnen / Essen / Kochen
+    x: 299.0
+    y: 254.0
+    width: 46.0
+    depth: 50.0
+    height: 82.0
+    elevation: 0.0
+    angle_deg: 180
+  - id: dining_chair_n3
+    kind: dining_chair
+    label: Esszimmerstuhl Süd-West
+    room: Wohnen / Essen / Kochen
+    x: 227.0
+    y: 254.0
+    width: 46.0
+    depth: 50.0
+    height: 82.0
+    elevation: 0.0
+    angle_deg: 180
+  - id: dining_chair_s1
+    kind: dining_chair
+    label: Esszimmerstuhl Nord-Ost
+    room: Wohnen / Essen / Kochen
+    x: 371.0
+    y: 118.0
+    width: 46.0
+    depth: 50.0
+    height: 82.0
     elevation: 0.0
     angle_deg: 0
-    color_hex: "#F4F3EF"
-    shininess: 0.0
-    comment: >
-      Weiß stumpfmatt (shininess=0.0, Breite 190 cm): bis 2,30 m offenes Bücherregal (rechts mit Kamin-Ausklinkung),
-      darüber grifflose Klappen (2,30–2,95 m) bündig bis zur erhöhten waagrechten Decke; Tiefe 61 cm.
-
-furniture_groups:
-  - id: group_living_tv_sideboard
-    name: "Wohnzimmer – 65-Zoll-TV mit schwenkbarer Wandhalterung am Gaubenpfeiler (Vorschlag 1)"
-    items:
-      - id: living_tv_65_inch
-        kind: tv_wall_swivel
-        label: "65-Zoll-Fernseher (16:9 4K, 145,4×82,8 cm) an schwenkbarer Gelenkarm-Wandhalterung"
-        room: "Wohnen / Essen / Kochen"
-        x: 1192.0
-        y: 1246.0
-        width: 145.4
-        depth: 46.0
-        height: 82.8
-        elevation: 78.0
-        angle_deg: 152
-
-  - id: group_living_dining_skogsta
-    name: "Essbereich – IKEA SKOGSTA Esstisch Akazie/schwarz (235×100 cm) mit 6 Stühlen"
-    items:
-      - id: dining_table_skogsta
-        kind: skogsta_table
-        label: "IKEA SKOGSTA Esstisch, Akazie/schwarz (235×100×74 cm)"
-        room: "Wohnen / Essen / Kochen"
-        source_url: "https://www.ikea.com/de/de/p/skogsta-esstisch-akazie-schwarz-70419264/"
-        x: 1487.0
-        y: 1112.0
-        width: 235.0
-        depth: 100.0
-        height: 74.0
-        elevation: 0.0
-        angle_deg: 0
-        wood_texture: "acacia_wood"
-        wood_color_hex: "#98663A"
-        base_color_hex: "#181A1C"
-
-      - id: dining_chair_n1
-        kind: dining_chair
-        label: "Esszimmerstuhl Nord-West"
-        room: "Wohnen / Essen / Kochen"
-        x: 1415.0
-        y: 1044.0
-        width: 46.0
-        depth: 50.0
-        height: 82.0
-        elevation: 0.0
-        angle_deg: 0
-
-      - id: dining_chair_n2
-        kind: dining_chair
-        label: "Esszimmerstuhl Nord-Mitte"
-        room: "Wohnen / Essen / Kochen"
-        x: 1487.0
-        y: 1044.0
-        width: 46.0
-        depth: 50.0
-        height: 82.0
-        elevation: 0.0
-        angle_deg: 0
-
-      - id: dining_chair_n3
-        kind: dining_chair
-        label: "Esszimmerstuhl Nord-Ost"
-        room: "Wohnen / Essen / Kochen"
-        x: 1559.0
-        y: 1044.0
-        width: 46.0
-        depth: 50.0
-        height: 82.0
-        elevation: 0.0
-        angle_deg: 0
-
-      - id: dining_chair_s1
-        kind: dining_chair
-        label: "Esszimmerstuhl Süd-West"
-        room: "Wohnen / Essen / Kochen"
-        x: 1415.0
-        y: 1180.0
-        width: 46.0
-        depth: 50.0
-        height: 82.0
-        elevation: 0.0
-        angle_deg: 180
-
-      - id: dining_chair_s2
-        kind: dining_chair
-        label: "Esszimmerstuhl Süd-Mitte"
-        room: "Wohnen / Essen / Kochen"
-        x: 1487.0
-        y: 1180.0
-        width: 46.0
-        depth: 50.0
-        height: 82.0
-        elevation: 0.0
-        angle_deg: 180
-
-      - id: dining_chair_s3
-        kind: dining_chair
-        label: "Esszimmerstuhl Süd-Ost"
-        room: "Wohnen / Essen / Kochen"
-        x: 1559.0
-        y: 1180.0
-        width: 46.0
-        depth: 50.0
-        height: 82.0
-        elevation: 0.0
-        angle_deg: 180
+  - id: dining_chair_s2
+    kind: dining_chair
+    label: Esszimmerstuhl Nord-Mitte
+    room: Wohnen / Essen / Kochen
+    x: 299.0
+    y: 118.0
+    width: 46.0
+    depth: 50.0
+    height: 82.0
+    elevation: 0.0
+    angle_deg: 0
+  - id: dining_chair_s3
+    kind: dining_chair
+    label: Esszimmerstuhl Nord-West
+    room: Wohnen / Essen / Kochen
+    x: 227.0
+    y: 118.0
+    width: 46.0
+    depth: 50.0
+    height: 82.0
+    elevation: 0.0
+    angle_deg: 0

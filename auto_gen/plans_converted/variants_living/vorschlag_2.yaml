@@ -1,53 +1,54 @@
-# Vorschlag 2: Freistehendes Raumteiler-Sofa (Blick West) + Frontal-TV flach an der Westwand (ohne Sideboard)
+# Vorschlag 2: Freistehendes Raumteiler-Sofa (Blick Ost) + Frontal-TV flach an der Ostwand (ohne Sideboard)
+
 metadata:
   proposal_id: 2
-  title: "Vorschlag 2 – Freistehendes Raumteiler-Sofa & Frontal-TV an der Westwand (ohne Sideboard)"
-  summary: "Beide Cosima-Module zusammen (306×123 cm) freistehend als Raumteiler mit Rücken zum Essbereich und Blick nach Westen; 65-Zoll-TV (145,4×82,8 cm) flach mit Wandhalterung direkt gegenüber an der hohen Westwand (~2,45 m Sehabstand)."
-
+  title: Vorschlag 2 – Freistehendes Raumteiler-Sofa & Frontal-TV an der Ostwand (ohne Sideboard)
+  summary: Beide Cosima-Module zusammen (306×123 cm) freistehend als Raumteiler mit Rücken zum Essbereich und Blick nach Osten;
+    65-Zoll-TV (145,4×82,8 cm) flach mit Wandhalterung direkt gegenüber an der hohen Ostwand (~2,45 m Sehabstand).
+  rotated_180: true
 furniture_groups:
-  - id: group_couch_cosima
-    name: "Bolia Cosima Sofa – Freistehender Raumteiler (Blick West)"
-    items:
-      - id: cosima_eckmodul_gross_links
-        kind: cosima_corner_large_left
-        label: "Cosima Eckmodul - Gross (Nord, Cord Petrol)"
-        room: "Wohnen / Essen / Kochen"
-        x: 1246.0
-        y: 968.0
-        width: 153.0
-        depth: 123.0
-        height: 66.0
-        elevation: 0.0
-        angle_deg: 90
-        fabric_texture: "petrol_corduroy"
-        fabric_color_hex: "#144852"
-        seam_color_hex: "#0D3037"
-      - id: cosima_eckmodul_gross_rechts
-        kind: cosima_corner_large_right
-        label: "Cosima Eckmodul - Gross (Süd, Cord Petrol)"
-        room: "Wohnen / Essen / Kochen"
-        x: 1246.0
-        y: 1121.0
-        width: 153.0
-        depth: 123.0
-        height: 66.0
-        elevation: 0.0
-        angle_deg: 90
-        fabric_texture: "petrol_corduroy"
-        fabric_color_hex: "#144852"
-        seam_color_hex: "#0D3037"
-
-  - id: group_living_tv
-    name: "65-Zoll-TV flach an der Westwand (ohne Sideboard)"
-    items:
-      - id: living_tv_65_inch
-        kind: tv_wall_swivel
-        label: "65-Zoll-TV (145,4×82,8 cm) flach an Wandhalterung Westwand"
-        room: "Wohnen / Essen / Kochen"
-        x: 1002.0
-        y: 1040.0
-        width: 145.4
-        depth: 12.0
-        height: 82.8
-        elevation: 68.0
-        angle_deg: 270
+- id: group_couch_cosima
+  name: Bolia Cosima Sofa – Freistehender Raumteiler (Blick Ost)
+  items:
+  - id: cosima_eckmodul_gross_links
+    kind: cosima_corner_large_left
+    label: Cosima Eckmodul - Gross (Süd, Cord Petrol)
+    room: Wohnen / Essen / Kochen
+    x: 540.0
+    y: 330.0
+    width: 153.0
+    depth: 123.0
+    height: 66.0
+    elevation: 0.0
+    angle_deg: 270
+    fabric_texture: petrol_corduroy
+    fabric_color_hex: '#144852'
+    seam_color_hex: '#0D3037'
+  - id: cosima_eckmodul_gross_rechts
+    kind: cosima_corner_large_right
+    label: Cosima Eckmodul - Gross (Nord, Cord Petrol)
+    room: Wohnen / Essen / Kochen
+    x: 540.0
+    y: 177.0
+    width: 153.0
+    depth: 123.0
+    height: 66.0
+    elevation: 0.0
+    angle_deg: 270
+    fabric_texture: petrol_corduroy
+    fabric_color_hex: '#144852'
+    seam_color_hex: '#0D3037'
+- id: group_living_tv
+  name: 65-Zoll-TV flach an der Ostwand (ohne Sideboard)
+  items:
+  - id: living_tv_65_inch
+    kind: tv_wall_swivel
+    label: 65-Zoll-TV (145,4×82,8 cm) flach an Wandhalterung Ostwand
+    room: Wohnen / Essen / Kochen
+    x: 784.0
+    y: 258.0
+    width: 145.4
+    depth: 12.0
+    height: 82.8
+    elevation: 68.0
+    angle_deg: 90
