@@ -2,7 +2,7 @@
 metadata:
   proposal_id: 2
   title: "Vorschlag 2 – Freistehendes Raumteiler-Sofa & Frontal-TV an der Westwand (ohne Sideboard)"
-  summary: "Beide Cosima-Module zusammen (306×123 cm) freistehend als Raumteiler mit Rücken zum Essbereich und Blick nach Westen; 58-Zoll-TV flach mit Wandhalterung direkt gegenüber an der hohen Westwand (~2,45 m Sehabstand)."
+  summary: "Beide Cosima-Module zusammen (306×123 cm) freistehend als Raumteiler mit Rücken zum Essbereich und Blick nach Westen; 65-Zoll-TV (145,4×82,8 cm) flach mit Wandhalterung direkt gegenüber an der hohen Westwand (~2,45 m Sehabstand)."
 
 furniture_groups:
   - id: group_couch_cosima
@@ -38,16 +38,16 @@ furniture_groups:
         seam_color_hex: "#0D3037"
 
   - id: group_living_tv
-    name: "58-Zoll-TV flach an der Westwand (ohne Sideboard)"
+    name: "65-Zoll-TV flach an der Westwand (ohne Sideboard)"
     items:
-      - id: living_tv_58_inch
+      - id: living_tv_65_inch
         kind: tv_wall_swivel
-        label: "58-Zoll-TV flach an Wandhalterung Westwand"
+        label: "65-Zoll-TV (145,4×82,8 cm) flach an Wandhalterung Westwand"
         room: "Wohnen / Essen / Kochen"
         x: 1002.0
-        y: 1038.0
-        width: 129.8
+        y: 1040.0
+        width: 145.4
         depth: 12.0
-        height: 73.5
-        elevation: 72.0
+        height: 82.8
+        elevation: 68.0
         angle_deg: 270

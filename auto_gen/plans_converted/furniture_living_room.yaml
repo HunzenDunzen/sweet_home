@@ -1,9 +1,9 @@
 # Wohnzimmer-Möblierung (Wohnen / Essen / Kochen)
-# Bindet modular couch_cosima.yaml ein und ergänzt Bücherregal, Eiche-Sideboard mit 58-Zoll-Fernseher
+# Bindet modular couch_cosima.yaml ein und ergänzt Bücherregal, 65-Zoll-Fernseher
 # sowie den IKEA SKOGSTA Esstisch (Akazie/schwarz, 235×100 cm) mit 6 Esszimmerstühlen vor dem Atelierfenster.
 
 metadata:
-  name: "Wohnzimmer-Möblierung – Cosima Sofa (Cord Petrol), Bücherregal, Sideboard + 58-Zoll-TV & SKOGSTA Esstisch"
+  name: "Wohnzimmer-Möblierung – Cosima Sofa (Cord Petrol), Bücherregal, 65-Zoll-TV & SKOGSTA Esstisch"
   room: "Wohnen / Essen / Kochen"
   units: "cm"
 
@@ -31,19 +31,19 @@ fixtures:
 
 furniture_groups:
   - id: group_living_tv_sideboard
-    name: "Wohnzimmer – 58-Zoll-TV mit schwenkbarer Wandhalterung am Gaubenpfeiler (Vorschlag 1)"
+    name: "Wohnzimmer – 65-Zoll-TV mit schwenkbarer Wandhalterung am Gaubenpfeiler (Vorschlag 1)"
     items:
-      - id: living_tv_58_inch
+      - id: living_tv_65_inch
         kind: tv_wall_swivel
-        label: "58-Zoll-Fernseher (16:9 4K) an schwenkbarer Gelenkarm-Wandhalterung"
+        label: "65-Zoll-Fernseher (16:9 4K, 145,4×82,8 cm) an schwenkbarer Gelenkarm-Wandhalterung"
         room: "Wohnen / Essen / Kochen"
-        x: 1178.0
-        y: 1226.0
-        width: 129.8
-        depth: 26.0
-        height: 73.5
+        x: 1192.0
+        y: 1246.0
+        width: 145.4
+        depth: 46.0
+        height: 82.8
         elevation: 78.0
-        angle_deg: 154
+        angle_deg: 152
 
   - id: group_living_dining_skogsta
     name: "Essbereich – IKEA SKOGSTA Esstisch Akazie/schwarz (235×100 cm) mit 6 Stühlen"

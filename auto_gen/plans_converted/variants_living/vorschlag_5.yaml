@@ -2,7 +2,7 @@
 metadata:
   proposal_id: 5
   title: "Vorschlag 5 – Getrennte Sofa-Module Vis-à-Vis (Kamin- & Gesprächslounge) & Schwenk-TV + flaches Lowboard"
-  summary: "Beide 153 cm Cosima-Module gegenüberliegend (Nord ↔ Süd) als kommunikative Lounge zwischen Bücherregal, Kaminofen und Atelierfenster; mittig an der Westwand ein flaches Eiche-Lowboard mit schwenkbarem Wand-TV."
+  summary: "Beide 153 cm Cosima-Module gegenüberliegend (Nord ↔ Süd) als kommunikative Lounge zwischen Bücherregal, Kaminofen und Atelierfenster; mittig an der Westwand ein flaches Eiche-Lowboard (165 cm) mit schwenkbarem 65-Zoll-Wand-TV."
 
 furniture_groups:
   - id: group_couch_cosima
@@ -38,29 +38,29 @@ furniture_groups:
         seam_color_hex: "#0D3037"
 
   - id: group_living_tv
-    name: "58-Zoll-Schwenk-TV mit flachem Eiche-Lowboard an der Westwand"
+    name: "65-Zoll-Schwenk-TV mit flachem Eiche-Lowboard an der Westwand"
     items:
       - id: living_wooden_sideboard
         kind: wooden_sideboard
-        label: "Flaches Eiche-Lowboard (155×36×44 cm)"
+        label: "Flaches Eiche-Lowboard (165×36×44 cm)"
         room: "Wohnen / Essen / Kochen"
         x: 1013.0
         y: 1067.0
-        width: 155.0
+        width: 165.0
         depth: 36.0
         height: 44.0
         elevation: 0.0
         angle_deg: 270
         wood_texture: "oak_wood"
         wood_color_hex: "#B28656"
-      - id: living_tv_58_inch
+      - id: living_tv_65_inch
         kind: tv_wall_swivel
-        label: "58-Zoll-TV mit schwenkbarer Wandhalterung über Eiche-Lowboard"
+        label: "65-Zoll-TV (145,4×82,8 cm) mit schwenkbarer Wandhalterung über Eiche-Lowboard"
         room: "Wohnen / Essen / Kochen"
-        x: 1011.0
+        x: 1014.0
         y: 1067.0
-        width: 129.8
-        depth: 22.0
-        height: 73.5
-        elevation: 64.0
-        angle_deg: 282
+        width: 145.4
+        depth: 24.0
+        height: 82.8
+        elevation: 60.0
+        angle_deg: 280

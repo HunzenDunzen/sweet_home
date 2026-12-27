@@ -2,7 +2,7 @@
 metadata:
   proposal_id: 1
   title: "Vorschlag 1 – Sofa an der Westwand & Schwenk-TV am Gaubenpfeiler (ohne Sideboard)"
-  summary: "Beide Cosima-Module zusammen (306×123 cm) an der Westwand; 58-Zoll-TV ohne Sideboard an schwenkbarer Gelenkarm-Wandhalterung (28° zum Sofa gedreht) am 119 cm breiten Gaubenpfeiler links vom Atelierfenster."
+  summary: "Beide Cosima-Module zusammen (306×123 cm) an der Westwand; 65-Zoll-TV (145,4×82,8 cm) ohne Sideboard an schwenkbarer Gelenkarm-Wandhalterung (28° zum Sofa gedreht) am 119 cm breiten Gaubenpfeiler links vom Atelierfenster."
 
 furniture_groups:
   - id: group_couch_cosima
@@ -38,16 +38,16 @@ furniture_groups:
         seam_color_hex: "#0D3037"
 
   - id: group_living_tv
-    name: "58-Zoll-TV an schwenkbarer Gelenkarm-Wandhalterung (ohne Sideboard)"
+    name: "65-Zoll-TV an schwenkbarer Gelenkarm-Wandhalterung (ohne Sideboard)"
     items:
-      - id: living_tv_58_inch
+      - id: living_tv_65_inch
         kind: tv_wall_swivel
-        label: "58-Zoll-TV mit schwenkbarer Gelenkarm-Wandhalterung (Gaubenpfeiler Süd)"
+        label: "65-Zoll-TV (145,4×82,8 cm) mit schwenkbarer Gelenkarm-Wandhalterung (Gaubenpfeiler Süd)"
         room: "Wohnen / Essen / Kochen"
-        x: 1178.0
-        y: 1226.0
-        width: 129.8
-        depth: 26.0
-        height: 73.5
+        x: 1192.0
+        y: 1246.0
+        width: 145.4
+        depth: 46.0
+        height: 82.8
         elevation: 78.0
-        angle_deg: 154
+        angle_deg: 152

@@ -668,24 +668,24 @@ def build_wooden_sideboard_obj(
     return b.to_bytes()
 
 
-def build_tv_58_inch_obj(
-    width: float = 129.8,
-    depth: float = 22.0,
-    height: float = 79.5,
+def build_tv_65_inch_obj(
+    width: float = 145.4,
+    depth: float = 24.0,
+    height: float = 88.8,
 ) -> bytes:
-    """Build a 58-inch 16:9 4K Smart TV (128.4 x 72.2 cm active screen + slim bezel + center pedestal stand)."""
-    b = ObjBuilder(f"58-inch 16:9 4K Smart TV ({width}x{depth}x{height} cm)")
+    """Build a 65-inch 16:9 4K Smart TV (143.9 x 80.9 cm active screen + slim bezel + center pedestal stand)."""
+    b = ObjBuilder(f"65-inch 16:9 4K Smart TV ({width}x{depth}x{height} cm)")
     hx = width / 2.0
     hz = depth / 2.0
 
     # 1. Center brushed dark-metal stand plate & neck
-    base_w = min(42.0, width * 0.34) / 2.0
+    base_w = min(46.0, width * 0.34) / 2.0
     b.add_box("stand_plate", "charcoal", -base_w, base_w, 0.0, 1.0, -hz, hz)
-    b.add_box("stand_neck", "charcoal", -6.0, 6.0, 1.0, 7.5, -2.5, 1.0)
+    b.add_box("stand_neck", "charcoal", -6.5, 6.5, 1.0, 7.5, -2.5, 1.0)
 
-    # 2. Ultra-slim 58" display panel (Y = 6.0 .. height, thickness 1.8 cm + rear electronics box)
+    # 2. Ultra-slim 65" display panel (Y = 6.0 .. height, thickness 1.8 cm + rear electronics box)
     panel_y0 = 6.0
-    bezel = 0.8
+    bezel = 0.75
     z_panel_f = 2.2
     z_panel_b = 0.4
     b.add_box("bezel", "charcoal", -hx, hx, panel_y0, height, z_panel_b, z_panel_f)
@@ -697,7 +697,7 @@ def build_tv_58_inch_obj(
         "black",
         -hx + bezel,
         hx - bezel,
-        panel_y0 + bezel + 0.4,
+        panel_y0 + bezel + 0.3,
         height - bezel,
         z_panel_f,
         z_panel_f + 0.25,
@@ -705,13 +705,16 @@ def build_tv_58_inch_obj(
     return b.to_bytes()
 
 
+build_tv_58_inch_obj = build_tv_65_inch_obj
+
+
 def build_tv_wall_swivel_obj(
-    width: float = 129.8,
-    depth: float = 24.0,
-    height: float = 73.5,
+    width: float = 145.4,
+    depth: float = 26.0,
+    height: float = 82.8,
 ) -> bytes:
-    """Build a wall-mounted 58-inch 16:9 4K OLED TV on an articulated black-steel swivel wall bracket (no sideboard)."""
-    b = ObjBuilder(f"58-inch Wall-Mounted Swivel TV ({width}x{depth}x{height} cm)")
+    """Build a wall-mounted 65-inch 16:9 4K OLED TV on an articulated black-steel swivel wall bracket (no sideboard)."""
+    b = ObjBuilder(f"65-inch Wall-Mounted Swivel TV ({width}x{depth}x{height} cm)")
     hx = width / 2.0
     hz = depth / 2.0
 
@@ -726,9 +729,9 @@ def build_tv_wall_swivel_obj(
         b.add_box("arm_hinge", "charcoal", -12.0, 12.0, ym - 7.5, ym + 7.5, zm_arm - 1.2, zm_arm + 1.2)
         b.add_box("arm_front_l", "charcoal", -9.5, -6.0, ym - 5.0, ym + 5.0, zm_arm, z_vesa0)
         b.add_box("arm_front_r", "charcoal", 6.0, 9.5, ym - 5.0, ym + 5.0, zm_arm, z_vesa0)
-    b.add_box("vesa_plate", "charcoal", -22.0, 22.0, ym - 13.0, ym + 13.0, z_vesa0, z_vesa0 + 1.2)
+    b.add_box("vesa_plate", "charcoal", -24.0, 24.0, ym - 14.0, ym + 14.0, z_vesa0, z_vesa0 + 1.2)
 
-    # 2. Ultra-slim 58" OLED panel at front (+hz)
+    # 2. Ultra-slim 65" OLED panel at front (+hz)
     bezel = 0.75
     z_panel_b = hz - 2.0
     z_panel_f = hz - 0.25
@@ -739,16 +742,16 @@ def build_tv_wall_swivel_obj(
 
 
 def build_tv_floor_stand_obj(
-    width: float = 129.8,
-    depth: float = 46.0,
-    height: float = 134.0,
+    width: float = 145.4,
+    depth: float = 48.0,
+    height: float = 138.8,
 ) -> bytes:
-    """Build a freestanding 58-inch 4K OLED TV on a minimalist designer tripod/easel floor stand (no sideboard)."""
-    b = ObjBuilder(f"58-inch TV on Designer Tripod Easel Floor Stand ({width}x{depth}x{height} cm)")
+    """Build a freestanding 65-inch 4K OLED TV on a minimalist designer tripod/easel floor stand (no sideboard)."""
+    b = ObjBuilder(f"65-inch TV on Designer Tripod Easel Floor Stand ({width}x{depth}x{height} cm)")
     hx = width / 2.0
     hz = depth / 2.0
-    panel_h = 73.5
-    panel_y0 = max(52.0, height - panel_h)
+    panel_h = round((width - 1.5) * (9.0 / 16.0) + 1.8, 2)
+    panel_y0 = max(50.0, height - panel_h)
     hub_y = panel_y0 + 6.0
 
     # 1. Three splayed matte-black steel tripod legs (two front splayed legs + one rear leg) + central column

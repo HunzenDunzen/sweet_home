@@ -1,4 +1,4 @@
-# 5 Einrichtungsvorschläge fürs Wohnzimmer (Position Sofa & 58"-TV)
+# 5 Einrichtungsvorschläge fürs Wohnzimmer (Position Sofa & 65"-TV)
 
 Grundlage aller 5 Varianten sind die aktualisierten Raummaße und Oberflächen:
 - **Einbau-Bücherregal (`living_buecherregal`)**: **`190,0 × 61,0 × 295,0 cm`** in Weiß stumpfmatt (`shininess = 0.0`, bis `2,30 m` offenes Regal mit rückseitiger Kaminausklinkung rechts, darüber grifflose Klappen bis zur `2,95 m`-Decke).
@@ -11,20 +11,20 @@ Grundlage aller 5 Varianten sind die aktualisierten Raummaße und Oberflächen:
 
 ## Schnellvergleich der 5 Vorschläge
 
-| Vorschlag | Sofa-Aufstellung (`Cosima`) | 58"-TV-Montage & Position | Sehabstand | Größte Stärke | Zu beachten |
+| Vorschlag | Sofa-Aufstellung (`Cosima`) | 65"-TV-Montage & Position | Sehabstand | Größte Stärke | Zu beachten |
 |---|---|---|---|---|---|
 | **[Vorschlag 1](#vorschlag-1--westwand-sofa--schwenkbarer-wand-tv-am-gaubenpfeiler-ohne-sideboard)** | **Zusammen (`306 cm`)** an der Westwand (Blick Ost) | **Schwenkbare Gelenkarm-Wandhalterung (ohne Sideboard)** am `119 cm` Südwest-Gaubenpfeiler (`28°` gedreht) | `2,1 – 2,9 m` | Maximal offener Raumfluss zu Kamin, Küche & Esstisch; kein Sideboard vor Kniestock/Heizkörper | Leicht seitlicher Blickwinkel vom nördlichen Sofaplatz (durch Gelenkarm ausgeglichen) |
 | **[Vorschlag 2](#vorschlag-2--freistehendes-raumteiler-sofa--frontal-tv-flach-an-der-westwand-ohne-sideboard)** | **Zusammen (`306 cm`)** freistehend als Raumteiler (Blick West) | **Flache Wandhalterung (ohne Sideboard)** mittig an der hohen Westwand (`y = 1038 cm`) | **`2,45 m` frontal** | **Beste TV-/Heimkino-Ergonomie (`0°` frontal)** von allen Plätzen; keinerlei Fensterblendung auf dem Screen | Sofa-Rücken zeigt zum Essbereich (klare Zonierung, `62 cm` hinter Sofa zum Tisch / `1,08 m` zu Stühlen) |
 | **[Vorschlag 3](#vorschlag-3--fenster-gauben-lounge--freistehender-design-tv-stativständer-ohne-sideboard)** | **Zusammen (`306 cm`)** vor Süd-Gaube / Atelierfenster (Blick Nord) | **Freistehender Design-Dreibein-/Easel-Stativständer (ohne Sideboard)** vor Kaminpfeiler/Regal | `2,3 – 2,5 m` | Gleichzeitiger **Blick auf Kaminfeuer (`LEDA Corna PS`), `190 cm`-Bücherregal & TV**; `66 cm` Sofa bleibt unter `83 cm` Fensterbrüstung | TV-Stativ steht frei im Raum (Kabelkanal zum Boden/Kaminpfeiler nötig) |
 | **[Vorschlag 4](#vorschlag-4--getrennte-sofa-module-über-eck-offene-l-lounge--schwenk-tv-westwand-ohne-sideboard)** | **Getrennt (`2× 153 cm`) über Eck (`90°`)**: 1× Süd-Gaube (Blick Nord), 1× frei (Blick West) | **Schwenkbare Wandhalterung (ohne Sideboard)** an der Westwand (`20°` eingedreht) | `2,1 – 2,5 m` | Luftige, kommunikative Eck-Lounge; gesamtes `190 cm`-Bücherregal & `120 cm`-Dachschräge bleiben frei zugänglich | Ein Modul schaut frontal, das Eckmodul leicht schräg zum TV |
-| **[Vorschlag 5](#vorschlag-5--getrennte-sofa-module-vis-à-vis--schwenk-tv-mit-flachem-eiche-lowboard-an-der-westwand)** | **Getrennt (`2× 153 cm`) Vis-à-Vis** gegenüber (Nord ↔ Süd) | **Schwenkbare Wandhalterung + flaches Eiche-Lowboard (`155×36×44 cm`)** mittig an der Westwand | `1,9 – 2,3 m` | Hochwertige **Gesprächs- & Kaminlounge** mit Stauraum im Lowboard und freier Blickachse zum Atelierfenster | Zum Fernsehen legt/setzt man sich auf den Modulen leicht Richtung Westwand |
+| **[Vorschlag 5](#vorschlag-5--getrennte-sofa-module-vis-à-vis--schwenk-tv-mit-flachem-eiche-lowboard-an-der-westwand)** | **Getrennt (`2× 153 cm`) Vis-à-Vis** gegenüber (Nord ↔ Süd) | **Schwenkbare Wandhalterung + flaches Eiche-Lowboard (`165×36×44 cm`)** mittig an der Westwand | `1,9 – 2,3 m` | Hochwertige **Gesprächs- & Kaminlounge** mit Stauraum im Lowboard und freier Blickachse zum Atelierfenster | Zum Fernsehen legt/setzt man sich auf den Modulen leicht Richtung Westwand |
 
 ---
 
 ## Vorschlag 1 – Westwand-Sofa & Schwenkbarer Wand-TV am Gaubenpfeiler (ohne Sideboard)
 
 - **Dateien**: [`vorschlag_1.yaml`](plans_converted/variants_living/vorschlag_1.yaml) | [`vorschlag_1.sh3d`](plans_converted/variants_living/vorschlag_1.sh3d)
-- **Konzept**: Durch die Verbreiterung der linken Dachschräge auf **`120 cm`** ist der verbleibende hohe Gaubenwandpfeiler links vom Atelierfenster genau **`119 cm`** breit (`x = 1115 .. 1234 cm`). Ohne Sideboard lässt sich der `130 cm` breite 58"-TV dort über eine **schwenkbare Doppelgelenk-Wandhalterung** (`28°` Richtung Sofa eingedreht) aufhängen, ohne ins Atelierfenster zu ragen oder mit dem `80 cm`-Kniestock bzw. Heizkörper zu kollidieren.
+- **Konzept**: Durch die Verbreiterung der linken Dachschräge auf **`120 cm`** ist der verbleibende hohe Gaubenwandpfeiler links vom Atelierfenster genau **`119 cm`** breit (`x = 1115 .. 1234 cm`). Ohne Sideboard lässt sich der `145,4 cm` breite 65"-TV dort über eine **schwenkbare Doppelgelenk-Wandhalterung** (`28°` Richtung Sofa eingedreht) aufhängen, ohne mit der Gaubenwange (`x = 1115 cm`), dem `80 cm`-Kniestock oder dem Heizkörper zu kollidieren.
 
 | 2D-Grundrissausschnitt | 3D-Ansicht A (Blick auf Schwenk-TV, Sofa & 120cm-Schräge) |
 |---|---|
@@ -37,7 +37,7 @@ Grundlage aller 5 Varianten sind die aktualisierten Raummaße und Oberflächen:
 ## Vorschlag 2 – Freistehendes Raumteiler-Sofa & Frontal-TV an der Westwand (ohne Sideboard)
 
 - **Dateien**: [`vorschlag_2.yaml`](plans_converted/variants_living/vorschlag_2.yaml) | [`vorschlag_2.sh3d`](plans_converted/variants_living/vorschlag_2.sh3d)
-- **Konzept**: Das `306 cm` Sofa rückt als **freistehender Raumteiler** in die Raummitte (`x = 1246 cm`) und blickt nach **Westen**. Dadurch hängt der **58"-TV flach ohne Sideboard direkt an der Westwand** (`y = 1038 cm`, wo die Decke über `2,00–2,95 m` hoch ist). Alle Sitzplätze schauen im **exakten `90°`-Winkel (`~2,45 m` Sehabstand)** ohne Seitenlicht-Spiegelung auf den Bildschirm, während das `6×4`-Atelierfenster komplett frei im Raum wirkt.
+- **Konzept**: Das `306 cm` Sofa rückt als **freistehender Raumteiler** in die Raummitte (`x = 1246 cm`) und blickt nach **Westen**. Dadurch hängt der **65"-TV (`145,4 × 82,8 cm`) flach ohne Sideboard direkt an der Westwand** (`y = 1040 cm`, mit über `40 cm` Luft unter der Dachschräge). Alle Sitzplätze schauen im **exakten `90°`-Winkel (`~2,45 m` Sehabstand)** ohne Seitenlicht-Spiegelung auf den Bildschirm, während das `6×4`-Atelierfenster komplett frei im Raum wirkt.
 
 | 2D-Grundrissausschnitt | 3D-Ansicht A (Blick vom Atelierfenster zwischen TV & Sofa zum 190cm-Regal) |
 |---|---|
@@ -50,7 +50,7 @@ Grundlage aller 5 Varianten sind die aktualisierten Raummaße und Oberflächen:
 ## Vorschlag 3 – Fenster-/Gauben-Lounge & Freistehender Design-TV-Stativständer (ohne Sideboard)
 
 - **Dateien**: [`vorschlag_3.yaml`](plans_converted/variants_living/vorschlag_3.yaml) | [`vorschlag_3.sh3d`](plans_converted/variants_living/vorschlag_3.sh3d)
-- **Konzept**: Da das Bolia `Cosima` nur **`66 cm` hoch** ist (deutlich niedriger als die **`83 cm` Brüstungshöhe** des Atelierfensters), steht das Sofa im Süden vor der Gaube (`30 cm` Luft vor dem Heizkörper) und blickt **nach Norden in den hohen Giebelraum** – direkt auf das **`190 cm`-Bücherregal**, den **`LEDA Corna PS` Panorama-Kaminofen** und den **58"-TV auf einem freistehenden Dreibein-/Easel-Stativständer** (ohne Sideboard).
+- **Konzept**: Da das Bolia `Cosima` nur **`66 cm` hoch** ist (deutlich niedriger als die **`83 cm` Brüstungshöhe** des Atelierfensters), steht das Sofa im Süden vor der Gaube (`30 cm` Luft vor dem Heizkörper) und blickt **nach Norden in den hohen Giebelraum** – direkt auf das **`190 cm`-Bücherregal**, den **`LEDA Corna PS` Panorama-Kaminofen** und den **65"-TV auf einem freistehenden Dreibein-/Easel-Stativständer** (ohne Sideboard).
 
 | 2D-Grundrissausschnitt | 3D-Ansicht A (Blick vom Sofa auf TV-Stativ, 190cm-Regal & Kaminfeuer) |
 |---|---|
@@ -63,7 +63,7 @@ Grundlage aller 5 Varianten sind die aktualisierten Raummaße und Oberflächen:
 ## Vorschlag 4 – Getrennte Sofa-Module über Eck (Offene L-Lounge) & Schwenk-TV Westwand (ohne Sideboard)
 
 - **Dateien**: [`vorschlag_4.yaml`](plans_converted/variants_living/vorschlag_4.yaml) | [`vorschlag_4.sh3d`](plans_converted/variants_living/vorschlag_4.sh3d)
-- **Konzept**: Die beiden `153 × 123 cm` großen `Cosima`-Module werden **getrennt** und im **90°-Winkel als offene Eck-Lounge** gestellt: ein Modul steht vor dem linken Gaubenbereich mit Blick nach Norden zu Kamin & Bücherregal, das zweite steht luftig frei im Raum mit Blick nach Westen. Der **58"-TV hängt ohne Sideboard an einer um `20°` geschwenkten Wandhalterung an der Westwand**, sodass man von beiden Modulen bequem fernsieht und vor dem `190 cm`-Bücherregal über `1,10 m` freie Lesefläche bleibt.
+- **Konzept**: Die beiden `153 × 123 cm` großen `Cosima`-Module werden **getrennt** und im **90°-Winkel als offene Eck-Lounge** gestellt: ein Modul steht vor dem linken Gaubenbereich mit Blick nach Norden zu Kamin & Bücherregal, das zweite steht luftig frei im Raum mit Blick nach Westen. Der **65"-TV hängt ohne Sideboard an einer um `18°` geschwenkten Wandhalterung an der Westwand**, sodass man von beiden Modulen bequem fernsieht und vor dem `190 cm`-Bücherregal über `1,10 m` freie Lesefläche bleibt.
 
 | 2D-Grundrissausschnitt | 3D-Ansicht A (Blick vom Bücherregal in die offene Eck-Lounge & zum Wand-TV) |
 |---|---|
@@ -76,7 +76,7 @@ Grundlage aller 5 Varianten sind die aktualisierten Raummaße und Oberflächen:
 ## Vorschlag 5 – Getrennte Sofa-Module Vis-à-Vis & Schwenk-TV mit flachem Eiche-Lowboard an der Westwand
 
 - **Dateien**: [`vorschlag_5.yaml`](plans_converted/variants_living/vorschlag_5.yaml) | [`vorschlag_5.sh3d`](plans_converted/variants_living/vorschlag_5.sh3d)
-- **Konzept**: Beide `153 cm`-`Cosima`-Module stehen sich **Vis-à-Vis (Nord ↔ Süd)** mit `1,15 m` Lounge-Abstand gegenüber – eine klassische, sehr kommunikative Salon-/Kamin-Anordnung, die weder das Atelierfenster noch das `190 cm`-Bücherregal zustellt. Mittig an der Westwand steht unter der `120 cm`-Schräge ein **flaches Eiche-Lowboard (`155 × 36 × 44 cm`)** und darüber der **58"-TV an einer schwenkbaren Wandhalterung**.
+- **Konzept**: Beide `153 cm`-`Cosima`-Module stehen sich **Vis-à-Vis (Nord ↔ Süd)** mit `1,15 m` Lounge-Abstand gegenüber – eine klassische, sehr kommunikative Salon-/Kamin-Anordnung, die weder das Atelierfenster noch das `190 cm`-Bücherregal zustellt. Mittig an der Westwand steht unter der `120 cm`-Schräge ein **flaches Eiche-Lowboard (`165 × 36 × 44 cm`)** und darüber der **65"-TV an einer schwenkbaren Wandhalterung**.
 
 | 2D-Grundrissausschnitt | 3D-Ansicht A (Blick zwischen den Vis-à-Vis-Modulen auf Lowboard & Wand-TV) |
 |---|---|

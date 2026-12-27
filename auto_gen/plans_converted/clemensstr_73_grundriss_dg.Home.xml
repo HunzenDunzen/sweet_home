@@ -411,8 +411,8 @@
       <material name="charcoal" color="FF1E2022" shininess="0.06"/>
     </pieceOfFurniture>
   </furnitureGroup>
-  <furnitureGroup id="group_living_tv_sideboard" level="level_dg" name="Wohnzimmer – 58-Zoll-TV mit schwenkbarer Wandhalterung am Gaubenpfeiler (Vorschlag 1)" movable="true">
-    <pieceOfFurniture id="living_tv_58_inch" level="level_dg" name="58-Zoll-Fernseher (16:9 4K) an schwenkbarer Gelenkarm-Wandhalterung" creator="Wohnzimmer 3D" model="64" icon="10" modelSize="2992" x="1178.0" y="1226.0" elevation="78.0" angle="2.687807" width="129.8" depth="26.0" height="73.5" movable="true">
+  <furnitureGroup id="group_living_tv_sideboard" level="level_dg" name="Wohnzimmer – 65-Zoll-TV mit schwenkbarer Wandhalterung am Gaubenpfeiler (Vorschlag 1)" movable="true">
+    <pieceOfFurniture id="living_tv_65_inch" level="level_dg" name="65-Zoll-Fernseher (16:9 4K, 145,4×82,8 cm) an schwenkbarer Gelenkarm-Wandhalterung" creator="Wohnzimmer 3D" model="64" icon="10" modelSize="3012" x="1192.0" y="1246.0" elevation="78.0" angle="2.6529" width="145.4" depth="46.0" height="82.8" movable="true">
       <material name="charcoal" color="FF222528" shininess="0.28"/>
       <material name="black" color="FF0D0F12" shininess="0.85"/>
     </pieceOfFurniture>

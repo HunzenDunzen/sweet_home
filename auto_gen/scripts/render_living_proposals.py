@@ -83,6 +83,8 @@ REPLACE_GROUP_IDS = {"group_couch_cosima", "group_living_tv_sideboard", "group_l
 
 
 def main() -> int:
+    sh3d_dir = find_sh3d_dir(None)
+    java_exe = find_java_exe(None)
     base_yaml = REPO_DIR / "plans_converted" / "clemensstr_73_grundriss_dg.yaml"
 
     # 1. Regenerate main .sh3d (with 190 cm bookcase, 120 cm West Dachschräge, and Vorschlag 1 default)
@@ -145,8 +147,6 @@ def main() -> int:
     if "--build-only" in sys.argv:
         return 0
 
-    sh3d_dir = find_sh3d_dir(None)
-    java_exe = find_java_exe(None)
     java_src = Path(__file__).with_name("Sh3dBatchProposals.java").resolve()
 
     lib_dir = sh3d_dir / "lib"

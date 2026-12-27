@@ -31,7 +31,7 @@ from .models_3d import (
     build_room_ceiling_obj,
     build_skogsta_table_obj,
     build_sloped_beam_bapi_obj,
-    build_tv_58_inch_obj,
+    build_tv_65_inch_obj,
     build_tv_floor_stand_obj,
     build_tv_wall_swivel_obj,
     build_wooden_sideboard_obj,
@@ -1283,12 +1283,12 @@ def build_home_xml(
             etree.SubElement(fx_el, "material", name="charcoal", color="FF222426", shininess="0.25")
             return
 
-        if kind == "tv_58_inch":
-            depth_val = float(fx.get("depth", 22.0))
-            height_val = float(fx.get("height", 79.5))
-            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+        if kind in ("tv_65_inch", "tv_58_inch"):
+            depth_val = float(fx.get("depth", 24.0))
+            height_val = float(fx.get("height", 88.8))
+            mkey = ("tv_65_inch", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
             if mkey not in custom_mesh_cache:
-                raw_obj = build_tv_58_inch_obj(width=width_val, depth=depth_val, height=height_val)
+                raw_obj = build_tv_65_inch_obj(width=width_val, depth=depth_val, height=height_val)
                 custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
             model_id, model_size = custom_mesh_cache[mkey]
             fx_el = etree.SubElement(
@@ -1296,7 +1296,7 @@ def build_home_xml(
                 "pieceOfFurniture",
                 id=str(fx["id"]),
                 level="level_dg",
-                name=str(fx.get("label", "58-Zoll-Fernseher")),
+                name=str(fx.get("label", "65-Zoll-Fernseher")),
                 creator="Wohnzimmer 3D",
                 model=model_id,
                 icon=_get_custom_icon(),
@@ -1315,8 +1315,8 @@ def build_home_xml(
             return
 
         if kind == "tv_wall_swivel":
-            depth_val = float(fx.get("depth", 24.0))
-            height_val = float(fx.get("height", 73.5))
+            depth_val = float(fx.get("depth", 26.0))
+            height_val = float(fx.get("height", 82.8))
             mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
             if mkey not in custom_mesh_cache:
                 raw_obj = build_tv_wall_swivel_obj(width=width_val, depth=depth_val, height=height_val)
@@ -1327,7 +1327,7 @@ def build_home_xml(
                 "pieceOfFurniture",
                 id=str(fx["id"]),
                 level="level_dg",
-                name=str(fx.get("label", "58-Zoll-TV mit schwenkbarer Wandhalterung")),
+                name=str(fx.get("label", "65-Zoll-TV mit schwenkbarer Wandhalterung")),
                 creator="Wohnzimmer 3D",
                 model=model_id,
                 icon=_get_custom_icon(),
@@ -1346,8 +1346,8 @@ def build_home_xml(
             return
 
         if kind == "tv_floor_stand":
-            depth_val = float(fx.get("depth", 46.0))
-            height_val = float(fx.get("height", 134.0))
+            depth_val = float(fx.get("depth", 48.0))
+            height_val = float(fx.get("height", 138.8))
             mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
             if mkey not in custom_mesh_cache:
                 raw_obj = build_tv_floor_stand_obj(width=width_val, depth=depth_val, height=height_val)
@@ -1358,7 +1358,7 @@ def build_home_xml(
                 "pieceOfFurniture",
                 id=str(fx["id"]),
                 level="level_dg",
-                name=str(fx.get("label", "58-Zoll-TV auf Design-Stativständer")),
+                name=str(fx.get("label", "65-Zoll-TV auf Design-Stativständer")),
                 creator="Wohnzimmer 3D",
                 model=model_id,
                 icon=_get_custom_icon(),

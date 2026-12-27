@@ -2,7 +2,7 @@
 metadata:
   proposal_id: 3
   title: "Vorschlag 3 – Fenster-/Gauben-Lounge (Blick zu Kamin & Regal) & Freistehender Design-TV-Stativständer"
-  summary: "Beide Cosima-Module (H=66 cm < 83 cm Fensterbrüstung) vor der Süd-Gaube mit Blick nach Norden zu Kaminofen & 190 cm Bücherregal; 58-Zoll-TV ohne Sideboard auf skulpturalem Dreibein-/Easel-Bodenständer."
+  summary: "Beide Cosima-Module (H=66 cm < 83 cm Fensterbrüstung) vor der Süd-Gaube mit Blick nach Norden zu Kaminofen & 190 cm Bücherregal; 65-Zoll-TV (145,4×82,8 cm) ohne Sideboard auf skulpturalem Dreibein-/Easel-Bodenständer."
 
 furniture_groups:
   - id: group_couch_cosima
@@ -38,16 +38,16 @@ furniture_groups:
         seam_color_hex: "#0D3037"
 
   - id: group_living_tv
-    name: "58-Zoll-TV auf freistehendem Design-Stativständer (ohne Sideboard)"
+    name: "65-Zoll-TV auf freistehendem Design-Stativständer (ohne Sideboard)"
     items:
-      - id: living_tv_58_inch
+      - id: living_tv_65_inch
         kind: tv_floor_stand
-        label: "58-Zoll-TV auf Design-Dreibein-Stativständer (Eiche & Stahl schwarz)"
+        label: "65-Zoll-TV (145,4 cm) auf Design-Dreibein-Stativständer (Eiche & Stahl schwarz)"
         room: "Wohnen / Essen / Kochen"
-        x: 1158.0
+        x: 1150.0
         y: 928.0
-        width: 129.8
-        depth: 46.0
-        height: 134.0
+        width: 145.4
+        depth: 48.0
+        height: 138.8
         elevation: 0.0
         angle_deg: 4
