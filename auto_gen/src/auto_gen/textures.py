@@ -444,6 +444,21 @@ def generate_oak_wood_png(tile_cm: float = 110.0, px_per_cm: float = 5.0) -> tup
     return _encode_rgb_array_to_png(rgb), tile_cm, tile_cm
 
 
+def generate_light_oak_wood_png(tile_cm: float = 110.0, px_per_cm: float = 5.0) -> tuple[bytes, float, float]:
+    """Generate a bright Scandinavian white-stained light oak / ash wood front texture ('helle Holzfront', vertical grain)."""
+    oak_arr = _load_oak_oiled_array()
+    # Keep natural vertical cabinet-door wood grain and calibrate to bright light white-oiled oak (~RGB 218, 193, 156)
+    mean_rgb = oak_arr.mean(axis=(0, 1), keepdims=True)
+    light_arr = (oak_arr - mean_rgb) * np.float32(0.82) + np.array([[[218.0, 193.0, 156.0]]], dtype=np.float32)
+    light_arr = np.clip(light_arr, 0.0, 255.0)
+    n = max(128, int(round(tile_cm * px_per_cm)))
+    t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
+    ux, vy = np.meshgrid(t, t)
+    r, g, b = _sample_bilinear_periodic(light_arr, vy, ux)
+    rgb = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
+    return _encode_rgb_array_to_png(rgb), tile_cm, tile_cm
+
+
 def generate_chicco_greige_tile_png(
     grid_cm: float = 60.0,
     single_tile_cm: float = 30.0,
@@ -661,4 +676,167 @@ def generate_dark_aged_timber_png(tile_cm: float = 40.0, px_per_cm: float = 14.0
     )
     blended = np.clip(0.75 * raw + 0.25 * _box_blur_3x3(raw), 16.0, 110.0).astype(np.uint8)
     return _encode_rgb_array_to_png(blended), tile_cm, tile_cm
+
+
+def generate_loggia_wood_cladding_png(tile_cm: float = 96.0, px_per_cm: float = 6.0) -> tuple[bytes, float, float]:
+    """Generate a seamless vertical larch / thermo-wood facade cladding ('Terrassenwände mit Holzverkleidung') PNG."""
+    oak_arr = _load_oak_oiled_array()
+    n = max(192, int(round(tile_cm * px_per_cm)))
+    xs_cm = (np.arange(n, dtype=np.float32) + 0.5) * (tile_cm / n)
+    ys_cm = (np.arange(n, dtype=np.float32) + 0.5) * (tile_cm / n)
+    xg, yg = np.meshgrid(xs_cm, ys_cm)
+
+    # 8 vertical tongue-and-groove larch profile boards per 96 cm tile (12.0 cm board pitch + 0.55 cm shadow groove)
+    board_w = 12.0
+    b_idx = np.floor(xg / board_w).astype(np.int32)
+    b_pos = (xg / board_w) - b_idx
+
+    # Sample real wood grain oriented vertically along Y with deterministic per-board grain offset & tone variation
+    off_v = np.mod(b_idx * 37, 101).astype(np.float32) / np.float32(101.0)
+    off_u = np.mod(b_idx * 53, 97).astype(np.float32) / np.float32(97.0)
+    r_w, g_w, b_w = _sample_bilinear_periodic(
+        oak_arr,
+        yg / np.float32(115.0) + off_v,
+        b_pos * (np.float32(board_w) / np.float32(115.0)) + off_u,
+    )
+
+    # Calibrate tone to warm oiled Siberian larch / thermo-wood exterior cladding (~RGB 174, 126, 82)
+    board_tone = (np.mod(b_idx * 19, 7).astype(np.float32) - np.float32(3.0)) * np.float32(0.022)
+    r = (r_w * np.float32(0.95) + np.float32(2.0)) * (np.float32(1.0) + board_tone)
+    g = (g_w * np.float32(0.88) + np.float32(1.0)) * (np.float32(1.0) + board_tone)
+    b = (b_w * np.float32(0.82)) * (np.float32(1.0) + board_tone)
+
+    # Shadow groove ('Schattenfuge') & subtle chamfer bevel along vertical board joints
+    is_groove = (b_pos < 0.025) | (b_pos > 0.975)
+    is_chamfer = (~is_groove) & ((b_pos < 0.055) | (b_pos > 0.945))
+    r = np.where(is_groove, r * np.float32(0.36), np.where(is_chamfer, r * np.float32(0.78), r))
+    g = np.where(is_groove, g * np.float32(0.34), np.where(is_chamfer, g * np.float32(0.76), g))
+    b = np.where(is_groove, b * np.float32(0.32), np.where(is_chamfer, b * np.float32(0.74), b))
+
+    rgb = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
+    return _encode_rgb_array_to_png(rgb), tile_cm, tile_cm
+
+
+def generate_antique_chalk_paint_png(tile_cm: float = 80.0, px_per_cm: float = 6.0) -> tuple[bytes, float, float]:
+    """Generate a patinated distressed chalk-white / antique greige wood paint texture matching plans/schrank.jpg."""
+    oak_arr = _load_oak_oiled_array()
+    n = max(192, int(round(tile_cm * px_per_cm)))
+    rng = np.random.default_rng(189501)
+    tau = np.float32(2.0 * math.pi)
+    t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
+    tx, ty = np.meshgrid(t, t)
+
+    # Subtle underlying vertical softwood grain
+    rw, gw, bw = _sample_bilinear_periodic(oak_arr, ty, tx)
+    wood_relief = ((rw - np.float32(185.0)) / np.float32(45.0)).astype(np.float32)
+
+    # Vertical dry-brushed chalk-white paint strokes over warm antique putty-greige undercoat
+    brush = (
+        np.sin(tau * tx * 74.0 + np.sin(tau * ty * 2.0) * 0.7) * 0.22
+        + np.sin(tau * tx * 163.0 + np.cos(tau * ty * 3.0) * 0.9) * 0.14
+        + np.cos(tau * (tx * 3.0 - ty * 1.0)) * 0.26
+        + np.sin(tau * (tx * 5.0 + ty * 2.0)) * 0.16
+    ).astype(np.float32)
+    fine = rng.normal(0.0, 0.06, size=(n, n)).astype(np.float32)
+    coat = np.clip(0.58 + brush + fine + wood_relief * 0.12, 0.08, 0.98)
+
+    # Blend between warm aged pine/putty undertone (193, 185, 170) and matte chalk-white topcoat (231, 228, 220)
+    r = np.float32(193.0) * (1.0 - coat) + np.float32(231.0) * coat
+    g = np.float32(185.0) * (1.0 - coat) + np.float32(228.0) * coat
+    b = np.float32(170.0) * (1.0 - coat) + np.float32(220.0) * coat
+
+    raw = np.stack([r, g, b], axis=-1)
+    smoothed = np.clip(0.75 * raw + 0.25 * _box_blur_3x3(raw), 150.0, 242.0).astype(np.uint8)
+    return _encode_rgb_array_to_png(smoothed), tile_cm, tile_cm
+
+
+def generate_brushed_steel_png(tile_cm: float = 16.0, px_per_cm: float = 18.0) -> tuple[bytes, float, float]:
+    """Generate a seamless directional satin brushed stainless-steel ('gebürsteter Edelstahl') texture."""
+    n = max(128, int(round(tile_cm * px_per_cm)))
+    rng = np.random.default_rng(304316)
+    tau = np.float32(2.0 * math.pi)
+    t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
+    tx, ty = np.meshgrid(t, t)
+
+    # Fine circumferential/horizontal brushed hairline streaks + soft metallic sheen gradient
+    row_noise = rng.normal(0.0, 5.2, size=(n, 1)).astype(np.float32)
+    micro = rng.normal(0.0, 1.8, size=(n, n)).astype(np.float32)
+    hairlines = (
+        row_noise
+        + np.sin(tau * ty * 92.0) * 2.2
+        + np.cos(tau * tx * 2.0) * 2.8
+        + micro
+    ).astype(np.float32)
+
+    raw = np.stack(
+        [
+            np.float32(196.0) + hairlines * np.float32(0.96),
+            np.float32(200.0) + hairlines * np.float32(0.99),
+            np.float32(205.0) + hairlines * np.float32(1.03),
+        ],
+        axis=-1,
+    )
+    blended = np.clip(0.70 * raw + 0.30 * _box_blur_3x3(raw), 158.0, 236.0).astype(np.uint8)
+    return _encode_rgb_array_to_png(blended), tile_cm, tile_cm
+
+
+def generate_vertical_staebchen_tile_png(
+    tile_cm: float = 30.0,
+    px_per_cm: float = 18.0,
+) -> tuple[bytes, float, float]:
+    """Generate a seamless matte small vertical finger/stick mosaic ('matte kleine senkrechte Stäbchenfliesen') PNG.
+
+    Models a 30x30 cm mosaic sheet of 15 x 2 vertical ceramic fingers (each 2.0 cm wide x 15.0 cm high) in soft
+    matte warm stone-offwhite / light greige with subtle stick-to-stick artisan glaze variation, gentle convex
+    pillowed edges, and crisp 1.8 mm recessed matte mortar joints.
+    """
+    n = max(240, int(round(tile_cm * px_per_cm)))
+    rng = np.random.default_rng(202640)
+    xs_cm = (np.arange(n, dtype=np.float32) + 0.5) * (tile_cm / n)
+    ys_cm = (np.arange(n, dtype=np.float32) + 0.5) * (tile_cm / n)
+    xg, yg = np.meshgrid(xs_cm, ys_cm)
+
+    n_cols = 15  # 30.0 / 15 = 2.0 cm narrow stick width
+    n_rows = 2   # 30.0 / 2  = 15.0 cm vertical stick length
+    stick_w = tile_cm / n_cols
+    stick_h = tile_cm / n_rows
+
+    col_idx = np.minimum(n_cols - 1, np.floor(xg / stick_w).astype(np.int32))
+    row_idx = np.minimum(n_rows - 1, np.floor(yg / stick_h).astype(np.int32))
+    u = (xg - col_idx * stick_w) / np.float32(stick_w)  # [0, 1] across 2.0 cm stick width
+    v = (yg - row_idx * stick_h) / np.float32(stick_h)  # [0, 1] along 15.0 cm stick height
+
+    # Deterministic per-stick matte ceramic tone variation (+-3.6%)
+    stick_hash = (col_idx * 37 + row_idx * 91) % 29
+    stick_delta = ((stick_hash.astype(np.float32) / np.float32(28.0)) - np.float32(0.5)) * np.float32(13.0)
+
+    # Subtle pillowed 3D ceramic relief across each 2.0 cm stick + fine mineral micro-grain
+    crown_x = np.sin(np.float32(math.pi) * np.clip(u, 0.0, 1.0)) ** np.float32(0.45)
+    crown_y = np.sin(np.float32(math.pi) * np.clip(v, 0.0, 1.0)) ** np.float32(0.18)
+    edge_hi = np.exp(-(((u - np.float32(0.24)) / np.float32(0.18)) ** 2)) * np.float32(4.2)
+    micro = rng.normal(0.0, 1.6, size=(n, n)).astype(np.float32)
+    relief = (crown_x * crown_y - np.float32(0.75)) * np.float32(16.0) + edge_hi + stick_delta + micro
+
+    # 1.8 mm matte warm-grey grout joint (0.09 cm on each stick edge)
+    jx = np.float32(0.095 / stick_w)
+    jy = np.float32(0.095 / stick_h)
+    is_grout = (u < jx) | (u > (1.0 - jx)) | (v < jy) | (v > (1.0 - jy))
+    is_bevel = (~is_grout) & (
+        (u < jx * 1.9) | (u > (1.0 - jx * 1.9)) | (v < jy * 2.1) | (v > (1.0 - jy * 2.1))
+    )
+
+    # Matte warm chalk-greige ceramic sticks (~RGB 218, 213, 204) + matte cement grout (~RGB 158, 152, 144)
+    r_st = np.float32(218.0) + relief * np.float32(0.98)
+    g_st = np.float32(213.0) + relief * np.float32(0.96)
+    b_st = np.float32(204.0) + relief * np.float32(0.93)
+
+    r = np.where(is_grout, np.float32(158.0) + micro * 0.6, np.where(is_bevel, r_st * np.float32(0.90), r_st))
+    g = np.where(is_grout, np.float32(152.0) + micro * 0.6, np.where(is_bevel, g_st * np.float32(0.90), g_st))
+    b = np.where(is_grout, np.float32(144.0) + micro * 0.6, np.where(is_bevel, b_st * np.float32(0.90), b_st))
+
+    raw = np.stack([r, g, b], axis=-1)
+    smoothed = np.clip(0.80 * raw + 0.20 * _box_blur_3x3(raw), 115.0, 246.0).astype(np.uint8)
+    return _encode_rgb_array_to_png(smoothed), tile_cm, tile_cm
+
+
 

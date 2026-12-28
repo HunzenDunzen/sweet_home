@@ -15,12 +15,17 @@ ALL_INTERIOR_PREFIXES = (
     "02_kueche",
     "03_wohnzimmer",
     "04_schlafen",
+    "04b_schlafen",
     "05_kind1",
+    "05b_kind1",
     "06_kind2",
+    "06b_kind2",
     "07_bad",
+    "07b_bad",
     "08_flur",
     "09_arbeiten",
     "10_wc",
+    "11_loggia",
 )
 
 DEFAULT_SH3D_DIRS = [

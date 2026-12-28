@@ -690,7 +690,7 @@ def build_kitchen_unit_obj(
         return b.to_bytes()
 
     if kind == "kitchen_island_sink":
-        # Total height is 124 cm (94 cm counter + 30 cm high-arc faucet)
+        # Cabinet + recessed undermount stainless sink bowl (brushed-steel gooseneck faucet is placed separately)
         counter_y = 94.0
         cab_top = counter_y - ap_h
         z_cab_front = hz - 1.5
@@ -729,12 +729,6 @@ def build_kitchen_unit_obj(
         b.add_box("sink_basin", "silver", sx1, sx1 + 1.2, basin_bot, cab_top, sz0 - 1.0, sz1 + 1.0)
         b.add_box("sink_basin", "silver", sx0, sx1, basin_bot, cab_top, sz0 - 1.2, sz0)
         b.add_box("sink_basin", "silver", sx0, sx1, basin_bot, cab_top, sz1, sz1 + 1.2)
-
-        # High-arc mixer faucet behind basin (towards -Z, island center)
-        tap_z = sz0 - 4.5
-        b.add_box("faucet", "bronze", -1.6, 1.6, counter_y, counter_y + 26.0, tap_z - 1.6, tap_z + 1.6)
-        b.add_box("faucet", "bronze", -1.3, 1.3, counter_y + 26.0, height, tap_z - 1.3, tap_z + 15.0)
-        b.add_box("faucet", "bronze", -1.2, 1.2, counter_y + 20.0, counter_y + 26.0, tap_z + 12.5, tap_z + 15.0)
         return b.to_bytes()
 
     if kind == "kitchen_backsplash":
@@ -756,12 +750,12 @@ def build_kitchen_unit_obj(
         return b.to_bytes()
 
     if kind == "kitchen_island_overhang":
-        # Open breakfast bar overhang: 4 cm top (if not monolithic) + waterfall side cheek (+X) + back panel (-Z)
+        # Open breakfast bar overhang: 4 cm top (if not monolithic) + matte-white side cheek (+X) + back panel (-Z)
         cab_top = height if omit_worktop else (height - ap_h)
         if not omit_worktop:
             b.add_box("worktop", "sand_stone", -hx, hx, cab_top, height, -hz, hz)
-        # Waterfall side panel on outer bar end (+X)
-        b.add_box("cheek", "sand_stone", hx - 3.0, hx, 0.0, cab_top, -hz, hz)
+        # Matte-white vertical side panel on outer bar end (+X) — no stone texture on island sides!
+        b.add_box("cheek", "white", hx - 3.0, hx, 0.0, cab_top, -hz, hz)
         # Recessed back modesty panel against kitchen-side cabinets (-Z)
         b.add_box("back_panel", "white", -hx, hx - 3.0, 0.0, cab_top, -hz, -hz + 3.0)
         return b.to_bytes()
@@ -1707,6 +1701,14 @@ def eval_ceiling_height_at(
         return float(room.get("ceiling_height", flat_default)) if room else flat_default
 
     cap_h = float(room.get("ceiling_cap_cm", ridge_cap_h)) if room else ridge_cap_h
+    if ceil_mode == "sloped_custom" and room:
+        c_tan = math.tan(math.radians(float(room.get("ceiling_pitch_deg", 22.0))))
+        y_ref = float(room.get("ceiling_high_y", ridge_y))
+        h_ref = float(room.get("ceiling_high_cm", flat_default))
+        s_dir = str(room.get("ceiling_slope_dir", "south")).lower()
+        dy_c = max(0.0, (y - y_ref) if s_dir == "south" else (y_ref - y))
+        return max(knee_h, min(cap_h, h_ref - c_tan * dy_c))
+
     in_qg_y = (y <= qg_y) if qg_side == "north" else (y >= qg_y)
     if ceil_mode == "sloped_with_quergiebel" and in_qg_y:
         if qg_gx0 <= x <= qg_gx1:
@@ -1814,6 +1816,15 @@ def build_luminaire_obj(
         b.add_open_tube_y("inner_collar", "charcoal", "baffle", "black", 0.0, 0.0, r_in, r_out, 0.0, height, height - 0.35, n_sides=16)
         return b.to_bytes()
 
+    if kind == "light_shelf_uplight":
+        # Low-profile brushed-brass recessed mini uplight ring on kitchen oak shelf under decorative object
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -hx, -hx + 0.06, 0.0, 0.06, -hz, -hz + 0.06)
+        b.add_box("sweethome3d_window_pane", "glasstransparent", hx - 0.06, hx, height - 0.06, height, hz - 0.06, hz)
+        r_out = min(hx, hz)
+        b.add_cylinder_y("brass_bezel", "bronze", 0.0, 0.0, r_out, r_out - 0.15, 0.0, 0.42, n_sides=20)
+        b.add_cylinder_y("glow_ring", "bone", 0.0, 0.0, r_out - 0.45, r_out - 0.45, 0.42, 0.62, n_sides=20)
+        return b.to_bytes()
+
     if kind == "light_kitchen_shelf_led":
         # Recessed underside aluminum U-channel LED strip (open bottom y=0 -> washes backsplash & worktop below)
         rail_w = 0.35
@@ -1826,26 +1837,32 @@ def build_luminaire_obj(
         return b.to_bytes()
 
     if kind == "light_wall_viqu":
-        # Wandleuchte Vi-QU (160 x 160 x 38 mm minimalist white horizontal slab wall-washer uplight)
-        b.add_box("sweethome3d_window_pane", "glasstransparent", -0.15, 0.15, 0.0, 0.15, -0.15, 0.15)
-        y0 = 0.45
-        b.add_box("body", "white", -hx, hx, y0, height * 0.88, -hz, hz)
-        b.add_box("uplight_lens", "bone", -hx + 1.4, hx - 1.4, height * 0.88, height, -hz + 1.6, hz - 1.2)
+        # Wandleuchte Vi-QU (160 x 160 x 42 mm minimalist white horizontal slab indirect ceiling uplight over doors)
+        # Low-profile perimeter lip (Y = 0.25 .. 2.98 cm) blocks 100% of downward rays onto door while projecting a full
+        # wide-angle 175-deg upward ceiling & upper-wall wash!
+        b.add_box("sweethome3d_window_pane", "glasstransparent", -hx, -hx + 0.08, 0.0, 0.08, -hz, -hz + 0.08)
+        b.add_box("sweethome3d_window_pane", "glasstransparent", hx - 0.08, hx, height - 0.08, height, hz - 0.08, hz)
+        rim = 1.05
+        y_rim_top = min(height - 0.35, 2.98)
+        b.add_box("body_bot", "white", -hx, hx, 0.25, 1.15, -hz, hz)
+        b.add_box("body_front", "white", -hx, hx, 1.15, y_rim_top, hz - rim, hz)
+        b.add_box("body_back", "white", -hx, hx, 1.15, height - 0.15, -hz, -hz + rim + 0.15)
+        b.add_box("body_left", "white", -hx, -hx + rim, 1.15, y_rim_top, -hz + rim + 0.15, hz - rim)
+        b.add_box("body_right", "white", hx - rim, hx, 1.15, y_rim_top, -hz + rim + 0.15, hz - rim)
+        b.add_box("uplight_emitter", "bone", -hx + 1.5, hx - 1.5, 1.15, 1.45, -hz + 1.6, hz - 1.4)
         return b.to_bytes()
 
     if kind == "light_voute_brass":
-        # Voute Wi-VO_GI-ME (Pages 7-8 of MWL Leuchtenübersicht: wall-mounted brushed-brass L-reflector inside
-        # recessed 12.5mm drywall ceiling edge cove + concealed 2700K/3000K Tr-LL_FL8_PRE LED strip).
-        # At angle_deg=0, +hz sits flush on the South wall of the Flur; -hz faces North into the recessed cove slot.
+        # Voute Wi-VO_GI-ME (wall-directed hallway ceiling cove light: 'leuchtet Richtung Wand, nicht Richtung Boden').
+        # At angle_deg=180 in Flur, +hz faces North toward the Flur North wall; -hz sits flush with the recessed cove step.
         b.add_box("sweethome3d_window_pane", "glasstransparent", -hx, -hx + 0.08, 0.0, 0.08, -hz, -hz + 0.08)
         b.add_box("sweethome3d_window_pane", "glasstransparent", hx - 0.08, hx, height - 0.08, height, hz - 0.08, hz)
-        # Vertical brushed-brass wall drop leg (+hz-0.25 .. +hz, drops 1.2 cm below 257 cm ceiling plane on wall)
-        b.add_box("brass_wall_leg", "bronze", -hx, hx, 0.0, height * 0.94, hz - 0.25, hz)
-        # Horizontal brushed-brass reflector lip at ceiling soffit height (y = 1.05 .. 1.30 cm, extends 1.2 cm from wall)
-        b.add_box("brass_reflector_shelf", "bronze", -hx, hx, 1.05, 1.30, hz - 1.45, hz - 0.25)
-        # Concealed upper LED channel & warm opal tape inside cove pocket facing the brass wall reflector
-        b.add_box("alu_carrier", "silver", -hx + 0.2, hx - 0.2, height * 0.68, height * 0.90, -hz + 0.10, -hz + 0.40)
-        b.add_box("led_strip", "bone", -hx + 0.4, hx - 0.4, height * 0.70, height * 0.88, -hz + 0.40, -hz + 0.75)
+        z_lip = 0.60
+        b.add_box("cove_ceiling_shelf", "white", -hx, hx, 0.0, 0.55, -hz, z_lip)
+        b.add_box("brass_lip_edge", "bronze", -hx, hx, 0.12, 0.72, z_lip - 0.25, z_lip + 0.02)
+        b.add_box("cove_rear_wall", "white", -hx, hx, 0.55, height - 0.45, -hz, -hz + 0.55)
+        b.add_box("brass_rear_reflector", "bronze", -hx + 0.1, hx - 0.1, 0.90, height - 0.60, -hz + 0.55, -hz + 0.85)
+        b.add_box("led_strip", "bone", -hx + 0.3, hx - 0.3, 1.25, 1.85, -0.15, 0.25)
         return b.to_bytes()
 
     if kind == "light_linear_bapi":
@@ -2036,6 +2053,54 @@ def build_spotlight_shield_obj(
     # Tiny clear corner anchors preserve identical [width x height x depth] normalization box
     b.add_box("sweethome3d_window_pane", "glasstransparent", -hx, -hx + 0.06, 0.0, 0.06, -hz, -hz + 0.06)
     b.add_box("sweethome3d_window_pane", "glasstransparent", hx - 0.06, hx, height - 0.06, height, hz - 0.06, hz)
+
+    if kind == "light_shelf_uplight":
+        # Open-top annular uplight reflector trough: blocks 100% of downward/lateral shelf glare while projecting
+        # a warm upward cone onto the outward-flaring pleats of the decorative sculptural vase & rear wall!
+        r_out = min(hx, hz) - 0.04
+        b.add_cylinder_y("uplight_shield_bot", "bronze", 0.0, 0.0, r_out, r_out, 0.04, 0.40, n_sides=20)
+        # Outer rim baffle (r_in -> r_out, Y = 0.40 .. height - 0.08)
+        n_s = 20
+        bo, to, bi, ti = [], [], [], []
+        r_in = max(2.0, r_out - 0.45)
+        y0_r, y1_r = 0.40, max(0.95, height - 0.08)
+        for k in range(n_s):
+            a = 2.0 * math.pi * k / n_s
+            ca, sa = math.cos(a), math.sin(a)
+            bo.append(b.add_vert(r_out * ca, y0_r, -r_out * sa))
+            to.append(b.add_vert(r_out * ca, y1_r, -r_out * sa))
+            bi.append(b.add_vert(r_in * ca, y0_r, -r_in * sa))
+            ti.append(b.add_vert(r_in * ca, y1_r, -r_in * sa))
+        for k in range(n_s):
+            kn = (k + 1) % n_s
+            b.add_face("uplight_rim_out", "bronze", bo[k], bo[kn], to[kn], to[k])
+            b.add_face("uplight_rim_in", "bone", bi[k], ti[k], ti[kn], bi[kn])
+            b.add_face("uplight_rim_top", "bronze", to[k], to[kn], ti[kn], ti[k])
+        return b.to_bytes()
+
+    if kind == "light_wall_viqu":
+        # Wide-angle open-top uplight reflector trough: sphere spans Y=[2.00..2.90], front/side rims stop at Y=2.95 cm
+        # so 0% of rays go downward onto the door while the full upper hemisphere illuminates the ceiling & upper walls!
+        rim = 1.09
+        y_rim_top = min(height - 0.38, 2.95)
+        b.add_box("shield_bot", "white", -hx + 0.04, hx - 0.04, 0.29, 1.11, -hz + 0.04, hz - 0.04)
+        b.add_box("shield_front", "white", -hx + 0.04, hx - 0.04, 1.11, y_rim_top, hz - rim, hz - 0.04)
+        b.add_box("shield_back", "white", -hx + 0.04, hx - 0.04, 1.11, y_rim_top, -hz + 0.04, -hz + rim + 0.15)
+        b.add_box("shield_left", "white", -hx + 0.04, -hx + rim, 1.11, y_rim_top, -hz + rim + 0.15, hz - rim)
+        b.add_box("shield_right", "white", hx - rim, hx - 0.04, 1.11, y_rim_top, -hz + rim + 0.15, hz - rim)
+        return b.to_bytes()
+
+    if kind == "light_voute_brass":
+        # Wall-grazing cove optical shield (HomePieceOfFurniture): opaque bottom shelf [-hz+0.04 .. +0.60] sits directly
+        # below the R=0.16 cm sphere at Z=+0.42, Y=1.55 cm, blocking 100% of floor-ward rays while opening a wide sideways
+        # hemisphere (+Z_local) onto the Flur North wall!
+        z_lip = 0.60
+        b.add_box("cove_shield_bot", "white", -hx + 0.04, hx - 0.04, 0.04, 0.52, -hz + 0.04, z_lip)
+        b.add_box("cove_shield_rear", "bone", -hx + 0.04, hx - 0.04, 0.52, height - 0.48, -hz + 0.04, -hz + 0.52)
+        b.add_box("cove_shield_top", "white", -hx + 0.04, hx - 0.04, height - 0.48, height - 0.04, -hz + 0.04, hz - 0.10)
+        b.add_box("cove_shield_end_l", "white", -hx + 0.04, -hx + 0.45, 0.52, height - 0.48, -hz + 0.52, z_lip)
+        b.add_box("cove_shield_end_r", "white", hx - 0.45, hx - 0.04, 0.52, height - 0.48, -hz + 0.52, z_lip)
+        return b.to_bytes()
 
     if kind == "light_spot_magnetic":
         b.add_aimed_open_tube(
@@ -2489,6 +2554,13 @@ def build_room_ceiling_obj(
                 return fh_z
         if ceil_mode == "flat":
             return flat_h
+        if ceil_mode == "sloped_custom":
+            c_tan = math.tan(math.radians(float(room.get("ceiling_pitch_deg", 22.0))))
+            y_ref = float(room.get("ceiling_high_y", min_py))
+            h_ref = float(room.get("ceiling_high_cm", flat_h))
+            s_dir = str(room.get("ceiling_slope_dir", "south")).lower()
+            dy_c = max(0.0, (y_eval - y_ref) if s_dir == "south" else (y_ref - y_eval))
+            return max(knee_h, min(cap_h, h_ref - c_tan * dy_c))
         if ceil_mode == "sloped_with_quergiebel":
             in_qg = (ym_cell <= qg_y) if qg_side == "north" else (ym_cell >= qg_y)
             if in_qg:
@@ -2615,6 +2687,22 @@ def build_room_ceiling_obj(
                 b.add_vert(qg_gx1, qg_knee_h, y_qg_knee),
                 b.add_vert(qg_gx1, 0.0, y_qg_knee),
             )
+
+    # 1c. Watertight side-wall upper gable closure when a room has a shallower custom roof pitch (e.g. WC 22° vs 40.36° main roof)
+    if ceil_mode == "sloped_custom":
+        for iy in range(len(ys) - 1):
+            ya, yb = ys[iy], ys[iy + 1]
+            if yb - ya < 0.05:
+                continue
+            ym = 0.5 * (ya + yb)
+            z_ca = eval_z(min_px, ya, min_px + 0.5, ym)
+            z_cb = eval_z(min_px, yb, min_px + 0.5, ym)
+            z_ma = max(knee_h, min(cap_h, apex - main_tan * abs(ya - ridge_y)))
+            z_mb = max(knee_h, min(cap_h, apex - main_tan * abs(yb - ridge_y)))
+            if max(z_ca - z_ma, z_cb - z_mb) > 0.1:
+                zb_a = min(z_ca - 0.2, z_ma - 1.0)
+                zb_b = min(z_cb - 0.2, z_mb - 1.0)
+                _add_world_y_prism(b, "custom_slope_cheek_w", "white", min_px - 15.0, min_px, ya, yb, zb_a, zb_b, z_ca, z_cb)
 
     # 2. Inner hanging triangular Gaubenwangen (vertical step faces along x = gx0, x = gx1, or flat_zone X edge)
     for xi in xs[1:-1]:
@@ -2859,8 +2947,8 @@ def build_exterior_main_roof_obj(
         y_qg_eaves = 53.0
         x_wohnen_split = 801.0
         cutouts: list[tuple[float, float, float, float]] = [
-            # Stairwell core (South-center after 180° rotation)
-            (716.0, 1071.0, 663.0, 1298.0),
+            # Stairwell core & 22° WC roof extension (South-center after 180° rotation)
+            (618.0, 1071.0, 663.0, 1298.0),
             # Roof terrace loggia (South-West after 180° rotation)
             (81.0, 332.0, 736.0, 998.0),
         ]
@@ -3421,6 +3509,11 @@ def build_riffelglas_shower_obj(
     b.add_box("drain_slot_dark", "charcoal", -hx + 2.4, -hx + 6.8, tray_h - 0.35, tray_h - 0.12, -hz + 9.0, hz - 9.0)
     b.add_box("drain_grate", "silver", -hx + 2.8, -hx + 6.4, tray_h - 0.10, tray_h + 0.02, -hz + 9.5, hz - 9.5)
 
+    # 1b. Interior shower cabin wall tiles (60x60 cm plans/greige.jpg via 'sand_stone') on West (-X) & North (-Z) walls
+    tile_th = 0.45
+    b.add_box("shower_wall_tile_w", "sand_stone", -hx, -hx + tile_th, tray_h, height, -hz, hz - 1.8)
+    b.add_box("shower_wall_tile_n", "sand_stone", -hx + tile_th, hx - 1.8, tray_h, height, -hz, -hz + tile_th)
+
     # 2. Slim brushed-chrome wall mounting channels & upper corner stabilizer bar
     b.add_box("wall_profile_sw", "silver", -hx, -hx + 1.8, glass_y0, glass_y1, hz - 2.2, hz)
     b.add_box("wall_profile_ne", "silver", hx - 2.2, hx, glass_y0, glass_y1, -hz, -hz + 1.8)
@@ -3542,12 +3635,12 @@ def build_riffelglas_shower_obj(
     b.add_cylinder_y("handle_inner", "silver", hx - 3.2, z_hdl, 0.85, 0.85, 83.0, 129.0, n_sides=12)
 
     # 5. Thermostatic Rain-Shower Column mounted on West tiled shaft wall (-X, centered at Z = 0)
-    b.add_cylinder_z("thermostat_bar", "silver", -hx + 5.5, 108.0, 1.85, -13.5, 13.5, n_sides=12)
-    b.add_box("wall_rosette_l", "silver", -hx, -hx + 5.0, 106.0, 110.0, -10.0, -6.0)
-    b.add_box("wall_rosette_r", "silver", -hx, -hx + 5.0, 106.0, 110.0, 6.0, 10.0)
-    b.add_cylinder_y("riser_pipe", "silver", -hx + 4.8, 0.0, 0.95, 0.95, 109.5, 203.0, n_sides=10)
-    b.add_box("riser_bracket", "silver", -hx, -hx + 4.8, 178.0, 180.0, -1.0, 1.0)
-    b.add_box("overhead_arm", "silver", -hx + 4.2, -hx + 38.0, 201.6, 203.4, -1.1, 1.1)
+    b.add_cylinder_z("thermostat_bar", "silver", -hx + tile_th + 5.3, 108.0, 1.85, -13.5, 13.5, n_sides=12)
+    b.add_box("wall_rosette_l", "silver", -hx + tile_th, -hx + tile_th + 4.8, 106.0, 110.0, -10.0, -6.0)
+    b.add_box("wall_rosette_r", "silver", -hx + tile_th, -hx + tile_th + 4.8, 106.0, 110.0, 6.0, 10.0)
+    b.add_cylinder_y("riser_pipe", "silver", -hx + tile_th + 4.6, 0.0, 0.95, 0.95, 109.5, 203.0, n_sides=10)
+    b.add_box("riser_bracket", "silver", -hx + tile_th, -hx + tile_th + 4.6, 178.0, 180.0, -1.0, 1.0)
+    b.add_box("overhead_arm", "silver", -hx + tile_th + 4.0, -hx + 38.0, 201.6, 203.4, -1.1, 1.1)
     # Slim 26 cm overhead rain showerhead
     b.add_cylinder_y("rain_head", "silver", -hx + 35.0, 0.0, 13.0, 13.0, 199.4, 200.8, n_sides=18)
     b.add_cylinder_y("rain_joint", "silver", -hx + 35.0, 0.0, 1.8, 1.8, 200.8, 202.0, n_sides=10)
@@ -3668,6 +3761,759 @@ def build_ikea_pax_kassette_obj(
         add_kassette_door("door_s", -hx + 0.18, hx - 0.18, hx_hdl)
 
     return b.to_bytes()
+
+
+def build_ikea_pax_wood_obj(
+    width: float = 100.0,
+    depth: float = 60.0,
+    height: float = 236.0,
+    doors: int = 2,
+    drawers_bottom: int = 0,
+    hinge_side: str = "right",
+) -> bytes:
+    """Build an IKEA PAX wardrobe unit with light-wood fronts ('helle Holzfront') and matte-black round knob handles
+    ('schwarze Knopfgriffe').
+
+    Supports:
+      - Doppelelement (100x60x236 cm, doors=2, drawers_bottom=0): 2 full-height light-wood doors + 2 black knobs.
+      - Einfachelement (50x60x236 cm, doors=1, drawers_bottom=4): bottom 4 exterior light-wood drawers (each with a
+        centered black round knob handle) + top 1 light-wood door (with black round knob handle).
+    """
+    b = ObjBuilder(
+        f"IKEA PAX Light Wood Front ({width}x{depth}x{height} cm, doors={doors}, drawers={drawers_bottom})"
+    )
+    hx = width / 2.0
+    hz = depth / 2.0
+
+    front_t = 1.9
+    z_corp_f = hz - front_t
+    plinth_h = 7.0
+    side_t = 1.8
+
+    # 1. Light-wood corpus sides, top, bottom & recessed plinth + dark shadow-gap reveal plane behind front joints
+    b.add_box("pax_plinth", "tan", -hx + 0.15, hx - 0.15, 0.0, plinth_h, -hz, z_corp_f - 1.8)
+    b.add_box("pax_corpus_back", "tan", -hx, hx, plinth_h, height, -hz, z_corp_f - 0.35)
+    b.add_box("pax_side_l", "tan", -hx, -hx + side_t, 0.0, height, -hz, z_corp_f)
+    b.add_box("pax_side_r", "tan", hx - side_t, hx, 0.0, height, -hz, z_corp_f)
+    b.add_box("pax_top_panel", "tan", -hx + side_t, hx - side_t, height - side_t, height, -hz, z_corp_f)
+    b.add_box("pax_bot_panel", "tan", -hx + side_t, hx - side_t, plinth_h, plinth_h + side_t, -hz, z_corp_f)
+    b.add_box("pax_shadow_gap", "charcoal", -hx + 0.4, hx - 0.4, plinth_h + 0.2, height - 0.2, z_corp_f - 0.35, z_corp_f)
+
+    def add_black_knob(tag: str, kx: float, ky: float) -> None:
+        # IKEA BAGGANÄS round matte-black knob (Ø 2.2 cm disc head + Ø 1.0 cm stem projecting 2.4 cm from front face hz)
+        b.add_cylinder_z(f"{tag}_stem", "black", kx, ky, 0.52, hz, hz + 1.4, n_sides=12)
+        b.add_cylinder_z(f"{tag}_head", "black", kx, ky, 1.18, hz + 1.4, hz + 2.4, n_sides=16)
+
+    if drawers_bottom > 0:
+        # Bottom N exterior drawers (e.g. 4 stacked ~20 cm light-wood drawers: Y = 7.25 .. 87.25 cm) + 1 upper door
+        dr_zone_y0 = plinth_h + 0.25
+        dr_pitch = 20.0
+        gap_y = 0.35
+        for d_idx in range(drawers_bottom):
+            dy0 = dr_zone_y0 + d_idx * dr_pitch
+            dy1 = dy0 + dr_pitch - gap_y
+            b.add_box(f"drawer_front_{d_idx + 1}", "tan", -hx + 0.20, hx - 0.20, dy0, dy1, z_corp_f, hz)
+            add_black_knob(f"knob_dr_{d_idx + 1}", 0.0, 0.5 * (dy0 + dy1))
+
+        # Upper single door above the 4 drawers (Y = 87.60 .. 235.75 cm)
+        door_y0 = dr_zone_y0 + drawers_bottom * dr_pitch + 0.05
+        door_y1 = height - 0.25
+        b.add_box("upper_door_front", "tan", -hx + 0.20, hx - 0.20, door_y0, door_y1, z_corp_f, hz)
+        kx_door = (hx - 4.2) if hinge_side.lower() == "left" else (-hx + 4.2)
+        add_black_knob("knob_upper_door", kx_door, max(door_y0 + 14.0, 104.0))
+    elif doors >= 2:
+        gap_x = 0.22
+        dy0, dy1 = plinth_h + 0.25, height - 0.25
+        b.add_box("door_wood_l", "tan", -hx + 0.20, -gap_x, dy0, dy1, z_corp_f, hz)
+        b.add_box("door_wood_r", "tan", gap_x, hx - 0.20, dy0, dy1, z_corp_f, hz)
+        add_black_knob("knob_door_l", -3.8, 104.0)
+        add_black_knob("knob_door_r", 3.8, 104.0)
+    else:
+        dy0, dy1 = plinth_h + 0.25, height - 0.25
+        b.add_box("door_wood_s", "tan", -hx + 0.20, hx - 0.20, dy0, dy1, z_corp_f, hz)
+        kx_door = (hx - 4.2) if hinge_side.lower() == "left" else (-hx + 4.2)
+        add_black_knob("knob_door_s", kx_door, 104.0)
+
+    return b.to_bytes()
+
+
+def adapt_slim_black_pendant_obj(raw_base_obj: bytes, target_height_cm: float) -> bytes:
+    """Adjust suspension cable length of island_pendant_slim_black_ccby.obj to target_height_cm while keeping
+    both the bottom slim black shade (Y <= 34.0 cm) and ceiling canopy (top 3.3 cm) at exact 1:1 proportions.
+    """
+    txt = raw_base_obj.decode("ascii")
+    out_lines: list[str] = []
+    # Base model height is ~87.85 cm: shade & clear anchor sit in Y [0.0 .. 34.0], cable in [34.0 .. 84.6], canopy in [84.6 .. 87.85]
+    base_h = 87.85
+    shade_top = 33.8
+    canopy_bot = 84.5
+    th = max(45.0, float(target_height_cm))
+    new_canopy_bot = th - (base_h - canopy_bot)
+
+    for line in txt.splitlines():
+        if line.startswith("v "):
+            p = line.split()
+            vx, vy, vz = float(p[1]), float(p[2]), float(p[3])
+            if vy <= shade_top:
+                ny = vy
+            elif vy >= canopy_bot:
+                ny = vy + (th - base_h)
+            else:
+                t = (vy - shade_top) / max(1e-3, canopy_bot - shade_top)
+                ny = shade_top + t * (new_canopy_bot - shade_top)
+            out_lines.append(f"v {vx:.4f} {ny:.4f} {vz:.4f}")
+        else:
+            out_lines.append(line)
+    out_lines.append("")
+    return "\n".join(out_lines).encode("ascii")
+
+
+def build_loggia_wood_cladding_obj(
+    plan: dict[str, Any],
+) -> tuple[bytes, float, float, float, float, float, float] | None:
+    """Build 3D wooden wall & parapet cladding ('Terrassenwaende mit Holzverkleidung') inside the Loggia (Terrasse).
+
+    Clads all four interior Loggia wall surfaces (West sloped wall, East sloped wall, North terrace-door wall with
+    exact cutout around door_terrasse, and South parapet inner wall + wooden parapet/cheek coping caps) without
+    affecting adjacent Kitchen or Arbeitszimmer interior plaster walls.
+    """
+    terrasse = next((r for r in plan.get("rooms", []) if str(r.get("id", "")) == "room_terrasse"), None)
+    if terrasse is None:
+        return None
+    pts = [(float(p[0]), float(p[1])) for p in terrasse.get("points", [])]
+    if len(pts) < 4:
+        return None
+
+    x_w = min(p[0] for p in pts)   # 104.0 (inner West face of Loggia)
+    x_e = max(p[0] for p in pts)   # 313.2 (inner East face of Loggia)
+    y_n = min(p[1] for p in pts)   # 745.3 (inner North face of Loggia)
+    y_s = max(p[1] for p in pts)   # 968.0 (inner South parapet face of Loggia)
+
+    # Sloped Loggia side walls run from H=286.0 cm at y=737.8 down to H=110.0 cm parapet at y=983.0
+    y_wall_n, h_wall_n = 737.8, 286.0
+    y_wall_s, h_wall_s = 983.0, 110.0
+
+    def z_loggia_top(yv: float) -> float:
+        t = max(0.0, min(1.0, (yv - y_wall_n) / (y_wall_s - y_wall_n)))
+        return h_wall_n + t * (h_wall_s - h_wall_n)
+
+    door_t = next((d for d in plan.get("doors", []) if str(d.get("id", "")) == "door_terrasse"), None)
+    dx_c = float(door_t["x"]) if door_t else 202.6
+    dw_h = float(door_t["width"]) * 0.5 if door_t else 98.85
+    d_z0 = float(door_t.get("elevation", 12.0)) if door_t else 12.0
+    d_z1 = d_z0 + (float(door_t.get("height", 221.0)) if door_t else 221.0)
+    dx0 = max(x_w, dx_c - dw_h - 0.5)
+    dx1 = min(x_e, dx_c + dw_h + 0.5)
+
+    cl_t = 1.2  # 1.2 cm solid larch wood cladding thickness
+    b = ObjBuilder("Loggia Terrassenwaende mit Holzverkleidung (Laerche)")
+
+    # 1. West Loggia wall cladding (x in [x_w .. x_w + cl_t], y in [y_n .. y_s], sloped top)
+    _add_world_y_prism(
+        b,
+        "loggia_clad_west",
+        "tan",
+        x_w - 0.05,
+        x_w + cl_t,
+        y_n,
+        y_s,
+        0.0,
+        0.0,
+        z_loggia_top(y_n),
+        z_loggia_top(y_s),
+    )
+
+    # 2. East Loggia wall cladding (x in [x_e - cl_t .. x_e + 0.05], y in [y_n .. y_s], sloped top)
+    _add_world_y_prism(
+        b,
+        "loggia_clad_east",
+        "tan",
+        x_e - cl_t,
+        x_e + 0.05,
+        y_n,
+        y_s,
+        0.0,
+        0.0,
+        z_loggia_top(y_n),
+        z_loggia_top(y_s),
+    )
+
+    # 3. South parapet inner wood cladding (y in [y_s - cl_t .. y_s + 0.05], H = 0 .. 110 cm) + top wooden coping board
+    b.add_box("loggia_clad_south", "tan", x_w + cl_t, x_e - cl_t, 0.0, h_wall_s, y_s - cl_t, y_s + 0.05)
+    b.add_box("loggia_coping_south", "tan", x_w - 15.0, x_e + 18.5, h_wall_s, h_wall_s + 2.0, y_s - cl_t - 0.8, y_wall_s + 15.0)
+
+    # Sloped wooden coping caps along West & East Loggia wing walls
+    _add_world_y_prism(
+        b,
+        "loggia_coping_west",
+        "tan",
+        x_w - 15.2,
+        x_w + cl_t + 0.6,
+        y_wall_n,
+        y_s,
+        z_loggia_top(y_wall_n),
+        z_loggia_top(y_s),
+        z_loggia_top(y_wall_n) + 1.8,
+        z_loggia_top(y_s) + 1.8,
+    )
+    _add_world_y_prism(
+        b,
+        "loggia_coping_east",
+        "tan",
+        x_e - cl_t - 0.6,
+        x_e + 18.8,
+        y_wall_n,
+        y_s,
+        z_loggia_top(y_wall_n),
+        z_loggia_top(y_s),
+        z_loggia_top(y_wall_n) + 1.8,
+        z_loggia_top(y_s) + 1.8,
+    )
+
+    # 4. North Loggia wall wood cladding around door_terrasse (threshold strip, side piers, upper lintel fascia)
+    zn_top = z_loggia_top(y_n)
+    if d_z0 > 0.2:
+        b.add_box("loggia_clad_north_bot", "tan", x_w + cl_t, x_e - cl_t, 0.0, d_z0, y_n - 0.05, y_n + cl_t)
+    if dx0 > x_w + cl_t + 0.3:
+        b.add_box("loggia_clad_north_pier_w", "tan", x_w + cl_t, dx0, d_z0, d_z1, y_n - 0.05, y_n + cl_t)
+    if x_e - cl_t > dx1 + 0.3:
+        b.add_box("loggia_clad_north_pier_e", "tan", dx1, x_e - cl_t, d_z0, d_z1, y_n - 0.05, y_n + cl_t)
+    if zn_top > d_z1 + 0.3:
+        b.add_box("loggia_clad_north_lintel", "tan", x_w + cl_t, x_e - cl_t, d_z1, zn_top, y_n - 0.05, y_n + cl_t)
+
+    return _finalize_world_mesh(b)
+
+
+def build_gruenderzeit_wardrobe_obj(
+    width: float = 152.0,
+    depth: float = 62.0,
+    height: float = 212.0,
+) -> bytes:
+    """Build the antique Gruenderzeit 2-door wooden wardrobe estimated from plans/schrank.jpg & plans/schrank2.jpg.
+
+    Photogrammetric proportions (calibrated against 180 cm uplighter standing beside it in schrank1/2.jpg):
+      - Overall dimensions (over crown cornice): W = 152.0 cm, D = 62.0 cm, H = 212.0 cm
+      - Main corpus: W_c = 138.0 cm (7.0 cm cornice overhang left & right), D_c = 55.0 cm (flat rear -hz against wall,
+        7.0 cm front cornice overhang to +hz)
+      - Turned bun feet (front) + block feet (rear): Y = 0 .. 6.2 cm
+      - Profiled stepped plinth with fluted end blocks: Y = 6.2 .. 19.2 cm
+      - Fluted left/right pilasters topped by carved scroll corbel capitals + fluted center astragal: Y = 19.2 .. 194.0 cm
+      - Two hinged doors, each with 2 recessed fielded panels (lower square panel + tall upper rectangular panel),
+        exposed iron barrel hinges ('Fitschenbaender') & antique keyhole escutcheon ('Schluesselschild') on right door
+      - 5-stepped projecting Gruenderzeit crown cornice ('Kranzgesims') with corner blocks: Y = 194.0 .. 212.0 cm.
+    """
+    b = ObjBuilder(f"Antiker Gruenderzeit-Kleiderschrank ({width}x{depth}x{height} cm, plans/schrank.jpg)")
+    hx = width / 2.0
+    hz = depth / 2.0
+
+    over_x = min(7.0, width * 0.05)
+    over_z = min(7.0, depth * 0.12)
+    hx_c = hx - over_x           # 69.0 cm (138.0 cm corpus width)
+    z_back = -hz                 # -31.0 cm (flat back flush against East wall!)
+    z_corp_f = hz - over_z       # +24.0 cm (55.0 cm corpus depth)
+
+    y_feet1 = 6.2
+    y_plinth1 = 19.2
+    y_corp1 = height - 18.0      # 194.0 cm
+
+    # 1. Turned front bun feet ('Kugelfuesse') & rear timber block feet (Y = 0 .. 6.2 cm)
+    for sx in (-1.0, 1.0):
+        fx_c = sx * (hx_c - 7.5)
+        fz_c = z_corp_f - 5.5
+        b.add_cylinder_y("bun_foot_low", "sand_stone", fx_c, fz_c, 3.4, 5.6, 0.0, 2.8, n_sides=14)
+        b.add_cylinder_y("bun_foot_hi", "sand_stone", fx_c, fz_c, 5.6, 4.4, 2.8, y_feet1, n_sides=14)
+        # Rear block foot visible in schrank2.jpg
+        rx0 = -hx_c + 1.5 if sx < 0 else hx_c - 9.5
+        b.add_box("rear_block_foot", "sand_stone", rx0, rx0 + 8.0, 0.0, y_feet1, z_back + 1.0, z_back + 9.5)
+
+    # 2. Projecting stepped plinth ('Sockel', Y = 6.2 .. 19.2 cm) with fluted corner blocks
+    px = hx_c + 2.6
+    pz_f = z_corp_f + 2.8
+    b.add_box("plinth_lower", "white", -px, px, y_feet1, y_feet1 + 8.8, z_back, pz_f)
+    b.add_box("plinth_step1", "bone", -px + 0.8, px - 0.8, y_feet1 + 8.8, y_feet1 + 11.0, z_back, pz_f - 0.9)
+    b.add_box("plinth_step2", "white", -hx_c - 0.8, hx_c + 0.8, y_feet1 + 11.0, y_plinth1, z_back, z_corp_f + 0.9)
+    # Fluted plinth end blocks under left & right pilasters (matching schrank.jpg bottom corners)
+    for sx in (-1.0, 1.0):
+        bx_mid = sx * (hx_c - 4.8)
+        for fi in (-1, 0, 1):
+            gx = bx_mid + fi * 1.9
+            b.add_box("plinth_flute", "sand_stone", gx - 0.45, gx + 0.45, y_feet1 + 8.6, y_plinth1 - 0.3, pz_f - 1.1, pz_f + 0.15)
+
+    # 3. Main Corpus Carcass (Y = 19.2 .. 194.0 cm)
+    door_t = 2.0
+    z_door_b = z_corp_f - door_t
+    b.add_box("corpus_body", "white", -hx_c, hx_c, y_plinth1, y_corp1, z_back, z_door_b)
+    # Subtle side-panel framing recess visible in schrank2.jpg
+    for sx in (-1.0, 1.0):
+        sx_out = sx * hx_c
+        sx_in = sx * (hx_c - 0.45)
+        xa_s, xb_s = min(sx_out, sx_in), max(sx_out, sx_in)
+        b.add_box("side_frame_top", "bone", xa_s, xb_s, y_corp1 - 10.0, y_corp1, z_back + 4.0, z_door_b - 3.0)
+        b.add_box("side_frame_bot", "bone", xa_s, xb_s, y_plinth1, y_plinth1 + 9.0, z_back + 4.0, z_door_b - 3.0)
+
+    # 4. Left & Right Fluted Pilasters ('kannelierte Lisenen') + Carved Corbel Capitals ('Konsolenkapitelle')
+    pil_w = 9.6
+    y_corbel0 = y_corp1 - 18.5
+    for sx in (-1.0, 1.0):
+        px0 = -hx_c if sx < 0 else (hx_c - pil_w)
+        px1 = px0 + pil_w
+        b.add_box("pilaster_stile", "white", px0, px1, y_plinth1, y_corp1, z_door_b, z_corp_f + 0.4)
+        # 4 vertical carved flutes along each outer pilaster
+        p_mid = 0.5 * (px0 + px1)
+        for fk in (-1.5, -0.5, 0.5, 1.5):
+            fx = p_mid + fk * 1.75
+            b.add_box("pilaster_rib", "bone", fx - 0.35, fx + 0.35, y_plinth1 + 2.5, y_corbel0 - 1.5, z_corp_f + 0.4, z_corp_f + 0.95)
+        # Stepped carved scroll corbel capital (Y = y_corbel0 .. y_corp1) projecting forward beneath cornice
+        cx0, cx1 = px0 + 0.7, px1 - 0.7
+        b.add_box("corbel_base_shield", "bone", cx0 + 0.8, cx1 - 0.8, y_corbel0 - 1.2, y_corbel0 + 2.5, z_corp_f + 0.4, z_corp_f + 1.5)
+        b.add_z_slanted_prism(
+            "corbel_scroll_low",
+            "bone",
+            cx0 + 0.4,
+            cx1 - 0.4,
+            y_corbel0 + 2.5,
+            y_corbel0 + 11.5,
+            z_corp_f + 0.4,
+            z_corp_f + 1.8,
+            z_corp_f + 0.4,
+            z_corp_f + 3.6,
+        )
+        b.add_box("corbel_cap", "white", cx0, cx1, y_corbel0 + 11.5, y_corp1, z_corp_f + 0.4, z_corp_f + 4.0)
+        for fk in (-1.0, 0.0, 1.0):
+            fx = p_mid + fk * 1.8
+            b.add_box("corbel_flute", "sand_stone", fx - 0.32, fx + 0.32, y_corbel0 + 3.2, y_corbel0 + 11.2, z_corp_f + 1.8, z_corp_f + 3.75)
+
+    # Top frieze band between corbels above doors
+    b.add_box("top_door_rail", "white", -hx_c + pil_w, hx_c - pil_w, y_corp1 - 3.2, y_corp1, z_door_b, z_corp_f + 0.3)
+    b.add_box("bot_door_threshold", "white", -hx_c + pil_w, hx_c - pil_w, y_plinth1, y_plinth1 + 1.8, z_door_b, z_corp_f + 0.2)
+
+    # 5. Two Hinged Coffered Doors ('2 Kassettentueren', each with lower square + tall upper fielded panel)
+    dy0 = y_plinth1 + 2.0
+    dy1 = y_corp1 - 3.4
+    astragal_hw = 2.6
+
+    def add_antique_door(tag: str, dx0: float, dx1: float, is_right: bool) -> None:
+        stile_out = 8.2
+        stile_in = 8.6
+        rail_bot = 9.5
+        rail_mid = 11.5
+        rail_top = 8.8
+        sx_l = dx0 + (stile_in if is_right else stile_out)
+        sx_r = dx1 - (stile_out if is_right else stile_in)
+
+        # Outer door stiles & horizontal rails
+        b.add_box(f"{tag}_stile_l", "white", dx0, sx_l, dy0, dy1, z_door_b, z_corp_f)
+        b.add_box(f"{tag}_stile_r", "white", sx_r, dx1, dy0, dy1, z_door_b, z_corp_f)
+        py_low0 = dy0 + rail_bot
+        py_low1 = py_low0 + 41.0
+        py_hi0 = py_low1 + rail_mid
+        py_hi1 = dy1 - rail_top
+        b.add_box(f"{tag}_rail_bot", "white", sx_l, sx_r, dy0, py_low0, z_door_b, z_corp_f)
+        b.add_box(f"{tag}_rail_mid", "white", sx_l, sx_r, py_low1, py_hi0, z_door_b, z_corp_f)
+        b.add_box(f"{tag}_rail_top", "white", sx_l, sx_r, py_hi1, dy1, z_door_b, z_corp_f)
+
+        # Lower square & upper tall recessed bevel-molded fielded panels ('Kassettenfuellungen')
+        mw = 1.8
+        bw = 2.4
+        for p_name, ay0, ay1 in (("low", py_low0, py_low1), ("hi", py_hi0, py_hi1)):
+            # Outer recessed cove molding frame
+            b.add_box(f"{tag}_mold_{p_name}_b", "sand_stone", sx_l, sx_r, ay0, ay0 + mw, z_door_b, z_corp_f - 0.55)
+            b.add_box(f"{tag}_mold_{p_name}_t", "sand_stone", sx_l, sx_r, ay1 - mw, ay1, z_door_b, z_corp_f - 0.55)
+            b.add_box(f"{tag}_mold_{p_name}_l", "sand_stone", sx_l, sx_l + mw, ay0 + mw, ay1 - mw, z_door_b, z_corp_f - 0.55)
+            b.add_box(f"{tag}_mold_{p_name}_r", "sand_stone", sx_r - mw, sx_r, ay0 + mw, ay1 - mw, z_door_b, z_corp_f - 0.55)
+            # Inner raised fielded panel ('abgeplattete Fuellung')
+            b.add_box(
+                f"{tag}_field_base_{p_name}",
+                "bone",
+                sx_l + mw,
+                sx_r - mw,
+                ay0 + mw,
+                ay1 - mw,
+                z_door_b,
+                z_corp_f - 0.95,
+            )
+            b.add_box(
+                f"{tag}_field_center_{p_name}",
+                "white",
+                sx_l + mw + bw,
+                sx_r - mw - bw,
+                ay0 + mw + bw,
+                ay1 - mw - bw,
+                z_door_b,
+                z_corp_f - 0.35,
+            )
+
+        # Exposed antique iron barrel hinges ('Fitschenbaender') at outer edge
+        hx_hinge = dx1 + 0.1 if is_right else dx0 - 0.1
+        for hy_c in (dy0 + 23.0, dy1 - 28.0):
+            b.add_cylinder_y(f"{tag}_hinge", "charcoal", hx_hinge, z_corp_f + 0.35, 0.42, 0.42, hy_c - 4.0, hy_c + 4.0, n_sides=8)
+
+    door_x_in = hx_c - pil_w - 0.25
+    add_antique_door("door_l", -door_x_in, -0.25, is_right=False)
+    add_antique_door("door_r", 0.25, door_x_in, is_right=True)
+
+    # Fluted central meeting stile / astragal ('kannelierte Schlagleiste') + antique keyhole escutcheon on right door
+    b.add_box("center_astragal", "white", -astragal_hw, astragal_hw, dy0 - 0.3, dy1 + 0.3, z_corp_f, z_corp_f + 1.05)
+    for fk in (-1.0, 0.0, 1.0):
+        fx = fk * 1.35
+        b.add_box("astragal_flute", "bone", fx - 0.28, fx + 0.28, dy0 + 1.0, dy1 - 1.0, z_corp_f + 1.05, z_corp_f + 1.45)
+
+    # Ornate dark-brass / iron keyhole escutcheon ('Schluesselschild') on right door at Y = 101 .. 113 cm (per schrank.jpg)
+    kx = 6.2
+    ky = 107.0
+    b.add_box("escutcheon_body", "charcoal", kx - 1.1, kx + 1.1, ky - 3.6, ky + 3.6, z_corp_f, z_corp_f + 0.45)
+    b.add_box("escutcheon_finial_t", "charcoal", kx - 0.55, kx + 0.55, ky + 3.6, ky + 5.6, z_corp_f, z_corp_f + 0.40)
+    b.add_box("escutcheon_finial_b", "charcoal", kx - 0.55, kx + 0.55, ky - 5.6, ky - 3.6, z_corp_f, z_corp_f + 0.40)
+
+    # 6. Multi-Stepped Gruenderzeit Crown Cornice ('Kranzgesims', Y = 194.0 .. 212.0 cm, flaring out to full 152 x 62 cm)
+    # Rear stays flush at z_back (-hz) so wardrobe stands flush against wall!
+    tiers = (
+        ("cornice_frieze", "bone", hx_c + 1.2, z_corp_f + 1.4, y_corp1, y_corp1 + 3.6),
+        ("cornice_dentil", "sand_stone", hx_c + 2.6, z_corp_f + 2.8, y_corp1 + 3.6, y_corp1 + 6.4),
+        ("cornice_ove", "bone", hx_c + 4.4, z_corp_f + 4.5, y_corp1 + 6.4, y_corp1 + 10.4),
+        ("cornice_cyma", "white", hx - 1.2, hz - 1.2, y_corp1 + 10.4, y_corp1 + 15.0),
+        ("cornice_crown", "white", hx, hz, y_corp1 + 15.0, height),
+    )
+    for t_name, t_mtl, tx, tz_f, ty0, ty1 in tiers:
+        b.add_box(t_name, t_mtl, -tx, tx, ty0, ty1, z_back, tz_f)
+
+    # Faceted diamond corner blocks ('Eckwuerfel') above pilasters on lower cornice frieze (visible in schrank.jpg)
+    for sx in (-1.0, 1.0):
+        px0 = -hx_c - 0.4 if sx < 0 else (hx_c - pil_w + 0.4)
+        px1 = px0 + pil_w
+        b.add_box("cornice_corner_block", "white", px0, px1, y_corp1 + 0.4, y_corp1 + 6.8, z_corp_f + 1.4, z_corp_f + 4.2)
+        pm = 0.5 * (px0 + px1)
+        b.add_box("cornice_diamond", "bone", pm - 2.2, pm + 2.2, y_corp1 + 1.8, y_corp1 + 5.4, z_corp_f + 4.2, z_corp_f + 4.8)
+
+    return b.to_bytes()
+
+
+def build_wc_abkofferung_obj(
+    x_west: float,
+    x_east: float,
+    y_front: float,
+    y_back: float,
+    height: float = 130.0,
+) -> tuple[bytes, float, float, float, float, float, float] | None:
+    """Build 130 cm high WC pre-wall box-out ('Abkofferung WC H=130 cm') between WC bowl and exterior facade.
+
+    Front vertical face (y_front) and top horizontal shelf (Z=height) are clad in matte small vertical
+    stick mosaic tiles ('usemtl sand_stone' -> vertical_staebchen_tile) with a fine rectified edge trim bead.
+    """
+    xa, xb = min(x_west, x_east), max(x_west, x_east)
+    ya, yb = min(y_front, y_back), max(y_front, y_back)
+    if xb <= xa + 1.0 or yb <= ya + 1.0 or height <= 5.0:
+        return None
+
+    b = ObjBuilder(f"WC Abkofferung H={height} cm ({xa}..{xb}, {ya}..{yb}) mit Staebchenfliesen oben & frontal")
+    tile_t = 0.8
+    # Core drywall/masonry substructure
+    b.add_box("wc_vorwand_core", "white", xa, xb, 0.0, height - tile_t, ya + tile_t, yb)
+    # Front vertical Staebchenfliesen cladding (Z = 0 .. height - 0.25 cm, y in [ya .. ya + tile_t])
+    b.add_box("wc_vorwand_tile_front", "sand_stone", xa, xb, 0.0, height - 0.22, ya, ya + tile_t)
+    # Top horizontal Staebchenfliesen shelf cladding (Z = height - tile_t .. height, y in [ya + 0.22 .. yb])
+    b.add_box("wc_vorwand_tile_top", "sand_stone", xa, xb, height - tile_t, height, ya + 0.22, yb)
+    # Fine brushed tile corner profile ('Fliesenabschlussprofil', 2.2 x 2.2 mm) along top-front edge
+    b.add_box("wc_vorwand_edge_trim", "silver", xa, xb, height - 0.24, height, ya, ya + 0.24)
+    return _finalize_world_mesh(b)
+
+
+def build_wc_tile_splashback_obj(
+    width: float = 90.0,
+    depth: float = 0.8,
+    height: float = 120.0,
+) -> bytes:
+    """Build 90 x 120 x 0.8 cm matte vertical Staebchenfliesen wall zone around the 50 cm WC washbasin
+    (20 cm lateral overhang left & right, floor Z=0 up to Z=120 cm).
+    """
+    b = ObjBuilder(f"WC Waschtisch Staebchenfliesen ({width}x{depth}x{height} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+    trim = 0.22
+    b.add_box("wc_basin_tiles", "sand_stone", -hx + trim, hx - trim, 0.0, height - trim, -hz, hz)
+    # Neat perimeter tile edge trim ('Fliesenabschlussschiene') along top & lateral outer edges
+    b.add_box("tile_trim_top", "silver", -hx, hx, height - trim, height, -hz, hz)
+    b.add_box("tile_trim_l", "silver", -hx, -hx + trim, 0.0, height - trim, -hz, hz)
+    b.add_box("tile_trim_r", "silver", hx - trim, hx, 0.0, height - trim, -hz, hz)
+    return b.to_bytes()
+
+
+def build_parquet_baseboards_berlin_obj(
+    plan: dict[str, Any],
+    height_cm: float = 8.0,
+    depth_cm: float = 1.8,
+) -> tuple[bytes, float, float, float, float, float, float] | None:
+    """Build 8.0 cm high white historic 'Modell Berlin' ('Berliner Profil') skirting boards / baseboards
+    around all parquet-floored rooms, with exact mitered corners and clean cutouts for all doors and
+    floor-standing built-in cabinetry.
+    """
+    roof_cfg = plan.get("roof_geometry", {})
+    ridge_y = float(roof_cfg.get("ridge_y", 513.0))
+    apex = float(roof_cfg.get("apex_theoretical_cm", 470.5))
+    main_tan = float(roof_cfg.get("main_slope_tan", 0.85))
+    qg_side = str(roof_cfg.get("quergiebel_side", "north")).lower()
+    qg_gx0 = float(roof_cfg.get("quergiebel_gaube_x_min", 120.0))
+    qg_gx1 = float(roof_cfg.get("quergiebel_gaube_x_max", 671.0))
+    qg_knee_h = float(roof_cfg.get("quergiebel_side_kneewall_cm", 80.0))
+    y_qg_knee = (
+        round(ridge_y - (apex - qg_knee_h) / main_tan, 3)
+        if qg_side == "north"
+        else round(ridge_y + (apex - qg_knee_h) / main_tan, 3)
+    )
+
+    # Collect all doors: (x, y, orient, half_cut_width, max_perp_dist)
+    door_cuts: list[tuple[float, float, str, float, float]] = []
+    for d in plan.get("doors", []):
+        dx, dy = float(d["x"]), float(d["y"])
+        orient = str(d.get("wall_orientation", "horizontal")).lower()
+        d_kind = str(d.get("kind", "interior_door"))
+        w_th = float(d.get("wall_thickness", 15.0))
+        if d_kind in ("interior_door", "front_door"):
+            # Butt flush into outer edge of 15.2 cm Gruenderzeit door plinth blocks ('Sockelstuecke')
+            tot_w = float(d["width"]) + 4.0
+            ratio = (49.8 / 52.0) if d_kind == "front_door" else (44.8 / 47.0)
+            hw_cut = 0.5 * tot_w * ratio
+        else:
+            hw_cut = 0.5 * float(d["width"]) + 0.5
+        door_cuts.append((dx, dy, orient, hw_cut, 0.5 * w_th + 7.5))
+
+    # Collect floor-standing flush built-in cabinetry footprints: (xmin, xmax, ymin, ymax)
+    builtin_boxes: list[tuple[float, float, float, float]] = []
+    all_fx: list[dict[str, Any]] = list(plan.get("fixtures", []) or [])
+    for grp in plan.get("furniture_groups", []) or []:
+        all_fx.extend(grp.get("items", []) or [])
+    builtin_prefixes = ("kitchen_tall_", "kitchen_base_", "builtin_bookcase", "ikea_pax_", "radiator_step")
+    for fx in all_fx:
+        fk = str(fx.get("kind", ""))
+        if not fk.startswith(builtin_prefixes):
+            continue
+        if float(fx.get("elevation", 0.0)) > 1.5:
+            continue
+        fx_x, fx_y = float(fx["x"]), float(fx["y"])
+        fw = float(fx["width"])
+        fd = float(fx.get("depth", 60.0))
+        ang_rad = math.radians(float(fx.get("angle_deg", 0.0)))
+        ca, sa = abs(math.cos(ang_rad)), abs(math.sin(ang_rad))
+        hx_w = 0.5 * (fw * ca + fd * sa)
+        hy_w = 0.5 * (fw * sa + fd * ca)
+        builtin_boxes.append((fx_x - hx_w, fx_x + hx_w, fx_y - hy_w, fx_y + hy_w))
+
+    # 10-point authentic 80 x 18 mm 'Modell Berlin' (Berliner Profil) cross-section: (z_height_cm, d_inward_cm)
+    prof: list[tuple[float, float]] = [
+        (0.00, 0.00),                     # 0: wall-floor corner
+        (0.00, depth_cm),                 # 1: front toe on parquet
+        (height_cm * 0.575, depth_cm),    # 2: straight lower plinth top (4.60 cm)
+        (height_cm * 0.640, depth_cm * 0.93),  # 3: lower ogee shoulder (5.12 cm)
+        (height_cm * 0.725, depth_cm * 0.65),  # 4: Berliner concave cove ('Hohlkehle', 5.80 cm)
+        (height_cm * 0.805, depth_cm * 0.62),  # 5: cove neck (6.44 cm)
+        (height_cm * 0.865, depth_cm * 0.71),  # 6: classic upper Berliner round bead ('Rundstab', 6.92 cm)
+        (height_cm * 0.930, depth_cm * 0.64),  # 7: bead upper shoulder (7.44 cm)
+        (height_cm * 0.978, depth_cm * 0.38),  # 8: rounded top nose (7.82 cm)
+        (height_cm, 0.00),                # 9: flush top against plaster wall (8.00 cm)
+    ]
+    # Segment material per profile edge k -> k+1 (subtle 'bone' shading inside concave cove highlights Berliner wave)
+    seg_mtls = ["white", "white", "white", "bone", "bone", "white", "white", "white", "white", "white"]
+
+    b = ObjBuilder(f"Weisse Randleisten Modell Berlin / Berliner Profil (H={height_cm} cm, T={depth_cm} cm)")
+
+    for r in plan.get("rooms", []):
+        fmat = str(r.get("floor_material", "")).lower()
+        if "parkett" not in fmat:
+            continue
+        raw_pts = [(float(p[0]), float(p[1])) for p in r.get("points", [])]
+        if len(raw_pts) < 3:
+            continue
+
+        # In Wohnen/Essen/Kochen, step the North baseboard perimeter around the visible 80 cm lateral kneewalls
+        if str(r.get("ceiling_mode", "")).lower() == "sloped_with_quergiebel" and qg_side == "north":
+            adj_pts: list[tuple[float, float]] = []
+            for px, py in raw_pts:
+                if abs(px - 30.0) < 0.5 and abs(py - 30.0) < 0.5:
+                    adj_pts.extend(
+                        [
+                            (30.0, y_qg_knee),
+                            (qg_gx0, y_qg_knee),
+                            (qg_gx0, 30.0),
+                        ]
+                    )
+                elif abs(px - 791.0) < 0.5 and abs(py - 30.0) < 0.5:
+                    adj_pts.extend(
+                        [
+                            (qg_gx1, 30.0),
+                            (qg_gx1, y_qg_knee),
+                            (791.0, y_qg_knee),
+                        ]
+                    )
+                else:
+                    adj_pts.append((px, py))
+            raw_pts = adj_pts
+
+        # 1. Remove micro-steps (<0.5 cm) and merge collinear consecutive edges
+        dedup: list[tuple[float, float]] = []
+        for pt in raw_pts:
+            if not dedup or math.hypot(pt[0] - dedup[-1][0], pt[1] - dedup[-1][1]) >= 0.5:
+                dedup.append(pt)
+        if len(dedup) >= 2 and math.hypot(dedup[0][0] - dedup[-1][0], dedup[0][1] - dedup[-1][1]) < 0.5:
+            dedup.pop()
+        if len(dedup) < 3:
+            continue
+
+        clean_poly: list[tuple[float, float]] = []
+        m_len = len(dedup)
+        for i in range(m_len):
+            p_prev = dedup[(i - 1) % m_len]
+            p_cur = dedup[i]
+            p_next = dedup[(i + 1) % m_len]
+            v1x, v1y = p_cur[0] - p_prev[0], p_cur[1] - p_prev[1]
+            v2x, v2y = p_next[0] - p_cur[0], p_next[1] - p_cur[1]
+            l1, l2 = math.hypot(v1x, v1y), math.hypot(v2x, v2y)
+            if l1 > 0.1 and l2 > 0.1:
+                cross = abs(v1x * v2y - v1y * v2x) / (l1 * l2)
+                dot = (v1x * v2x + v1y * v2y) / (l1 * l2)
+                if cross < 0.015 and dot > 0.98:
+                    continue
+            clean_poly.append(p_cur)
+
+        n_v = len(clean_poly)
+        if n_v < 3:
+            continue
+
+        # 2. Compute unit tangent t_i and verified inward normal n_i for each edge i (P_i -> P_{i+1})
+        tangents: list[tuple[float, float]] = []
+        normals: list[tuple[float, float]] = []
+        lengths: list[float] = []
+        for i in range(n_v):
+            x1, y1 = clean_poly[i]
+            x2, y2 = clean_poly[(i + 1) % n_v]
+            elen = math.hypot(x2 - x1, y2 - y1)
+            tx, ty = (x2 - x1) / elen, (y2 - y1) / elen
+            nx, ny = -ty, tx
+            mx, my = 0.5 * (x1 + x2), 0.5 * (y1 + y2)
+            if not _point_in_polygon(mx + 0.5 * nx, my + 0.5 * ny, clean_poly):
+                if _point_in_polygon(mx - 0.5 * nx, my - 0.5 * ny, clean_poly):
+                    nx, ny = -nx, -ny
+            tangents.append((tx, ty))
+            normals.append((nx, ny))
+            lengths.append(elen)
+
+        # 3. Compute exact corner miter offset vectors u_i at each vertex P_i
+        miters: list[tuple[float, float]] = []
+        for i in range(n_v):
+            n_prev = normals[(i - 1) % n_v]
+            t_cur = tangents[i]
+            n_cur = normals[i]
+            denom = t_cur[0] * n_prev[0] + t_cur[1] * n_prev[1]
+            if abs(denom) < 1e-3:
+                alpha = 0.0
+            else:
+                alpha = (1.0 - (n_cur[0] * n_prev[0] + n_cur[1] * n_prev[1])) / denom
+                alpha = max(-2.2, min(2.2, alpha))
+            miters.append((n_cur[0] + alpha * t_cur[0], n_cur[1] + alpha * t_cur[1]))
+
+        # 4. Subtract door & built-in cabinet cutouts along each edge and extrude Berliner Profil segments
+        r_tag = str(r.get("id", "room"))
+        for i in range(n_v):
+            x1, y1 = clean_poly[i]
+            elen = lengths[i]
+            if elen < 2.0:
+                continue
+            tx, ty = tangents[i]
+            nx, ny = normals[i]
+            cuts: list[tuple[float, float]] = []
+
+            # Door cutouts
+            for dx, dy, d_orient, hw_cut, max_p in door_cuts:
+                is_h_edge = abs(tx) >= abs(ty)
+                if (d_orient == "horizontal" and not is_h_edge) or (d_orient == "vertical" and is_h_edge):
+                    continue
+                perp = abs((dx - x1) * (-ty) + (dy - y1) * tx)
+                if perp <= max_p:
+                    t_c = (dx - x1) * tx + (dy - y1) * ty
+                    if -hw_cut < t_c < elen + hw_cut:
+                        cuts.append((max(0.0, t_c - hw_cut), min(elen, t_c + hw_cut)))
+
+            # Built-in floor cabinetry cutouts
+            for bx0, bx1, by0, by1 in builtin_boxes:
+                pad_p = 2.6
+                # Sample overlap of edge segment P(t) = (x1 + t*tx, y1 + t*ty) with expanded box [bx0-pad..bx1+pad]
+                t_lo, t_hi = 0.0, elen
+                ok_box = True
+                for p0, dp, lo_b, hi_b in ((x1, tx, bx0 - pad_p, bx1 + pad_p), (y1, ty, by0 - pad_p, by1 + pad_p)):
+                    if abs(dp) < 1e-6:
+                        if p0 < lo_b or p0 > hi_b:
+                            ok_box = False
+                            break
+                    else:
+                        ta = (lo_b - p0) / dp
+                        tb = (hi_b - p0) / dp
+                        if ta > tb:
+                            ta, tb = tb, ta
+                        t_lo = max(t_lo, ta)
+                        t_hi = min(t_hi, tb)
+                        if t_lo >= t_hi:
+                            ok_box = False
+                            break
+                if ok_box and (t_hi - t_lo) > 1.0:
+                    cuts.append((max(0.0, t_lo + pad_p * 0.8), min(elen, t_hi - pad_p * 0.8)))
+
+            # Merge overlapping cut intervals and compute remaining baseboard sub-segments [sa, sb]
+            cuts = [(ca, cb) for ca, cb in sorted(cuts) if cb > ca + 0.2]
+            merged: list[tuple[float, float]] = []
+            for ca, cb in cuts:
+                if merged and ca <= merged[-1][1] + 0.5:
+                    merged[-1] = (merged[-1][0], max(merged[-1][1], cb))
+                else:
+                    merged.append((ca, cb))
+
+            spans: list[tuple[float, float]] = []
+            cur_t = 0.0
+            for ca, cb in merged:
+                if ca - cur_t >= 2.0:
+                    spans.append((cur_t, ca))
+                cur_t = max(cur_t, cb)
+            if elen - cur_t >= 2.0:
+                spans.append((cur_t, elen))
+
+            for sa, sb in spans:
+                use_start_miter = sa <= 0.25
+                use_end_miter = sb >= elen - 0.25
+                dir_a = miters[i] if use_start_miter else (nx, ny)
+                dir_b = miters[(i + 1) % n_v] if use_end_miter else (nx, ny)
+
+                ax0, ay0 = x1 + sa * tx, y1 + sa * ty
+                bx0, by0 = x1 + sb * tx, y1 + sb * ty
+
+                ring_a: list[int] = []
+                ring_b: list[int] = []
+                for pz, pd in prof:
+                    ring_a.append(b.add_vert(ax0 + pd * dir_a[0], pz, ay0 + pd * dir_a[1]))
+                    ring_b.append(b.add_vert(bx0 + pd * dir_b[0], pz, by0 + pd * dir_b[1]))
+
+                # Verify outward face winding: cross(P_b - P_a, P_next_a - P_a) should point into room (+Z_up or +n)
+                # Note in world-space OBJ: X_obj = x_plan, Y_obj = z_up, Z_obj = y_plan.
+                # Along edge t = (tx, 0, ty), going up profile (+Y_obj), t x (+Y_obj) = (-ty, 0, tx) = INWARD normal n!
+                # Wait: only holds when (tx, ty) has n = (-ty, tx); if polygon was flipped, check sign of (-ty*nx + tx*ny):
+                orient_sign = (-ty) * nx + tx * ny
+                n_p = len(prof)
+                for k in range(n_p):
+                    kn = (k + 1) % n_p
+                    mtl_s = seg_mtls[k]
+                    if orient_sign >= 0.0:
+                        b.add_face(f"berlin_{r_tag}", mtl_s, ring_a[k], ring_b[k], ring_b[kn], ring_a[kn])
+                    else:
+                        b.add_face(f"berlin_{r_tag}", mtl_s, ring_b[k], ring_a[k], ring_a[kn], ring_b[kn])
+
+                # End caps when baseboard butts cleanly against a door Sockelstueck or built-in cabinet
+                if not use_start_miter:
+                    cap_a = ring_a if orient_sign < 0.0 else list(reversed(ring_a))
+                    b.add_face(f"berlin_cap_{r_tag}", "white", *cap_a)
+                if not use_end_miter:
+                    cap_b = ring_b if orient_sign >= 0.0 else list(reversed(ring_b))
+                    b.add_face(f"berlin_cap_{r_tag}", "white", *cap_b)
+
+    return _finalize_world_mesh(b)
+
+
 
 
 

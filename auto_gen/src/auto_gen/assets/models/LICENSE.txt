@@ -1,4 +1,25 @@
-Third-party 3D bathroom models bundled from https://www.sweethome3d.com/freeModels.jsp:
-- washbasin_vanity_ccby.obj: based on mobilettoLavaboWenge.obj by LucaPresidente (CC-BY 3.0 / Free Art License)
+Third-party 3D models bundled from https://www.sweethome3d.com/freeModels.jsp:
+- washbasin_vanity_ccby.obj & washbasin_vanity_90_dual_ccby.obj: based on mobilettoLavaboWenge.obj by LucaPresidente (CC-BY 3.0 / Free Art License)
 - modern_wall_wc_ccby.obj: based on water.obj by LucaPresidente (CC-BY 3.0 / Free Art License)
+- wc_handwashbasin_50_ccby.obj & wc_handwashbasin_50_vanity_ccby.obj: based on washbasin_with_cabinet by Scopia (CC-BY 3.0)
+- durasenja_freestanding_bath_ccby.obj & durasenja_floor_tap_ccby.obj: based on modern-bath by Scopia (CC-BY 3.0)
+- round_mirror_60_ccby.obj: adapted to circular Ø60 cm from ovalMirror.obj by eTeks / Sweet Home 3D Contributors (CC-BY 3.0 / Free Art License)
+- wc_square_wood_window_ccby.obj: adapted from fixed_window_2x2.obj by Sweet Home 3D Contributors (CC-BY 3.0 / Free Art License)
+- gaube_double_window_flush_ext.obj & gaube_double_window_flush_ext_sill3.obj: exterior-flush adaptation of doubleWindow126x163.obj by eTeks (GNU GPL / CC-BY)
+- ticaa_hochbett_rutsche_ccby.obj: adapted from litMezzanine.obj (Sweet Home 3D Contributors, Free Art License / GPL) + juniorBed.obj (BlendSwap CC-BY 3.0)
+- ikea_kura_baldachin_ccby.obj: bedding adapted from juniorBed.obj (BlendSwap CC-BY 3.0) with IKEA KURA frame & canopy
+- dining_chair_tonon_ccby.obj: based on cafe_set_tonon_chair.obj from BlendSwap (CC-BY 3.0)
+- barstool_island_ccby.obj: based on kitchen_stool.obj by Scopia (CC-BY 3.0)
+- bathroom_towel_radiator_ccby.obj: based on radiatorAndTowels.obj from BlendSwap (CC-BY 3.0)
+- kitchen_faucet_brushed_steel_ccby.obj: high-arch mixer tap extracted/adapted from kitchenSinkWithMarble.obj by Sweet Home 3D Contributors (CC-BY 3.0 / Free Art License)
+- island_pendant_slim_black_ccby.obj: slim pendant light adapted from hangingLight.obj from BlendSwap (CC-BY 3.0)
+- office_desk_ccby.obj: based on table/desk models by LucaPresidente / Sweet Home 3D Contributors (CC-BY 3.0)
+- office_chair_ccby.obj: based on office-chair.obj by Kator Legaz (CC-BY 3.0 / Public Domain)
+- small_bookshelf_ccby.obj: based on smallbookshelves.obj by Sweet Home 3D Contributors (CC-BY 3.0 / Free Art License)
 - mirror.jpg: from bathroom_cupboard_mirror.zip by Ola-Kristian HOFF & Emmanuel Puybaret / eTeks (CC-BY 3.0 / Free Art License)
+- gruenderzeit_interior_door_ccby.obj & gruenderzeit_front_door_ccby.obj: historic Gründerzeit 4-panel coffered doors & profiled crown/casing frames adapted from exterior-door-02.obj by Kator Legaz, door.obj by Scopia, and cornice.obj by Sweet Home 3D Contributors (CC-BY 3.0 / Public Domain)
+- modern_wall_wc_bowl_only_ccby.obj & wc_top_flush_plate.obj: adapted from water.obj by LucaPresidente (CC-BY 3.0 / Free Art License) for 130 cm pre-wall box-out with top-mounted flush plate
+- wc_square_white_window_no_cross.obj: matte-white square WC facade window without muntin cross
+- decor_espresso_kettle_ccby.obj: adapted from espressokettle.obj from BlendSwap (CC-BY 3.0)
+- decor_sculptural_vase_ccby.obj: adapted from ruffledVase.obj by Sweet Home 3D Contributors (CC-BY 3.0 / Free Art License)
+- decor_bonsai_plant_ccby.obj: adapted from bonsai-tree.obj by Scopia (CC-BY 3.0)

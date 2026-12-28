@@ -279,13 +279,13 @@ furniture_groups:
     plinth_color_hex: '#E5E3DD'
   - id: kueche_insel_spuele_80
     kind: kitchen_island_sink
-    label: Insel-Spülenschrank 80 cm mit Unterbauspüle & Armatur
+    label: Insel-Spülenschrank 80 cm mit Unterbauspüle
     room: Wohnen / Essen / Kochen
     x: 222.75
     y: 439.7
     width: 80.0
     depth: 58.5
-    height: 124.0
+    height: 90.0
     omit_worktop: true
     elevation: 0.0
     angle_deg: 90
@@ -294,6 +294,17 @@ furniture_groups:
     worktop_texture: dekton_rem
     worktop_color_hex: '#EAE4D8'
     plinth_color_hex: '#E5E3DD'
+  - id: kueche_insel_armatur_edelstahl
+    kind: kitchen_faucet_brushed_steel
+    label: Küchenarmatur aus gebürstetem Edelstahl (Einhebel-Hochbogenarmatur, Online-3D-Modell)
+    room: Wohnen / Essen / Kochen
+    x: 243.5
+    y: 439.7
+    width: 14.8
+    depth: 18.0
+    height: 29.5
+    elevation: 94.0
+    angle_deg: 90
   - id: kueche_insel_gsm_60
     kind: kitchen_base_dishwasher
     label: Vollintegrierter Geschirrspüler GSM 60 cm (16A)
@@ -330,7 +341,7 @@ furniture_groups:
     plinth_color_hex: '#E5E3DD'
   - id: kueche_insel_theke_120
     kind: kitchen_island_overhang
-    label: Insel-Sitztheke 120 cm (Unterbau & Wange)
+    label: Insel-Sitztheke 120 cm (Unterbau & weiße Seitenwange matt)
     room: Wohnen / Essen / Kochen
     x: 282.0
     y: 398.9
@@ -357,19 +368,19 @@ furniture_groups:
     worktop_texture: dekton_rem
     worktop_color_hex: '#EAE4D8'
 - id: group_kueche_barhocker
-  name: Kücheninsel – 2× MID.YOU Barhocker Webstoff Braun / Eisen
+  name: Kücheninsel – 2× Barhocker Webstoff Braun / Eisen (Online-3D-Modell)
   items:
   - id: kueche_barhocker_nord
     kind: midyou_barstool
-    label: MID.YOU Barhocker Webstoff Braun / Eisen (Süd)
+    label: Barhocker Webstoff Braun / Eisen (Süd, Online-3D-Modell)
     room: Wohnen / Essen / Kochen
     source_url: https://www.xxxlutz.de/p/mid-you-barhocker-webstoff-braun-eisen-002381037301
     sku: 002381037301
     x: 318.0
     y: 428.4
     width: 44.0
-    depth: 49.0
-    height: 87.0
+    depth: 46.0
+    height: 86.0
     elevation: 0.0
     angle_deg: 90
     fabric_texture: brown_woven_fabric
@@ -377,17 +388,54 @@ furniture_groups:
     frame_color_hex: '#1A1C1E'
   - id: kueche_barhocker_sued
     kind: midyou_barstool
-    label: MID.YOU Barhocker Webstoff Braun / Eisen (Nord)
+    label: Barhocker Webstoff Braun / Eisen (Nord, Online-3D-Modell)
     room: Wohnen / Essen / Kochen
     source_url: https://www.xxxlutz.de/p/mid-you-barhocker-webstoff-braun-eisen-002381037301
     sku: 002381037301
     x: 318.0
     y: 372.4
     width: 44.0
-    depth: 49.0
-    height: 87.0
+    depth: 46.0
+    height: 86.0
     elevation: 0.0
     angle_deg: 90
     fabric_texture: brown_woven_fabric
     fabric_color_hex: '#704F3A'
     frame_color_hex: '#1A1C1E'
+- id: group_kueche_regal_deko
+  name: Küchenzeile – 3 Deko-Objekte auf dem Eiche-Wandregalbrett (inkl. von unten angestrahlter Skulpturvase)
+  items:
+  - id: deko_kueche_espressokocher
+    kind: decor_espresso_kettle
+    label: Klassischer Espressokocher Aluminium gebürstet (Bialetti Moka Express, Online-3D-Modell)
+    room: Wohnen / Essen / Kochen
+    x: 42.5
+    y: 428.0
+    width: 22.9
+    depth: 12.0
+    height: 19.5
+    elevation: 147.8
+    angle_deg: 255
+  - id: deko_kueche_vase_beleuchtet
+    kind: decor_sculptural_vase
+    label: Skulpturale Faltenvase Alabaster-Keramik matt (von kleiner Lichtquelle von unten angestrahlt, Online-3D-Modell)
+    room: Wohnen / Essen / Kochen
+    x: 42.8
+    y: 344.0
+    width: 15.3
+    depth: 16.4
+    height: 26.5
+    elevation: 148.0
+    angle_deg: 270
+    color_hex: '#FAF7F0'
+  - id: deko_kueche_bonsai
+    kind: decor_bonsai_plant
+    label: Kleiner Bonsai-Baum in matter Keramikschale (Online-3D-Modell)
+    room: Wohnen / Essen / Kochen
+    x: 42.5
+    y: 256.0
+    width: 26.5
+    depth: 18.2
+    height: 25.5
+    elevation: 147.8
+    angle_deg: 270

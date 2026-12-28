@@ -80,67 +80,67 @@ furniture_groups:
     base_color_hex: '#181A1C'
   - id: dining_chair_n1
     kind: dining_chair
-    label: Esszimmerstuhl Süd-Ost
+    label: Esszimmerstuhl Tonon Süd-Ost (Online-3D-Modell)
     room: Wohnen / Essen / Kochen
     x: 371.0
     y: 254.0
-    width: 46.0
-    depth: 50.0
-    height: 82.0
+    width: 48.0
+    depth: 53.0
+    height: 82.2
     elevation: 0.0
     angle_deg: 180
   - id: dining_chair_n2
     kind: dining_chair
-    label: Esszimmerstuhl Süd-Mitte
+    label: Esszimmerstuhl Tonon Süd-Mitte (Online-3D-Modell)
     room: Wohnen / Essen / Kochen
     x: 299.0
     y: 254.0
-    width: 46.0
-    depth: 50.0
-    height: 82.0
+    width: 48.0
+    depth: 53.0
+    height: 82.2
     elevation: 0.0
     angle_deg: 180
   - id: dining_chair_n3
     kind: dining_chair
-    label: Esszimmerstuhl Süd-West
+    label: Esszimmerstuhl Tonon Süd-West (Online-3D-Modell)
     room: Wohnen / Essen / Kochen
     x: 227.0
     y: 254.0
-    width: 46.0
-    depth: 50.0
-    height: 82.0
+    width: 48.0
+    depth: 53.0
+    height: 82.2
     elevation: 0.0
     angle_deg: 180
   - id: dining_chair_s1
     kind: dining_chair
-    label: Esszimmerstuhl Nord-Ost
+    label: Esszimmerstuhl Tonon Nord-Ost (Online-3D-Modell)
     room: Wohnen / Essen / Kochen
     x: 371.0
     y: 118.0
-    width: 46.0
-    depth: 50.0
-    height: 82.0
+    width: 48.0
+    depth: 53.0
+    height: 82.2
     elevation: 0.0
     angle_deg: 0
   - id: dining_chair_s2
     kind: dining_chair
-    label: Esszimmerstuhl Nord-Mitte
+    label: Esszimmerstuhl Tonon Nord-Mitte (Online-3D-Modell)
     room: Wohnen / Essen / Kochen
     x: 299.0
     y: 118.0
-    width: 46.0
-    depth: 50.0
-    height: 82.0
+    width: 48.0
+    depth: 53.0
+    height: 82.2
     elevation: 0.0
     angle_deg: 0
   - id: dining_chair_s3
     kind: dining_chair
-    label: Esszimmerstuhl Nord-West
+    label: Esszimmerstuhl Tonon Nord-West (Online-3D-Modell)
     room: Wohnen / Essen / Kochen
     x: 227.0
     y: 118.0
-    width: 46.0
-    depth: 50.0
-    height: 82.0
+    width: 48.0
+    depth: 53.0
+    height: 82.2
     elevation: 0.0
     angle_deg: 0

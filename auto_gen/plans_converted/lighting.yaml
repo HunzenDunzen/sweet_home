@@ -298,65 +298,65 @@ lighting_groups:
     code: DG-A-B1
     kind: light_voute_brass
     product_type: Wi-VO_GI-ME + Tr-LL_FL8_PRE
-    label: DG-A-B1 Ost – Messing-Lichtvoute Flur Nordwand Ostabschnitt (5,62 m, Wi-VO_GI-ME)
+    label: DG-A-B1 Ost – Messing-Lichtvoute Flur Nordwand Ostabschnitt (5,62 m, Richtung Wand strahlend)
     room: Flur
     mount: cove_recessed
     x: 1176.85
-    y: 534.7
+    y: 536.75
     width: 561.7
-    depth: 4.2
-    height: 4.2
-    elevation: 255.8
+    depth: 8.2
+    height: 6.2
+    elevation: 257.0
     angle_deg: 180
     light_color_hex: '#F9CE74'
-    power: 0.045
+    power: 0.085
   - id: light_dg_a_b1_e
     code: DG-A-B1
     kind: light_voute_brass
     product_type: Wi-VO_GI-ME + Tr-LL_FL8_PRE
-    label: DG-A-B1 West – Messing-Lichtvoute Flur Nordwand Westabschnitt (4,09 m, Wi-VO_GI-ME)
+    label: DG-A-B1 West – Messing-Lichtvoute Flur Nordwand Westabschnitt (4,09 m, Richtung Wand strahlend)
     room: Flur
     mount: cove_recessed
     x: 691.7
-    y: 529.7
+    y: 531.75
     width: 408.6
-    depth: 4.2
-    height: 4.2
-    elevation: 255.8
+    depth: 8.2
+    height: 6.2
+    elevation: 257.0
     angle_deg: 180
     light_color_hex: '#F9CE74'
-    power: 0.045
+    power: 0.085
 - id: group_light_wc
-  name: 'Beleuchtung WC (DG-B: Wandleuchte Vi-QU über Tür & Spiegelleuchte)'
+  name: 'Beleuchtung WC (DG-B: Wandleuchte Vi-QU über Tür nach oben an die Decke gerichtet & Spiegelleuchte)'
   items:
   - id: light_dg_b_a1
     code: DG-B-A1
     kind: light_wall_viqu
     product_type: Vi-QU MINI
-    label: DG-B-A1 – Wandleuchte Vi-QU über Türe E (160×160×38mm)
+    label: DG-B-A1 – Wandleuchte Vi-QU über Türe E (160×160×38mm, nach oben an die Decke gerichtet)
     room: WC
     mount: wall
     x: 676.3
     y: 668.2
     width: 16.0
     depth: 16.0
-    height: 3.8
+    height: 4.2
     elevation: 218.0
     angle_deg: 0
-    power: 0.14
+    power: 0.20
   - id: light_dg_b_spiegel
     code: DG-B-W1
     kind: light_wall_mirror
-    product_type: Wandauslass Spiegel WC (h=1,80m)
-    label: Spiegelleuchte WC am Handwaschbecken (h=1,80m)
+    product_type: Wandauslass Spiegel WC (h=1,72m)
+    label: Spiegelleuchte WC über rundem Ø60cm-Spiegel (h=1,72m)
     room: WC
     mount: wall
     x: 724.8
-    y: 773.2
+    y: 778.0
     width: 34.0
     depth: 6.0
     height: 4.5
-    elevation: 180.0
+    elevation: 172.0
     angle_deg: 90
     power: 0.06
 - id: group_light_arbeiten
@@ -408,16 +408,16 @@ lighting_groups:
     angle_deg: 90
     tilt_deg: 16.0
 - id: group_light_terrasse
-  name: 'Beleuchtung Dachterrasse (DG-D: 2× Außenwandleuchten h=1,60m)'
+  name: 'Beleuchtung Dachterrasse / Loggia (DG-D: 2× Außenwandleuchten auf Holzverkleidung h=1,60m)'
   items:
   - id: light_dg_d_a1
     code: DG-D-A1
     kind: light_wall_exterior
     product_type: Außenwandleuchte Terrasse West (h=1,60m)
-    label: DG-D-A1 – Außenwandleuchte Terrasse West (h=1,60m)
+    label: DG-D-A1 – Außenwandleuchte Loggia West auf Holzverkleidung (h=1,60m)
     room: Terrasse
     mount: wall
-    x: 108.5
+    x: 109.7
     y: 760.0
     width: 12.0
     depth: 9.0
@@ -429,10 +429,10 @@ lighting_groups:
     code: DG-D-A2
     kind: light_wall_exterior
     product_type: Außenwandleuchte Terrasse Ost (h=1,60m)
-    label: DG-D-A2 – Außenwandleuchte Terrasse Ost (h=1,60m)
+    label: DG-D-A2 – Außenwandleuchte Loggia Ost auf Holzverkleidung (h=1,60m)
     room: Terrasse
     mount: wall
-    x: 308.7
+    x: 307.5
     y: 843.4
     width: 12.0
     depth: 9.0
@@ -477,29 +477,29 @@ lighting_groups:
   - id: light_dg_e_b1
     code: DG-E-B1
     kind: light_pendant_island
-    product_type: Pendelleuchte Kochinsel Süd
-    label: DG-E-B1 – Pendelleuchte über Kücheninsel Süd (Abstand 75cm)
+    product_type: Schmale schwarze Pendelleuchte Kochinsel Süd (Online-3D-Modell, Ø10,5 cm)
+    label: DG-E-B1 – Schmale schwarze Pendelleuchte über Kücheninsel Süd (Abstand 75cm, Online-3D-Modell)
     room: Wohnen / Essen / Kochen
     mount: ceiling_pendant
     bottom_elevation: 172.0
     x: 264.0
     y: 450.6
-    width: 15.0
-    depth: 15.0
+    width: 10.5
+    depth: 10.5
     height: 245.0
     power: 0.13
   - id: light_dg_e_b2
     code: DG-E-B2
     kind: light_pendant_island
-    product_type: Pendelleuchte Kochinsel Nord
-    label: DG-E-B2 – Pendelleuchte über Kücheninsel Nord (Abstand 75cm)
+    product_type: Schmale schwarze Pendelleuchte Kochinsel Nord (Online-3D-Modell, Ø10,5 cm)
+    label: DG-E-B2 – Schmale schwarze Pendelleuchte über Kücheninsel Nord (Abstand 75cm, Online-3D-Modell)
     room: Wohnen / Essen / Kochen
     mount: ceiling_pendant
     bottom_elevation: 172.0
     x: 264.0
     y: 375.4
-    width: 15.0
-    depth: 15.0
+    width: 10.5
+    depth: 10.5
     height: 181.0
     power: 0.13
   - id: light_dg_e_kueche_led
@@ -517,6 +517,22 @@ lighting_groups:
     elevation: 144.0
     angle_deg: 270
     power: 0.024
+  - id: light_dg_e_regal_deko_spot
+    code: DG-E-K2
+    kind: light_shelf_uplight
+    product_type: Mini-Einbau-Uplight Messing im Eiche-Regalbrett (2700K, Deko-Anstrahlung von unten)
+    label: DG-E-K2 – Kleine Lichtquelle im Küchen-Regalbrett (strahlt skulpturale Deko-Vase von unten an)
+    room: Wohnen / Essen / Kochen
+    mount: wall
+    x: 42.8
+    y: 344.0
+    width: 11.4
+    depth: 11.4
+    height: 1.3
+    elevation: 147.2
+    angle_deg: 270
+    light_color_hex: '#FFE09E'
+    power: 0.058
   - id: light_dg_e_c1
     code: DG-E-C1
     kind: light_linear_bapi
@@ -674,38 +690,38 @@ lighting_groups:
     y: 582.8
     power: 0.013
 - id: group_light_schlafen
-  name: 'Beleuchtung Schlafen (DG-F: 2× Vi-QU, 4× gerichtete Dot 28, 2× Leseleuchten, Balken-LED, 2× DFF-LED)'
+  name: 'Beleuchtung Schlafen (DG-F: 2× Vi-QU nach oben gerichtet, 4× gerichtete Dot 28, 2× Leseleuchten, Balken-LED, 2× DFF-LED)'
   items:
   - id: light_dg_f_a1_w
     code: DG-F-A1
     kind: light_wall_viqu
     product_type: Vi-QU MINI
-    label: DG-F-A1 Ost – Wandleuchte Vi-QU über Türe B (160×160×38mm)
+    label: DG-F-A1 Ost – Wandleuchte Vi-QU über Türe B (160×160×38mm, nach oben an die Decke gerichtet)
     room: Schlafen
     mount: wall
     x: 1077.4
     y: 509.6
     width: 16.0
     depth: 16.0
-    height: 3.8
+    height: 4.2
     elevation: 218.0
     angle_deg: 180
-    power: 0.11
+    power: 0.14
   - id: light_dg_f_a1_e
     code: DG-F-A1
     kind: light_wall_viqu
     product_type: Vi-QU MINI
-    label: DG-F-A1 West – Wandleuchte Vi-QU über Türe B (160×160×38mm)
+    label: DG-F-A1 West – Wandleuchte Vi-QU über Türe B (160×160×38mm, nach oben an die Decke gerichtet)
     room: Schlafen
     mount: wall
     x: 1056.5
     y: 509.6
     width: 16.0
     depth: 16.0
-    height: 3.8
+    height: 4.2
     elevation: 218.0
     angle_deg: 180
-    power: 0.11
+    power: 0.14
   - id: light_dg_f_b1_w
     code: DG-F-B1
     kind: light_dot28
@@ -789,7 +805,7 @@ lighting_groups:
     room: Schlafen
     mount: wall
     x: 1300.0
-    y: 393.4
+    y: 446.0
     width: 8.5
     depth: 12.0
     height: 11.0
@@ -990,51 +1006,51 @@ lighting_groups:
     y: 579.4
     power: 0.013
 - id: group_light_bad
-  name: 'Beleuchtung Bad (DG-J: 2× Vi-QU über Tür, Spiegelleuchte h=1,80m & 4× gerichtete Dot 28 Wet IP44)'
+  name: 'Beleuchtung Bad (DG-J: 2× Vi-QU über Tür nach oben gerichtet, Spiegelleuchte h=1,80m & 4× gerichtete Dot 28 Wet IP44)'
   items:
   - id: light_dg_j_a1_w
     code: DG-J-A1
     kind: light_wall_viqu
     product_type: Vi-QU MINI
-    label: DG-J-A1 Ost – Wandleuchte Vi-QU über Türe D (160×160×38mm)
+    label: DG-J-A1 Ost – Wandleuchte Vi-QU über Türe D (160×160×38mm, nach oben an die Decke gerichtet)
     room: Bad
     mount: wall
     x: 1261.0
     y: 666.8
     width: 16.0
     depth: 16.0
-    height: 3.8
+    height: 4.2
     elevation: 218.0
     angle_deg: 0
-    power: 0.11
+    power: 0.20
   - id: light_dg_j_a1_e
     code: DG-J-A1
     kind: light_wall_viqu
     product_type: Vi-QU MINI
-    label: DG-J-A1 West – Wandleuchte Vi-QU über Türe D (160×160×38mm)
+    label: DG-J-A1 West – Wandleuchte Vi-QU über Türe D (160×160×38mm, nach oben an die Decke gerichtet)
     room: Bad
     mount: wall
     x: 1239.8
     y: 666.8
     width: 16.0
     depth: 16.0
-    height: 3.8
+    height: 4.2
     elevation: 218.0
     angle_deg: 0
-    power: 0.11
+    power: 0.20
   - id: light_dg_j_b1
     code: DG-J-B1
     kind: light_wall_mirror
     product_type: Spiegelleuchte Bad über Spiegelschrank (schalt-/dimmbar)
-    label: DG-J-B1 – Spiegelleuchte über Spiegelschrank Bad
+    label: DG-J-B1 – Spiegelleuchte über bündigem Spiegelschrank Bad
     room: Bad
     mount: wall
-    x: 1378.0
-    y: 785.0
+    x: 1364.7
+    y: 798.0
     width: 72.0
     depth: 6.0
     height: 4.5
-    elevation: 207.0
+    elevation: 206.8
     angle_deg: 90
     power: 0.08
   - id: light_dg_j_c1_w

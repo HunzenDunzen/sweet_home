@@ -165,14 +165,18 @@ public class Sh3dNativeCheck {
                     {"01_wohnen_gesamt.png", 141f, 60f, 148f, 316.0, 1.5, 92.0},
                     {"02_kueche_dekton_rem.png", 431f, 278f, 152f, 67.0, 4.0, 84.0},
                     {"03_wohnzimmer_atelierfenster.png", 402f, 483f, 152f, 182.0, 1.5, 94.0},
-                    {"04_schlafen_gauben.png", 1125f, 485f, 145f, 176.0, 1.0, 88.0},
+                    {"04_schlafen_gauben.png", 1067f, 505f, 145f, 180.0, 1.0, 96.0},
+                    {"04b_schlafen_kinderbetten.png", 1175f, 105f, 136f, 16.0, 4.0, 98.0},
                     {"05_kind1.png", 1560f, 108f, 138f, 18.0, 1.0, 98.0},
+                    {"05b_kind1_antikschrank.png", 1375f, 465f, 142f, 218.0, 3.0, 98.0},
                     {"06_kind2.png", 1521f, 553f, 142f, 349.0, -1.0, 86.0},
+                    {"06b_kind2_pax.png", 1548f, 922f, 138f, 198.0, -1.0, 88.0},
                     {"07_bad.png", 1211f, 680f, 145f, 336.0, 4.0, 88.0},
                     {"07b_bad_dusche_riffelglas.png", 1295f, 918f, 132f, 150.0, -1.0, 88.0},
                     {"08_flur.png", 1431f, 589f, 145f, 90.0, 1.0, 84.0},
-                    {"09_arbeiten.png", 526f, 680f, 145f, 13.0, 1.0, 86.0},
-                    {"10_wc.png", 668f, 676f, 142f, 353.0, 6.0, 92.0},
+                    {"09_arbeiten.png", 485f, 676f, 144f, 2.0, 5.0, 96.0},
+                    {"10_wc.png", 668f, 676f, 148f, 353.0, 6.5, 92.0},
+                    {"11_loggia_holzverkleidung.png", 285f, 760f, 145f, 32.0, 6.0, 98.0},
                 };
                 for (Object[] v : views) {
                     String fname = (String) v[0];
