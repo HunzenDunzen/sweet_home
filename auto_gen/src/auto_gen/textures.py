@@ -679,39 +679,42 @@ def generate_dark_aged_timber_png(tile_cm: float = 40.0, px_per_cm: float = 14.0
 
 
 def generate_loggia_wood_cladding_png(tile_cm: float = 96.0, px_per_cm: float = 6.0) -> tuple[bytes, float, float]:
-    """Generate a seamless vertical larch / thermo-wood facade cladding ('Terrassenwände mit Holzverkleidung') PNG."""
-    oak_arr = _load_oak_oiled_array()
+    """Generate a seamless horizontal larch / thermo-wood facade cladding ('Terrassenwände mit Holzverkleidung, waagrecht') PNG.
+
+    Matches the 12.0 cm horizontal slat rhythm and warm wood tone of the Loggia floor decking ('wie der Boden, waagrecht verlegt').
+    """
+    oak_arr = np.rot90(_load_oak_oiled_array(), 1)  # Horizontal wood fiber direction along X
     n = max(192, int(round(tile_cm * px_per_cm)))
     xs_cm = (np.arange(n, dtype=np.float32) + 0.5) * (tile_cm / n)
     ys_cm = (np.arange(n, dtype=np.float32) + 0.5) * (tile_cm / n)
     xg, yg = np.meshgrid(xs_cm, ys_cm)
 
-    # 8 vertical tongue-and-groove larch profile boards per 96 cm tile (12.0 cm board pitch + 0.55 cm shadow groove)
-    board_w = 12.0
-    b_idx = np.floor(xg / board_w).astype(np.int32)
-    b_pos = (xg / board_w) - b_idx
+    # 8 horizontal tongue-and-groove larch profile boards per 96 cm tile (12.0 cm horizontal pitch matching floor slats)
+    board_h = 12.0
+    b_idx = np.floor(yg / board_h).astype(np.int32)
+    b_pos = (yg / board_h) - b_idx
 
-    # Sample real wood grain oriented vertically along Y with deterministic per-board grain offset & tone variation
-    off_v = np.mod(b_idx * 37, 101).astype(np.float32) / np.float32(101.0)
-    off_u = np.mod(b_idx * 53, 97).astype(np.float32) / np.float32(97.0)
+    # Sample real wood grain oriented horizontally along X with deterministic per-board grain offset & tone variation
+    off_u = np.mod(b_idx * 37, 101).astype(np.float32) / np.float32(101.0)
+    off_v = np.mod(b_idx * 53, 97).astype(np.float32) / np.float32(97.0)
     r_w, g_w, b_w = _sample_bilinear_periodic(
         oak_arr,
-        yg / np.float32(115.0) + off_v,
-        b_pos * (np.float32(board_w) / np.float32(115.0)) + off_u,
+        b_pos * (np.float32(board_h) / np.float32(115.0)) + off_v,
+        xg / np.float32(115.0) + off_u,
     )
 
-    # Calibrate tone to warm oiled Siberian larch / thermo-wood exterior cladding (~RGB 174, 126, 82)
-    board_tone = (np.mod(b_idx * 19, 7).astype(np.float32) - np.float32(3.0)) * np.float32(0.022)
-    r = (r_w * np.float32(0.95) + np.float32(2.0)) * (np.float32(1.0) + board_tone)
+    # Calibrate tone to warm oiled larch / terrace wood cladding matching the Holzrost floor (~RGB 170, 128, 84)
+    board_tone = (np.mod(b_idx * 19, 7).astype(np.float32) - np.float32(3.0)) * np.float32(0.024)
+    r = (r_w * np.float32(0.94) + np.float32(2.0)) * (np.float32(1.0) + board_tone)
     g = (g_w * np.float32(0.88) + np.float32(1.0)) * (np.float32(1.0) + board_tone)
     b = (b_w * np.float32(0.82)) * (np.float32(1.0) + board_tone)
 
-    # Shadow groove ('Schattenfuge') & subtle chamfer bevel along vertical board joints
-    is_groove = (b_pos < 0.025) | (b_pos > 0.975)
-    is_chamfer = (~is_groove) & ((b_pos < 0.055) | (b_pos > 0.945))
-    r = np.where(is_groove, r * np.float32(0.36), np.where(is_chamfer, r * np.float32(0.78), r))
-    g = np.where(is_groove, g * np.float32(0.34), np.where(is_chamfer, g * np.float32(0.76), g))
-    b = np.where(is_groove, b * np.float32(0.32), np.where(is_chamfer, b * np.float32(0.74), b))
+    # Horizontal shadow groove ('Schattenfuge') & subtle chamfer bevel matching floor slat gaps
+    is_groove = (b_pos < 0.045) | (b_pos > 0.955)
+    is_chamfer = (~is_groove) & ((b_pos < 0.075) | (b_pos > 0.925))
+    r = np.where(is_groove, np.float32(72.0), np.where(is_chamfer, r * np.float32(0.78), r))
+    g = np.where(is_groove, np.float32(54.0), np.where(is_chamfer, g * np.float32(0.76), g))
+    b = np.where(is_groove, np.float32(38.0), np.where(is_chamfer, b * np.float32(0.74), b))
 
     rgb = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
     return _encode_rgb_array_to_png(rgb), tile_cm, tile_cm

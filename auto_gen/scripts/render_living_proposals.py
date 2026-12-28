@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import copy
+import math
 import os
 import subprocess
 import sys
@@ -177,8 +178,9 @@ def main() -> int:
     classpath = f"{lib_dir / '*'}{sep}{j3d_dir / '*'}"
     lib_paths = f"{j3d_dir}{sep}{yafaray_dir}" if yafaray_dir.is_dir() else str(j3d_dir)
 
+    total_cpus = os.cpu_count() or 16
     active_workers = min(max_workers, len(proposal_blocks))
-    cores_per_jvm = max(2, (os.cpu_count() or 4) // active_workers)
+    threads_per_jvm = total_cpus if active_workers == 1 else max(4, math.ceil((total_cpus * 1.5) / active_workers))
     spec_files: list[Path] = []
     for wi in range(active_workers):
         shard_blocks = proposal_blocks[wi::active_workers]
@@ -190,7 +192,8 @@ def main() -> int:
         cmd = [
             str(java_exe),
             "--enable-native-access=ALL-UNNAMED",
-            f"-XX:ActiveProcessorCount={cores_per_jvm}",
+            f"-XX:ActiveProcessorCount={total_cpus}",
+            f"-Dsunflow.threads={threads_per_jvm}",
             f"-Djava.library.path={lib_paths}",
             "-cp",
             classpath,
@@ -208,7 +211,7 @@ def main() -> int:
 
     print(
         f"[INFO] Rendering {len(proposal_blocks)} proposals across {active_workers} parallel JVM workers "
-        f"({cores_per_jvm} threads/JVM)..."
+        f"({threads_per_jvm} NORM_PRIORITY Sunflow threads/JVM across all {total_cpus} logical processors)..."
     )
     with concurrent.futures.ThreadPoolExecutor(max_workers=active_workers) as pool:
         codes = list(pool.map(_run_shard, spec_files))

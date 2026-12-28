@@ -1221,7 +1221,7 @@ def build_home_xml(
             "pieceOfFurniture",
             id="arch_loggia_holzverkleidung",
             level="level_ceilings",
-            name="Loggia Holzverkleidung (Terrassenwände & Brüstung Lärche)",
+            name="Loggia Holzverkleidung waagrecht (Terrassenwände & Brüstung Lärche)",
             creator="Architektur 3D-Holzfassade Loggia",
             model=lc_mid,
             icon=arch_icon_id,
@@ -1239,7 +1239,7 @@ def build_home_xml(
         etree.SubElement(
             mat_lc,
             "texture",
-            name="Holzverkleidung Loggia Lärche vertikal",
+            name="Holzverkleidung Loggia Lärche waagrecht",
             width=_fmt_float(lc_tw),
             height=_fmt_float(lc_th),
             image=lc_tex_id,
@@ -1273,9 +1273,14 @@ def build_home_xml(
         etree.SubElement(bb_el, "material", name="white", color=bb_white_ff, shininess="0.06")
         etree.SubElement(bb_el, "material", name="bone", color="FFDFDCD3", shininess="0.0")
 
-    # 3D Interior Room Ceilings (40.36° Dachschrägen + 10° Gaubendecken + inner Gaubenwangen + DFF cutouts + 257/265 flat ceilings)
+    # Collect all ceiling_recessed lights so room ceilings include coplanar flush spotlight apertures
+    all_plan_lights: list[dict[str, Any]] = list(plan.get("lights", []) or [])
+    for lgrp_c in plan.get("lighting_groups", []) or []:
+        all_plan_lights.extend(lgrp_c.get("items", []) or [])
+
+    # 3D Interior Room Ceilings (40.36° Dachschrägen + 10° Gaubendecken + inner Gaubenwangen + DFF & flush spot cutouts)
     for r in plan.get("rooms", []):
-        c_mesh = build_room_ceiling_obj(r, roof_cfg, dormer_list, plan.get("roof_windows", []))
+        c_mesh = build_room_ceiling_obj(r, roof_cfg, dormer_list, plan.get("roof_windows", []), all_plan_lights)
         if c_mesh is None:
             continue
         raw_obj, rcx, rcy, r_min_z, rw_w, rw_d, rw_h = c_mesh
@@ -1301,6 +1306,7 @@ def build_home_xml(
             movable="false",
         )
         etree.SubElement(c_el, "material", name="white", color=ceil_white_ff, shininess=ceil_shininess)
+        etree.SubElement(c_el, "material", name="charcoal", color="FF181A1D", shininess="0.0")
 
     # Toggleable 3D Exterior Tiled Roof (Frankfurter Pfanne + Quergiebel) on level_outer_roof (viewable=false by default)
     outer_roof_mesh = build_exterior_main_roof_obj(plan)
@@ -3133,6 +3139,82 @@ def build_home_xml(
             etree.SubElement(fx_el, "material", name="charcoal", color="FF36312B", shininess="0.22")
             return
 
+        if kind == "loggia_bistro_marble_table":
+            depth_val = float(fx.get("depth", 76.0))
+            height_val = float(fx.get("height", 73.0))
+            mkey = (kind, 0.0, 0.0, 0.0)
+            if mkey not in custom_mesh_cache:
+                raw_obj = (assets_models_dir / "loggia_bistro_marble_table_ccby.obj").read_bytes()
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Französischer Bistro-Marmortisch Ø 76 cm mit Messingring (Online-3D-Modell)")),
+                creator="Kator Legaz (Sweet Home 3D CC-BY 3.0)",
+                license="CC-BY 3.0",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            mat_bm = etree.SubElement(fx_el, "material", name="sand_stone", shininess="0.16")
+            t_bm, tw_bm, th_bm = _get_material_tex("dekton_rem")
+            etree.SubElement(
+                mat_bm,
+                "texture",
+                name="Marmorplatte Bistrotisch geädert",
+                width=_fmt_float(tw_bm * 0.45),
+                height=_fmt_float(th_bm * 0.45),
+                image=t_bm,
+            )
+            etree.SubElement(fx_el, "material", name="bronze", color="FFCFA448", shininess="0.62")
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF222528", shininess="0.18")
+            etree.SubElement(fx_el, "material", name="black", color="FF141618", shininess="0.08")
+            return
+
+        if kind == "loggia_bistro_chair":
+            depth_val = float(fx.get("depth", 46.5))
+            height_val = float(fx.get("height", 82.0))
+            mkey = (kind, 0.0, 0.0, 0.0)
+            if mkey not in custom_mesh_cache:
+                raw_obj = (assets_models_dir / "loggia_bistro_chair_ccby.obj").read_bytes()
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Passender französischer Bistrostuhl (Online-3D-Modell)")),
+                creator="Kator Legaz (Sweet Home 3D CC-BY 3.0)",
+                license="CC-BY 3.0",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            slat_ff = _normalize_hex(fx.get("slat_color_hex", "#556B58"), prefix="FF")
+            etree.SubElement(fx_el, "material", name="bone", color=slat_ff, shininess="0.08")
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF222528", shininess="0.18")
+            return
+
         if kind == "office_desk":
             depth_val = float(fx.get("depth", 68.0))
             height_val = float(fx.get("height", 74.0))
@@ -3397,13 +3479,13 @@ def build_home_xml(
             tilt_deg = float(lt.get("tilt_deg", 0.0))
 
             if mount == "ceiling_recessed":
-                is_flat_ceil = bool(r_obj and str(r_obj.get("ceiling_mode", "")).lower() == "flat")
-                sloped_pad = 0.14 if is_flat_ceil else 0.52
+                # All ceiling & Gaube spots sit recessed ABOVE z_ceil (flush with the ceiling plane via coplanar
+                # ceiling aperture cutouts in build_room_ceiling_obj — 0.00 mm protrusion below the ceiling!).
                 if tilt_deg > 0.5:
                     height_val = 4.6 if width_val < 6.0 else 4.8
                     depth_val = max(depth_val, height_val)
                     width_val = max(width_val, height_val) if kind == "light_dot28" else width_val
-                    elev_val = float(lt.get("elevation", z_ceil - height_val - sloped_pad))
+                    elev_val = float(lt.get("elevation", z_ceil + 0.04))
                     t_rad = math.radians(tilt_deg)
                     y_top_t = min(height_val - (0.55 if kind == "light_dot28" else 0.75), 4.00)
                     s_lt_t = 1.45
@@ -3417,9 +3499,9 @@ def build_home_xml(
                         )
                     ]
                 else:
-                    # 4.2 cm open-bottom directional baffle tube completely encloses PhotoRenderer's SphereLight
+                    # 4.2 cm open-bottom directional baffle tube recessed flush above z_ceil
                     height_val = 4.2
-                    elev_val = float(lt.get("elevation", z_ceil - height_val - sloped_pad))
+                    elev_val = float(lt.get("elevation", z_ceil + 0.34))
                     light_sources = [(0.5, 0.5, (height_val - 1.50) / height_val)]
             elif kind == "light_track_st6":
                 height_val = float(lt.get("height", 12.5))

@@ -6,12 +6,40 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import javax.imageio.ImageIO;
 
 /**
  * Native Sweet Home 3D verification & optional 2D PlanComponent / 3D PhotoRenderer exporter.
  */
 public class Sh3dNativeCheck {
+    /**
+     * Configure Sunflow's BucketRenderer to run at NORM_PRIORITY (instead of default MIN_PRIORITY / EcoQoS,
+     * which causes Windows 11 Thread Director on hybrid CPUs like Intel Core Ultra 9 285H to leave the 2 LP-E
+     * logical processors idle) and use the requested sunflow.threads count so 100% of logical CPUs stay active.
+     */
+    private static void configureSunflowFullCpu(PhotoRenderer renderer) {
+        try {
+            Field sfField = PhotoRenderer.class.getDeclaredField("sunflow");
+            sfField.setAccessible(true);
+            Object sunflow = sfField.get(renderer);
+            if (sunflow != null) {
+                Class<?> sfClass = sunflow.getClass();
+                Method paramBool = sfClass.getMethod("parameter", String.class, boolean.class);
+                Method paramInt = sfClass.getMethod("parameter", String.class, int.class);
+                Method applyOpts = sfClass.getMethod("options", String.class);
+                paramBool.invoke(sunflow, "threads.lowPriority", false);
+                int threads = Integer.getInteger("sunflow.threads", Runtime.getRuntime().availableProcessors());
+                if (threads > 0) {
+                    paramInt.invoke(sunflow, "threads", threads);
+                }
+                applyOpts.invoke(sunflow, "::options");
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         if (args.length < 1) {
             System.err.println("Usage: Sh3dNativeCheck <path-to.sh3d> [2d-output.png] [3d-top.png] [3d-interior.png]");
@@ -121,6 +149,7 @@ public class Sh3dNativeCheck {
                 }
             }
             PhotoRenderer rendererTop = new PhotoRenderer(home, PhotoRenderer.Quality.LOW);
+            configureSunflowFullCpu(rendererTop);
             BufferedImage imgTop = new BufferedImage(900, 620, BufferedImage.TYPE_INT_RGB);
             rendererTop.render(imgTop, home.getTopCamera(), null);
             rendererTop.dispose();
@@ -137,6 +166,7 @@ public class Sh3dNativeCheck {
 
         if (png3dInt != null || png3dGauben != null || interiorDir != null) {
             PhotoRenderer rendererInt = new PhotoRenderer(home, PhotoRenderer.Quality.LOW);
+            configureSunflowFullCpu(rendererInt);
             if (png3dInt != null) {
                 BufferedImage imgInt = new BufferedImage(900, 620, BufferedImage.TYPE_INT_RGB);
                 rendererInt.render(imgInt, home.getObserverCamera(), null);
@@ -214,6 +244,7 @@ public class Sh3dNativeCheck {
                 lvl.setViewable(true);
             }
             PhotoRenderer rendererRoof = new PhotoRenderer(home, PhotoRenderer.Quality.LOW);
+            configureSunflowFullCpu(rendererRoof);
             BufferedImage imgRoof = new BufferedImage(900, 620, BufferedImage.TYPE_INT_RGB);
             rendererRoof.render(imgRoof, home.getTopCamera(), null);
             rendererRoof.dispose();

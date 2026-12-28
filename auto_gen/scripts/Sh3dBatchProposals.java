@@ -8,6 +8,8 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import javax.imageio.ImageIO;
 
 /**
@@ -17,6 +19,27 @@ import javax.imageio.ImageIO;
  *   VIEW|<out_3d.png>|<x>|<y>|<z>|<yaw_deg>|<pitch_deg>|<fov_deg>
  */
 public class Sh3dBatchProposals {
+    private static void configureSunflowFullCpu(PhotoRenderer renderer) {
+        try {
+            Field sfField = PhotoRenderer.class.getDeclaredField("sunflow");
+            sfField.setAccessible(true);
+            Object sunflow = sfField.get(renderer);
+            if (sunflow != null) {
+                Class<?> sfClass = sunflow.getClass();
+                Method paramBool = sfClass.getMethod("parameter", String.class, boolean.class);
+                Method paramInt = sfClass.getMethod("parameter", String.class, int.class);
+                Method applyOpts = sfClass.getMethod("options", String.class);
+                paramBool.invoke(sunflow, "threads.lowPriority", false);
+                int threads = Integer.getInteger("sunflow.threads", Runtime.getRuntime().availableProcessors());
+                if (threads > 0) {
+                    paramInt.invoke(sunflow, "threads", threads);
+                }
+                applyOpts.invoke(sunflow, "::options");
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         if (args.length < 1) {
             System.err.println("Usage: Sh3dBatchProposals <spec-file.txt>");
@@ -90,6 +113,7 @@ public class Sh3dBatchProposals {
                         });
                     }
                     currentRenderer = new PhotoRenderer(currentHome, PhotoRenderer.Quality.LOW);
+                    configureSunflowFullCpu(currentRenderer);
                 } else if (parts[0].equals("VIEW")) {
                     if (currentRenderer == null) {
                         throw new IllegalStateException("VIEW before SH3D in spec file");

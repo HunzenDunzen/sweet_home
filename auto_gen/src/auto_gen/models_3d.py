@@ -2428,8 +2428,9 @@ def build_room_ceiling_obj(
     roof_cfg: dict[str, Any],
     dormers: list[dict[str, Any]],
     roof_windows: list[dict[str, Any]],
+    recessed_spots: list[dict[str, Any]] | None = None,
 ) -> tuple[bytes, float, float, float, float, float, float] | None:
-    """Build exact 3D white-painted interior ceiling + Gaubendecken + inner Gaubenwangen + DFF cutouts."""
+    """Build exact 3D white-painted interior ceiling + Gaubendecken + inner Gaubenwangen + DFF & flush spot cutouts."""
     ceil_mode = str(room.get("ceiling_mode", "sloped")).lower()
     if ceil_mode == "open":
         return None
@@ -2535,6 +2536,28 @@ def build_room_ceiling_obj(
         x_set.update((dx0, dx1))
         y_set.update((dy0, dy1))
 
+    # Flush ceiling-recessed spotlight aperture cells ('alle Spots in den Decken und Gauben bündig mit der Decke')
+    # tuple: (sx, sy, sx0, sx1, sy0, sy1, r_ap, is_round)
+    spot_cells: list[tuple[float, float, float, float, float, float, float, bool]] = []
+    for lt in recessed_spots or []:
+        if str(lt.get("room", "")) != rname:
+            continue
+        if str(lt.get("mount", "")).lower() != "ceiling_recessed":
+            continue
+        sx, sy = float(lt["x"]), float(lt["y"])
+        lkind = str(lt.get("kind", "light_downlight_rd"))
+        if lkind == "light_dot28":
+            box_r, r_ap, is_rnd = 2.35, 1.92, True
+        elif lkind == "light_downlight_sq":
+            box_r, r_ap, is_rnd = 3.05, 3.05, False
+        else:
+            box_r, r_ap, is_rnd = 4.20, 2.72, True
+        sx0, sx1 = round(sx - box_r, 3), round(sx + box_r, 3)
+        sy0, sy1 = round(sy - box_r, 3), round(sy + box_r, 3)
+        spot_cells.append((sx, sy, sx0, sx1, sy0, sy1, r_ap, is_rnd))
+        x_set.update((sx0, sx1))
+        y_set.update((sy0, sy1))
+
     # Optional rectangular horizontal ceiling / recessed cove zones (e.g. flat ceiling over Couch & Flur cove slot)
     flat_zones: list[tuple[float, float, float, float, float]] = []
     for fz in room.get("flat_zones", []) or []:
@@ -2586,6 +2609,9 @@ def build_room_ceiling_obj(
     def is_in_dff(xm: float, ym: float) -> bool:
         return any(dx0 < xm < dx1 and dy0 < ym < dy1 for dx0, dx1, dy0, dy1 in dff_holes)
 
+    def is_in_spot_cell(xm: float, ym: float) -> bool:
+        return any(sx0 < xm < sx1 and sy0 < ym < sy1 for _, _, sx0, sx1, sy0, sy1, _, _ in spot_cells)
+
     def is_in_dormer_pocket(xm: float, ym: float) -> bool:
         return any(px0 < xm < px1 and py0 < ym < py1 for px0, px1, py0, py1 in dormer_pockets)
 
@@ -2602,7 +2628,7 @@ def build_room_ceiling_obj(
             if yb - ya < 0.05:
                 continue
             ym = 0.5 * (ya + yb)
-            if not (_point_in_polygon(xm, ym, poly) or is_in_dormer_pocket(xm, ym)) or is_in_dff(xm, ym):
+            if not (_point_in_polygon(xm, ym, poly) or is_in_dormer_pocket(xm, ym)) or is_in_dff(xm, ym) or is_in_spot_cell(xm, ym):
                 continue
             # Behind the 80 cm drywall Kniestock in the two lateral side strips, the cavity is boxed in vertically
             if ceil_mode == "sloped_with_quergiebel" and (xm < qg_gx0 or xm > qg_gx1):
@@ -2618,6 +2644,43 @@ def build_room_ceiling_obj(
             v3 = b.add_vert(xb, z22, yb)
             v4 = b.add_vert(xa, z12, yb)
             b.add_face("ceiling", "white", v1, v2, v3, v4)
+
+    # 1a. Coplanar flush spotlight apertures & dark recessed anti-glare inner reveal collars (0.00 mm protrusion!)
+    for sx, sy, sx0, sx1, sy0, sy1, r_ap, is_rnd in spot_cells:
+        if not (_point_in_polygon(sx, sy, poly) or is_in_dormer_pocket(sx, sy)):
+            continue
+        box_hx = 0.5 * (sx1 - sx0)
+        box_hy = 0.5 * (sy1 - sy0)
+        if is_rnd:
+            n_seg = 16
+            outer_r: list[int] = []
+            inner_r: list[int] = []
+            upper_r: list[int] = []
+            for k in range(n_seg):
+                ang = 2.0 * math.pi * k / n_seg
+                ca, sa = math.cos(ang), math.sin(ang)
+                m_inf = max(abs(ca), abs(sa), 1e-6)
+                ox = sx + box_hx * (ca / m_inf)
+                oy = sy + box_hy * (sa / m_inf)
+                ix_p = sx + r_ap * ca
+                iy_p = sy + r_ap * sa
+                zo = eval_z(ox, oy, sx, sy)
+                zi = eval_z(ix_p, iy_p, sx, sy)
+                outer_r.append(b.add_vert(ox, zo, oy))
+                inner_r.append(b.add_vert(ix_p, zi, iy_p))
+                upper_r.append(b.add_vert(ix_p, zi + 1.1, iy_p))
+            for k in range(n_seg):
+                kn = (k + 1) % n_seg
+                b.add_face("ceiling", "white", outer_r[k], outer_r[kn], inner_r[kn], inner_r[k])
+                b.add_face("spot_reveal", "charcoal", inner_r[k], inner_r[kn], upper_r[kn], upper_r[k])
+        else:
+            # Square flush recessed opening (We_Du-PL) — 4 inward-facing recessed dark reveal walls above ceiling plane
+            corners_xy = [(sx0, sy0), (sx1, sy0), (sx1, sy1), (sx0, sy1)]
+            low_sq = [b.add_vert(px, eval_z(px, py, sx, sy), py) for px, py in corners_xy]
+            hi_sq = [b.add_vert(px, eval_z(px, py, sx, sy) + 1.1, py) for px, py in corners_xy]
+            for k in range(4):
+                kn = (k + 1) % 4
+                b.add_face("spot_reveal", "charcoal", low_sq[k], low_sq[kn], hi_sq[kn], hi_sq[k])
 
     # 1b. Closed 80 cm drywall Kniestock front & full-height Gaubenwange side cheeks for the two lateral slopes
     if ceil_mode == "sloped_with_quergiebel":

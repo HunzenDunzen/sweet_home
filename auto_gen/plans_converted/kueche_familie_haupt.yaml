@@ -296,13 +296,13 @@ furniture_groups:
     plinth_color_hex: '#E5E3DD'
   - id: kueche_insel_armatur_edelstahl
     kind: kitchen_faucet_brushed_steel
-    label: Küchenarmatur aus gebürstetem Edelstahl (Einhebel-Hochbogenarmatur, Online-3D-Modell)
+    label: Schlanke Küchenarmatur aus gebürstetem Edelstahl (Ø 20 mm Hochbogenarmatur, Online-3D-Modell)
     room: Wohnen / Essen / Kochen
-    x: 243.5
+    x: 240.0
     y: 439.7
-    width: 14.8
-    depth: 18.0
-    height: 29.5
+    width: 8.53
+    depth: 14.17
+    height: 28.63
     elevation: 94.0
     angle_deg: 90
   - id: kueche_insel_gsm_60

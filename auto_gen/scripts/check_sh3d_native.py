@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import math
 import os
 import shutil
 import subprocess
@@ -167,31 +168,52 @@ def main(argv: list[str] | None = None) -> int:
         else:
             tokens = []
 
-        if png_2d != "-" or args.render_3d:
-            # Split overview 3D views into 2 jobs if workers >= 2 so heavy interior/gauben don't serialize behind top/roof
-            if args.render_3d and max_w >= 2:
+        if tokens:
+            # Merge overview 2D/3D targets directly into the worker shards so exactly <= max_w JVMs load .sh3d once
+            # and finish together without straggler shards leaving CPU cores idle!
+            rem_workers = max(1, min(max_w, len(tokens)))
+            ov_slots: list[tuple[str, str, str, str, str]] = [("-", "-", "-", "-", "-") for _ in range(rem_workers)]
+            if png_2d != "-" or args.render_3d:
+                if args.render_3d and rem_workers >= 4:
+                    ov_slots[0] = (png_2d, png_3d_top, "-", "-", "-")
+                    ov_slots[1] = ("-", "-", png_3d_int, "-", "-")
+                    ov_slots[2] = ("-", "-", "-", png_3d_gauben, "-")
+                    ov_slots[3] = ("-", "-", "-", "-", png_3d_roof)
+                elif args.render_3d and rem_workers >= 2:
+                    ov_slots[0] = (png_2d, png_3d_top, png_3d_int, "-", "-")
+                    ov_slots[1] = ("-", "-", "-", png_3d_gauben, png_3d_roof)
+                else:
+                    ov_slots[0] = (png_2d, png_3d_top, png_3d_int, png_3d_gauben, png_3d_roof)
+            for wi in range(rem_workers):
+                shard = tokens[wi::rem_workers]
+                ov = ov_slots[wi]
+                jobs.append((*ov, int_dir, ",".join(shard)))
+        elif png_2d != "-" or args.render_3d:
+            if args.render_3d and max_w >= 4:
+                jobs.append((png_2d, png_3d_top, "-", "-", "-", "-", "-"))
+                jobs.append(("-", "-", png_3d_int, "-", "-", "-", "-"))
+                jobs.append(("-", "-", "-", png_3d_gauben, "-", "-", "-"))
+                jobs.append(("-", "-", "-", "-", png_3d_roof, "-", "-"))
+            elif args.render_3d and max_w >= 2:
                 jobs.append((png_2d, png_3d_top, png_3d_int, "-", "-", "-", "-"))
                 jobs.append(("-", "-", "-", png_3d_gauben, png_3d_roof, "-", "-"))
             else:
                 jobs.append((png_2d, png_3d_top, png_3d_int, png_3d_gauben, png_3d_roof, "-", "-"))
-
-        if tokens:
-            rem_workers = max(1, min(max_w, len(tokens)))
-            for wi in range(rem_workers):
-                shard = tokens[wi::rem_workers]
-                if shard:
-                    jobs.append(("-", "-", "-", "-", "-", int_dir, ",".join(shard)))
     else:
         jobs.append((png_2d, png_3d_top, png_3d_int, png_3d_gauben, png_3d_roof, int_dir, args.interior_filter or "-"))
 
+    total_cpus = os.cpu_count() or 16
     active_workers = min(max_w, len(jobs))
-    cores_per_jvm = max(2, (os.cpu_count() or 4) // active_workers)
+    # Keep >= 1.5x NORM_PRIORITY Sunflow bucket threads across all logical processors (P + E + LP-E cores) so 100%
+    # of logical CPUs stay saturated even during scene transitions or when one worker finishes slightly earlier.
+    threads_per_jvm = total_cpus if active_workers == 1 else max(4, math.ceil((total_cpus * 1.5) / active_workers))
 
     def _run_job(job: tuple[str, str, str, str, str, str, str]) -> int:
         cmd = [
             str(java_exe),
             "--enable-native-access=ALL-UNNAMED",
-            f"-XX:ActiveProcessorCount={cores_per_jvm}",
+            f"-XX:ActiveProcessorCount={total_cpus}",
+            f"-Dsunflow.threads={threads_per_jvm}",
             f"-Djava.library.path={lib_paths}",
             "-cp",
             classpath,
@@ -205,7 +227,10 @@ def main(argv: list[str] | None = None) -> int:
     if active_workers == 1:
         return _run_job(jobs[0])
 
-    print(f"[INFO] Running {len(jobs)} Sweet Home 3D render shards across {active_workers} parallel JVM workers ({cores_per_jvm} threads/JVM)...")
+    print(
+        f"[INFO] Running {len(jobs)} Sweet Home 3D render shards across {active_workers} parallel JVM workers "
+        f"({threads_per_jvm} NORM_PRIORITY Sunflow threads/JVM across all {total_cpus} logical processors)..."
+    )
     with concurrent.futures.ThreadPoolExecutor(max_workers=active_workers) as pool:
         codes = list(pool.map(_run_job, jobs))
     return next((c for c in codes if c != 0), 0)
