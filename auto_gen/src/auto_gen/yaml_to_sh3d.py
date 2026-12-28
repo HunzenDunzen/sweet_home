@@ -28,6 +28,7 @@ from .models_3d import (
     build_dormer_niche_fill_obj,
     build_double_bed_obj,
     build_exterior_main_roof_obj,
+    build_ikea_pax_kassette_obj,
     build_kermi_x2_plan_radiator_obj,
     build_kitchen_unit_obj,
     build_leda_corna_ps_obj,
@@ -1883,6 +1884,56 @@ def build_home_xml(
             etree.SubElement(fx_el, "material", name="white", color="FFF6F4EE", shininess="0.0")
             etree.SubElement(fx_el, "material", name="bone", color="FFE8E2D5", shininess="0.0")
             etree.SubElement(fx_el, "material", name="dkblue", color="FF425662", shininess="0.0")
+            return
+
+        if kind in ("ikea_pax_double", "ikea_pax_single"):
+            doors_cnt = 2 if kind == "ikea_pax_double" else 1
+            hinge_s = str(fx.get("hinge_side", "left"))
+            depth_val = float(fx.get("depth", 60.0))
+            height_val = float(fx.get("height", 236.0))
+            mkey = (f"{kind}_{hinge_s}", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_ikea_pax_kassette_obj(
+                    width=width_val,
+                    depth=depth_val,
+                    height=height_val,
+                    doors=doors_cnt,
+                    hinge_side=hinge_s,
+                )
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            default_pax_lbl = (
+                "IKEA PAX Doppelelement weiß mit Kassettenfront & schwarzen Griffen (100×60×236 cm)"
+                if doors_cnt == 2
+                else "IKEA PAX Einzelelement weiß mit Kassettenfront & schwarzem Griff (50×60×236 cm)"
+            )
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", default_pax_lbl)),
+                creator="IKEA PAX / TYSSEDAL-BERGSBO (procedural)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            pax_white_ff = _normalize_hex(fx.get("color_hex", "#F6F5F1"), prefix="FF")
+            pax_molding_ff = _normalize_hex(fx.get("molding_color_hex", "#DFDCD3"), prefix="FF")
+            pax_handle_ff = _normalize_hex(fx.get("handle_color_hex", "#141618"), prefix="FF")
+            # shininess="0.0" activates pure matte DiffuseShader in PhotoRenderer (bright, crisp white without dark ceiling reflection)
+            etree.SubElement(fx_el, "material", name="white", color=pax_white_ff, shininess="0.0")
+            etree.SubElement(fx_el, "material", name="bone", color=pax_molding_ff, shininess="0.0")
+            etree.SubElement(fx_el, "material", name="silver", color="FFBEBBAE", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="black", color=pax_handle_ff, shininess="0.08")
             return
 
         assets_models_dir = Path(__file__).resolve().parent / "assets" / "models"

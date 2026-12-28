@@ -1721,13 +1721,63 @@ fixtures:
   comment: Freistehende senkrechte Bestands-Holzstütze (15×15 cm, dunkel) unter der Mittelpfette in Kind 1 gemäß Grundriss
 - id: fix_bett_kind1
   kind: double_bed
-  label: Bett 180×200 cm (Kopfende an Ostwand Kind 1)
+  label: Bett 180×200 cm (Kopfende an Westwand Kind 1)
   room: Kind 1
-  x: 1656.0
-  y: 398.5
+  x: 1421.0
+  y: 265.0
   width: 180.0
   depth: 200.0
   height: 94.0
   elevation: 0.0
-  angle_deg: 90
-  comment: Doppelbett 2,00 m × 1,80 m mit Kopfende bündig an der Ostwand (x = 1756,0 cm), südlich neben dem Bestands-Holzbalken
+  angle_deg: 270
+  comment: Doppelbett 2,00 m × 1,80 m mit Kopfende bündig an der Westwand (x = 1321,0 cm), frei vor Türe A, Heizkörper und PAX-Schrankwand
+furniture_groups:
+- id: group_kind1_pax
+  name: Kind 1 – IKEA PAX Kleiderschrankwand weiß mit Kassettenfront & schwarzen Griffen (2× 100 cm Doppelelement + 2× 50 cm Einzelelement)
+  items:
+  - id: fix_kind1_pax_e_ost
+    kind: ikea_pax_single
+    label: IKEA PAX Einzelelement weiß Kassettenfront, schwarzer Griff (50×60×236 cm, Ost)
+    room: Kind 1
+    x: 1731.0
+    y: 470.1
+    width: 50.0
+    depth: 60.0
+    height: 236.0
+    elevation: 0.0
+    angle_deg: 180
+    hinge_side: left
+  - id: fix_kind1_pax_d_ost
+    kind: ikea_pax_double
+    label: IKEA PAX Doppelelement weiß Kassettenfront, schwarze Griffe (100×60×236 cm, Mitte-Ost)
+    room: Kind 1
+    x: 1656.0
+    y: 470.1
+    width: 100.0
+    depth: 60.0
+    height: 236.0
+    elevation: 0.0
+    angle_deg: 180
+  - id: fix_kind1_pax_d_west
+    kind: ikea_pax_double
+    label: IKEA PAX Doppelelement weiß Kassettenfront, schwarze Griffe (100×60×236 cm, Mitte-West)
+    room: Kind 1
+    x: 1556.0
+    y: 470.1
+    width: 100.0
+    depth: 60.0
+    height: 236.0
+    elevation: 0.0
+    angle_deg: 180
+  - id: fix_kind1_pax_e_west
+    kind: ikea_pax_single
+    label: IKEA PAX Einzelelement weiß Kassettenfront, schwarzer Griff (50×60×236 cm, West)
+    room: Kind 1
+    x: 1481.0
+    y: 470.1
+    width: 50.0
+    depth: 60.0
+    height: 236.0
+    elevation: 0.0
+    angle_deg: 180
+    hinge_side: right

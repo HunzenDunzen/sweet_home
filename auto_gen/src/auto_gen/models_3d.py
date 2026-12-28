@@ -3558,4 +3558,116 @@ def build_riffelglas_shower_obj(
     return b.to_bytes()
 
 
+def build_ikea_pax_kassette_obj(
+    width: float = 100.0,
+    depth: float = 60.0,
+    height: float = 236.0,
+    doors: int = 2,
+    hinge_side: str = "left",
+) -> bytes:
+    """Build an IKEA PAX wardrobe unit (100 cm Doppelelement or 50 cm Einzelelement) in matte white
+    with classic coffered panel doors ('Kassettenfront' BERGSBO/TYSSEDAL) and matte-black handles ('BAGGANÄS').
+    """
+    b = ObjBuilder(f"IKEA PAX Kassettenfront ({width}x{depth}x{height} cm, doors={doors}, hinge={hinge_side})")
+    hx = width / 2.0
+    hz = depth / 2.0
+
+    door_t = 2.0
+    z_corp_f = hz - door_t
+    plinth_h = 7.0
+    side_t = 1.8
+
+    # 1. Recessed IKEA PAX toe-kick plinth & white corpus carcass (-hz .. z_corp_f)
+    b.add_box("pax_plinth", "white", -hx + 0.15, hx - 0.15, 0.0, plinth_h, -hz, z_corp_f - 1.8)
+    b.add_box("pax_corpus_back", "white", -hx, hx, plinth_h, height, -hz, z_corp_f - 0.35)
+    b.add_box("pax_side_l", "white", -hx, -hx + side_t, 0.0, height, -hz, z_corp_f)
+    b.add_box("pax_side_r", "white", hx - side_t, hx, 0.0, height, -hz, z_corp_f)
+    b.add_box("pax_top_panel", "white", -hx + side_t, hx - side_t, height - side_t, height, -hz, z_corp_f)
+    b.add_box("pax_bot_panel", "white", -hx + side_t, hx - side_t, plinth_h, plinth_h + side_t, -hz, z_corp_f)
+    # Recessed dark-grey shadow reveal behind door gaps so individual 50 cm doors read crisp in raytracing
+    b.add_box("pax_shadow_gap", "silver", -hx + 0.4, hx - 0.4, plinth_h + 0.2, height - 0.2, z_corp_f - 0.35, z_corp_f)
+
+    def add_kassette_door(tag: str, dx0: float, dx1: float, handle_x: float) -> None:
+        dy0 = plinth_h + 0.25
+        dy1 = height - 0.25
+        zf_frame = hz
+        zf_molding = hz - 0.55
+        zf_panel = hz - 1.05
+
+        stile_w = 6.2
+        bot_rail_h = 7.2
+        top_rail_h = 6.8
+        mid_rail_h = 5.4
+        molding_w = 1.25
+
+        # Outer vertical stiles (left & right) + bottom & top rails
+        b.add_box(f"{tag}_stile_l", "white", dx0, dx0 + stile_w, dy0, dy1, z_corp_f, zf_frame)
+        b.add_box(f"{tag}_stile_r", "white", dx1 - stile_w, dx1, dy0, dy1, z_corp_f, zf_frame)
+        b.add_box(f"{tag}_rail_bot", "white", dx0 + stile_w, dx1 - stile_w, dy0, dy0 + bot_rail_h, z_corp_f, zf_frame)
+        b.add_box(f"{tag}_rail_top", "white", dx0 + stile_w, dx1 - stile_w, dy1 - top_rail_h, dy1, z_corp_f, zf_frame)
+
+        # 4 stacked coffered panels ('Kassetten') separated by 3 horizontal cross-rails
+        ix0, ix1 = dx0 + stile_w, dx1 - stile_w
+        iy0, iy1 = dy0 + bot_rail_h, dy1 - top_rail_h
+        n_panels = 4
+        panel_h = (iy1 - iy0 - (n_panels - 1) * mid_rail_h) / n_panels
+
+        for p_idx in range(n_panels):
+            py0 = iy0 + p_idx * (panel_h + mid_rail_h)
+            py1 = py0 + panel_h
+            if p_idx > 0:
+                b.add_box(f"{tag}_rail_m{p_idx}", "white", ix0, ix1, py0 - mid_rail_h, py0, z_corp_f, zf_frame)
+
+            # Stepped inner cassette profile molding ('bone' subtle shadow tint gives crisp 3D relief on white doors)
+            b.add_box(f"{tag}_mold_b{p_idx}", "bone", ix0, ix1, py0, py0 + molding_w, z_corp_f, zf_molding)
+            b.add_box(f"{tag}_mold_t{p_idx}", "bone", ix0, ix1, py1 - molding_w, py1, z_corp_f, zf_molding)
+            b.add_box(
+                f"{tag}_mold_l{p_idx}",
+                "bone",
+                ix0,
+                ix0 + molding_w,
+                py0 + molding_w,
+                py1 - molding_w,
+                z_corp_f,
+                zf_molding,
+            )
+            b.add_box(
+                f"{tag}_mold_r{p_idx}",
+                "bone",
+                ix1 - molding_w,
+                ix1,
+                py0 + molding_w,
+                py1 - molding_w,
+                z_corp_f,
+                zf_molding,
+            )
+            # Recessed flat inner cassette panel ('Kassettenfüllung')
+            b.add_box(
+                f"{tag}_panel_{p_idx}",
+                "white",
+                ix0 + molding_w,
+                ix1 - molding_w,
+                py0 + molding_w,
+                py1 - molding_w,
+                z_corp_f,
+                zf_panel,
+            )
+
+        # Matte-black IKEA BAGGANÄS vertical bar handle (15 cm long, Ø 1.1 cm, black standoffs)
+        hy0, hy1 = 98.5, 113.5
+        for sy in (hy0 + 1.6, hy1 - 1.6):
+            b.add_box(f"{tag}_hdl_post", "black", handle_x - 0.55, handle_x + 0.55, sy - 0.55, sy + 0.55, zf_frame, zf_frame + 2.2)
+        b.add_cylinder_y(f"{tag}_hdl_bar", "black", handle_x, zf_frame + 2.35, 0.62, 0.62, hy0, hy1, n_sides=10)
+
+    if doors >= 2:
+        gap = 0.22
+        add_kassette_door("door_l", -hx + 0.18, -gap, -3.3)
+        add_kassette_door("door_r", gap, hx - 0.18, 3.3)
+    else:
+        hx_hdl = (hx - 3.3) if hinge_side.lower() == "left" else (-hx + 3.3)
+        add_kassette_door("door_s", -hx + 0.18, hx - 0.18, hx_hdl)
+
+    return b.to_bytes()
+
+
 

@@ -166,7 +166,7 @@ public class Sh3dNativeCheck {
                     {"02_kueche_dekton_rem.png", 431f, 278f, 152f, 67.0, 4.0, 84.0},
                     {"03_wohnzimmer_atelierfenster.png", 402f, 483f, 152f, 182.0, 1.5, 94.0},
                     {"04_schlafen_gauben.png", 1125f, 485f, 145f, 176.0, 1.0, 88.0},
-                    {"05_kind1.png", 1358f, 492f, 142f, 222.0, 3.0, 94.0},
+                    {"05_kind1.png", 1560f, 108f, 138f, 18.0, 1.0, 98.0},
                     {"06_kind2.png", 1521f, 553f, 142f, 349.0, -1.0, 86.0},
                     {"07_bad.png", 1211f, 680f, 145f, 336.0, 4.0, 88.0},
                     {"07b_bad_dusche_riffelglas.png", 1295f, 918f, 132f, 150.0, -1.0, 88.0},
