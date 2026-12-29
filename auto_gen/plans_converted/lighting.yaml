@@ -347,19 +347,19 @@ lighting_groups:
     ceiling_bounce_factor: 0.80
   - id: light_dg_b_spiegel
     code: DG-B-W1
-    kind: light_wall_mirror
-    product_type: Wandauslass Spiegel WC (h=1,72m)
-    label: Spiegelleuchte WC über rundem Ø60cm-Spiegel (h=1,72m)
+    kind: light_round_mirror_rim
+    product_type: Runder LED-Spiegel Ø 60 cm mit eingebautem umlaufendem Randlicht
+    label: Eingebautes LED-Randlicht am runden Ø60cm-Spiegel WC
     room: WC
     mount: wall
-    x: 724.8
+    x: 725.6
     y: 778.0
-    width: 34.0
-    depth: 6.0
-    height: 4.5
-    elevation: 172.0
+    width: 60.0
+    depth: 3.2
+    height: 60.0
+    elevation: 108.0
     angle_deg: 90
-    power: 0.17
+    power: 0.075
 - id: group_light_arbeiten
   name: 'Beleuchtung priv. Arbeiten (DG-C: Stromschiene & 2× gerichtete Gaubenstrahler Dot 28)'
   items:

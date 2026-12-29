@@ -739,7 +739,7 @@ def generate_loggia_wood_cladding_png(tile_cm: float = 96.0, px_per_cm: float = 
 
 
 def generate_antique_chalk_paint_png(tile_cm: float = 80.0, px_per_cm: float = 6.0) -> tuple[bytes, float, float]:
-    """Generate a patinated distressed chalk-white / antique greige wood paint texture matching plans/schrank.jpg."""
+    """Generate a clean matte antique chalk-white / warm ivory wood paint texture matching plans/schrank.jpg & schrank2.jpg."""
     oak_arr = _load_oak_oiled_array()
     n = max(192, int(round(tile_cm * px_per_cm)))
     rng = np.random.default_rng(189501)
@@ -747,27 +747,27 @@ def generate_antique_chalk_paint_png(tile_cm: float = 80.0, px_per_cm: float = 6
     t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
     tx, ty = np.meshgrid(t, t)
 
-    # Subtle underlying vertical softwood grain
+    # Subtle underlying vertical softwood grain (gentle wood-pore relief beneath matte chalk paint, no blotches)
     rw, gw, bw = _sample_bilinear_periodic(oak_arr, ty, tx)
-    wood_relief = ((rw - np.float32(185.0)) / np.float32(45.0)).astype(np.float32)
+    wood_mean = float(rw.mean())
+    wood_relief = np.clip((rw - np.float32(wood_mean)) / np.float32(55.0), -0.45, 0.45).astype(np.float32)
 
-    # Vertical dry-brushed chalk-white paint strokes over warm antique putty-greige undercoat
+    # Fine vertical dry-brushed chalk-paint strokes without dark diagonal mottling
     brush = (
-        np.sin(tau * tx * 74.0 + np.sin(tau * ty * 2.0) * 0.7) * 0.22
-        + np.sin(tau * tx * 163.0 + np.cos(tau * ty * 3.0) * 0.9) * 0.14
-        + np.cos(tau * (tx * 3.0 - ty * 1.0)) * 0.26
-        + np.sin(tau * (tx * 5.0 + ty * 2.0)) * 0.16
+        np.sin(tau * tx * 82.0 + np.sin(tau * ty * 2.0) * 0.4) * 0.055
+        + np.sin(tau * tx * 176.0 + np.cos(tau * ty * 3.0) * 0.5) * 0.035
+        + np.cos(tau * tx * 6.0) * 0.030
     ).astype(np.float32)
-    fine = rng.normal(0.0, 0.06, size=(n, n)).astype(np.float32)
-    coat = np.clip(0.58 + brush + fine + wood_relief * 0.12, 0.08, 0.98)
+    fine = rng.normal(0.0, 0.022, size=(n, n)).astype(np.float32)
+    coat = np.clip(0.76 + brush + fine + wood_relief * 0.14, 0.46, 0.98)
 
-    # Blend between warm aged pine/putty undertone (193, 185, 170) and matte chalk-white topcoat (231, 228, 220)
-    r = np.float32(193.0) * (1.0 - coat) + np.float32(231.0) * coat
-    g = np.float32(185.0) * (1.0 - coat) + np.float32(228.0) * coat
-    b = np.float32(170.0) * (1.0 - coat) + np.float32(220.0) * coat
+    # Blend between warm antique putty-cream undertone (206, 199, 186) and matte chalk-ivory topcoat (234, 231, 223)
+    r = np.float32(206.0) * (1.0 - coat) + np.float32(234.0) * coat
+    g = np.float32(199.0) * (1.0 - coat) + np.float32(231.0) * coat
+    b = np.float32(186.0) * (1.0 - coat) + np.float32(223.0) * coat
 
     raw = np.stack([r, g, b], axis=-1)
-    smoothed = np.clip(0.75 * raw + 0.25 * _box_blur_3x3(raw), 150.0, 242.0).astype(np.uint8)
+    smoothed = np.clip(0.75 * raw + 0.25 * _box_blur_3x3(raw), 188.0, 242.0).astype(np.uint8)
     return _encode_rgb_array_to_png(smoothed), tile_cm, tile_cm
 
 

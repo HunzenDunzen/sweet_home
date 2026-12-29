@@ -17,20 +17,33 @@ from typing import Any
 class ObjBuilder:
     """Lightweight helper for assembling clean multi-material Wavefront OBJ meshes."""
 
-    def __init__(self, comment: str = "Procedural 3D model") -> None:
+    def __init__(self, comment: str = "Procedural 3D model", uv_repeat_cm: float | None = None) -> None:
         self.comment = comment
+        self.uv_repeat_cm = uv_repeat_cm
         self.verts: list[tuple[float, float, float]] = []
+        self.uvs: list[tuple[float, float]] = []
         self.groups: dict[tuple[str, str], list[tuple[int, ...]]] = {}
+        self.uv_groups: dict[tuple[str, str], list[tuple[tuple[int, int], ...]]] = {}
 
     def add_vert(self, x: float, y: float, z: float) -> int:
         self.verts.append((x, y, z))
         return len(self.verts)
+
+    def add_uv(self, u: float, v: float) -> int:
+        self.uvs.append((u, v))
+        return len(self.uvs)
 
     def add_face(self, group: str, mtl: str, *indices: int) -> None:
         key = (group, mtl)
         if key not in self.groups:
             self.groups[key] = []
         self.groups[key].append(indices)
+
+    def add_uv_face(self, group: str, mtl: str, *v_uv_pairs: tuple[int, int]) -> None:
+        key = (group, mtl)
+        if key not in self.uv_groups:
+            self.uv_groups[key] = []
+        self.uv_groups[key].append(v_uv_pairs)
 
     def add_box(
         self,
@@ -53,6 +66,21 @@ class ObjBuilder:
         v6 = self.add_vert(x1, y1, z0)
         v7 = self.add_vert(x1, y1, z1)
         v8 = self.add_vert(x0, y1, z1)
+        if self.uv_repeat_cm and self.uv_repeat_cm > 0.0:
+            rep = self.uv_repeat_cm
+            ux0, ux1 = x0 / rep, x1 / rep
+            uy0, uy1 = y0 / rep, y1 / rep
+            uz0, uz1 = z0 / rep, z1 / rep
+            txy00, txy10, txy11, txy01 = self.add_uv(ux0, uy0), self.add_uv(ux1, uy0), self.add_uv(ux1, uy1), self.add_uv(ux0, uy1)
+            tzy00, tzy10, tzy11, tzy01 = self.add_uv(uz0, uy0), self.add_uv(uz1, uy0), self.add_uv(uz1, uy1), self.add_uv(uz0, uy1)
+            txz00, txz10, txz11, txz01 = self.add_uv(ux0, uz0), self.add_uv(ux1, uz0), self.add_uv(ux1, uz1), self.add_uv(ux0, uz1)
+            self.add_uv_face(group, mtl, (v4, txy00), (v3, txy10), (v7, txy11), (v8, txy01))
+            self.add_uv_face(group, mtl, (v2, txy10), (v1, txy00), (v5, txy01), (v6, txy11))
+            self.add_uv_face(group, mtl, (v3, tzy10), (v2, tzy00), (v6, tzy01), (v7, tzy11))
+            self.add_uv_face(group, mtl, (v1, tzy00), (v4, tzy10), (v8, tzy11), (v5, tzy01))
+            self.add_uv_face(group, mtl, (v8, txz01), (v7, txz11), (v6, txz10), (v5, txz00))
+            self.add_uv_face(group, mtl, (v1, txz00), (v2, txz10), (v3, txz11), (v4, txz01))
+            return
         # Front (+Z), Back (-Z), Right (+X), Left (-X), Top (+Y), Bottom (-Y)
         self.add_face(group, mtl, v4, v3, v7, v8)
         self.add_face(group, mtl, v2, v1, v5, v6)
@@ -470,11 +498,18 @@ class ObjBuilder:
         lines = [f"# {self.comment}"]
         for vx, vy, vz in self.verts:
             lines.append(f"v {vx:.3f} {vy:.3f} {vz:.3f}")
+        for uu, vv in self.uvs:
+            lines.append(f"vt {uu:.5f} {vv:.5f}")
         for (grp, mtl), faces in self.groups.items():
             lines.append(f"g {grp}")
             lines.append(f"usemtl {mtl}")
             for idxs in faces:
                 lines.append("f " + " ".join(str(i) for i in idxs))
+        for (grp, mtl), uv_faces in self.uv_groups.items():
+            lines.append(f"g {grp}")
+            lines.append(f"usemtl {mtl}")
+            for pairs in uv_faces:
+                lines.append("f " + " ".join(f"{vi}/{ti}" for vi, ti in pairs))
         lines.append("")
         return "\n".join(lines).encode("ascii")
 
@@ -3150,12 +3185,25 @@ def build_dark_timber_post_obj(
         (-hx, hz - ch),
     ]
     bot_v = [b.add_vert(px, 0.0, pz) for px, pz in ring_xz]
-    top_v = [b.add_vert(px, top_y(pz), pz) for px, pz in ring_xz]
+    top_y_vals = [top_y(pz) for _, pz in ring_xz]
+    top_v = [b.add_vert(px, ty, pz) for (px, pz), ty in zip(ring_xz, top_y_vals)]
+
+    # Continuous perimeter UV coordinates (60 cm wood texture repeat) so vertical wood grain renders cleanly on all 8 faces
+    tex_rep = 60.0
+    perim_u: list[float] = [0.0]
+    for k in range(len(ring_xz)):
+        x0_r, z0_r = ring_xz[k]
+        x1_r, z1_r = ring_xz[(k + 1) % len(ring_xz)]
+        perim_u.append(perim_u[-1] + math.hypot(x1_r - x0_r, z1_r - z0_r) / tex_rep)
 
     n_pts = len(ring_xz)
     for k in range(n_pts):
         kn = (k + 1) % n_pts
-        b.add_face("timber_post", "tan", bot_v[k], bot_v[kn], top_v[kn], top_v[k])
+        uv00 = b.add_uv(perim_u[k], 0.0)
+        uv10 = b.add_uv(perim_u[k + 1], 0.0)
+        uv11 = b.add_uv(perim_u[k + 1], top_y_vals[kn] / tex_rep)
+        uv01 = b.add_uv(perim_u[k], top_y_vals[k] / tex_rep)
+        b.add_uv_face("timber_post", "tan", (bot_v[k], uv00), (bot_v[kn], uv10), (top_v[kn], uv11), (top_v[k], uv01))
     b.add_face("timber_top", "tan", *reversed(top_v))
     b.add_face("timber_bot", "tan", *bot_v)
 
@@ -3573,9 +3621,46 @@ def build_riffelglas_shower_obj(
     b.add_box("drain_grate", "silver", -hx + 2.8, -hx + 6.4, tray_h - 0.10, tray_h + 0.02, -hz + 9.5, hz - 9.5)
 
     # 1b. Interior shower cabin wall tiles (60x60 cm plans/greige.jpg via 'sand_stone') on West (-X) & North (-Z) walls
+    # Explicit box-projected UV coordinates (120 cm = 2x2 60x60 cm tile repeat) fix horizontal UV stretching on the West (-X) wall!
     tile_th = 0.45
-    b.add_box("shower_wall_tile_w", "sand_stone", -hx, -hx + tile_th, tray_h, height, -hz, hz - 1.8)
-    b.add_box("shower_wall_tile_n", "sand_stone", -hx + tile_th, hx - 1.8, tray_h, height, -hz, -hz + tile_th)
+    tile_repeat = 120.0
+
+    def add_tiled_box(grp: str, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> None:
+        v1 = b.add_vert(x0, y0, z0)
+        v2 = b.add_vert(x1, y0, z0)
+        v3 = b.add_vert(x1, y0, z1)
+        v4 = b.add_vert(x0, y0, z1)
+        v5 = b.add_vert(x0, y1, z0)
+        v6 = b.add_vert(x1, y1, z0)
+        v7 = b.add_vert(x1, y1, z1)
+        v8 = b.add_vert(x0, y1, z1)
+        # X-Y projection (Front +Z, Back -Z)
+        ux0, ux1 = (x0 + hx) / tile_repeat, (x1 + hx) / tile_repeat
+        uy0, uy1 = (y0 - tray_h) / tile_repeat, (y1 - tray_h) / tile_repeat
+        uz0, uz1 = (z0 + hz) / tile_repeat, (z1 + hz) / tile_repeat
+        t_xy00 = b.add_uv(ux0, uy0)
+        t_xy10 = b.add_uv(ux1, uy0)
+        t_xy11 = b.add_uv(ux1, uy1)
+        t_xy01 = b.add_uv(ux0, uy1)
+        # Z-Y projection (Right +X, Left -X) -> true 60x60 cm tiles on West shower wall!
+        t_zy00 = b.add_uv(uz0, uy0)
+        t_zy10 = b.add_uv(uz1, uy0)
+        t_zy11 = b.add_uv(uz1, uy1)
+        t_zy01 = b.add_uv(uz0, uy1)
+        # X-Z projection (Top +Y, Bottom -Y)
+        t_xz00 = b.add_uv(ux0, uz0)
+        t_xz10 = b.add_uv(ux1, uz0)
+        t_xz11 = b.add_uv(ux1, uz1)
+        t_xz01 = b.add_uv(ux0, uz1)
+        b.add_uv_face(grp, "sand_stone", (v4, t_xy00), (v3, t_xy10), (v7, t_xy11), (v8, t_xy01))  # +Z
+        b.add_uv_face(grp, "sand_stone", (v2, t_xy10), (v1, t_xy00), (v5, t_xy01), (v6, t_xy11))  # -Z
+        b.add_uv_face(grp, "sand_stone", (v3, t_zy10), (v2, t_zy00), (v6, t_zy01), (v7, t_zy11))  # +X (West wall face!)
+        b.add_uv_face(grp, "sand_stone", (v1, t_zy00), (v4, t_zy10), (v8, t_zy11), (v5, t_zy01))  # -X
+        b.add_uv_face(grp, "sand_stone", (v8, t_xz01), (v7, t_xz11), (v6, t_xz10), (v5, t_xz00))  # +Y
+        b.add_uv_face(grp, "sand_stone", (v1, t_xz00), (v2, t_xz10), (v3, t_xz11), (v4, t_xz01))  # -Y
+
+    add_tiled_box("shower_wall_tile_w", -hx, -hx + tile_th, tray_h, height, -hz, hz - 1.8)
+    add_tiled_box("shower_wall_tile_n", -hx + tile_th, hx - 1.8, tray_h, height, -hz, -hz + tile_th)
 
     # 2. Slim brushed-chrome wall mounting channels & upper corner stabilizer bar
     b.add_box("wall_profile_sw", "silver", -hx, -hx + 1.8, glass_y0, glass_y1, hz - 2.2, hz)
@@ -3843,7 +3928,8 @@ def build_ikea_pax_wood_obj(
         centered black round knob handle) + top 1 light-wood door (with black round knob handle).
     """
     b = ObjBuilder(
-        f"IKEA PAX Light Wood Front ({width}x{depth}x{height} cm, doors={doors}, drawers={drawers_bottom})"
+        f"IKEA PAX Light Wood Front ({width}x{depth}x{height} cm, doors={doors}, drawers={drawers_bottom})",
+        uv_repeat_cm=110.0,
     )
     hx = width / 2.0
     hz = depth / 2.0
@@ -3853,14 +3939,14 @@ def build_ikea_pax_wood_obj(
     plinth_h = 7.0
     side_t = 1.8
 
-    # 1. Light-wood corpus sides, top, bottom & recessed plinth + dark shadow-gap reveal plane behind front joints
-    b.add_box("pax_plinth", "tan", -hx + 0.15, hx - 0.15, 0.0, plinth_h, -hz, z_corp_f - 1.8)
-    b.add_box("pax_corpus_back", "tan", -hx, hx, plinth_h, height, -hz, z_corp_f - 0.35)
+    # 1. Light-wood corpus sides, top, bottom & recessed plinth (non-overlapping inner bounds -> zero Z-fighting on side walls!)
+    b.add_box("pax_plinth", "tan", -hx + side_t, hx - side_t, 0.0, plinth_h, -hz, z_corp_f - 1.8)
+    b.add_box("pax_corpus_back", "tan", -hx + side_t, hx - side_t, plinth_h, height - side_t, -hz, -hz + 1.8)
     b.add_box("pax_side_l", "tan", -hx, -hx + side_t, 0.0, height, -hz, z_corp_f)
     b.add_box("pax_side_r", "tan", hx - side_t, hx, 0.0, height, -hz, z_corp_f)
     b.add_box("pax_top_panel", "tan", -hx + side_t, hx - side_t, height - side_t, height, -hz, z_corp_f)
-    b.add_box("pax_bot_panel", "tan", -hx + side_t, hx - side_t, plinth_h, plinth_h + side_t, -hz, z_corp_f)
-    b.add_box("pax_shadow_gap", "charcoal", -hx + 0.4, hx - 0.4, plinth_h + 0.2, height - 0.2, z_corp_f - 0.35, z_corp_f)
+    b.add_box("pax_bot_panel", "tan", -hx + side_t, hx - side_t, plinth_h, plinth_h + side_t, -hz + 1.8, z_corp_f)
+    b.add_box("pax_shadow_gap", "charcoal", -hx + side_t, hx - side_t, plinth_h + 0.2, height - 0.2, z_corp_f - 0.35, z_corp_f)
 
     def add_black_knob(tag: str, kx: float, ky: float) -> None:
         # IKEA BAGGANÄS round matte-black knob (Ø 2.2 cm disc head + Ø 1.0 cm stem projecting 2.4 cm from front face hz)
@@ -4271,7 +4357,10 @@ def build_gruenderzeit_wardrobe_obj(
         exposed iron barrel hinges ('Fitschenbaender') & antique keyhole escutcheon ('Schluesselschild') on right door
       - 5-stepped projecting Gruenderzeit crown cornice ('Kranzgesims') with corner blocks: Y = 194.0 .. 212.0 cm.
     """
-    b = ObjBuilder(f"Antiker Gruenderzeit-Kleiderschrank ({width}x{depth}x{height} cm, plans/schrank.jpg)")
+    b = ObjBuilder(
+        f"Antiker Gruenderzeit-Kleiderschrank ({width}x{depth}x{height} cm, plans/schrank.jpg)",
+        uv_repeat_cm=80.0,
+    )
     hx = width / 2.0
     hz = depth / 2.0
 
@@ -4308,17 +4397,22 @@ def build_gruenderzeit_wardrobe_obj(
             gx = bx_mid + fi * 1.9
             b.add_box("plinth_flute", "sand_stone", gx - 0.45, gx + 0.45, y_feet1 + 8.6, y_plinth1 - 0.3, pz_f - 1.1, pz_f + 0.15)
 
-    # 3. Main Corpus Carcass (Y = 19.2 .. 194.0 cm)
+    # 3. Main Corpus Carcass (Y = 19.2 .. 194.0 cm) with non-overlapping framed side panels (zero Z-fighting, matching schrank2.jpg)
     door_t = 2.0
     z_door_b = z_corp_f - door_t
-    b.add_box("corpus_body", "white", -hx_c, hx_c, y_plinth1, y_corp1, z_back, z_door_b)
-    # Subtle side-panel framing recess visible in schrank2.jpg
+    side_recess = 0.55
+    b.add_box("corpus_body", "white", -hx_c + side_recess, hx_c - side_recess, y_plinth1, y_corp1, z_back, z_door_b)
     for sx in (-1.0, 1.0):
-        sx_out = sx * hx_c
-        sx_in = sx * (hx_c - 0.45)
-        xa_s, xb_s = min(sx_out, sx_in), max(sx_out, sx_in)
-        b.add_box("side_frame_top", "bone", xa_s, xb_s, y_corp1 - 10.0, y_corp1, z_back + 4.0, z_door_b - 3.0)
-        b.add_box("side_frame_bot", "bone", xa_s, xb_s, y_plinth1, y_plinth1 + 9.0, z_back + 4.0, z_door_b - 3.0)
+        xa_s = -hx_c if sx < 0 else (hx_c - side_recess)
+        xb_s = xa_s + side_recess
+        zf_stile = 6.5
+        zb_stile = 6.5
+        # Perimeter stiles & rails around recessed side panel (matching schrank2.jpg side construction)
+        b.add_box("side_stile_back", "white", xa_s, xb_s, y_plinth1, y_corp1, z_back, z_back + zb_stile)
+        b.add_box("side_stile_front", "white", xa_s, xb_s, y_plinth1, y_corp1, z_door_b - zf_stile, z_door_b)
+        b.add_box("side_rail_bot", "white", xa_s, xb_s, y_plinth1, y_plinth1 + 9.5, z_back + zb_stile, z_door_b - zf_stile)
+        b.add_box("side_rail_mid", "white", xa_s, xb_s, y_plinth1 + 52.0, y_plinth1 + 61.5, z_back + zb_stile, z_door_b - zf_stile)
+        b.add_box("side_rail_top", "white", xa_s, xb_s, y_corp1 - 10.5, y_corp1, z_back + zb_stile, z_door_b - zf_stile)
 
     # 4. Left & Right Fluted Pilasters ('kannelierte Lisenen') + Carved Corbel Capitals ('Konsolenkapitelle')
     pil_w = 9.6

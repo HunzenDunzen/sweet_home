@@ -2123,10 +2123,12 @@ def build_home_xml(
             etree.SubElement(fx_el, "material", name="bone", color=seat_ff, shininess="0.0")
             return
 
-        if kind == "dark_timber_post":
+        if kind in ("dark_timber_post", "timber_post"):
             depth_val = float(fx.get("depth", 15.0))
             fx_x = float(fx["x"])
             fx_y = float(fx["y"])
+            wood_tone = str(fx.get("wood_tone", "dark")).lower()
+            is_light_wood = wood_tone in ("light", "hell", "light_oak_wood")
             r_post = next(
                 (r for r in plan.get("rooms", []) if str(r.get("name", "")) == str(fx.get("room", ""))),
                 None,
@@ -2146,7 +2148,7 @@ def build_home_xml(
             ang_d_post = round(float(fx.get("angle_deg", 0.0))) % 360
             h_neg_z, h_pos_z = (z_s, z_n) if ang_d_post == 180 else (z_n, z_s)
             height_val = max(h_neg_z, h_pos_z)
-            mkey = (f"{kind}_{round(h_neg_z, 1)}_{round(h_pos_z, 1)}", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            mkey = (f"timber_post_{round(h_neg_z, 1)}_{round(h_pos_z, 1)}", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
             if mkey not in custom_mesh_cache:
                 raw_obj = build_dark_timber_post_obj(
                     width=width_val,
@@ -2156,12 +2158,17 @@ def build_home_xml(
                 )
                 custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
             model_id, model_size = custom_mesh_cache[mkey]
+            default_lbl = (
+                "Bestands-Holzbalken hell (15×15 cm)"
+                if is_light_wood
+                else "Bestands-Holzbalken dunkel (15×15 cm)"
+            )
             fx_el = etree.SubElement(
                 parent_el,
                 "pieceOfFurniture",
                 id=str(fx["id"]),
                 level="level_dg",
-                name=str(fx.get("label", "Bestands-Holzbalken dunkel (15×15 cm)")),
+                name=str(fx.get("label", default_lbl)),
                 creator="Dachstuhl Bestand (procedural)",
                 model=model_id,
                 icon=_get_custom_icon(),
@@ -2177,16 +2184,23 @@ def build_home_xml(
             )
             timb_shine = _fmt_float(float(fx.get("shininess", 0.0)))
             mat_timb = etree.SubElement(fx_el, "material", name="tan", shininess=timb_shine)
-            t_id, tw, th = _get_material_tex("dark_aged_timber")
+            if is_light_wood:
+                t_id, tw, th = _get_material_tex("light_oak_wood")
+                tex_lbl = "Bestands-Holzbalken hell matt"
+                groove_col = "FF8F7B62"
+            else:
+                t_id, tw, th = _get_material_tex("dark_aged_timber")
+                tex_lbl = "Bestands-Holzbalken dunkel matt"
+                groove_col = "FF231710"
             etree.SubElement(
                 mat_timb,
                 "texture",
-                name="Bestands-Holzbalken dunkel matt",
+                name=tex_lbl,
                 width=_fmt_float(tw),
                 height=_fmt_float(th),
                 image=t_id,
             )
-            etree.SubElement(fx_el, "material", name="charcoal", color="FF231710", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="charcoal", color=groove_col, shininess="0.0")
             return
 
         if kind == "double_bed":
@@ -2544,6 +2558,45 @@ def build_home_xml(
             etree.SubElement(fx_el, "material", name="charcoal", color="FF26282B", shininess="0.06")
             return
 
+        if kind == "designfabrik_seifenspender_beige":
+            depth_val = float(fx.get("depth", 9.0))
+            height_val = float(fx.get("height", 16.5))
+            mkey = (kind, 0.0, 0.0, 0.0)
+            if mkey not in custom_mesh_cache:
+                raw_obj = (assets_models_dir / "designfabrik_seifenspender_beige.obj").read_bytes()
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(
+                    fx.get(
+                        "label",
+                        "Designfabrik Hamburg Glas-Seifenspender Wandmontage ohne Bohren, Beige (250 ml)",
+                    )
+                ),
+                creator="Designfabrik Hamburg 3D (Wandmontage Beige)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="false",
+            )
+            beige_ff = _normalize_hex(fx.get("color_hex", "#CEC7BA"), prefix="FF")
+            etree.SubElement(fx_el, "material", name="beige_metal", color=beige_ff, shininess="0.05")
+            etree.SubElement(fx_el, "material", name="beige_glass", color="FFD6D0C4", shininess="0.08")
+            etree.SubElement(fx_el, "material", name="bone", color="FFF8F6F0", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF2B2B2B", shininess="0.04")
+            return
+
         if kind == "wc_abkofferung_130":
             x_w_a = float(fx.get("x_west", 625.3))
             x_e_a = float(fx.get("x_east", 728.0))
@@ -2854,13 +2907,15 @@ def build_home_xml(
             etree.SubElement(fx_el, "material", name="charcoal", color="FF1A1C1E", shininess="0.05")
             return
 
-        if kind == "round_mirror":
-            depth_val = float(fx.get("depth", 1.8))
+        if kind in ("round_mirror", "round_led_mirror"):
+            is_led_m = kind == "round_led_mirror"
+            depth_val = float(fx.get("depth", 3.2 if is_led_m else 1.8))
             height_val = float(fx.get("height", width_val))
-            elev_val = float(fx.get("elevation", 104.0))
+            elev_val = float(fx.get("elevation", 108.0 if is_led_m else 104.0))
             mkey = (kind, 0.0, 0.0, 0.0)
             if mkey not in custom_mesh_cache:
-                raw_obj = (assets_models_dir / "round_mirror_60_ccby.obj").read_bytes()
+                fname_m = "round_led_mirror_60_ccby.obj" if is_led_m else "round_mirror_60_ccby.obj"
+                raw_obj = (assets_models_dir / fname_m).read_bytes()
                 custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
             model_id, model_size = custom_mesh_cache[mkey]
             fx_el = etree.SubElement(
@@ -2868,7 +2923,7 @@ def build_home_xml(
                 "pieceOfFurniture",
                 id=str(fx["id"]),
                 level="level_dg",
-                name=str(fx.get("label", "Runder Spiegel Ø 60 cm")),
+                name=str(fx.get("label", "Runder Spiegel Ø 60 cm mit eingebautem LED-Randlicht" if is_led_m else "Runder Spiegel Ø 60 cm")),
                 creator="Sweet Home 3D Contributors (CC-BY 3.0 / Free Art License)",
                 license="CC-BY 3.0 / Free Art License",
                 model=model_id,
@@ -2885,6 +2940,7 @@ def build_home_xml(
             )
             frame_ff = _normalize_hex(fx.get("frame_color_hex", "#F4F3EF"), prefix="FF")
             etree.SubElement(fx_el, "material", name="white", color=frame_ff, shininess="0.05")
+            etree.SubElement(fx_el, "material", name="led_ring", color="FFFFF9EC", shininess="0.20")
             etree.SubElement(fx_el, "material", name="black", color="FF222426", shininess="0.0")
             return
 
@@ -3802,6 +3858,30 @@ def build_home_xml(
                 elev_val = float(lt.get("elevation", 172.0))
                 # Two forward-offset opal-bar emitters clear of the mirror frame below for even basin & room illumination
                 light_sources = [(0.24, 0.92, 0.22), (0.76, 0.92, 0.22)]
+            elif kind == "light_round_mirror_rim":
+                # Expand light bounding box in front of & around the D=60 cm mirror (68 x 8.0 x 68 cm, rear flush with wall)
+                # so all 8 full-flux SphereLights sit 100% outside the mirror mesh (both radially for the 360-deg wall halo
+                # and forward for bright facial & washbasin illumination)!
+                orig_d = depth_val
+                width_val = width_val + 8.0      # 68.0 cm (-34..+34)
+                height_val = float(lt.get("height", 60.0)) + 8.0  # 68.0 cm
+                depth_val = orig_d + 4.8         # 8.0 cm (rear stays at wall, front extends +8.0 cm into room)
+                elev_val = float(lt.get("elevation", 108.0)) - 4.0
+                # Shift center +2.4 cm forward along local +Z = (-sin(angle), +cos(angle)) so rear plane stays on wall
+                x_pos = x_pos - math.sin(angle) * 2.4
+                y_pos = y_pos + math.cos(angle) * 2.4
+                light_sources = []
+                for k_r in range(8):
+                    a_r = 2.0 * math.pi * k_r / 8.0
+                    if k_r % 2 == 0:
+                        # 4 outer perimeter wall-halo emitters (R=32.2 cm -> 32.2/68=0.474, 2.0 cm off wall -> y=0.25)
+                        rr = 32.2 / width_val
+                        yy = 0.25
+                    else:
+                        # 4 front rim emitters (R=28.5 cm -> 28.5/68=0.419, 6.2 cm off wall / 3.0 cm proud of mirror -> y=0.78)
+                        rr = 28.5 / width_val
+                        yy = 0.78
+                    light_sources.append((0.5 + rr * math.cos(a_r), yy, 0.5 + rr * math.sin(a_r)))
             else:
                 height_val = float(lt.get("height", 10.0))
                 elev_val = float(lt.get("elevation", 180.0))
@@ -3812,8 +3892,23 @@ def build_home_xml(
                 else:
                     light_sources = [(0.5, 0.78, 0.01)]
 
-            pendant_ccby_path = Path(__file__).resolve().parent / "assets" / "models" / "island_pendant_slim_black_ccby.obj"
-            if kind == "light_pendant_island" and pendant_ccby_path.is_file():
+            assets_dir_lt = Path(__file__).resolve().parent / "assets" / "models"
+            pendant_ccby_path = assets_dir_lt / "island_pendant_slim_black_ccby.obj"
+            round_led_ring_path = assets_dir_lt / "round_led_mirror_60_light_ring.obj"
+            if kind == "light_round_mirror_rim":
+                # Tiny 0.1 cm transparent glass anchor so all 8 perimeter SphereLights are 100% unoccluded!
+                tkey = ("transparent_light_proxy_anchor", 0.0, 0.0, 0.0)
+                if tkey not in custom_mesh_cache:
+                    raw_tp = (
+                        b"# Transparent light proxy\n"
+                        b"v -0.5 0.0 -0.5\nv -0.499 0.001 -0.5\nv -0.5 0.0 -0.499\n"
+                        b"v 0.5 1.0 0.5\nv 0.499 0.999 0.5\nv 0.5 1.0 0.499\n"
+                        b"g sweethome3d_window_pane\nusemtl glasstransparent\n"
+                        b"f 1 2 3\nf 4 5 6\n"
+                    )
+                    custom_mesh_cache[tkey] = (bundler.register_raw(raw_tp), len(raw_tp))
+                mid_id, msize = custom_mesh_cache[tkey]
+            elif kind == "light_pendant_island" and pendant_ccby_path.is_file():
                 mkey = ("island_pendant_slim_black_ccby", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
                 if mkey not in custom_mesh_cache:
                     raw_obj = adapt_slim_black_pendant_obj(pendant_ccby_path.read_bytes(), height_val)
@@ -3909,6 +4004,7 @@ def build_home_xml(
             "light_wall_viqu": "0.056",
             "light_pendant_island": "0.12",
             "light_shelf_uplight": "0.05",
+            "light_round_mirror_rim": "0.045",
         }
         spot_diam = spot_diam_map.get(kind)
         if kind == "light_voute_brass":
@@ -3934,6 +4030,7 @@ def build_home_xml(
         shade_charcoal_ff = "FF141618" if kind == "light_pendant_island" else "FF1E2023"
         shade_shine = "0.10" if kind == "light_pendant_island" else "0.15"
         etree.SubElement(l_el, "material", name="white", color="FFF5F4F0", shininess="0.0")
+        etree.SubElement(l_el, "material", name="led_ring", color="FFFFF9EC", shininess="0.25")
         etree.SubElement(l_el, "material", name="bone", color="FFFFF7E4", shininess="0.15")
         etree.SubElement(l_el, "material", name="charcoal", color=shade_charcoal_ff, shininess=shade_shine)
         etree.SubElement(l_el, "material", name="black", color="FF0C0E10", shininess="0.0")

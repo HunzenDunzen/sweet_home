@@ -89,9 +89,9 @@ WALKTHROUGH_KEYFRAMES: list[tuple[float, float, float, float, float, float, floa
 
 QUALITY_PRESETS: dict[str, tuple[int, int, int, int, int]] = {
     # preset -> (raytrace_w, raytrace_h, raytrace_fps, out_fps, max_light_samples)
-    "preview": (360, 640, 4, 24, 1),
-    "standard": (450, 800, 5, 30, 1),
-    "high": (540, 960, 6, 30, 1),
+    "preview": (360, 640, 6, 6, 1),
+    "standard": (450, 800, 10, 10, 1),
+    "high": (540, 960, 15, 15, 1),
 }
 
 
@@ -392,16 +392,14 @@ def main(argv: list[str] | None = None) -> int:
         dt_render = time.monotonic() - t0
         print(f"[WALKTHROUGH] All {n_frames} raytraced frames completed in {dt_render:.1f}s ({dt_render / n_frames:.2f}s/frame).")
 
-        # Encode 1080x1920 Full HD 9:16 H.264 MP4:
-        #   1. Gentle spatio-temporal 3D denoise (hqdn3d) at native raytrace resolution for clean block matching
-        #   2. Bidirectional motion-compensated optical flow (minterpolate) at native resolution -> silky-smooth 30 fps
-        #   3. Lanczos upscale + crisp architectural unsharp mask to 1080x1920 Full HD smartphone portrait
+        # Encode 1080x1920 Full HD 9:16 H.264 MP4 directly from native raytraced frames (no optical-flow interpolation):
+        #   1. Gentle spatio-temporal 3D denoise (hqdn3d) at native raytrace resolution
+        #   2. Lanczos upscale + crisp architectural unsharp mask to 1080x1920 Full HD smartphone portrait
         ffmpeg_exe = shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
         vf_chain = (
-            f"hqdn3d=1.6:1.2:2.5:2.0,"
-            f"minterpolate=fps={out_fps}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,"
-            f"scale=1080:1920:flags=lanczos,"
-            f"unsharp=5:5:0.45:5:5:0.0"
+            "hqdn3d=1.4:1.0:2.0:1.6,"
+            "scale=1080:1920:flags=lanczos,"
+            "unsharp=5:5:0.45:5:5:0.0"
         )
         ff_cmd = [
             str(ffmpeg_exe),
@@ -415,9 +413,13 @@ def main(argv: list[str] | None = None) -> int:
             "-c:v",
             "libx264",
             "-preset",
-            "medium",
+            "slow",
             "-crf",
-            "18",
+            "24",
+            "-maxrate",
+            "4200k",
+            "-bufsize",
+            "8400k",
             "-profile:v",
             "high",
             "-level",
@@ -428,7 +430,7 @@ def main(argv: list[str] | None = None) -> int:
             "+faststart",
             str(out_mp4),
         ]
-        print(f"[WALKTHROUGH] Encoding smartphone Full-HD 9:16 H.264 MP4 (1080x1920 @ {out_fps} fps) -> {out_mp4}")
+        print(f"[WALKTHROUGH] Encoding smartphone Full-HD 9:16 H.264 MP4 (1080x1920 @ {rt_fps} fps, native frames) -> {out_mp4}")
         subprocess.run(ff_cmd, check=True)
         sz_mb = out_mp4.stat().st_size / (1024.0 * 1024.0)
         print(f"[OK] Smartphone walkthrough video saved: {out_mp4} ({sz_mb:.2f} MB, total elapsed {time.monotonic() - t0:.1f}s)")

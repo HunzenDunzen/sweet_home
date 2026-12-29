@@ -275,7 +275,7 @@ public class Sh3dNativeCheck {
         initWin32HighQos();
         final int nCpu = Runtime.getRuntime().availableProcessors();
         final int desiredThreads = Integer.getInteger("sunflow.threads", nCpu + 2);
-        final int indoorSamples = cullFarLights ? Integer.getInteger("sunflow.indoorSamples", 6) : 3;
+        final int indoorSamples = cullFarLights ? Integer.getInteger("sunflow.indoorSamples", 2) : 2;
         final double maxDistCm = 920.0;
         final double r2Max = maxDistCm * maxDistCm;
 
