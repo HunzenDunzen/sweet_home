@@ -1,0 +1,920 @@
+#!/usr/bin/env python3
+"""Blender 4.3+ headless Cycles GPU (Intel Arc oneAPI + OIDN) architectural renderer for Clemensstr. 73 DG.
+
+Executed inside Blender:
+    blender.exe --background --python scripts/blender_scene_worker.py -- --jobs <jobs.json>
+
+Features:
+  - Imports native Sweet Home 3D CSG geometry (`scene.obj` + textures) at exact meter scale (1 cm -> 0.01 m).
+  - Enables Intel Arc GPU hardware raytracing (`ONEAPI` / `OPTIX` / `CUDA` / `HIP` auto-detect) + OpenImageDenoise
+    with Albedo & Normal passes (`RGB_ALBEDO_NORMAL`) and `use_persistent_data = True` so all 19 photos or 600+
+    video frames keep meshes, BVH, and textures resident in VRAM across renders.
+  - Upgrades all 160+ materials to physically-based Cycles shaders:
+      * Architectural daylight-portal window/skylight glass (Fresnel glossy reflection + zero-noise shadow rays)
+      * True raytraced chrome mirrors (`Bad` 4-door Spiegelschrank & `WC` frameless Ø60 cm round LED mirror)
+      * Refractive 3D vertical-fluted Riffelglas shower cabin (`fix_bad_dusche`)
+      * Emissive warm-white opal LED diffusers & perimeter WC mirror halo
+      * Matte RAL-9016 walls/ceilings, velvety petrol corduroy Cosima sofa (with microfiber sheen & rib bump),
+        oiled herringbone oak parquet with subtle wood grain micro-bump, matte Greige 30×30/60×60 tiles,
+        Cosentino Dekton REM countertops, brushed stainless steel, brass handles, and aged copper Gauben.
+  - Builds physical architectural lights directly from `scene_lights.json` + `plans_converted/lighting.yaml`:
+      * Directional `SPOT` lights (including 16° inward-tilted Gaube spots, 48V track spots, magnetic H-beam spots,
+        kitchen island pendants, upward `Vi-QU` ceiling washers, and mini brass vase uplight)
+      * Smooth linear `AREA` lights (`Wi-VO_GI-ME` Flur wall-grazing brass cove, `Ba-PI` indirect ridge/beam LEDs,
+        recessed oak kitchen shelf LED, `Bad` mirror bar, and 7× `DFF` skylight reveal LEDs)
+      * Soft circular `DISK` `AREA` light for the round WC LED mirror + Nishita Daylight Sky & Sun.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import bpy
+import mathutils
+from mathutils import Vector
+
+
+def set_bsdf(bsdf: bpy.types.Node, names: tuple[str, ...], value) -> None:
+    for nm in names:
+        if nm in bsdf.inputs:
+            bsdf.inputs[nm].default_value = value
+            return
+
+
+def sh3d_pos_to_blender(x_cm: float, y_cm: float, z_cm: float) -> Vector:
+    return Vector((0.01 * float(x_cm), -0.01 * float(y_cm), 0.01 * float(z_cm)))
+
+
+def sh3d_cam_rot_to_blender(yaw_rad: float, pitch_rad: float) -> mathutils.Euler:
+    """Convert Sweet Home 3D Camera (yaw_rad, pitch_rad) to Blender camera Euler rotation.
+    In SH3D: yaw=0 looks South (+y_sh3d -> -Y_bl), yaw=90° looks West (-x_sh3d -> -X_bl),
+    yaw=180° looks North (-y_sh3d -> +Y_bl), and pitch > 0 tilts downward (-Z_bl)."""
+    cp = math.cos(pitch_rad)
+    dx = -math.sin(yaw_rad) * cp
+    dy = -math.cos(yaw_rad) * cp
+    dz = -math.sin(pitch_rad)
+    fwd = Vector((dx, dy, dz))
+    if fwd.length_squared < 1e-9:
+        fwd = Vector((0.0, -1.0, 0.0))
+    fwd.normalize()
+    return fwd.to_track_quat("-Z", "Y").to_euler()
+
+
+def configure_cycles_gpu(
+    samples: int = 96,
+    adaptive_threshold: float = 0.022,
+    denoise_prefilter: str = "ACCURATE",
+    fast_gi_mode: bool = False,
+) -> str:
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.render.use_persistent_data = True
+
+    cycles_prefs = bpy.context.preferences.addons["cycles"].preferences
+    chosen_backend = "CPU"
+    for backend in ("ONEAPI", "OPTIX", "CUDA", "HIP", "METAL"):
+        try:
+            cycles_prefs.compute_device_type = backend
+            cycles_prefs.get_devices()
+            gpu_devs = [d for d in cycles_prefs.devices if d.type == backend]
+            if gpu_devs:
+                for d in cycles_prefs.devices:
+                    # Enable dedicated/integrated GPU devices exclusively so slow CPU tiles don't bottleneck GPU frames
+                    d.use = d.type == backend
+                chosen_backend = f"{backend} ({', '.join(d.name for d in gpu_devs)})"
+                break
+        except Exception:
+            continue
+
+    scene.cycles.device = "GPU" if chosen_backend != "CPU" else "CPU"
+    scene.cycles.samples = int(samples)
+    scene.cycles.use_adaptive_sampling = True
+    scene.cycles.adaptive_threshold = float(adaptive_threshold)
+    scene.cycles.adaptive_min_samples = max(12, min(32, int(samples) // 3))
+
+    # Multi-bounce physical Global Illumination (critical for upward Vi-QU & Ba-PI ceiling washers!)
+    if fast_gi_mode:
+        scene.cycles.max_bounces = 4
+        scene.cycles.diffuse_bounces = 2
+        scene.cycles.glossy_bounces = 2
+        scene.cycles.transmission_bounces = 4
+        scene.cycles.transparent_max_bounces = 6
+    else:
+        scene.cycles.max_bounces = 6
+        scene.cycles.diffuse_bounces = 3
+        scene.cycles.glossy_bounces = 3
+        scene.cycles.transmission_bounces = 6
+        scene.cycles.transparent_max_bounces = 8
+
+    scene.cycles.caustics_reflective = False
+    scene.cycles.caustics_refractive = False
+    scene.cycles.filter_glossy = 0.8
+    scene.cycles.sample_clamp_direct = 14.0
+    scene.cycles.sample_clamp_indirect = 6.0
+    scene.cycles.light_sampling_threshold = 0.015
+
+    # OpenImageDenoise with Albedo + Normal AOV guidance for crisp wood grain, herringbone & tile joints
+    scene.cycles.use_denoising = True
+    scene.cycles.denoiser = "OPENIMAGEDENOISE"
+    scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+    scene.cycles.denoising_prefilter = denoise_prefilter
+    if hasattr(scene.cycles, "denoising_use_gpu"):
+        scene.cycles.denoising_use_gpu = chosen_backend != "CPU"
+
+    # Photographic tone mapping (AgX / Filmic)
+    vs = scene.view_settings
+    try:
+        vs.view_transform = "AgX"
+        vs.look = "AgX - Medium High Contrast"
+    except Exception:
+        vs.view_transform = "Filmic"
+        vs.look = "Medium High Contrast"
+    vs.exposure = 0.35
+    vs.gamma = 1.0
+
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGB"
+    scene.render.image_settings.color_depth = "8"
+    scene.render.image_settings.compression = 15
+    return chosen_backend
+
+
+def _build_arch_glass_shader(mat: bpy.types.Material, tint=(0.985, 0.994, 1.0, 1.0), smoked: bool = False) -> None:
+    """Zero-noise architectural window/skylight glass:
+    Shadow & diffuse GI rays pass straight through `Transparent BSDF`, while camera & glossy rays see crisp Fresnel reflections."""
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    math_max = nt.nodes.new("ShaderNodeMath")
+    math_max.operation = "MAXIMUM"
+    nt.links.new(lp.outputs["Is Shadow Ray"], math_max.inputs[0])
+    nt.links.new(lp.outputs["Is Diffuse Ray"], math_max.inputs[1])
+
+    trans_gi = nt.nodes.new("ShaderNodeBsdfTransparent")
+    trans_gi.inputs["Color"].default_value = (0.32, 0.33, 0.35, 1.0) if smoked else (0.985, 0.992, 1.0, 1.0)
+
+    trans_cam = nt.nodes.new("ShaderNodeBsdfTransparent")
+    trans_cam.inputs["Color"].default_value = (0.12, 0.13, 0.15, 1.0) if smoked else tint
+
+    glossy = nt.nodes.new("ShaderNodeBsdfGlossy")
+    glossy.inputs["Color"].default_value = (0.95, 0.98, 1.0, 1.0)
+    glossy.inputs["Roughness"].default_value = 0.015
+
+    fresnel = nt.nodes.new("ShaderNodeFresnel")
+    fresnel.inputs["IOR"].default_value = 1.52
+
+    mix_cam = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(fresnel.outputs["Fac"], mix_cam.inputs["Fac"])
+    nt.links.new(trans_cam.outputs["BSDF"], mix_cam.inputs[1])
+    nt.links.new(glossy.outputs["BSDF"], mix_cam.inputs[2])
+
+    mix_final = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(math_max.outputs["Value"], mix_final.inputs["Fac"])
+    nt.links.new(mix_cam.outputs["Shader"], mix_final.inputs[1])
+    nt.links.new(trans_gi.outputs["BSDF"], mix_final.inputs[2])
+
+    nt.links.new(mix_final.outputs["Shader"], out.inputs["Surface"])
+
+
+def _build_riffelglas_shader(mat: bpy.types.Material) -> None:
+    """Crystal-clear refractive vertical-fluted Riffelglas for Bad shower cabin (16 mm vertical flutes, zero TIR darkening)."""
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    math_max = nt.nodes.new("ShaderNodeMath")
+    math_max.operation = "MAXIMUM"
+    nt.links.new(lp.outputs["Is Shadow Ray"], math_max.inputs[0])
+    nt.links.new(lp.outputs["Is Diffuse Ray"], math_max.inputs[1])
+
+    trans_gi = nt.nodes.new("ShaderNodeBsdfTransparent")
+    trans_gi.inputs["Color"].default_value = (0.96, 0.985, 0.98, 1.0)
+
+    # Vertical sinusoidal flutes across both X and Y horizontal axes (~16 mm reed pitch)
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tex_coord.outputs["Object"], sep.inputs["Vector"])
+
+    add_xy = nt.nodes.new("ShaderNodeMath")
+    add_xy.operation = "ADD"
+    nt.links.new(sep.outputs["X"], add_xy.inputs[0])
+    nt.links.new(sep.outputs["Y"], add_xy.inputs[1])
+
+    comb = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(add_xy.outputs["Value"], comb.inputs["X"])
+
+    wave = nt.nodes.new("ShaderNodeTexWave")
+    wave.wave_type = "BANDS"
+    wave.bands_direction = "X"
+    wave.wave_profile = "SIN"
+    wave.inputs["Scale"].default_value = 36.0
+    wave.inputs["Distortion"].default_value = 0.0
+    nt.links.new(comb.outputs["Vector"], wave.inputs["Vector"])
+
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.42
+    bump.inputs["Distance"].default_value = 0.006
+    nt.links.new(wave.outputs["Color"], bump.inputs["Height"])
+
+    # Thin-slab effective IOR=1.13 prevents double-box Total Internal Reflection darkening while visibly fluting the tiles/shower inside!
+    refract = nt.nodes.new("ShaderNodeBsdfRefraction")
+    refract.inputs["Color"].default_value = (0.965, 0.992, 0.988, 1.0)
+    refract.inputs["Roughness"].default_value = 0.045
+    refract.inputs["IOR"].default_value = 1.13
+    nt.links.new(bump.outputs["Normal"], refract.inputs["Normal"])
+
+    glossy = nt.nodes.new("ShaderNodeBsdfGlossy")
+    glossy.inputs["Color"].default_value = (0.98, 0.995, 1.0, 1.0)
+    glossy.inputs["Roughness"].default_value = 0.025
+    nt.links.new(bump.outputs["Normal"], glossy.inputs["Normal"])
+
+    fresnel = nt.nodes.new("ShaderNodeFresnel")
+    fresnel.inputs["IOR"].default_value = 1.50
+    nt.links.new(bump.outputs["Normal"], fresnel.inputs["Normal"])
+
+    mix_cam = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(fresnel.outputs["Fac"], mix_cam.inputs["Fac"])
+    nt.links.new(refract.outputs["BSDF"], mix_cam.inputs[1])
+    nt.links.new(glossy.outputs["BSDF"], mix_cam.inputs[2])
+
+    mix_final = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(math_max.outputs["Value"], mix_final.inputs["Fac"])
+    nt.links.new(mix_cam.outputs["Shader"], mix_final.inputs[1])
+    nt.links.new(trans_gi.outputs["BSDF"], mix_final.inputs[2])
+    nt.links.new(mix_final.outputs["Shader"], out.inputs["Surface"])
+
+
+def upgrade_materials_to_pbr() -> None:
+    """Convert all OBJ/MTL imported materials into realistic architectural PBR shaders."""
+    for mat in list(bpy.data.materials):
+        if not mat.use_nodes or not mat.node_tree:
+            continue
+        nm = mat.name.lower()
+        nt = mat.node_tree
+
+        # 1. Special glass & Riffelglas shaders
+        if nm == "pbr_riffelglas":
+            _build_riffelglas_shader(mat)
+            continue
+        if nm in ("glasstransparent", "flltgrey") or "sweethome3d_window_pane" in nm:
+            _build_arch_glass_shader(mat, smoked=False)
+            continue
+        if nm == "smoked_glass":
+            _build_arch_glass_shader(mat, smoked=True)
+            continue
+
+        bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is None:
+            continue
+
+        # Ensure all Image Texture nodes wrap negative UVs (`[-1, 0]` from SH3D Room3D) cleanly with REPEAT
+        img_node = next((n for n in nt.nodes if n.type == "TEX_IMAGE"), None)
+        if img_node is not None:
+            img_node.extension = "REPEAT"
+            img_node.interpolation = "Smart"
+
+        # Helper to attach subtle micro-bump from existing diffuse image texture
+        def attach_texture_bump(strength: float = 0.08, distance: float = 0.003) -> None:
+            if img_node is None:
+                return
+            bump = nt.nodes.new("ShaderNodeBump")
+            bump.inputs["Strength"].default_value = strength
+            bump.inputs["Distance"].default_value = distance
+            nt.links.new(img_node.outputs["Color"], bump.inputs["Height"])
+            nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+        # 2. True raytraced Mirrors (`fix_bad_spiegelschrank` & `fix_wc_spiegel_rund`)
+        if "sweethome3d_window_mirror" in nm:
+            set_bsdf(bsdf, ("Base Color",), (0.96, 0.97, 0.975, 1.0))
+            set_bsdf(bsdf, ("Metallic",), 1.0)
+            set_bsdf(bsdf, ("Roughness",), 0.006)
+            continue
+
+        # 3. Emissive warm-white LED rims & luminaire emitters
+        if nm == "pbr_led_emitter_warm" or "emitter" in nm or "opal_bar" in nm or "opal_led" in nm:
+            set_bsdf(bsdf, ("Base Color",), (1.0, 0.97, 0.90, 1.0))
+            set_bsdf(bsdf, ("Roughness",), 0.35)
+            set_bsdf(bsdf, ("Emission Color", "Emission"), (1.0, 0.94, 0.82, 1.0))
+            set_bsdf(bsdf, ("Emission Strength",), 14.0 if nm == "pbr_led_emitter_warm" else 7.5)
+            continue
+
+        # Ma-ZE Japanese Washi paper dining lantern shade
+        if "light_dg_e_e2" in nm and ("white" in nm or "bone" in nm or "paper" in nm or "shade" in nm):
+            set_bsdf(bsdf, ("Base Color",), (0.99, 0.97, 0.92, 1.0))
+            set_bsdf(bsdf, ("Roughness",), 0.82)
+            set_bsdf(bsdf, ("Transmission Weight", "Transmission"), 0.28)
+            set_bsdf(bsdf, ("Emission Color", "Emission"), (1.0, 0.92, 0.76, 1.0))
+            set_bsdf(bsdf, ("Emission Strength",), 2.4)
+            continue
+
+        # Fireplace embers subtle glow
+        if "embers" in nm:
+            set_bsdf(bsdf, ("Emission Color", "Emission"), (1.0, 0.36, 0.08, 1.0))
+            set_bsdf(bsdf, ("Emission Strength",), 2.0)
+            continue
+
+        # 4. Semantic custom PBR materials from exporter
+        if nm == "pbr_beige_frosted_glass":
+            set_bsdf(bsdf, ("Base Color",), (0.84, 0.81, 0.76, 1.0))
+            set_bsdf(bsdf, ("Roughness",), 0.24)
+            set_bsdf(bsdf, ("Transmission Weight", "Transmission"), 0.42)
+            set_bsdf(bsdf, ("IOR",), 1.51)
+            continue
+        if nm == "pbr_beige_matte_metal":
+            set_bsdf(bsdf, ("Base Color",), (0.81, 0.78, 0.73, 1.0))
+            set_bsdf(bsdf, ("Metallic",), 0.15)
+            set_bsdf(bsdf, ("Roughness",), 0.68)
+            continue
+        if nm == "pbr_sanitary_ceramic":
+            set_bsdf(bsdf, ("Base Color",), (0.975, 0.975, 0.965, 1.0))
+            set_bsdf(bsdf, ("Roughness",), 0.14)
+            set_bsdf(bsdf, ("Coat Weight", "Clearcoat"), 0.35)
+            set_bsdf(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.06)
+            continue
+        if nm == "pbr_polished_chrome":
+            set_bsdf(bsdf, ("Base Color",), (0.86, 0.88, 0.90, 1.0))
+            set_bsdf(bsdf, ("Metallic",), 0.97)
+            set_bsdf(bsdf, ("Roughness",), 0.07)
+            continue
+        if nm == "pbr_dark_metal":
+            set_bsdf(bsdf, ("Base Color",), (0.12, 0.13, 0.15, 1.0))
+            set_bsdf(bsdf, ("Metallic",), 0.65)
+            set_bsdf(bsdf, ("Roughness",), 0.38)
+            continue
+
+        # 5. Room floors (oiled herringbone oak parquet vs matte Chicco Greige tiles vs Larch Loggia deck)
+        if nm.startswith("room_"):
+            set_bsdf(bsdf, ("Metallic",), 0.0)
+            if "bad" in nm or "wc" in nm:
+                # Matte Chicco Greige 30×30 floor tiles
+                set_bsdf(bsdf, ("Roughness",), 0.74)
+                set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.28)
+                attach_texture_bump(strength=0.09, distance=0.003)
+            elif "terrasse" in nm:
+                set_bsdf(bsdf, ("Roughness",), 0.82)
+                attach_texture_bump(strength=0.14, distance=0.005)
+            else:
+                # Oiled herringbone solid oak parquet with Fries (natural satin-matte oiled finish!)
+                set_bsdf(bsdf, ("Roughness",), 0.56)
+                set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.34)
+                attach_texture_bump(strength=0.07, distance=0.0025)
+            continue
+
+        # 6. Matte RAL-9016 walls & ceilings
+        if nm.startswith("wall_") or "ceiling_" in nm:
+            set_bsdf(bsdf, ("Metallic",), 0.0)
+            set_bsdf(bsdf, ("Roughness",), 0.93)
+            set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.20)
+            continue
+
+        # 7. Cosima Petrol Corduroy Sofa (velvety matte cord with microfiber sheen & rib relief, zero specular shine!)
+        if "cosima" in nm:
+            set_bsdf(bsdf, ("Metallic",), 0.0)
+            set_bsdf(bsdf, ("Roughness",), 0.95)
+            set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.12)
+            set_bsdf(bsdf, ("Sheen Weight", "Sheen"), 0.62)
+            set_bsdf(bsdf, ("Sheen Roughness",), 0.65)
+            attach_texture_bump(strength=0.22, distance=0.004)
+            continue
+
+        # 8. 65-inch TV screen & sleek dark OLED rear chassis/bezel
+        if "tv_65_inch" in nm:
+            if "screen" in nm:
+                set_bsdf(bsdf, ("Base Color",), (0.015, 0.017, 0.022, 1.0))
+                set_bsdf(bsdf, ("Metallic",), 0.0)
+                set_bsdf(bsdf, ("Roughness",), 0.08)
+                set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.55)
+            else:
+                set_bsdf(bsdf, ("Base Color",), (0.032, 0.034, 0.038, 1.0))
+                set_bsdf(bsdf, ("Metallic",), 0.25)
+                set_bsdf(bsdf, ("Roughness",), 0.42)
+            continue
+
+        # 9. Metals: Brass handles & cove lip, Chrome/Brushed Stainless taps, Copper Gauben, DB-703 H-Beam, Jansen Steel
+        if "gaube" in nm and "bronze" in nm:
+            # Patinated copper Schleppgauben cladding
+            set_bsdf(bsdf, ("Metallic",), 0.88)
+            set_bsdf(bsdf, ("Roughness",), 0.36)
+            continue
+        if nm.startswith("bronze") and ("handle" in nm or "brass" in nm or nm == "bronze"):
+            # Brushed brass kitchen handles & Flur cove lip
+            set_bsdf(bsdf, ("Base Color",), (0.83, 0.66, 0.28, 1.0))
+            set_bsdf(bsdf, ("Metallic",), 0.94)
+            set_bsdf(bsdf, ("Roughness",), 0.24)
+            continue
+        if "armatur" in nm or "faucet" in nm or "moka_metal" in nm or "sink_basin" in nm:
+            # Brushed stainless steel kitchen faucet, sink & Bialetti espresso maker
+            set_bsdf(bsdf, ("Metallic",), 0.93)
+            set_bsdf(bsdf, ("Roughness",), 0.24)
+            attach_texture_bump(strength=0.04, distance=0.0015)
+            continue
+        if nm.startswith("silver") and any(
+            k in nm for k in ("dusche", "waschtisch", "handtuch_hk", "alu_channel", "spiegelleuchte")
+        ):
+            set_bsdf(bsdf, ("Metallic",), 0.94)
+            set_bsdf(bsdf, ("Roughness",), 0.14)
+            continue
+        if "stahltraeger" in nm:
+            # DB 703 micaceous iron oxide lacquer
+            set_bsdf(bsdf, ("Metallic",), 0.58)
+            set_bsdf(bsdf, ("Roughness",), 0.44)
+            attach_texture_bump(strength=0.08, distance=0.002)
+            continue
+        if "win_atelier" in nm and "charcoal" in nm:
+            # Jansen dark steel mullions
+            set_bsdf(bsdf, ("Metallic",), 0.65)
+            set_bsdf(bsdf, ("Roughness",), 0.38)
+            continue
+
+        # 10. Ceramic washbasins, shower tray & bathtub
+        if ("waschtisch" in nm and "rectangle09" in nm) or ("dusche" in nm and "tray" in nm):
+            set_bsdf(bsdf, ("Roughness",), 0.16)
+            set_bsdf(bsdf, ("Coat Weight", "Clearcoat"), 0.30)
+            continue
+
+        # 11. Matte Stone, Tiles & Timber (Dekton REM, Jura marble, Nero Assoluto, Greige 60×60, Stäbchenfliesen, Wood)
+        if img_node is not None:
+            set_bsdf(bsdf, ("Metallic",), 0.0)
+            if any(k in nm for k in ("fensterbrett", "bistrotisch", "sand_stone", "abkofferung")):
+                # Matte honed stone / Dekton REM / matte stick & Greige wall tiles
+                set_bsdf(bsdf, ("Roughness",), 0.68)
+                set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.32)
+                attach_texture_bump(strength=0.07, distance=0.0025)
+            else:
+                # Matte solid timber beams, SKOGSTA acacia table, PAX light wood, Gründerzeit chalk-paint wardrobe, Loggia larch
+                set_bsdf(bsdf, ("Roughness",), 0.80)
+                set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.24)
+                attach_texture_bump(strength=0.09, distance=0.003)
+            continue
+
+        # 12. Default matte architectural lacquer/furniture (RAL 9016 doors, baseboards, matte white kitchen/bookshelf/PAX/AddStoris)
+        set_bsdf(bsdf, ("Metallic",), 0.0)
+        if any(k in nm for k in ("doorwin_", "randleiste", "kermi", "heizkoerper")):
+            # Satin-matte RAL-9016 lacquered historic Gründerzeit doors, Berlin baseboards & Kermi radiators
+            set_bsdf(bsdf, ("Roughness",), 0.58)
+            set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.35)
+        else:
+            # Stumpfmatt furniture & textiles
+            set_bsdf(bsdf, ("Roughness",), 0.84)
+            set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.22)
+
+
+def setup_world_daylight() -> None:
+    """Create crisp Munich architectural daylight (Nishita Sky + soft Sun) so windows, Gauben, Loggia & 7 DFF skylights glow naturally."""
+    scene = bpy.context.scene
+    world = bpy.data.worlds.new("ArchDaylight")
+    scene.world = world
+    world.use_nodes = True
+    nt = world.node_tree
+    nt.nodes.clear()
+
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    bg = nt.nodes.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = 0.55
+
+    sky = nt.nodes.new("ShaderNodeTexSky")
+    sky.sky_type = "NISHITA"
+    sky.sun_disc = False  # We add an explicit controllable SUN lamp for crisp soft shadows
+    sky.sun_elevation = math.radians(48.0)
+    sky.sun_rotation = math.radians(28.0)
+    sky.altitude = 520.0  # Munich elevation (520 m)
+    sky.air_density = 1.1
+    sky.dust_density = 0.8
+    sky.ozone_density = 1.0
+
+    nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
+    nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+
+    # Exterior Sun light (angled from South-Southwest so warm sun grazes Loggia & South rooms while North gets crisp sky)
+    sun_data = bpy.data.lights.new("Exterior_Sun", type="SUN")
+    sun_data.energy = 2.4
+    sun_data.color = (1.0, 0.965, 0.91)
+    sun_data.angle = math.radians(2.8)
+    sun_obj = bpy.data.objects.new("Exterior_Sun", sun_data)
+    bpy.context.collection.objects.link(sun_obj)
+    # Sun ray travels toward North-Northeast and downward
+    sun_dir = Vector((0.32, 0.62, -0.72)).normalized()
+    sun_obj.rotation_euler = sun_dir.to_track_quat("-Z", "Y").to_euler()
+
+
+def _aim_light(obj: bpy.types.Object, direction: Vector) -> None:
+    d = direction.normalized() if direction.length_squared > 1e-9 else Vector((0.0, 0.0, -1.0))
+    obj.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+
+
+def _int_color_to_rgb(c_int: int, warm_default=(1.0, 0.86, 0.68)) -> tuple[float, float, float]:
+    if not c_int:
+        return warm_default
+    r = ((c_int >> 16) & 0xFF) / 255.0
+    g = ((c_int >> 8) & 0xFF) / 255.0
+    b = (c_int & 0xFF) / 255.0
+    # Convert sRGB hex tint slightly warmer toward true 2700K-2900K architectural LED spectrum
+    return (min(1.0, r * 1.02), g * 0.94, b * 0.82)
+
+
+def build_architectural_lights(lights_json_path: Path, lighting_yaml_map: dict[str, dict]) -> int:
+    """Create physical Blender SPOT, AREA & POINT lights from `scene_lights.json` + `lighting.yaml`."""
+    meta = json.loads(lights_json_path.read_text(encoding="utf-8"))
+    coll = bpy.data.collections.new("ArchitecturalLights")
+    bpy.context.scene.collection.children.link(coll)
+
+    # Prevent luminaire 3D housing meshes from self-occluding physical light emitters while keeping them 100% visible!
+    for obj in bpy.data.objects:
+        if obj.name.startswith("luminaire_"):
+            obj.visible_shadow = False
+
+    count = 0
+    for lt in meta.get("lights", []):
+        lid = lt["id"]
+        yinfo = lighting_yaml_map.get(lid, {})
+        kind = yinfo.get("kind", "")
+        x_cm = float(lt["x"])
+        y_cm = float(lt["y"])
+        elev_cm = float(lt["groundElevation"])
+        w_cm = float(lt["width"])
+        d_cm = float(lt["depth"])
+        h_cm = float(lt["height"])
+        ang = float(lt["angle_rad"])
+        srcs = lt.get("sources", [])
+        rgb = _int_color_to_rgb(srcs[0]["color"]) if srcs else (1.0, 0.86, 0.68)
+
+        # Horizontal forward unit vector in Blender world coordinates for SH3D `angle_rad`
+        horiz = Vector((-math.sin(ang), -math.cos(ang), 0.0))
+        if horiz.length_squared < 1e-9:
+            horiz = Vector((0.0, -1.0, 0.0))
+        horiz.normalize()
+
+        # 1. Recessed / surface directional ceiling & Gaube spots (`Dot 28`, `De_Li-EN_RD`, `We_Du-PL`)
+        if kind in ("light_dot28", "light_downlight_rd", "light_downlight_sq"):
+            tilt_deg = float(yinfo.get("tilt_deg") or 0.0)
+            ldata = bpy.data.lights.new(f"BL_{lid}", type="SPOT")
+            ldata.color = rgb
+            if kind == "light_dot28":
+                ldata.energy = 11.5
+                ldata.spot_size = math.radians(62.0)
+                ldata.spot_blend = 0.52
+                ldata.shadow_soft_size = 0.03
+            elif kind == "light_downlight_rd":
+                ldata.energy = 15.0
+                ldata.spot_size = math.radians(72.0)
+                ldata.spot_blend = 0.58
+                ldata.shadow_soft_size = 0.045
+            else:
+                ldata.energy = 18.0
+                ldata.spot_size = math.radians(68.0)
+                ldata.spot_blend = 0.52
+                ldata.shadow_soft_size = 0.045
+
+            lobj = bpy.data.objects.new(f"BL_{lid}", ldata)
+            coll.objects.link(lobj)
+            # Place 2.5 cm below recessed ceiling housing so ceiling cutout edge never clips beam
+            lobj.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm - 2.2)
+            if tilt_deg > 0.1:
+                tr = math.radians(tilt_deg)
+                aim = horiz * math.sin(tr) + Vector((0.0, 0.0, -math.cos(tr)))
+            else:
+                aim = Vector((0.0, 0.0, -1.0))
+            _aim_light(lobj, aim)
+            count += 1
+            continue
+
+        # 2. Flur wall-grazing brass cove (`Wi-VO_GI-ME`, 5.62 m + 4.09 m along North Flur wall)
+        if kind == "light_voute_brass":
+            ldata = bpy.data.lights.new(f"BL_{lid}", type="AREA")
+            ldata.shape = "RECTANGLE"
+            ldata.size = max(0.25, 0.01 * w_cm * 0.96)
+            ldata.size_y = 0.06
+            ldata.color = (1.0, 0.80, 0.52)  # Warm golden brass reflection
+            ldata.energy = 6.5 * (0.01 * w_cm)  # ~6.5 W/m -> 36 W East + 26 W West
+            lobj = bpy.data.objects.new(f"BL_{lid}", ldata)
+            coll.objects.link(lobj)
+            lobj.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm - 1.5)
+            # Aim toward North Flur wall (+horiz) and downward along wall
+            aim = (horiz * 0.72 + Vector((0.0, 0.0, -0.69))).normalized()
+            # Keep rectangle long axis aligned East-West along the corridor!
+            z_axis = -aim
+            x_axis = Vector((1.0, 0.0, 0.0))
+            y_axis = z_axis.cross(x_axis).normalized()
+            x_axis = y_axis.cross(z_axis).normalized()
+            rot_mat = mathutils.Matrix((x_axis, y_axis, z_axis)).transposed()
+            lobj.rotation_euler = rot_mat.to_euler()
+            count += 1
+            continue
+
+        # 3. Upward over-door wall washers (`Vi-QU` in WC, Bad, Schlafzimmer — indirect ceiling illumination!)
+        if kind == "light_wall_viqu":
+            ldata = bpy.data.lights.new(f"BL_{lid}", type="SPOT")
+            ldata.color = rgb
+            # Single Vi-QU in WC gets slightly stronger output so sloped 22° WC ceiling is bright & inviting!
+            ldata.energy = 34.0 if yinfo.get("room") == "WC" else 24.0
+            ldata.spot_size = math.radians(135.0)
+            ldata.spot_blend = 0.70
+            ldata.shadow_soft_size = 0.08
+            lobj = bpy.data.objects.new(f"BL_{lid}", ldata)
+            coll.objects.link(lobj)
+            lobj.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm + h_cm + 2.5) + horiz * 0.03
+            _aim_light(lobj, horiz * 0.25 + Vector((0.0, 0.0, 0.968)))
+            count += 1
+            continue
+
+        # 4. Round Ø60 cm WC Mirror built-in perimeter LED light (`light_dg_b_spiegel`)
+        if kind == "light_round_mirror_rim":
+            ldata = bpy.data.lights.new(f"BL_{lid}", type="AREA")
+            ldata.shape = "DISK"
+            ldata.size = 0.62
+            ldata.color = (1.0, 0.90, 0.76)
+            ldata.energy = 16.0
+            lobj = bpy.data.objects.new(f"BL_{lid}", ldata)
+            coll.objects.link(lobj)
+            # Center of Ø60 cm mirror is at `elev + height/2 = 104 + 34 = 138 cm`, slightly in front of mirror face
+            lobj.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm + 0.5 * h_cm) + horiz * 0.04
+            _aim_light(lobj, horiz)
+            count += 1
+            continue
+
+        # 5. Linear mirror light above Bad Spiegelschrank (`DG-J-B1`)
+        if kind == "light_wall_mirror":
+            ldata = bpy.data.lights.new(f"BL_{lid}", type="AREA")
+            ldata.shape = "RECTANGLE"
+            ldata.size = max(0.30, 0.01 * w_cm * 0.95)
+            ldata.size_y = 0.05
+            ldata.color = (1.0, 0.91, 0.78)
+            ldata.energy = 18.0
+            lobj = bpy.data.objects.new(f"BL_{lid}", ldata)
+            coll.objects.link(lobj)
+            lobj.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm) + horiz * 0.05
+            aim = (horiz * 0.65 + Vector((0.0, 0.0, -0.76))).normalized()
+            # Long axis runs North-South (`Y_bl`) along East wall of Bad
+            z_axis = -aim
+            x_axis = Vector((0.0, 1.0, 0.0))
+            y_axis = z_axis.cross(x_axis).normalized()
+            x_axis = y_axis.cross(z_axis).normalized()
+            lobj.rotation_euler = mathutils.Matrix((x_axis, y_axis, z_axis)).transposed().to_euler()
+            count += 1
+            continue
+
+        # 6. Recessed under-shelf LED strip on kitchen oak wall shelf (`3.16 m` along West kitchen wall)
+        if kind == "light_kitchen_shelf_led":
+            ldata = bpy.data.lights.new(f"BL_{lid}", type="AREA")
+            ldata.shape = "RECTANGLE"
+            ldata.size = max(0.50, 0.01 * w_cm * 0.96)
+            ldata.size_y = 0.035
+            ldata.color = rgb
+            ldata.energy = 24.0
+            lobj = bpy.data.objects.new(f"BL_{lid}", ldata)
+            coll.objects.link(lobj)
+            lobj.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm - 1.5)
+            # Long axis runs North-South (`Y_bl`) along West kitchen wall, aiming straight down `-Z_bl`
+            lobj.rotation_euler = (0.0, 0.0, math.pi * 0.5)
+            count += 1
+            continue
+
+        # 7. Mini upward spot inside kitchen oak shelf illuminating sculptural pleated vase (`DG-E-K2`)
+        if kind == "light_shelf_uplight":
+            ldata = bpy.data.lights.new(f"BL_{lid}", type="SPOT")
+            ldata.color = (1.0, 0.88, 0.68)
+            ldata.energy = 4.5
+            ldata.spot_size = math.radians(56.0)
+            ldata.spot_blend = 0.50
+            ldata.shadow_soft_size = 0.018
+            lobj = bpy.data.objects.new(f"BL_{lid}", ldata)
+            coll.objects.link(lobj)
+            lobj.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm + 0.6)
+            _aim_light(lobj, Vector((0.0, 0.0, 1.0)))
+            count += 1
+            continue
+
+        # 8. Slim black kitchen island pendants (2×) & Ma-ZE dining table lantern
+        if kind == "light_pendant_island":
+            ldata = bpy.data.lights.new(f"BL_{lid}", type="SPOT")
+            ldata.color = rgb
+            ldata.energy = 16.0
+            ldata.spot_size = math.radians(92.0)
+            ldata.spot_blend = 0.58
+            ldata.shadow_soft_size = 0.045
+            lobj = bpy.data.objects.new(f"BL_{lid}", ldata)
+            coll.objects.link(lobj)
+            lobj.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm - 1.5)
+            _aim_light(lobj, Vector((0.0, 0.0, -1.0)))
+            count += 1
+            continue
+
+        if kind == "light_pendant_maze":
+            ldata = bpy.data.lights.new(f"BL_{lid}", type="POINT")
+            ldata.color = rgb
+            ldata.energy = 28.0
+            ldata.shadow_soft_size = 0.25
+            lobj = bpy.data.objects.new(f"BL_{lid}", ldata)
+            coll.objects.link(lobj)
+            lobj.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm + 22.0)
+            count += 1
+            continue
+
+        # 9. 48V Track rails (`St-ST6`, 3 or 4 directional spots spaced along track)
+        if kind == "light_track_st6":
+            n_sp = max(2, int(yinfo.get("n_spots") or len(srcs) or 3))
+            # Track long axis runs East-West (`X_bl`)
+            half_len_cm = 0.36 * w_cm
+            for si in range(n_sp):
+                frac = -1.0 + 2.0 * si / max(1, n_sp - 1)
+                sx = x_cm + frac * half_len_cm
+                ldata = bpy.data.lights.new(f"BL_{lid}_{si}", type="SPOT")
+                ldata.color = rgb
+                ldata.energy = 12.0
+                ldata.spot_size = math.radians(68.0)
+                ldata.spot_blend = 0.55
+                ldata.shadow_soft_size = 0.035
+                lobj = bpy.data.objects.new(f"BL_{lid}_{si}", ldata)
+                coll.objects.link(lobj)
+                lobj.location = sh3d_pos_to_blender(sx, y_cm, elev_cm - 3.0)
+                alt_y = 0.25 if (si % 2 == 0) else -0.25
+                _aim_light(lobj, Vector((0.0, alt_y, -0.968)))
+                count += 1
+            continue
+
+        # 10. Magnetic H-beam spots aimed at white matte living room bookshelf (`DG-E-G1`)
+        if kind == "light_spot_magnetic":
+            ldata = bpy.data.lights.new(f"BL_{lid}", type="SPOT")
+            ldata.color = rgb
+            ldata.energy = 18.0
+            ldata.spot_size = math.radians(58.0)
+            ldata.spot_blend = 0.50
+            ldata.shadow_soft_size = 0.035
+            lobj = bpy.data.objects.new(f"BL_{lid}", ldata)
+            coll.objects.link(lobj)
+            lobj.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm - 2.0)
+            _aim_light(lobj, horiz * 0.76 + Vector((0.0, 0.0, -0.65)))
+            count += 1
+            continue
+
+        # 11. Indirect linear `Ba-PI` LED profiles on ridge beams / purlins / H-beam
+        if kind in ("light_linear_bapi", "light_sloped_bapi"):
+            ldata = bpy.data.lights.new(f"BL_{lid}", type="AREA")
+            ldata.shape = "RECTANGLE"
+            len_m = max(0.50, 0.01 * max(w_cm, d_cm) * 0.90)
+            ldata.size = len_m
+            ldata.size_y = 0.06
+            ldata.color = rgb
+            ldata.energy = 5.5 * len_m
+            lobj = bpy.data.objects.new(f"BL_{lid}", ldata)
+            coll.objects.link(lobj)
+            z_mid = elev_cm + (0.45 * h_cm if kind == "light_sloped_bapi" else 3.0)
+            lobj.location = sh3d_pos_to_blender(x_cm, y_cm, z_mid)
+            if kind == "light_sloped_bapi":
+                # Sloped North-South gable beam in Schlafzimmer: aim upward & horizontally
+                lobj.rotation_euler = (math.pi, 0.0, math.pi * 0.5)
+            else:
+                # Aim straight UP (+Z_bl) into pitched roof ceiling
+                lobj.rotation_euler = (math.pi, 0.0, 0.0)
+            count += 1
+            continue
+
+        # 12. 7× Pitched-roof skylight (`DFF`) reveal LED strips
+        if kind == "light_dff_reveal_led":
+            ldata = bpy.data.lights.new(f"BL_{lid}", type="AREA")
+            ldata.shape = "RECTANGLE"
+            ldata.size = 0.52
+            ldata.size_y = 0.65
+            ldata.color = rgb
+            ldata.energy = 7.5
+            lobj = bpy.data.objects.new(f"BL_{lid}", ldata)
+            coll.objects.link(lobj)
+            lobj.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm + 0.35 * h_cm)
+            _aim_light(lobj, Vector((0.0, 0.0, -1.0)))
+            count += 1
+            continue
+
+        # 13. Fallback accent lights (`Ma-OS` bookshelf lamp, bedside reading lamps, Loggia exterior sconces)
+        ldata = bpy.data.lights.new(f"BL_{lid}", type="POINT")
+        ldata.color = rgb
+        ldata.energy = 7.5
+        ldata.shadow_soft_size = 0.06
+        lobj = bpy.data.objects.new(f"BL_{lid}", ldata)
+        coll.objects.link(lobj)
+        lobj.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm + 0.4 * h_cm) + horiz * 0.04
+        count += 1
+
+    return count
+
+
+def apply_visibility_mode(mode: str) -> None:
+    """Toggle `outerroof_*` and `ceiling_*` per shot without reloading the scene:
+    - 'interior' (default): hide outer roof shell, show all interior ceilings & dormers.
+    - 'cutaway_top': hide outer roof shell AND interior ceiling shells (bird's-eye floorplan view).
+    - 'exterior_roof': show outer roof shell AND interior ceilings (exterior roof & copper Gauben view).
+    """
+    show_roof = mode == "exterior_roof"
+    show_ceil = mode != "cutaway_top"
+    for obj in bpy.data.objects:
+        if obj.name.startswith("outerroof_"):
+            obj.hide_render = not show_roof
+        elif obj.name.startswith("ceiling_"):
+            obj.hide_render = not show_ceil
+
+
+def main() -> None:
+    argv = sys.argv
+    if "--" in argv:
+        argv = argv[argv.index("--") + 1 :]
+    else:
+        argv = []
+
+    parser = argparse.ArgumentParser(description="Blender 4.3 Cycles GPU architectural scene worker")
+    parser.add_argument("--jobs", required=True, help="Path to JSON batch specification file")
+    args = parser.parse_args(argv)
+
+    spec = json.loads(Path(args.jobs).read_text(encoding="utf-8"))
+    obj_path = Path(spec["obj_path"]).resolve()
+    lights_json = Path(spec["lights_json"]).resolve()
+    lighting_yaml_map = spec.get("lighting_yaml_map", {})
+
+    t0 = time.perf_counter()
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+    # Import SH3D exported Wavefront OBJ in meters (`0.01 * cm`)
+    bpy.ops.wm.obj_import(
+        filepath=str(obj_path),
+        global_scale=0.01,
+        forward_axis="NEGATIVE_Z",
+        up_axis="Y",
+        use_split_objects=True,
+        use_split_groups=False,
+    )
+
+    upgrade_materials_to_pbr()
+    setup_world_daylight()
+    n_lights = build_architectural_lights(lights_json, lighting_yaml_map)
+
+    backend = configure_cycles_gpu(
+        samples=int(spec.get("samples", 96)),
+        adaptive_threshold=float(spec.get("adaptive_threshold", 0.022)),
+        denoise_prefilter=str(spec.get("denoise_prefilter", "ACCURATE")),
+        fast_gi_mode=bool(spec.get("fast_gi_mode", False)),
+    )
+
+    # Create render camera
+    cam_data = bpy.data.cameras.new("RenderCam")
+    cam_data.sensor_fit = "HORIZONTAL"
+    cam_data.clip_start = 0.05
+    cam_data.clip_end = 120.0
+    cam_obj = bpy.data.objects.new("RenderCam", cam_data)
+    bpy.context.scene.collection.objects.link(cam_obj)
+    bpy.context.scene.camera = cam_obj
+
+    print(
+        f"[BLENDER] Scene ready in {time.perf_counter() - t0:.2f}s | "
+        f"Objects: {len(bpy.data.objects)} | Materials: {len(bpy.data.materials)} | "
+        f"Physical lights: {n_lights} | Backend: {backend}",
+        flush=True,
+    )
+
+    scene = bpy.context.scene
+    cur_mode = None
+    cur_res = (0, 0)
+    views = spec.get("views", [])
+    total = len(views)
+
+    for idx, v in enumerate(views, 1):
+        tv = time.perf_counter()
+        out_path = Path(v["output"]).resolve()
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+
+        w = int(v.get("width", spec.get("width", 900)))
+        h = int(v.get("height", spec.get("height", 620)))
+        if (w, h) != cur_res:
+            scene.render.resolution_x = w
+            scene.render.resolution_y = h
+            scene.render.resolution_percentage = 100
+            cur_res = (w, h)
+
+        mode = str(v.get("mode", "interior"))
+        if mode != cur_mode:
+            apply_visibility_mode(mode)
+            cur_mode = mode
+
+        # Update camera pose & horizontal FOV
+        cam_obj.location = sh3d_pos_to_blender(v["x"], v["y"], v["z"])
+        yaw_rad = float(v["yaw_rad"]) if "yaw_rad" in v else math.radians(float(v["yaw_deg"]))
+        pitch_rad = float(v["pitch_rad"]) if "pitch_rad" in v else math.radians(float(v["pitch_deg"]))
+        fov_rad = float(v["fov_rad"]) if "fov_rad" in v else math.radians(float(v["fov_deg"]))
+        cam_obj.rotation_euler = sh3d_cam_rot_to_blender(yaw_rad, pitch_rad)
+        cam_data.angle = fov_rad
+
+        scene.render.filepath = str(out_path)
+        bpy.ops.render.render(write_still=True)
+        dt = time.perf_counter() - tv
+        print(f"[BLENDER] [{idx}/{total}] Rendered {out_path.name} ({w}x{h}, {mode}) in {dt:.2f}s", flush=True)
+
+
+if __name__ == "__main__":
+    main()

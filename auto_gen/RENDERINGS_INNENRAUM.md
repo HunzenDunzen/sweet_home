@@ -1,11 +1,13 @@
 # Innenraum-Renderings – Übersicht (`Clemensstr. 73 – Dachgeschoss`)
 
- Vollständige visuelle Raumübersicht aller Innenräume des Dachgeschosses aus dem automatisch generierten Sweet-Home-3D-Modell ([`plans_converted/clemensstr_73_grundriss_dg.sh3d`](plans_converted/clemensstr_73_grundriss_dg.sh3d)).
-
-Alle Aufnahmen werden reproduzierbar (und mit `--workers 4` parallel über mehrere JVM-Prozesse) direkt über den nativen Raytracer (`PhotoRenderer` / Sunflow) von Sweet Home 3D erzeugt:
+Vollständige visuelle Raumübersicht aller Innenräume des Dachgeschosses aus dem automatisch generierten Sweet-Home-3D-Modell ([`plans_converted/clemensstr_73_grundriss_dg.sh3d`](plans_converted/clemensstr_73_grundriss_dg.sh3d)), fotorealistisch gerendert über die automatisierte **SH3D → Blender 4.3 Cycles GPU (`Intel Arc oneAPI` + `OpenImageDenoise`)**-Pipeline in `1200 × 826` HD-Auflösung:
 
 ```powershell
-uv run python scripts/check_sh3d_native.py plans_converted/clemensstr_73_grundriss_dg.sh3d --render-interior-dir --workers 4
+# Alle 4 Übersichts-3D-Ansichten + alle 15 Innenraum-Renderings (1200x826, Cycles GPU + OIDN):
+uv run python scripts/render_blender.py --photos
+
+# Gezielt einzelne Räume neu rendern (z. B. Bad & WC):
+uv run python scripts/render_blender.py --photos --no-overview --filter 07_bad,10_wc
 ```
 
 > **Stand der Renderings**: Alle Aufnahmen zeigen die um **180° gedrehte Wohnung** (`ehemals Süden → jetzt Norden`), die **nach außen verschobenen, außenwand-bündigen Gaubenfenster** mit **entsprechend tieferen matten Fensterbrettern aus hellem Juramarmor (`3 cm` Dicke, `28,35–34,15 cm` Tiefe, `2,5 cm` Überstand, `plans/jura_marmor_hell.jpg`)** und **vor der Wandebene montierten Typ-33-Heizkörpern** in `Kind 1`, `Kind 2`, `Schlafen` und `priv. Arbeiten`, die **mit Holz verkleidete Loggia (`Terrassenwände mit Holzverkleidung`)**, in der **Küche die schmalen schwarzen Pendelleuchten (`Ø 10,5 cm`), die Küchenarmatur aus gebürstetem Edelstahl sowie die Online-3D-Modelle der Barhocker und Tonon-Esszimmerstühle**, in **`Kind 1` das `180 × 200 cm` Bett an der Nordwand (`5 cm` Abstand), den nach `plans/schrank.jpg` / `schrank2.jpg` geschätzten antiken Gründerzeitschrank (`152 × 62 × 212 cm`) an der Ostwand und die `3,00 m` weiße `PAX`-Schrankwand**, im **`Arbeitszimmer` Schreibtisch, Bürostuhl und kleines Bücherregal**, im **`Bad` die `60 × 60 cm` `plans/greige.jpg`-Wandfliesen in der Riffelglas-Duschkabine, den Sprossen-Handtuchheizkörper (Online-3D-Modell) und die nach oben an die Decke gerichteten Türleuchten** sowie im **`Flur` die Richtung Wand (nicht Richtung Boden) leuchtende Lichtvoute**.

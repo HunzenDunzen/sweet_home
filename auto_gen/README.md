@@ -17,7 +17,10 @@ YAML-Grundrissmodell (plans_converted/*.yaml)
    │      └─► DTD- & Semantik-Validierung (SweetHome3D.dtd + Topologie-Checks)
    ▼
 Sweet Home 3D Archiv (plans_converted/*.sh3d)
-      └─► Nativer Sweet-Home-3D-Engine- & 2D-Render-Check (scripts/check_sh3d_native.py)
+      ├─► Nativer Sweet-Home-3D-Engine- & 2D-Render-Check (scripts/check_sh3d_native.py)
+      └─► Fotorealistische Blender-4.3-Cycles-GPU-Pipeline + OIDN (scripts/render_blender.py)
+             ├─► 4× 3D-Übersichten + 15× HD-Innenraum-Renderings (1200×826)
+             └─► On-Demand 9:16-Full-HD-Handy-Rundgang-Video (1080×1920 MP4)
 ```
 
 ### Aktueller Projektumfang (`Clemensstr. 73 – Grundriss DG`, um 180° gedreht: ehem. Süd → Nord)
@@ -68,8 +71,11 @@ auto_gen/
 │   ├── check_pdf_overlay.py                       # Flächen-/Umfangskontrolle & PDF-Overlay-Generator
 │   ├── check_sh3d_native.py                       # Nativer Ladetest & 2D/3D-Renderer über SweetHome3D.jar (16/16 Kerne)
 │   ├── Sh3dNativeCheck.java                       # Java-Hilfsklasse für HomeRecorder, PlanComponent & PhotoRenderer
-│   ├── render_walkthrough_video.py                # Standalone-Skript (NUR auf Anfrage): 9:16-Handy-Rundgang-Video (MP4)
-│   ├── Sh3dWalkthroughRenderer.java               # 16-Kern-Work-Stealing-Frame-Renderer für den Wohnungsrundgang
+│   ├── render_blender.py                          # Blender-4.3-Cycles-GPU-Pipeline (oneAPI + OIDN) für Fotos & Handy-Video
+│   ├── blender_scene_worker.py                    # Headless Blender-Worker (PBR-Materialien, 72 phys. Lichter, Nishita-Sky)
+│   ├── Sh3dBlenderExporter.java                   # Headless SH3D -> Wavefront OBJ/MTL + Texturen + Licht-JSON Exporter
+│   ├── render_walkthrough_video.py                # Standalone-Skript / Keyframe-Pfad: 9:16-Handy-Rundgang-Video (MP4)
+│   ├── Sh3dWalkthroughRenderer.java               # Fallback 16-Kern-Work-Stealing-Frame-Renderer (Sweet Home 3D Sunflow)
 │   └── inspect_pdf_vectors.py                     # Analyse-CLI für Vektorlinien, Türbögen & Maßstab im PDF
 ├── src/auto_gen/
 │   ├── __init__.py
@@ -159,21 +165,27 @@ Vergleicht alle Raumpolygonflächen (`m²`) und Umfänge (`m`) mit den Planangab
 
 ![PDF-Overlay-Kontrolle](plans_converted/clemensstr_73_grundriss_dg.overlay.png)
 
-### 3. Nativer Sweet-Home-3D-Engine-Check & 2D/3D-Rendering
+### 3. Nativer Sweet-Home-3D-Check & Fotorealistische Blender-4.3-Cycles-GPU-Pipeline
 ```powershell
 # Schneller nativer Ladetest + 2D-Grundrissplan (~3 s):
 uv run python scripts/check_sh3d_native.py plans_converted/clemensstr_73_grundriss_dg.sh3d --render-png
 
-# Inkl. 4 Standard-3D-Ansichten + aller 10 Innenraum-Renderings (parallel auf 4 JVM-Workern):
-uv run python scripts/check_sh3d_native.py plans_converted/clemensstr_73_grundriss_dg.sh3d --render-png --render-3d --render-interior-dir --workers 4
+# Fotorealistische 3D-Übersichten (4×) + alle 15 Innenraum-Renderings (1200×826) via Blender 4.3 Cycles GPU (oneAPI + OIDN):
+uv run python scripts/render_blender.py --photos
+
+# Einzelne Innenraum-Ansichten gezielt mit Blender rendern (Schnelltest ~30 s/Bild):
+uv run python scripts/render_blender.py --photos --no-overview --filter 01_wohnen,07_bad,10_wc
+
+# On-Demand 9:16-Full-HD-Handy-Rundgang-Video (1080×1920 MP4, offene Türen, ohne minterpolate) via Blender GPU:
+uv run python scripts/render_blender.py --video
 
 # Alle 6 Wohnzimmer-Varianten bauen (ohne Rendering) bzw. parallel rendern:
 uv run python scripts/render_living_proposals.py --build-only
 uv run python scripts/render_living_proposals.py --workers 4
 ```
-Lädt das erzeugte `.sh3d`-Archiv direkt mit der lokalen Sweet-Home-3D-Java-Bibliothek (`SweetHome3D.getHomeRecorder().readHome(...)`), prüft `home.isRepaired() == false` sowie alle schrägen Wände und Raumpolygone und rendert sowohl die 2D-Planansicht (`PlanComponent`) als auch alle 3D-Raytracing-Ansichten (`PhotoRenderer`).
+`check_sh3d_native.py` prüft das `.sh3d`-Archiv direkt mit der Sweet-Home-3D-Java-Bibliothek (`home.isRepaired() == false`) und erzeugt den 2D-Plan (`PlanComponent`). `render_blender.py` exportiert anschließend automatisch 100 % der nativen Sweet-Home-3D-CSG-Geometrie (schräge Gehrungswände mit Tür-/Fensterdurchbrüchen, Fischgrät- & Greige-Böden, Gauben, Decken und Möbel) über `Sh3dBlenderExporter.java` und rendert sie rauschfrei mit **Blender 4.3 Cycles GPU (`Intel Arc oneAPI` + `OpenImageDenoise`)**, echten PBR-Materialien (echte Spiegel, Riffelglas-Brechung, glimmender LED-Spiegelring, mattes RAL 9016, geöltes Parkett, Cord-Sheen) und 72 physikalischen `SPOT`-/Linear-`AREA`-Lichtquellen.
 
-👉 **Vollständige Galerie aller 10 Innenraum-Renderings:** siehe **[`RENDERINGS_INNENRAUM.md`](RENDERINGS_INNENRAUM.md)**.
+👉 **Vollständige Galerie aller 15 Innenraum-Renderings:** siehe **[`RENDERINGS_INNENRAUM.md`](RENDERINGS_INNENRAUM.md)**.
 
 ![Sweet Home 3D 2D-Ansicht](plans_converted/clemensstr_73_grundriss_dg.sh3d_plan.png)
 
@@ -205,8 +217,8 @@ Die `.sh3d`-Datei wird **niemals manuell** editiert (da manuelle Änderungen in 
 | **2** | `uv run python yaml_to_sh3d.py plans_converted/clemensstr_73_grundriss_dg.yaml` | Rekursives YAML-Merging, prozedurale 3D-OBJ- & Texturgenerierung, `Home.xml`-Schreiben, **DTD- & Semantik-Validierung**, `.sh3d`-Archivbau | **ca. 2,0 – 2,5 s** *(reiner `--check-only`: ~0,5 s)* |
 | **3** | `uv run python scripts/check_pdf_overlay.py plans_converted/clemensstr_73_grundriss_dg.yaml` | *(Optional bei Grundriss-/Wandänderungen)* Flächenkontrolle & PDF-Overlay-Bild (`.overlay.png`) | **ca. 1,2 s** |
 | **4a** | `uv run python scripts/check_sh3d_native.py ... --render-png` | *(Schnellcheck)* Nativer Sweet-Home-3D-Engine-Ladetest (`Repaired == false`) + 2D-Grundrissplan (`.sh3d_plan.png`) | **ca. 3 – 4 s** |
-| **4b** | `uv run python scripts/check_sh3d_native.py ... --render-png --render-3d --workers 4` | Nativer Check + 2D-Plan + **4 Standard-3D-Raytracing-Ansichten** parallel auf 4 JVM-Prozessen (`-XX:ActiveProcessorCount`) | **ca. 45 – 55 s** |
-| **4c** | `uv run python scripts/check_sh3d_native.py ... --render-png --render-3d --render-interior-dir --workers 4` | Komplettlauf inkl. **aller 14 3D-Renderings** verteilt auf 4 parallele JVM-Worker | **ca. 3 – 4 min** *(statt ~7–8 min seriell)* |
-| **5** | `uv run python scripts/render_living_proposals.py --workers 4` | Alle **6 Wohnzimmer-Varianten** (`.sh3d` + je 2D-Ausschnitt & 2× 3D-Ansichten) parallel auf 4 JVM-Workern (alle 16/16 logischen Prozessoren inkl. LP-E-Kerne) | **ca. 3 – 4 min** *(nur `--build-only`: ~5 s)* |
-| **6** | `uv run python scripts/render_walkthrough_video.py` | ***(Nur manuell auf Anfrage – siehe [`VIDEO_RUNDGANG.md`](VIDEO_RUNDGANG.md), nicht automatisch bei Skript-/YAML-Änderungen!)*** 9:16-Full-HD-Rundgang-Video (`1080 × 1920`, `30 fps`, H.264 MP4) für Handy-Bildschirme durch alle Wohnräume (`plans_converted/rundgang_wohnung_handy.mp4`) | **ca. 5–6 min** (`preview`) / **15–18 min** (`standard`) |
+| **4b** | `uv run python scripts/render_blender.py --photos` | **Blender 4.3 Cycles GPU (`oneAPI` + `OIDN`)**: Automatischer SH3D->OBJ/JSON-Export (~3 s) + alle **4 Übersichts-3D-Ansichten & alle 15 HD-Innenraum-Fotos (`1200 × 826`, 96 Samples, Multi-Bounce-GI)** | **ca. 12 – 14 min** *(Einzelbild via `--filter`: ~30–40 s)* |
+| **4c** | `uv run python scripts/check_sh3d_native.py ... --render-png --render-3d --render-interior-dir --workers 4` | *(Alternativer schneller CPU-Fallback via Sweet Home 3D Sunflow auf 4 JVM-Workern, `900 × 620`)* | **ca. 3 – 4 min** |
+| **5** | `uv run python scripts/render_living_proposals.py --workers 4` | Alle **6 Wohnzimmer-Varianten** (`.sh3d` + je 2D-Ausschnitt & 2× 3D-Ansichten) parallel auf 4 JVM-Workern | **ca. 3 – 4 min** *(nur `--build-only`: ~5 s)* |
+| **6** | `uv run python scripts/render_blender.py --video` | ***(Nur manuell auf Anfrage – siehe [`VIDEO_RUNDGANG.md`](VIDEO_RUNDGANG.md), nicht automatisch bei Skript-/YAML-Änderungen!)*** 9:16-Full-HD-Rundgang-Video (`1080 × 1920`, H.264 MP4, ohne optische Zwischenberechnung) über **Blender 4.3 Cycles GPU + OIDN** (`plans_converted/rundgang_wohnung_handy.mp4`) | **ca. 18 – 22 min** (`high`, 586 native GPU-Frames) |
 
