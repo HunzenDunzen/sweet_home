@@ -264,9 +264,11 @@
       <texture name="Wandfliese Bad Neogres 60x60 cm (plans/neogres.png)" width="120.0" height="120.0" image="40"/>
     </material>
   </pieceOfFurniture>
-  <pieceOfFurniture id="fix_bad_spiegelschrank" level="level_dg" name="Spiegelschrank bündig mit Gaubenwand über 120cm-Abkofferung bis in die 40,36°-Dachschräge (4 Spiegeltüren)" creator="Schreiner-Maßspiegelschrank 3D (sweethome3d_window_mirror)" model="46" icon="1" modelSize="4030" x="1383.85" y="835.235" elevation="120.1" angle="0.0" width="32.3" depth="178.47" height="85.9" movable="false">
+  <pieceOfFurniture id="fix_bad_spiegelschrank" level="level_dg" name="KEUCO ROYAL LUMOS 14313 Wandeinbau-Spiegelschrank 90 cm mit umlaufendem LED-Randlicht &amp; offenem Ablagefach (bündig mit Gaubenwand)" creator="KEUCO ROYAL LUMOS 14313 (900x675 mm, sweethome3d_window_mirror + LED-Randlicht)" model="46" icon="1" modelSize="51231" x="1383.1" y="798.0" elevation="120.2" angle="1.570796" width="90.0" depth="33.8" height="67.5" movable="false">
     <material name="white" color="FFF4F3EF" shininess="0.0"/>
-    <material name="charcoal" color="FF6E7D80" shininess="0.45"/>
+    <material name="silver" color="FFD8DCE0" shininess="0.45"/>
+    <material name="charcoal" color="FF262A2E" shininess="0.25"/>
+    <material name="bone" color="FFFFF8E8" shininess="0.20"/>
   </pieceOfFurniture>
   <pieceOfFurniture id="fix_bad_wc" level="level_dg" name="Modernes Wand-WC mit Unterputz-Spülkasten &amp; Drückerplatte (Bad)" creator="LucaPresidente (Sweet Home 3D CC-BY 3.0)" license="CC-BY 3.0 / Free Art License" model="47" icon="1" modelSize="955487" x="1341.2" y="890.0" elevation="0.0" angle="1.570796" width="37.0" depth="53.0" height="107.2" movable="false">
     <material name="ceramic_white" color="FFFFFFFF" shininess="0.65"/>
@@ -1966,7 +1968,7 @@
     <material name="black" color="FF0C0E10" shininess="0.0"/>
     <material name="bone" color="FFFFF7E4" shininess="0.05"/>
   </pieceOfFurniture>
-  <furnitureGroup id="group_light_bad" level="level_dg" name="Beleuchtung Bad (DG-J: 2× Vi-QU über Tür nach oben gerichtet, Spiegelleuchte h=1,80m &amp; 4× gerichtete Dot 28 Wet IP44)" movable="true">
+  <furnitureGroup id="group_light_bad" level="level_dg" name="Beleuchtung Bad (DG-J: 2× Vi-QU über Tür nach oben gerichtet, KEUCO ROYAL LUMOS Spiegelschrank-Randlicht &amp; 4× gerichtete Dot 28 Wet IP44)" movable="true">
     <light id="light_dg_j_a1_w" level="level_dg" name="DG-J-A1 Ost – Wandleuchte Vi-QU über Türe D (160×160×38mm, nach oben an die Decke gerichtet)" creator="Markus Widmann Licht (MWL)" description="Vi-QU MINI" model="143" icon="1" modelSize="2260" x="1264.0" y="666.8" elevation="219.5" angle="0.0" width="16.0" depth="16.0" height="4.2" power="0.2" movable="true">
       <lightSource x="0.5" y="0.55" z="0.583333" color="00FAF3E4" diameter="0.056"/>
       <property name="MWLPosition" value="DG-J-A1"/>
@@ -1991,11 +1993,15 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_j_b1" level="level_dg" name="DG-J-B1 – Spiegelleuchte über bündigem Spiegelschrank Bad" creator="Markus Widmann Licht (MWL)" description="Spiegelleuchte Bad über Spiegelschrank (schalt-/dimmbar)" model="179" icon="1" modelSize="1481" x="1364.7" y="798.0" elevation="206.8" angle="1.570796" width="72.0" depth="6.0" height="4.5" power="0.08" movable="true">
-      <lightSource x="0.24" y="0.92" z="0.22" color="00FAF3E4"/>
-      <lightSource x="0.76" y="0.92" z="0.22" color="00FAF3E4"/>
+    <light id="light_dg_j_b1" level="level_dg" name="DG-J-B1 – Eingebautes umlaufendes LED-Randlicht &amp; Waschtischbeleuchtung am KEUCO ROYAL LUMOS Spiegelschrank" creator="Markus Widmann Licht (MWL)" description="KEUCO ROYAL LUMOS 14313 (90 cm, umlaufendes LED-Randlicht + Fach-/Waschtischbeleuchtung)" model="147" icon="1" modelSize="194" x="1364.8" y="798.0" elevation="120.2" angle="1.570796" width="90.0" depth="4.0" height="67.5" power="0.14" movable="true">
+      <lightSource x="0.04" y="0.92" z="0.3" color="00FAF3E4" diameter="0.040"/>
+      <lightSource x="0.04" y="0.92" z="0.78" color="00FAF3E4" diameter="0.040"/>
+      <lightSource x="0.5" y="0.92" z="0.96" color="00FAF3E4" diameter="0.040"/>
+      <lightSource x="0.96" y="0.92" z="0.78" color="00FAF3E4" diameter="0.040"/>
+      <lightSource x="0.96" y="0.92" z="0.3" color="00FAF3E4" diameter="0.040"/>
+      <lightSource x="0.5" y="0.85" z="0.04" color="00FAF3E4" diameter="0.040"/>
       <property name="MWLPosition" value="DG-J-B1"/>
-      <property name="Leuchtentyp" value="Spiegelleuchte Bad über Spiegelschrank (schalt-/dimmbar)"/>
+      <property name="Leuchtentyp" value="KEUCO ROYAL LUMOS 14313 (90 cm, umlaufendes LED-Randlicht + Fach-/Waschtischbeleuchtung)"/>
       <material name="white" color="FFF5F4F0" shininess="0.0"/>
       <material name="led_ring" color="FFFFF9EC" shininess="0.25"/>
       <material name="bone" color="FFFFF7E4" shininess="0.15"/>
@@ -2004,7 +2010,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_j_c1_w" level="level_dg" name="DG-J-C1 Ost – Gerichteter Dusch-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA (Dot 28 Wet IP44)" model="180" icon="1" modelSize="2351" x="1170.2" y="687.0" elevation="237.34" angle="0.0" width="4.2" depth="4.2" height="4.2" power="0.14" movable="true">
+    <light id="light_dg_j_c1_w" level="level_dg" name="DG-J-C1 Ost – Gerichteter Dusch-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA (Dot 28 Wet IP44)" model="179" icon="1" modelSize="2351" x="1170.2" y="687.0" elevation="237.34" angle="0.0" width="4.2" depth="4.2" height="4.2" power="0.14" movable="true">
       <lightSource x="0.5" y="0.5" z="0.642857" color="00FAF3E4" diameter="0.24"/>
       <property name="MWLPosition" value="DG-J-C1"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA (Dot 28 Wet IP44)"/>
@@ -2016,7 +2022,7 @@
       <material name="silver" color="FFD2D5DA" shininess="0.55"/>
       <material name="bronze" color="FFD4AA46" shininess="0.62"/>
     </light>
-    <light id="light_dg_j_c1_e" level="level_dg" name="DG-J-C1 West – Gerichteter Dusch-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA (Dot 28 Wet IP44)" model="180" icon="1" modelSize="2351" x="1157.6" y="687.0" elevation="237.34" angle="0.0" width="4.2" depth="4.2" height="4.2" power="0.14" movable="true">
+    <light id="light_dg_j_c1_e" level="level_dg" name="DG-J-C1 West – Gerichteter Dusch-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)" creator="Markus Widmann Licht (MWL)" description="Be_Ge-DO_28_WA (Dot 28 Wet IP44)" model="179" icon="1" modelSize="2351" x="1157.6" y="687.0" elevation="237.34" angle="0.0" width="4.2" depth="4.2" height="4.2" power="0.14" movable="true">
       <lightSource x="0.5" y="0.5" z="0.642857" color="00FAF3E4" diameter="0.24"/>
       <property name="MWLPosition" value="DG-J-C1"/>
       <property name="Leuchtentyp" value="Be_Ge-DO_28_WA (Dot 28 Wet IP44)"/>
@@ -2069,12 +2075,12 @@
   <light id="bounce_light_dg_j_a1_e" level="level_ceilings" catalogId="eTeks#lightSource" name="Indirekte Deckenreflexion DG-J-A1" creator="Physikalisches Decken-Streulicht (RAL 9016)" model="146" icon="145" modelSize="1375" x="1237.2" y="692.8" elevation="130.5" width="24.0" depth="24.0" height="24.0" power="0.12" movable="false">
     <lightSource x="0.5" y="0.5" z="0.5" color="00FAF3E4" diameter="0.65"/>
   </light>
-  <pieceOfFurniture id="shield_light_dg_j_c1_w" level="level_ceilings" name="Reflektortubus DG-J-C1" creator="MWL Optik-Tubus" model="181" icon="1" modelSize="3262" x="1170.2" y="687.0" elevation="139.34" angle="0.0" width="4.2" depth="4.2" height="4.2" movable="false">
+  <pieceOfFurniture id="shield_light_dg_j_c1_w" level="level_ceilings" name="Reflektortubus DG-J-C1" creator="MWL Optik-Tubus" model="180" icon="1" modelSize="3262" x="1170.2" y="687.0" elevation="139.34" angle="0.0" width="4.2" depth="4.2" height="4.2" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.0"/>
     <material name="black" color="FF0C0E10" shininess="0.0"/>
     <material name="bone" color="FFFFF7E4" shininess="0.05"/>
   </pieceOfFurniture>
-  <pieceOfFurniture id="shield_light_dg_j_c1_e" level="level_ceilings" name="Reflektortubus DG-J-C1" creator="MWL Optik-Tubus" model="181" icon="1" modelSize="3262" x="1157.6" y="687.0" elevation="139.34" angle="0.0" width="4.2" depth="4.2" height="4.2" movable="false">
+  <pieceOfFurniture id="shield_light_dg_j_c1_e" level="level_ceilings" name="Reflektortubus DG-J-C1" creator="MWL Optik-Tubus" model="180" icon="1" modelSize="3262" x="1157.6" y="687.0" elevation="139.34" angle="0.0" width="4.2" depth="4.2" height="4.2" movable="false">
     <material name="white" color="FFF1F0EA" shininess="0.0"/>
     <material name="black" color="FF0C0E10" shininess="0.0"/>
     <material name="bone" color="FFFFF7E4" shininess="0.05"/>
@@ -2159,7 +2165,7 @@
   <room id="room_kind2" level="level_dg" name="Kind 2" nameXOffset="0.0" nameYOffset="-14.0" areaVisible="true" areaXOffset="0.0" areaYOffset="14.0" floorVisible="true" floorShininess="0.0" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.0" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
-    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="341.0" height="436.2" fittingArea="true" image="182"/>
+    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="341.0" height="436.2" fittingArea="true" image="181"/>
     <point x="1756.0" y="951.2"/>
     <point x="1626.1" y="951.2"/>
     <point x="1501.1" y="951.3"/>
@@ -2174,7 +2180,7 @@
   <room id="room_bad" level="level_dg" name="Bad" nameXOffset="25.0" nameYOffset="-34.0" areaVisible="true" areaXOffset="25.0" areaYOffset="-6.0" floorVisible="true" floorShininess="0.0" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.0" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
-    <texture attribute="floorTexture" name="Bodenfliese Greige 30x30 cm (plans/greige.jpg)" width="60.0" height="60.0" fittingArea="false" image="183"/>
+    <texture attribute="floorTexture" name="Bodenfliese Greige 30x30 cm (plans/greige.jpg)" width="60.0" height="60.0" fittingArea="false" image="182"/>
     <point x="1400.0" y="951.3"/>
     <point x="1367.7" y="951.3"/>
     <point x="1367.7" y="959.1"/>
@@ -2191,7 +2197,7 @@
   <room id="room_wc" level="level_dg" name="WC" nameXOffset="0.0" nameYOffset="-49.0" areaVisible="true" areaXOffset="0.0" areaYOffset="-21.0" floorVisible="true" floorShininess="0.0" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.0" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
-    <texture attribute="floorTexture" name="Bodenfliese Greige 30x30 cm (plans/greige.jpg)" width="60.0" height="60.0" fittingArea="false" image="183"/>
+    <texture attribute="floorTexture" name="Bodenfliese Greige 30x30 cm (plans/greige.jpg)" width="60.0" height="60.0" fittingArea="false" image="182"/>
     <point x="728.0" y="951.9"/>
     <point x="625.3" y="951.9"/>
     <point x="625.3" y="660.2"/>
@@ -2200,7 +2206,7 @@
   <room id="room_arbeiten" level="level_dg" name="priv. Arbeiten" nameXOffset="0.0" nameYOffset="-14.0" areaVisible="true" areaXOffset="0.0" areaYOffset="14.0" floorVisible="true" floorShininess="0.0" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.0" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
-    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="278.6" height="291.7" fittingArea="true" image="184"/>
+    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="278.6" height="291.7" fittingArea="true" image="183"/>
     <point x="610.3" y="951.9"/>
     <point x="541.9" y="951.9"/>
     <point x="416.9" y="951.4"/>
@@ -2224,7 +2230,7 @@
   <room id="room_kind1" level="level_dg" name="Kind 1" nameXOffset="0.0" nameYOffset="-14.0" areaVisible="true" areaXOffset="0.0" areaYOffset="14.0" floorVisible="true" floorShininess="0.0" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.0" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
-    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="435.0" height="441.9" fittingArea="true" image="185"/>
+    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="435.0" height="441.9" fittingArea="true" image="184"/>
     <point x="1756.0" y="500.1"/>
     <point x="1457.6" y="500.1"/>
     <point x="1457.6" y="517.6"/>
@@ -2237,7 +2243,7 @@
   <room id="room_schlafen" level="level_dg" name="Schlafen" nameXOffset="0.0" nameYOffset="-14.0" areaVisible="true" areaXOffset="0.0" areaYOffset="14.0" floorVisible="true" floorShininess="0.0" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.0" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
-    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="505.0" height="441.9" fittingArea="true" image="186"/>
+    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="505.0" height="441.9" fittingArea="true" image="185"/>
     <point x="1306.0" y="517.6"/>
     <point x="896.0" y="517.6"/>
     <point x="896.0" y="503.6"/>
@@ -2252,7 +2258,7 @@
   <room id="room_flur" level="level_dg" name="Flur" nameXOffset="0.0" nameYOffset="-26.0" areaVisible="true" areaXOffset="0.0" areaYOffset="2.0" floorVisible="true" floorShininess="0.0" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.0" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
-    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="970.7" height="111.2" fittingArea="true" image="187"/>
+    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="970.7" height="111.2" fittingArea="true" image="186"/>
     <point x="1457.9" y="643.8"/>
     <point x="487.2" y="643.8"/>
     <point x="487.2" y="532.6"/>
@@ -2261,7 +2267,7 @@
   <room id="room_wohnen" level="level_dg" name="Wohnen / Essen / Kochen" nameXOffset="-95.0" nameYOffset="-99.0" areaVisible="true" areaXOffset="-95.0" areaYOffset="-71.0" floorVisible="true" floorShininess="0.0" ceilingVisible="false" ceilingColor="00F1F0EA" ceilingShininess="0.0" ceilingFlat="true">
     <textStyle attribute="nameStyle" fontSize="22.0" bold="true"/>
     <textStyle attribute="areaStyle" fontSize="16.0"/>
-    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="761.0" height="700.3" fittingArea="true" image="188"/>
+    <texture attribute="floorTexture" name="Parkett Fischgrät mit Fries Eiche massiv" width="761.0" height="700.3" fittingArea="true" image="187"/>
     <point x="322.1" y="730.3"/>
     <point x="30.0" y="730.3"/>
     <point x="30.0" y="513.0"/>

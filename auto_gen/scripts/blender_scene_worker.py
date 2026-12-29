@@ -98,6 +98,8 @@ def configure_cycles_gpu(
     scene.cycles.adaptive_min_samples = max(12, min(32, int(samples) // 3))
 
     # Multi-bounce physical Global Illumination (critical for upward Vi-QU & Ba-PI ceiling washers!)
+    if hasattr(scene.cycles, "use_light_tree"):
+        scene.cycles.use_light_tree = True
     if fast_gi_mode:
         scene.cycles.max_bounces = 4
         scene.cycles.diffuse_bounces = 2
@@ -105,10 +107,10 @@ def configure_cycles_gpu(
         scene.cycles.transmission_bounces = 4
         scene.cycles.transparent_max_bounces = 6
     else:
-        scene.cycles.max_bounces = 6
-        scene.cycles.diffuse_bounces = 3
-        scene.cycles.glossy_bounces = 3
-        scene.cycles.transmission_bounces = 6
+        scene.cycles.max_bounces = 8
+        scene.cycles.diffuse_bounces = 4
+        scene.cycles.glossy_bounces = 4
+        scene.cycles.transmission_bounces = 8
         scene.cycles.transparent_max_bounces = 8
 
     scene.cycles.caustics_reflective = False
@@ -284,14 +286,40 @@ def upgrade_materials_to_pbr() -> None:
             img_node.interpolation = "Smart"
 
         # Helper to attach subtle micro-bump from existing diffuse image texture
-        def attach_texture_bump(strength: float = 0.08, distance: float = 0.003) -> None:
-            if img_node is None:
+        def attach_texture_bump(strength: float = 0.08, distance: float = 0.003, bevel_radius: float = 0.0) -> None:
+            if img_node is None and bevel_radius <= 0.0:
                 return
-            bump = nt.nodes.new("ShaderNodeBump")
-            bump.inputs["Strength"].default_value = strength
-            bump.inputs["Distance"].default_value = distance
-            nt.links.new(img_node.outputs["Color"], bump.inputs["Height"])
-            nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+            base_normal = None
+            if bevel_radius > 0.0:
+                bev = nt.nodes.new("ShaderNodeBevel")
+                bev.samples = 4
+                bev.inputs["Radius"].default_value = bevel_radius
+                base_normal = bev.outputs["Normal"]
+            if img_node is not None:
+                bump = nt.nodes.new("ShaderNodeBump")
+                bump.inputs["Strength"].default_value = strength
+                bump.inputs["Distance"].default_value = distance
+                nt.links.new(img_node.outputs["Color"], bump.inputs["Height"])
+                if base_normal is not None:
+                    nt.links.new(base_normal, bump.inputs["Normal"])
+                nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+            elif base_normal is not None:
+                nt.links.new(base_normal, bsdf.inputs["Normal"])
+
+        def attach_roughness_variation(min_rough: float, max_rough: float, invert: bool = True) -> None:
+            """Derive physically-plausible surface roughness from diffuse luminance (matte grout/pores vs satin grain/tile)."""
+            if img_node is None:
+                set_bsdf(bsdf, ("Roughness",), 0.5 * (min_rough + max_rough))
+                return
+            rgb2bw = nt.nodes.new("ShaderNodeRGBToBW")
+            nt.links.new(img_node.outputs["Color"], rgb2bw.inputs["Color"])
+            rmap = nt.nodes.new("ShaderNodeMapRange")
+            rmap.inputs["From Min"].default_value = 0.12
+            rmap.inputs["From Max"].default_value = 0.88
+            rmap.inputs["To Min"].default_value = max_rough if invert else min_rough
+            rmap.inputs["To Max"].default_value = min_rough if invert else max_rough
+            nt.links.new(rgb2bw.outputs["Val"], rmap.inputs["Value"])
+            nt.links.new(rmap.outputs["Result"], bsdf.inputs["Roughness"])
 
         # 2. True raytraced Mirrors (`fix_bad_spiegelschrank` & `fix_wc_spiegel_rund`)
         if "sweethome3d_window_mirror" in nm:
@@ -346,6 +374,12 @@ def upgrade_materials_to_pbr() -> None:
             set_bsdf(bsdf, ("Metallic",), 0.98)
             set_bsdf(bsdf, ("Roughness",), 0.055)
             continue
+        if nm == "pbr_brushed_alu":
+            set_bsdf(bsdf, ("Base Color",), (0.82, 0.84, 0.86, 1.0))
+            set_bsdf(bsdf, ("Metallic",), 0.94)
+            set_bsdf(bsdf, ("Roughness",), 0.21)
+            attach_texture_bump(strength=0.0, bevel_radius=0.001)
+            continue
         if nm == "pbr_polished_brass":
             set_bsdf(bsdf, ("Base Color",), (0.88, 0.66, 0.20, 1.0))
             set_bsdf(bsdf, ("Metallic",), 1.0)
@@ -361,25 +395,26 @@ def upgrade_materials_to_pbr() -> None:
         if nm.startswith("room_"):
             set_bsdf(bsdf, ("Metallic",), 0.0)
             if "bad" in nm or "wc" in nm:
-                # Matte Chicco Greige 30×30 floor tiles
-                set_bsdf(bsdf, ("Roughness",), 0.74)
+                # Matte Chicco Greige 30×30 floor tiles (matte grout lines + silk-matte porcelain body)
+                attach_roughness_variation(0.64, 0.84, invert=True)
                 set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.28)
                 attach_texture_bump(strength=0.09, distance=0.003)
             elif "terrasse" in nm:
-                set_bsdf(bsdf, ("Roughness",), 0.82)
+                attach_roughness_variation(0.74, 0.88, invert=True)
                 attach_texture_bump(strength=0.14, distance=0.005)
             else:
-                # Oiled herringbone solid oak parquet with Fries (natural satin-matte oiled finish!)
-                set_bsdf(bsdf, ("Roughness",), 0.56)
-                set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.34)
-                attach_texture_bump(strength=0.07, distance=0.0025)
+                # Oiled herringbone solid oak parquet with Fries (satin-oiled wood fibers + matte oak pores)
+                attach_roughness_variation(0.45, 0.68, invert=True)
+                set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.36)
+                attach_texture_bump(strength=0.075, distance=0.0025)
             continue
 
-        # 6. Matte RAL-9016 walls & ceilings
+        # 6. Matte RAL-9016 walls & ceilings (with 1.8 mm architectural plaster corner micro-bevel)
         if nm.startswith("wall_") or "ceiling_" in nm:
             set_bsdf(bsdf, ("Metallic",), 0.0)
             set_bsdf(bsdf, ("Roughness",), 0.93)
             set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.20)
+            attach_texture_bump(strength=0.0, bevel_radius=0.0018)
             continue
 
         # 7. Cosima Petrol Corduroy Sofa (CC0 Poly Haven `ribbed_corduroy` normal + roughness maps + microfiber sheen!)
@@ -501,15 +536,15 @@ def upgrade_materials_to_pbr() -> None:
         if img_node is not None:
             set_bsdf(bsdf, ("Metallic",), 0.0)
             if any(k in nm for k in ("fensterbrett", "bistrotisch", "sand_stone", "abkofferung")):
-                # Matte honed stone / Dekton REM / matte stick & Greige wall tiles
-                set_bsdf(bsdf, ("Roughness",), 0.68)
+                # Matte honed stone / Dekton REM / matte Skygres & Neogres wall tiles
+                attach_roughness_variation(0.58, 0.82, invert=True)
                 set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.32)
-                attach_texture_bump(strength=0.07, distance=0.0025)
+                attach_texture_bump(strength=0.075, distance=0.0025, bevel_radius=0.0012)
             else:
                 # Matte solid timber beams, SKOGSTA acacia table, PAX light wood, Gründerzeit chalk-paint wardrobe, Loggia larch
-                set_bsdf(bsdf, ("Roughness",), 0.80)
+                attach_roughness_variation(0.70, 0.86, invert=True)
                 set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.24)
-                attach_texture_bump(strength=0.09, distance=0.003)
+                attach_texture_bump(strength=0.09, distance=0.003, bevel_radius=0.0012)
             continue
 
         # 12. Default matte architectural lacquer/furniture (RAL 9016 doors, baseboards, matte white kitchen/bookshelf/PAX/AddStoris)
@@ -518,10 +553,12 @@ def upgrade_materials_to_pbr() -> None:
             # Satin-matte RAL-9016 lacquered historic Gründerzeit doors, Berlin baseboards & Kermi radiators
             set_bsdf(bsdf, ("Roughness",), 0.58)
             set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.35)
+            attach_texture_bump(strength=0.0, bevel_radius=0.0015)
         else:
             # Stumpfmatt furniture & textiles
             set_bsdf(bsdf, ("Roughness",), 0.84)
             set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.22)
+            attach_texture_bump(strength=0.0, bevel_radius=0.0012)
 
 
 def setup_world_daylight() -> None:
@@ -697,7 +734,41 @@ def build_architectural_lights(lights_json_path: Path, lighting_yaml_map: dict[s
             count += 1
             continue
 
-        # 5. Linear mirror light above Bad Spiegelschrank (`DG-J-B1`)
+        # 5. Linear mirror light (`light_wall_mirror`) or KEUCO ROYAL LUMOS wrap-around LED rim (`light_mirror_cabinet_rim`)
+        if kind == "light_mirror_cabinet_rim":
+            # 5a. Forward soft rectangular area light representing the 3-sided glowing KEUCO ROYAL LUMOS LED frame
+            ldata_f = bpy.data.lights.new(f"BL_{lid}_rim", type="AREA")
+            ldata_f.shape = "RECTANGLE"
+            ldata_f.size = max(0.40, 0.01 * w_cm * 0.96)
+            ldata_f.size_y = max(0.35, 0.01 * h_cm * 0.94)
+            ldata_f.color = (1.0, 0.93, 0.82)
+            ldata_f.energy = 15.5
+            if hasattr(ldata_f, "spread"):
+                ldata_f.spread = math.radians(150.0)
+            lobj_f = bpy.data.objects.new(f"BL_{lid}_rim", ldata_f)
+            coll.objects.link(lobj_f)
+            lobj_f.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm + 0.52 * h_cm) + horiz * 0.035
+            z_axis = -horiz
+            x_axis = Vector((0.0, 1.0, 0.0))
+            y_axis = z_axis.cross(x_axis).normalized()
+            x_axis = y_axis.cross(z_axis).normalized()
+            lobj_f.rotation_euler = mathutils.Matrix((x_axis, y_axis, z_axis)).transposed().to_euler()
+            count += 1
+
+            # 5b. Downward washbasin & open-shelf LED bar illuminating the 90 cm double-faucet vanity below
+            ldata_d = bpy.data.lights.new(f"BL_{lid}_down", type="AREA")
+            ldata_d.shape = "RECTANGLE"
+            ldata_d.size = max(0.40, 0.01 * w_cm * 0.88)
+            ldata_d.size_y = 0.08
+            ldata_d.color = (1.0, 0.92, 0.80)
+            ldata_d.energy = 8.5
+            lobj_d = bpy.data.objects.new(f"BL_{lid}_down", ldata_d)
+            coll.objects.link(lobj_d)
+            lobj_d.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm - 0.8) + horiz * 0.02
+            lobj_d.rotation_euler = (0.0, 0.0, math.pi * 0.5)
+            count += 1
+            continue
+
         if kind == "light_wall_mirror":
             ldata = bpy.data.lights.new(f"BL_{lid}", type="AREA")
             ldata.shape = "RECTANGLE"
@@ -862,6 +933,37 @@ def build_architectural_lights(lights_json_path: Path, lighting_yaml_map: dict[s
     return count
 
 
+def build_daylight_portals(portals: list[dict]) -> int:
+    """Create Cycles `is_portal = True` AREA lights over all exterior windows, Loggia glass doors & 7 DFF skylights.
+    Light portals add zero artificial light energy — they guide Nishita Sky GI sampling rays cleanly through every
+    aperture, cutting interior indirect-light noise by 3-5x and preserving crisp textures after OIDN denoising."""
+    if not portals:
+        return 0
+    coll = bpy.data.collections.new("DaylightPortals")
+    bpy.context.scene.collection.children.link(coll)
+    n_p = 0
+    for idx, p in enumerate(portals):
+        pid = p.get("id", f"portal_{idx}")
+        ldata = bpy.data.lights.new(f"Portal_{pid}", type="AREA")
+        ldata.shape = "RECTANGLE"
+        ldata.size = max(0.30, 0.01 * float(p["w_cm"]))
+        ldata.size_y = max(0.30, 0.01 * float(p["h_cm"]))
+        ldata.cycles.is_portal = True
+
+        pobj = bpy.data.objects.new(f"Portal_{pid}", ldata)
+        coll.objects.link(pobj)
+        pobj.location = sh3d_pos_to_blender(p["x_cm"], p["y_cm"], p["z_cm"])
+
+        inward = Vector((float(p["nx"]), float(p["ny"]), float(p["nz"]))).normalized()
+        z_axis = -inward  # Blender AREA light emits/guides along local -Z
+        up_ref = Vector((0.0, 0.0, 1.0)) if abs(inward.z) < 0.92 else Vector((0.0, 1.0, 0.0))
+        x_axis = up_ref.cross(z_axis).normalized()
+        y_axis = z_axis.cross(x_axis).normalized()
+        pobj.rotation_euler = mathutils.Matrix((x_axis, y_axis, z_axis)).transposed().to_euler()
+        n_p += 1
+    return n_p
+
+
 def apply_visibility_mode(mode: str) -> None:
     """Toggle `outerroof_*` and `ceiling_*` per shot without reloading the scene:
     - 'interior' (default): hide outer roof shell, show all interior ceilings & dormers.
@@ -908,6 +1010,7 @@ def main() -> None:
 
     upgrade_materials_to_pbr()
     setup_world_daylight()
+    n_portals = build_daylight_portals(spec.get("daylight_portals", []))
     n_lights = build_architectural_lights(lights_json, lighting_yaml_map)
 
     backend = configure_cycles_gpu(
@@ -927,9 +1030,9 @@ def main() -> None:
     bpy.context.scene.camera = cam_obj
 
     print(
-        f"[BLENDER] Scene ready in {time.perf_counter() - t0:.2f}s | "
+        f"[BLENDER {bpy.app.version_string}] Scene ready in {time.perf_counter() - t0:.2f}s | "
         f"Objects: {len(bpy.data.objects)} | Materials: {len(bpy.data.materials)} | "
-        f"Physical lights: {n_lights} | Backend: {backend}",
+        f"Physical lights: {n_lights} (+{n_portals} daylight portals) | Backend: {backend}",
         flush=True,
     )
 

@@ -1030,7 +1030,7 @@ lighting_groups:
     y: 579.4
     power: 0.013
 - id: group_light_bad
-  name: 'Beleuchtung Bad (DG-J: 2× Vi-QU über Tür nach oben gerichtet, Spiegelleuchte h=1,80m & 4× gerichtete Dot 28 Wet IP44)'
+  name: 'Beleuchtung Bad (DG-J: 2× Vi-QU über Tür nach oben gerichtet, KEUCO ROYAL LUMOS Spiegelschrank-Randlicht & 4× gerichtete Dot 28 Wet IP44)'
   items:
   - id: light_dg_j_a1_w
     code: DG-J-A1
@@ -1066,19 +1066,19 @@ lighting_groups:
     ceiling_bounce_factor: 0.60
   - id: light_dg_j_b1
     code: DG-J-B1
-    kind: light_wall_mirror
-    product_type: Spiegelleuchte Bad über Spiegelschrank (schalt-/dimmbar)
-    label: DG-J-B1 – Spiegelleuchte über bündigem Spiegelschrank Bad
+    kind: light_mirror_cabinet_rim
+    product_type: KEUCO ROYAL LUMOS 14313 (90 cm, umlaufendes LED-Randlicht + Fach-/Waschtischbeleuchtung)
+    label: DG-J-B1 – Eingebautes umlaufendes LED-Randlicht & Waschtischbeleuchtung am KEUCO ROYAL LUMOS Spiegelschrank
     room: Bad
     mount: wall
-    x: 1364.7
+    x: 1364.8
     y: 798.0
-    width: 72.0
-    depth: 6.0
-    height: 4.5
-    elevation: 206.8
+    width: 90.0
+    depth: 4.0
+    height: 67.5
+    elevation: 120.2
     angle_deg: 90
-    power: 0.08
+    power: 0.14
   - id: light_dg_j_c1_w
     code: DG-J-C1
     kind: light_dot28

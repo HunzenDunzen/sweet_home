@@ -987,18 +987,109 @@ def build_ehrenkind_hausbett_lille(
     w.write(out_path)
 
 
+# ==============================================================================
+# 3. KEUCO ROYAL LUMOS 14313 WANDEINBAU-SPIEGELSCHRANK 90 CM MIT LED-RANDLICHT
+# ==============================================================================
+
+def build_keuco_royal_lumos_90(
+    out_path: Path,
+    width: float = 90.0,
+    height: float = 67.5,
+    depth: float = 33.8,
+) -> None:
+    """Build `keuco_royal_lumos_90.obj` (KEUCO ROYAL LUMOS 14313 Wandeinbau-Spiegelschrank 900 mm):
+      - Flush/semi-recessed at Gaubenwand (`+Z` faces West into Bad; rear `Z = -16.9 .. +15.4` encloses the 32.3 cm
+        Vorwand shelf back to `x = 1400.0`, front `Z = +15.4 .. +16.9` is the slim 15 mm silver-anodized aluminum frame).
+      - 3-sided wrap-around glowing satin LED perimeter light frame (`g opal_led_rim`, 1.8 cm wide on left, top & right).
+      - 2 frameless crystal double-mirror doors (`g sweethome3d_window_mirror`) with crisp 2.6 mm center shadow gap.
+      - Open illuminated lower shelf niche (`H = 11.4 cm`) across full width with mirrored rear wall, dark anodized
+        glass shelf floor, upper niche LED light strip + bottom washbasin downlight, and minimalist cosmetic flacons.
+    """
+    w = SmoothObjWriter(
+        "KEUCO ROYAL LUMOS 14313 Wandeinbau-Spiegelschrank 90x67.5 cm mit umlaufendem LED-Randlicht & Ablagefach"
+    )
+    hx = 0.5 * width   # 45.0 cm
+    hz = 0.5 * depth   # 16.9 cm
+    z_gaube = hz - 1.5  # +15.4 cm (exact plane of Gaubenwand x = 1367.7 cm; front frame projects 1.5 cm to +16.9)
+
+    bezel = 0.35       # Razor-thin 3.5 mm silver-anodized aluminum outer bezel
+    led_w = 1.85       # 18.5 mm wrap-around satin-opal LED light frame (left, top, right)
+    x_in = hx - bezel - led_w       # 42.8 cm (inner edge of LED frame)
+    y_top_in = height - bezel - led_w  # 65.3 cm
+    y_niche0 = 0.85
+    y_niche1 = 11.8
+    y_door0 = 12.45
+    z_niche_back = 2.4  # 13.0 cm usable open shelf depth
+
+    # 1. Rear built-in Vorwand enclosure (clean matte RAL-9016 side/top/back casing sitting on the 120 cm tiled ledge)
+    w.add_box("lumos_rear_casing_back", "white", -hx + 0.1, hx - 0.1, 0.0, height - 0.1, -hz, -hz + 1.5)
+    w.add_box("lumos_rear_casing_left", "white", -hx + 0.1, -hx + 1.8, 0.0, height - 0.1, -hz + 1.5, z_gaube)
+    w.add_box("lumos_rear_casing_right", "white", hx - 1.8, hx - 0.1, 0.0, height - 0.1, -hz + 1.5, z_gaube)
+    w.add_box("lumos_rear_casing_top", "white", -hx + 1.8, hx - 1.8, height - 1.6, height - 0.1, -hz + 1.5, z_gaube)
+    w.add_box("lumos_inner_divider", "charcoal", -x_in, x_in, y_niche1, height - 1.6, z_niche_back - 1.0, z_gaube + 0.2)
+
+    # 2. Slim 15 mm silver-anodized KEUCO extruded aluminum outer perimeter bezel (`alu_frame`)
+    w.add_box("alu_frame_left", "silver", -hx, -hx + bezel, 0.0, height, z_gaube, hz)
+    w.add_box("alu_frame_right", "silver", hx - bezel, hx, 0.0, height, z_gaube, hz)
+    w.add_box("alu_frame_top", "silver", -hx + bezel, hx - bezel, height - bezel, height, z_gaube, hz)
+    w.add_box("alu_frame_bot", "silver", -hx + bezel, hx - bezel, 0.0, y_niche0, z_gaube, hz)
+    w.add_box("alu_frame_mid_shelf", "silver", -x_in, x_in, y_niche1, y_door0, z_gaube - 0.2, hz - 0.15)
+
+    # Inner slim aluminum trim separating LED light frame from mirror doors & open niche
+    trim_in = 0.22
+    w.add_box("alu_frame_in_l", "silver", -x_in - trim_in, -x_in, y_niche0, y_top_in + trim_in, z_gaube + 0.2, hz - 0.12)
+    w.add_box("alu_frame_in_r", "silver", x_in, x_in + trim_in, y_niche0, y_top_in + trim_in, z_gaube + 0.2, hz - 0.12)
+    w.add_box("alu_frame_in_t", "silver", -x_in, x_in, y_top_in, y_top_in + trim_in, z_gaube + 0.2, hz - 0.12)
+
+    # 3. Signature 3-sided wrap-around glowing satin-opal LED perimeter frame (`g opal_led_rim`)
+    # Recessed 1.2 mm behind the aluminum bezel for crisp glare-free architectural light framing
+    z_led0, z_led1 = z_gaube + 0.15, hz - 0.12
+    w.add_box("opal_led_rim", "bone", -hx + bezel, -x_in - trim_in, y_niche0, height - bezel, z_led0, z_led1)
+    w.add_box("opal_led_rim", "bone", x_in + trim_in, hx - bezel, y_niche0, height - bezel, z_led0, z_led1)
+    w.add_box("opal_led_rim", "bone", -x_in - trim_in, x_in + trim_in, y_top_in + trim_in, height - bezel, z_led0, z_led1)
+
+    # 4. Two frameless Crystal Double-Mirror Doors (`g sweethome3d_window_mirror` - exact SH3D mirror group name!)
+    gap_mid = 0.14  # 2.8 mm center vertical shadow gap between left & right mirror doors
+    w.add_box("door_backing_l", "charcoal", -x_in + 0.08, -gap_mid, y_door0 + 0.08, y_top_in - 0.08, z_gaube + 0.2, hz - 0.28)
+    w.add_box("door_backing_r", "charcoal", gap_mid, x_in - 0.08, y_door0 + 0.08, y_top_in - 0.08, z_gaube + 0.2, hz - 0.28)
+    w.add_box("sweethome3d_window_mirror", "silver", -x_in + 0.08, -gap_mid, y_door0 + 0.08, y_top_in - 0.08, hz - 0.28, hz - 0.04)
+    w.add_box("sweethome3d_window_mirror", "silver", gap_mid, x_in - 0.08, y_door0 + 0.08, y_top_in - 0.08, hz - 0.28, hz - 0.04)
+
+    # 5. Open Illuminated Lower Shelf Niche (`Y = 0.85 .. 11.8 cm`, mirrored back + smoked shelf + recessed LED ceiling)
+    w.add_box("niche_floor_glass", "charcoal", -x_in, x_in, y_niche0, y_niche0 + 0.55, z_niche_back, hz - 0.18)
+    w.add_box("niche_side_l", "silver", -x_in, -x_in + 0.35, y_niche0 + 0.55, y_niche1, z_niche_back, z_gaube + 0.2)
+    w.add_box("niche_side_r", "silver", x_in - 0.35, x_in, y_niche0 + 0.55, y_niche1, z_niche_back, z_gaube + 0.2)
+    w.add_box("sweethome3d_window_mirror", "silver", -x_in + 0.35, x_in - 0.35, y_niche0 + 0.55, y_niche1 - 0.45, z_niche_back, z_niche_back + 0.35)
+    # Recessed LED ceiling inside open shelf niche + downward washbasin light bar
+    w.add_box("opal_led_rim", "bone", -x_in + 1.2, x_in - 1.2, y_niche1 - 0.42, y_niche1, z_niche_back + 1.5, z_gaube - 0.6)
+    w.add_box("opal_led_rim", "bone", -x_in + 3.0, x_in - 3.0, 0.0, 0.22, z_gaube + 0.25, hz - 0.35)
+
+    # Minimalist cosmetic glass flacon & small cream jar inside the illuminated open shelf
+    y_sh = y_niche0 + 0.55
+    flacon_curve = np.array([[-24.0, y_sh, 9.5], [-24.0, y_sh + 6.2, 9.5]], dtype=np.float64)
+    flacon_cap = np.array([[-24.0, y_sh + 6.2, 9.5], [-24.0, y_sh + 8.0, 9.5]], dtype=np.float64)
+    jar_curve = np.array([[22.0, y_sh, 9.8], [22.0, y_sh + 3.6, 9.8]], dtype=np.float64)
+    w.add_tube_along_curve("niche_flacon_body", "white", flacon_curve, radius=1.8, n_sides=16)
+    w.add_tube_along_curve("alu_frame_flacon_cap", "silver", flacon_cap, radius=0.85, n_sides=14)
+    w.add_tube_along_curve("niche_cream_jar", "white", jar_curve, radius=2.4, n_sides=16)
+
+    w.write(out_path)
+
+
 def main() -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     left_p = ASSETS_DIR / "bolia_cosima_left.obj"
     right_p = ASSETS_DIR / "bolia_cosima_right.obj"
     lille_p = ASSETS_DIR / "ehrenkind_hausbett_lille_betthimmel.obj"
+    lumos_p = ASSETS_DIR / "keuco_royal_lumos_90.obj"
     kura_src = ASSETS_DIR / "ikea_kura_baldachin_ccby.obj"
 
     build_bolia_cosima_module("left", left_p)
     build_bolia_cosima_module("right", right_p)
     build_ehrenkind_hausbett_lille(lille_p, kura_src)
+    build_keuco_royal_lumos_90(lumos_p)
 
-    for p in (left_p, right_p, lille_p):
+    for p in (left_p, right_p, lille_p, lumos_p):
         lines = p.read_text(encoding="ascii").splitlines()
         vs = [[float(x) for x in l.split()[1:4]] for l in lines if l.startswith("v ")]
         n_f = sum(1 for l in lines if l.startswith("f "))

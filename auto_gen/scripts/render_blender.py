@@ -85,13 +85,101 @@ def find_blender_exe(explicit: str | None = None) -> Path:
     env_b = os.environ.get("BLENDER_EXE")
     if env_b and Path(env_b).is_file():
         return Path(env_b)
-    for cand in DEFAULT_BLENDER_CANDIDATES:
+    # Auto-discover newest installed Blender (5.x / 4.5 LTS / 4.3+) across C:\tools\Blender and Program Files
+    dynamic_cands: list[Path] = []
+    for root in (Path(r"C:\tools\Blender"), Path(r"C:\Program Files\Blender Foundation")):
+        if root.is_dir():
+            dynamic_cands.extend(sorted(root.glob("*/blender.exe"), reverse=True))
+    for cand in dynamic_cands + DEFAULT_BLENDER_CANDIDATES:
         if cand.is_file():
             return cand
     which_b = shutil.which("blender")
     if which_b:
         return Path(which_b)
     raise FileNotFoundError("Could not locate Blender 4.2+ executable. Pass --blender explicitly.")
+
+
+def extract_daylight_portals(plan_yaml: Path) -> list[dict]:
+    """Extract Cycles daylight light-portal descriptors for all exterior windows, Loggia doors & 7 DFF skylights."""
+    if not plan_yaml.is_file():
+        return []
+    data = yaml.safe_load(plan_yaml.read_text(encoding="utf-8")) or {}
+    portals: list[dict] = []
+
+    for win in data.get("windows", []):
+        facing = str(win.get("facing", "south")).lower()
+        x = float(win["x"])
+        y = float(win["y"])
+        w = float(win["width"])
+        h = float(win["height"])
+        elev = float(win.get("elevation", 98.0))
+        th = float(win.get("wall_thickness", 25.0))
+        # Place portal 4 cm outside exterior wall face aiming inward into the room
+        if facing == "north":
+            # Exterior is North (-y_sh3d -> +Y_bl); inward ray goes South (+y_sh3d -> -Y_bl)
+            py = y - 0.5 * th - 4.0
+            nx, ny, nz = 0.0, -1.0, 0.0
+        else:
+            # Exterior is South (+y_sh3d -> -Y_bl); inward ray goes North (-y_sh3d -> +Y_bl)
+            py = y + 0.5 * th + 4.0
+            nx, ny, nz = 0.0, 1.0, 0.0
+        portals.append(
+            {
+                "id": str(win["id"]),
+                "x_cm": x,
+                "y_cm": py,
+                "z_cm": elev + 0.5 * h,
+                "w_cm": w + 8.0,
+                "h_cm": h + 8.0,
+                "nx": nx,
+                "ny": ny,
+                "nz": nz,
+            }
+        )
+
+    for door in data.get("doors", []):
+        if door.get("kind") == "terrace_double_door":
+            portals.append(
+                {
+                    "id": str(door["id"]),
+                    "x_cm": float(door["x"]),
+                    "y_cm": float(door["y"]) + 14.0,
+                    "z_cm": float(door.get("elevation", 12.0)) + 0.5 * float(door["height"]),
+                    "w_cm": float(door["width"]) + 10.0,
+                    "h_cm": float(door["height"]) + 10.0,
+                    "nx": 0.0,
+                    "ny": 1.0,
+                    "nz": 0.0,
+                }
+            )
+
+    for dff in data.get("roof_windows", []):
+        slope_side = str(dff.get("slope_side", "north")).lower()
+        pitch_rad = math.radians(float(dff.get("pitch_deg", 40.36)))
+        sp, cp = math.sin(pitch_rad), math.cos(pitch_rad)
+        # Normal pointing INWARD (downward -Z_bl and away from roof slope)
+        if slope_side == "north":
+            # North roof pitches down toward North (+Y_bl); outward normal is (0, +sin, +cos), inward is (0, -sin, -cos)
+            ny, nz = -sp, -cp
+            off_y_cm = -18.0 * sp
+        else:
+            # South roof pitches down toward South (-Y_bl); outward normal is (0, -sin, +cos), inward is (0, +sin, -cos)
+            ny, nz = +sp, -cp
+            off_y_cm = +18.0 * sp
+        portals.append(
+            {
+                "id": str(dff["id"]),
+                "x_cm": float(dff["x"]),
+                "y_cm": float(dff["y"]) + off_y_cm,
+                "z_cm": float(dff["center_elevation"]) + 18.0 * cp,
+                "w_cm": float(dff["width"]) + 10.0,
+                "h_cm": float(dff.get("sloped_length", 119.0)) + 10.0,
+                "nx": 0.0,
+                "ny": ny,
+                "nz": nz,
+            }
+        )
+    return portals
 
 
 def load_lighting_yaml_map(lighting_yaml: Path) -> dict[str, dict]:
@@ -266,10 +354,13 @@ def render_photos(
         print("[WARN] No views matched filter.")
         return
 
+    plan_yaml = sh3d_file.with_suffix(".yaml")
+    daylight_portals = extract_daylight_portals(plan_yaml)
     spec = {
         "obj_path": str(obj_file),
         "lights_json": str(lights_json),
         "lighting_yaml_map": lighting_map,
+        "daylight_portals": daylight_portals,
         "width": width,
         "height": height,
         "samples": samples,
@@ -335,10 +426,12 @@ def render_walkthrough_video(
             for idx, (cx, cy, cz, yaw, pitch, fov) in enumerate(frames)
         ]
 
+        daylight_portals = extract_daylight_portals(sh3d_file.with_suffix(".yaml"))
         spec = {
             "obj_path": str(obj_file),
             "lights_json": str(lights_json),
             "lighting_yaml_map": lighting_map,
+            "daylight_portals": daylight_portals,
             "width": rw,
             "height": rh,
             "samples": samples,

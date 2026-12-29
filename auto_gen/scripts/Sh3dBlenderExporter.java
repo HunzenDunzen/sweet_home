@@ -63,8 +63,11 @@ public class Sh3dBlenderExporter {
                 return "pbr_riffelglas";
             }
         }
-        if (g.contains("fix_wc_spiegel_rund") && g.contains("opal_led_rim")) {
+        if ((g.contains("fix_wc_spiegel_rund") || g.contains("fix_bad_spiegelschrank")) && g.contains("opal_led_rim")) {
             return "pbr_led_emitter_warm";
+        }
+        if (g.contains("fix_bad_spiegelschrank") && g.contains("alu_frame")) {
+            return "pbr_brushed_alu";
         }
         if (g.contains("flur_voute_messingstreifen")) {
             return "pbr_polished_brass";
@@ -182,7 +185,9 @@ public class Sh3dBlenderExporter {
                 "\nnewmtl pbr_dark_metal\n" +
                 "Kd 0.13 0.14 0.16\nKs 0.25 0.25 0.25\nd 1.0\n" +
                 "\nnewmtl pbr_cotton_voile\n" +
-                "Kd 0.94 0.91 0.87\nKs 0.05 0.05 0.05\nd 0.86\n";
+                "Kd 0.94 0.91 0.87\nKs 0.05 0.05 0.05\nd 0.86\n" +
+                "\nnewmtl pbr_brushed_alu\n" +
+                "Kd 0.82 0.84 0.86\nKs 0.85 0.86 0.88\nd 1.0\n";
             try (Writer mw = new OutputStreamWriter(new FileOutputStream(mtlFile, true), StandardCharsets.UTF_8)) {
                 mw.write(extraMtl);
             }

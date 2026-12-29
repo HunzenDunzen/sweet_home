@@ -3327,6 +3327,45 @@ def build_home_xml(
             )
             return
 
+        if kind == "keuco_royal_lumos_90":
+            depth_val = float(fx.get("depth", 33.8))
+            height_val = float(fx.get("height", 67.5))
+            elev_val = float(fx.get("elevation", 120.2))
+            mkey = (kind, 0.0, 0.0, 0.0)
+            if mkey not in custom_mesh_cache:
+                raw_obj = (assets_models_dir / "keuco_royal_lumos_90.obj").read_bytes()
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(
+                    fx.get(
+                        "label",
+                        "KEUCO ROYAL LUMOS 14313 Wandeinbau-Spiegelschrank 90 cm mit umlaufendem LED-Randlicht & Ablagefach",
+                    )
+                ),
+                creator="KEUCO ROYAL LUMOS 14313 (900x675 mm, sweethome3d_window_mirror + LED-Randlicht)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elev_val),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="false",
+            )
+            etree.SubElement(fx_el, "material", name="white", color="FFF4F3EF", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="silver", color="FFD8DCE0", shininess="0.45")
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF262A2E", shininess="0.25")
+            etree.SubElement(fx_el, "material", name="bone", color="FFFFF8E8", shininess="0.20")
+            return
+
         if kind == "sloped_mirror_cabinet":
             x_front_m = float(fx.get("x_front", 1381.0))
             x_wall_m = float(fx.get("x_wall", 1400.0))
@@ -3992,6 +4031,19 @@ def build_home_xml(
                 elev_val = float(lt.get("elevation", 172.0))
                 # Two forward-offset opal-bar emitters clear of the mirror frame below for even basin & room illumination
                 light_sources = [(0.24, 0.92, 0.22), (0.76, 0.92, 0.22)]
+            elif kind == "light_mirror_cabinet_rim":
+                height_val = float(lt.get("height", 67.5))
+                depth_val = max(4.0, float(lt.get("depth", 4.0)))
+                elev_val = float(lt.get("elevation", 120.2))
+                # Forward-offset perimeter + washbasin light sources completely proud of mirror doors
+                light_sources = [
+                    (0.04, 0.92, 0.30),
+                    (0.04, 0.92, 0.78),
+                    (0.50, 0.92, 0.96),
+                    (0.96, 0.92, 0.78),
+                    (0.96, 0.92, 0.30),
+                    (0.50, 0.85, 0.04),
+                ]
             elif kind == "light_round_mirror_rim":
                 # Expand light bounding box in front of & around the D=60 cm mirror (68 x 8.0 x 68 cm, rear flush with wall)
                 # so all 8 full-flux SphereLights sit 100% outside the mirror mesh (both radially for the 360-deg wall halo
@@ -4029,8 +4081,8 @@ def build_home_xml(
             assets_dir_lt = Path(__file__).resolve().parent / "assets" / "models"
             pendant_ccby_path = assets_dir_lt / "island_pendant_slim_black_ccby.obj"
             round_led_ring_path = assets_dir_lt / "round_led_mirror_60_light_ring.obj"
-            if kind == "light_round_mirror_rim":
-                # Tiny 0.1 cm transparent glass anchor so all 8 perimeter SphereLights are 100% unoccluded!
+            if kind in ("light_round_mirror_rim", "light_mirror_cabinet_rim"):
+                # Tiny 0.1 cm transparent glass anchor so perimeter light emitters are 100% unoccluded!
                 tkey = ("transparent_light_proxy_anchor", 0.0, 0.0, 0.0)
                 if tkey not in custom_mesh_cache:
                     raw_tp = (
@@ -4139,6 +4191,7 @@ def build_home_xml(
             "light_pendant_island": "0.12",
             "light_shelf_uplight": "0.05",
             "light_round_mirror_rim": "0.045",
+            "light_mirror_cabinet_rim": "0.040",
         }
         spot_diam = spot_diam_map.get(kind)
         if kind == "light_voute_brass":
