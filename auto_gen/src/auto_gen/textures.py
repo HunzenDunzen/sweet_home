@@ -11,6 +11,9 @@ import pymupdf
 _REPO_PLANS_DIR = Path(__file__).resolve().parents[2] / "plans"
 _OAK_OILED_CACHE: np.ndarray | None = None
 _GREIGE_TILE_CACHE: dict[tuple[int, int], tuple[bytes, float, float]] = {}
+_NEOGRES_TILE_CACHE: dict[tuple[int, int], tuple[bytes, float, float]] = {}
+_SKYGRES_TILE_CACHE: tuple[bytes, float, float] | None = None
+_CORDUROY_PETROL_CACHE: tuple[bytes, float, float] | None = None
 
 
 def _encode_rgb_array_to_png(rgb: np.ndarray) -> bytes:
@@ -116,7 +119,7 @@ def generate_herringbone_oak_with_fries_png(
     stave_w_cm: float = 10.0,
     stave_l_cm: float = 50.0,
     fries_w_cm: float = 14.0,
-    inlay_w_cm: float = 1.5,
+    inlay_w_cm: float = 0.85,
     px_per_cm: float = 3.0,
     rotate_90: bool = True,
 ) -> tuple[bytes, float, float]:
@@ -288,8 +291,8 @@ def generate_herringbone_oak_with_fries_png(
             across_cm / sheet_w_cm + edge_off * np.float32(0.61),
         )
         # Subtle 45° miter seam where two perimeter Fries boards meet at room corners
-        miter_seam = np.abs(np.sqrt(best_d2) - np.sqrt(second_d2)) < np.float32(0.32)
-        miter_mul = np.where(miter_seam, np.float32(0.80), np.float32(0.985))
+        miter_seam = np.abs(np.sqrt(best_d2) - np.sqrt(second_d2)) < np.float32(0.22)
+        miter_mul = np.where(miter_seam, np.float32(0.82), np.float32(0.985))
 
         is_inlay_b = is_inlay[border_mask]
         # Smoked oak ('Räuchereiche') inlay retains real oak pores in deep espresso-walnut tone
@@ -405,24 +408,54 @@ def generate_dekton_rem_png(tile_cm: float = 130.0, px_per_cm: float = 6.0) -> t
     return _encode_rgb_array_to_png(rgb), tile_cm, tile_cm
 
 
-def generate_petrol_corduroy_png(tile_cm: float = 24.0, px_per_cm: float = 12.0) -> tuple[bytes, float, float]:
-    """Generate a seamless tactile matte Petrol wide-wale corduroy ('Cord-Stoff in Petrol') upholstery texture."""
+def generate_petrol_corduroy_png(tile_cm: float = 38.0, px_per_cm: float = 12.0) -> tuple[bytes, float, float]:
+    """Build a seamless matte Petrol wide-wale corduroy ('Cord-Stoff in Petrol') upholstery texture from
+    Poly Haven's CC0 scanned `plans/polyhaven_ribbed_corduroy_diff.jpg` (with procedural fallback).
+    """
+    global _CORDUROY_PETROL_CACHE
+    if _CORDUROY_PETROL_CACHE is not None and abs(tile_cm - 38.0) < 1e-3:
+        return _CORDUROY_PETROL_CACHE
+
+    candidates = [
+        _REPO_PLANS_DIR / "polyhaven_ribbed_corduroy_diff.jpg",
+        Path("plans/polyhaven_ribbed_corduroy_diff.jpg"),
+    ]
+    for cand in candidates:
+        if cand.is_file():
+            pix = pymupdf.Pixmap(str(cand))
+            if pix.n != 3:
+                pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+            raw = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, 3).astype(np.float32)
+            # Extract scanned luminance (corduroy wale ridges, deep shadow grooves & cotton nap mottling)
+            lum = 0.299 * raw[..., 0] + 0.587 * raw[..., 1] + 0.114 * raw[..., 2]
+            mean_lum = float(np.mean(lum))
+            rel = (lum - mean_lum) / max(mean_lum, 1.0)
+            # Accentuate real scanned wide-wale rib contrast while staying velvety matte
+            shade = np.clip(1.0 + 1.55 * rel, 0.34, 1.38)
+            crest = np.maximum(0.0, shade - 1.04)
+            # Bolia Globa Corduroy Petrol (#144852 -> RGB 20, 72, 82) with soft velvety microfiber crest lift
+            r = 20.5 * shade + 11.0 * crest
+            g = 73.0 * shade + 24.0 * crest
+            b = 83.5 * shade + 27.0 * crest
+            rgb_scan = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
+            res = (_encode_rgb_array_to_png(rgb_scan), tile_cm, tile_cm)
+            if abs(tile_cm - 38.0) < 1e-3:
+                _CORDUROY_PETROL_CACHE = res
+            return res
+
     n = int(round(tile_cm * px_per_cm))
     tau = np.float32(2.0 * math.pi)
     t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
     tx, ty = np.meshgrid(t, t)
 
-    # 30 corduroy wales per 24 cm tile (~0.8 cm wide-wale Scandinavian furniture corduroy)
-    n_wales = 30.0
+    n_wales = 48.0
     rib_cos = np.cos(tau * tx * n_wales)
     ridge = np.power(0.5 + 0.5 * rib_cos, 0.72).astype(np.float32)
     groove = np.exp(-(((1.0 + rib_cos) / 0.17) ** 2)).astype(np.float32)
 
-    # Fine matte cotton cross-tuft weave & velvet nap micro-texture
     weft = (np.sin(tau * ty * 132.0) * 0.045 + np.sin(tau * (tx * 7.0 + ty * 5.0)) * 0.035).astype(np.float32)
     shade = np.clip(0.72 + 0.36 * ridge - 0.32 * groove + weft, 0.34, 1.16)
 
-    # Deep rich matte Petrol teal-blue RGB base: ~(20, 70, 80)
     r = 20.0 * shade + 2.5 * np.maximum(0.0, ridge - 0.75)
     g = 70.0 * shade + 6.5 * np.maximum(0.0, ridge - 0.75)
     b = 80.0 * shade + 7.5 * np.maximum(0.0, ridge - 0.75)
@@ -858,6 +891,137 @@ def generate_vertical_staebchen_tile_png(
     raw = np.stack([r, g, b], axis=-1)
     smoothed = np.clip(0.80 * raw + 0.20 * _box_blur_3x3(raw), 115.0, 246.0).astype(np.uint8)
     return _encode_rgb_array_to_png(smoothed), tile_cm, tile_cm
+
+
+def generate_skygres_bianco_tile_png(
+    px_per_cm: float = 8.0,
+) -> tuple[bytes, float, float]:
+    """Load `plans/skygres_bianco.png` (11800007 Skygres Bianco Matte Wand 7,5x15x1 cm Steingut) as a seamless
+    12 x 4 vertical-tile sheet (physical repeat: 90.0 cm wide x 60.0 cm high -> exact 7.5 x 15.0 cm per tile).
+    """
+    global _SKYGRES_TILE_CACHE
+    if _SKYGRES_TILE_CACHE is not None:
+        return _SKYGRES_TILE_CACHE
+
+    width_cm = 90.0   # 12 tiles * 7.5 cm
+    height_cm = 60.0  # 4 tiles * 15.0 cm
+    candidates = [
+        _REPO_PLANS_DIR / "skygres_bianco.png",
+        Path("plans/skygres_bianco.png"),
+    ]
+    for cand in candidates:
+        if cand.is_file():
+            pix = pymupdf.Pixmap(str(cand))
+            if pix.n != 3:
+                pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+            arr = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, 3).astype(np.float32)
+
+            # Resample (400, 397) -> (480, 720) so every 7.5 x 15.0 cm tile has true 1:2 aspect ratio (60 x 120 px)
+            out_w = max(240, int(round(width_cm * px_per_cm)))
+            out_h = max(160, int(round(height_cm * px_per_cm)))
+            th, tw, _ = arr.shape
+            ty = np.clip((np.arange(out_h, dtype=np.float32) + 0.5) * (th / out_h) - 0.5, 0.0, th - 1.001)
+            tx = np.clip((np.arange(out_w, dtype=np.float32) + 0.5) * (tw / out_w) - 0.5, 0.0, tw - 1.001)
+            gx, gy = np.meshgrid(tx, ty)
+            x0 = np.floor(gx).astype(np.int32)
+            y0 = np.floor(gy).astype(np.int32)
+            x1 = np.minimum(x0 + 1, tw - 1)
+            y1 = np.minimum(y0 + 1, th - 1)
+            fx = (gx - x0)[..., None]
+            fy = (gy - y0)[..., None]
+            res_img = (
+                arr[y0, x0] * (1.0 - fy) * (1.0 - fx)
+                + arr[y0, x1] * (1.0 - fy) * fx
+                + arr[y1, x0] * fy * (1.0 - fx)
+                + arr[y1, x1] * fy * fx
+            )
+
+            # Complete the missing vertical grout line at the periodic left/right wrap seam (x=0 / x=out_w-1)
+            # matching the interior grout lines of skygres_bianco.png (~RGB 182, 180, 175)
+            grout_col = np.array([182.0, 180.0, 175.0], dtype=np.float32)
+            res_img[:, 0, :] = 0.25 * res_img[:, 0, :] + 0.75 * grout_col
+            res_img[:, -1, :] = 0.35 * res_img[:, -1, :] + 0.65 * grout_col
+            res_img[:, 1, :] *= np.float32(0.95)
+
+            _SKYGRES_TILE_CACHE = (
+                _encode_rgb_array_to_png(np.clip(res_img, 0.0, 255.0).astype(np.uint8)),
+                width_cm,
+                height_cm,
+            )
+            return _SKYGRES_TILE_CACHE
+
+    return generate_vertical_staebchen_tile_png(tile_cm=30.0, px_per_cm=16.0)
+
+
+def generate_neogres_60x60_tile_png(
+    single_tile_cm: float = 60.0,
+    px_per_cm: float = 8.0,
+) -> tuple[bytes, float, float]:
+    """Build a seamless 2x2 wall-tile grid (120x120 cm) of 60x60 cm tiles from `plans/neogres.png` for Bad.
+
+    Rotates the 4 quadrants (0°, 90°, 270°, 180°) for natural non-repetitive stone/plaster variation and adds
+    fine 2.0 mm rectified warm-beige grout lines around every 60x60 cm tile.
+    """
+    m = max(128, int(round(single_tile_cm * px_per_cm)))
+    cache_key = (int(round(single_tile_cm * 10)), m)
+    if cache_key in _NEOGRES_TILE_CACHE:
+        return _NEOGRES_TILE_CACHE[cache_key]
+
+    candidates = [
+        _REPO_PLANS_DIR / "neogres.png",
+        Path("plans/neogres.png"),
+    ]
+    for cand in candidates:
+        if cand.is_file():
+            pix = pymupdf.Pixmap(str(cand))
+            if pix.n != 3:
+                pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+            arr = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, 3).astype(np.float32)
+            arr_f = _box_blur_3x3(arr)
+            th, tw, _ = arr_f.shape
+            ty = np.clip((np.arange(m, dtype=np.float32) + 0.5) * (th / m) - 0.5, 0.0, th - 1.001)
+            tx = np.clip((np.arange(m, dtype=np.float32) + 0.5) * (tw / m) - 0.5, 0.0, tw - 1.001)
+            gx, gy = np.meshgrid(tx, ty)
+            x0 = np.floor(gx).astype(np.int32)
+            y0 = np.floor(gy).astype(np.int32)
+            x1 = np.minimum(x0 + 1, tw - 1)
+            y1 = np.minimum(y0 + 1, th - 1)
+            fx = (gx - x0)[..., None]
+            fy = (gy - y0)[..., None]
+            tile = (
+                arr_f[y0, x0] * (1.0 - fy) * (1.0 - fx)
+                + arr_f[y0, x1] * (1.0 - fy) * fx
+                + arr[y1, x0] * fy * (1.0 - fx)
+                + arr[y1, x1] * fy * fx
+            )
+
+            grid = np.zeros((2 * m, 2 * m, 3), dtype=np.float32)
+            q00 = tile * np.float32(1.000)
+            q01 = np.rot90(tile, 1) * np.float32(0.992)
+            q10 = np.rot90(tile, 3) * np.float32(1.006)
+            q11 = np.rot90(tile, 2) * np.float32(0.996)
+
+            grout_rgb = np.median(tile.reshape(-1, 3), axis=0) * np.float32(0.86)
+            grout_px = max(1, int(round(0.10 * px_per_cm)))  # ~1.0 mm per side -> 2.0 mm rectified joint
+
+            for qy, qx, q_arr in ((0, 0, q00), (0, 1, q01), (1, 0, q10), (1, 1, q11)):
+                q_mod = q_arr.copy()
+                q_mod[grout_px : grout_px + 1, :, :] *= np.float32(0.94)
+                q_mod[-grout_px - 1 : -grout_px, :, :] *= np.float32(0.94)
+                q_mod[:, grout_px : grout_px + 1, :] *= np.float32(0.94)
+                q_mod[:, -grout_px - 1 : -grout_px, :] *= np.float32(0.94)
+                q_mod[:grout_px, :, :] = grout_rgb
+                q_mod[-grout_px:, :, :] = grout_rgb
+                q_mod[:, :grout_px, :] = grout_rgb
+                q_mod[:, -grout_px:, :] = grout_rgb
+                grid[qy * m : (qy + 1) * m, qx * m : (qx + 1) * m, :] = q_mod
+
+            total_cm = 2.0 * float(single_tile_cm)
+            res = (_encode_rgb_array_to_png(np.clip(grid, 0.0, 255.0).astype(np.uint8)), total_cm, total_cm)
+            _NEOGRES_TILE_CACHE[cache_key] = res
+            return res
+
+    return generate_ceramic_tile_png(tile_cm=single_tile_cm, px_per_cm=4.0)
 
 
 

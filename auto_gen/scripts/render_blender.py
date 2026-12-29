@@ -276,6 +276,7 @@ def render_photos(
         "adaptive_threshold": 0.02,
         "denoise_prefilter": "ACCURATE",
         "fast_gi_mode": False,
+        "save_blend_path": str(sh3d_file.with_suffix(".blend")),
         "views": views,
     }
     t0 = time.perf_counter()

@@ -66,6 +66,15 @@ public class Sh3dBlenderExporter {
         if (g.contains("fix_wc_spiegel_rund") && g.contains("opal_led_rim")) {
             return "pbr_led_emitter_warm";
         }
+        if (g.contains("flur_voute_messingstreifen")) {
+            return "pbr_polished_brass";
+        }
+        if (g.contains("fix_bad_wanne_armatur") && origMtl.startsWith("silver")) {
+            return "pbr_polished_chrome";
+        }
+        if (g.contains("betthimmel_") && !g.contains("betthimmel_tie")) {
+            return "pbr_cotton_voile";
+        }
         if (!"default".equals(origMtl)) {
             return origMtl;
         }
@@ -168,8 +177,12 @@ public class Sh3dBlenderExporter {
                 "Kd 0.98 0.98 0.97\nKs 0.45 0.45 0.45\nd 1.0\n" +
                 "\nnewmtl pbr_polished_chrome\n" +
                 "Kd 0.86 0.88 0.90\nKs 0.92 0.92 0.92\nd 1.0\n" +
+                "\nnewmtl pbr_polished_brass\n" +
+                "Kd 0.92 0.74 0.31\nKs 0.96 0.90 0.65\nd 1.0\n" +
                 "\nnewmtl pbr_dark_metal\n" +
-                "Kd 0.13 0.14 0.16\nKs 0.25 0.25 0.25\nd 1.0\n";
+                "Kd 0.13 0.14 0.16\nKs 0.25 0.25 0.25\nd 1.0\n" +
+                "\nnewmtl pbr_cotton_voile\n" +
+                "Kd 0.94 0.91 0.87\nKs 0.05 0.05 0.05\nd 0.86\n";
             try (Writer mw = new OutputStreamWriter(new FileOutputStream(mtlFile, true), StandardCharsets.UTF_8)) {
                 mw.write(extraMtl);
             }
@@ -265,7 +278,11 @@ public class Sh3dBlenderExporter {
 
                 Node node = (Node) factory.createObject3D(home, p, true);
                 if (node != null) {
-                    String objName = prefix + sanitize(id) + "__" + sanitize(nm);
+                    String shortNm = sanitize(nm);
+                    if (shortNm.length() > 36) {
+                        shortNm = shortNm.substring(0, 36);
+                    }
+                    String objName = prefix + sanitize(id) + "__" + shortNm;
                     writer.writeNode(node, objName);
                     exportedTopNames.add(objName);
                 }

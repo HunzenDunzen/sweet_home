@@ -343,8 +343,13 @@ def upgrade_materials_to_pbr() -> None:
             continue
         if nm == "pbr_polished_chrome":
             set_bsdf(bsdf, ("Base Color",), (0.86, 0.88, 0.90, 1.0))
-            set_bsdf(bsdf, ("Metallic",), 0.97)
-            set_bsdf(bsdf, ("Roughness",), 0.07)
+            set_bsdf(bsdf, ("Metallic",), 0.98)
+            set_bsdf(bsdf, ("Roughness",), 0.055)
+            continue
+        if nm == "pbr_polished_brass":
+            set_bsdf(bsdf, ("Base Color",), (0.88, 0.66, 0.20, 1.0))
+            set_bsdf(bsdf, ("Metallic",), 1.0)
+            set_bsdf(bsdf, ("Roughness",), 0.11)
             continue
         if nm == "pbr_dark_metal":
             set_bsdf(bsdf, ("Base Color",), (0.12, 0.13, 0.15, 1.0))
@@ -377,14 +382,64 @@ def upgrade_materials_to_pbr() -> None:
             set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.20)
             continue
 
-        # 7. Cosima Petrol Corduroy Sofa (velvety matte cord with microfiber sheen & rib relief, zero specular shine!)
+        # 7. Cosima Petrol Corduroy Sofa (CC0 Poly Haven `ribbed_corduroy` normal + roughness maps + microfiber sheen!)
         if "cosima" in nm:
             set_bsdf(bsdf, ("Metallic",), 0.0)
-            set_bsdf(bsdf, ("Roughness",), 0.95)
+            set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.10)
+            set_bsdf(bsdf, ("Sheen Weight", "Sheen"), 0.72)
+            set_bsdf(bsdf, ("Sheen Roughness",), 0.56)
+            set_bsdf(bsdf, ("Sheen Tint",), (0.30, 0.62, 0.68, 1.0))
+
+            repo_plans = Path(__file__).resolve().parents[1] / "plans"
+            nor_jpg = repo_plans / "polyhaven_ribbed_corduroy_nor_gl.jpg"
+            rough_jpg = repo_plans / "polyhaven_ribbed_corduroy_rough.jpg"
+
+            if img_node is not None and nor_jpg.is_file():
+                tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+                nor_tex = nt.nodes.new("ShaderNodeTexImage")
+                nor_img = bpy.data.images.get(nor_jpg.name) or bpy.data.images.load(str(nor_jpg))
+                nor_img.colorspace_settings.name = "Non-Color"
+                nor_tex.image = nor_img
+                nor_tex.extension = "REPEAT"
+                nor_tex.interpolation = "Smart"
+                nt.links.new(tex_coord.outputs["UV"], nor_tex.inputs["Vector"])
+
+                nor_map = nt.nodes.new("ShaderNodeNormalMap")
+                nor_map.inputs["Strength"].default_value = 0.92
+                nt.links.new(nor_tex.outputs["Color"], nor_map.inputs["Color"])
+                nt.links.new(nor_map.outputs["Normal"], bsdf.inputs["Normal"])
+
+                if rough_jpg.is_file():
+                    r_tex = nt.nodes.new("ShaderNodeTexImage")
+                    r_img = bpy.data.images.get(rough_jpg.name) or bpy.data.images.load(str(rough_jpg))
+                    r_img.colorspace_settings.name = "Non-Color"
+                    r_tex.image = r_img
+                    r_tex.extension = "REPEAT"
+                    nt.links.new(tex_coord.outputs["UV"], r_tex.inputs["Vector"])
+                    r_map = nt.nodes.new("ShaderNodeMapRange")
+                    r_map.inputs["From Min"].default_value = 0.0
+                    r_map.inputs["From Max"].default_value = 1.0
+                    r_map.inputs["To Min"].default_value = 0.88
+                    r_map.inputs["To Max"].default_value = 0.98
+                    nt.links.new(r_tex.outputs["Color"], r_map.inputs["Value"])
+                    nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
+                else:
+                    set_bsdf(bsdf, ("Roughness",), 0.95)
+            else:
+                set_bsdf(bsdf, ("Roughness",), 0.95)
+                attach_texture_bump(strength=0.22, distance=0.004)
+            continue
+
+        # 7b. Sheer soft cotton-voile canopy ('Betthimmel' on Ehrenkind Panorama-Hausbett Lille)
+        if nm == "pbr_cotton_voile" or "canopy_voile" in nm:
+            set_bsdf(bsdf, ("Base Color",), (0.945, 0.915, 0.875, 1.0))
+            set_bsdf(bsdf, ("Metallic",), 0.0)
+            set_bsdf(bsdf, ("Roughness",), 0.92)
             set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.12)
-            set_bsdf(bsdf, ("Sheen Weight", "Sheen"), 0.62)
-            set_bsdf(bsdf, ("Sheen Roughness",), 0.65)
-            attach_texture_bump(strength=0.22, distance=0.004)
+            set_bsdf(bsdf, ("Sheen Weight", "Sheen"), 0.65)
+            set_bsdf(bsdf, ("Sheen Roughness",), 0.62)
+            set_bsdf(bsdf, ("Subsurface Weight", "Subsurface"), 0.42)
+            set_bsdf(bsdf, ("Transmission Weight", "Transmission"), 0.16)
             continue
 
         # 8. 65-inch TV screen & sleek dark OLED rear chassis/bezel
@@ -421,8 +476,8 @@ def upgrade_materials_to_pbr() -> None:
         if nm.startswith("silver") and any(
             k in nm for k in ("dusche", "waschtisch", "handtuch_hk", "alu_channel", "spiegelleuchte")
         ):
-            set_bsdf(bsdf, ("Metallic",), 0.94)
-            set_bsdf(bsdf, ("Roughness",), 0.14)
+            set_bsdf(bsdf, ("Metallic",), 0.97 if "dusche" in nm or "waschtisch" in nm else 0.94)
+            set_bsdf(bsdf, ("Roughness",), 0.07 if "dusche" in nm or "waschtisch" in nm else 0.14)
             continue
         if "stahltraeger" in nm:
             # DB 703 micaceous iron oxide lacquer
@@ -593,14 +648,14 @@ def build_architectural_lights(lights_json_path: Path, lighting_yaml_map: dict[s
             ldata = bpy.data.lights.new(f"BL_{lid}", type="AREA")
             ldata.shape = "RECTANGLE"
             ldata.size = max(0.25, 0.01 * w_cm * 0.96)
-            ldata.size_y = 0.06
-            ldata.color = (1.0, 0.80, 0.52)  # Warm golden brass reflection
-            ldata.energy = 6.5 * (0.01 * w_cm)  # ~6.5 W/m -> 36 W East + 26 W West
+            ldata.size_y = 0.04
+            ldata.color = (1.0, 0.78, 0.46)  # Warm golden brass reflection
+            ldata.energy = 4.6 * (0.01 * w_cm)
             lobj = bpy.data.objects.new(f"BL_{lid}", ldata)
             coll.objects.link(lobj)
-            lobj.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm - 1.5)
-            # Aim toward North Flur wall (+horiz) and downward along wall
-            aim = (horiz * 0.72 + Vector((0.0, 0.0, -0.69))).normalized()
+            # Recessed inside the 257..263.5 cm cove throat (Z = 258.5 cm) shining onto the 6 cm polished brass strip & North wall!
+            lobj.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm + 1.5)
+            aim = (horiz * 0.62 + Vector((0.0, 0.0, -0.78))).normalized()
             # Keep rectangle long axis aligned East-West along the corridor!
             z_axis = -aim
             x_axis = Vector((1.0, 0.0, 0.0))
@@ -914,6 +969,14 @@ def main() -> None:
         bpy.ops.render.render(write_still=True)
         dt = time.perf_counter() - tv
         print(f"[BLENDER] [{idx}/{total}] Rendered {out_path.name} ({w}x{h}, {mode}) in {dt:.2f}s", flush=True)
+
+    save_blend = spec.get("save_blend_path")
+    if save_blend:
+        blend_out = Path(save_blend).resolve()
+        blend_out.parent.mkdir(parents=True, exist_ok=True)
+        apply_visibility_mode("interior")
+        bpy.ops.wm.save_as_mainfile(filepath=str(blend_out), compress=True)
+        print(f"[BLENDER] Saved ready-to-walk 3D Blender scene -> {blend_out}", flush=True)
 
 
 if __name__ == "__main__":

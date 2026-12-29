@@ -233,6 +233,133 @@ class ObjBuilder:
         self.add_face(group, mtl, *front_ring)
         self.add_face(group, mtl, *reversed(back_ring))
 
+    def add_cylinder_x(
+        self,
+        group: str,
+        mtl: str,
+        yc: float,
+        zc: float,
+        r_left: float,
+        r_right: float,
+        x0: float,
+        x1: float,
+        n_sides: int = 18,
+    ) -> None:
+        """Horizontal cylinder or frustum along X (x0 < x1) with strict outward CCW winding."""
+        if x1 <= x0 or (r_left <= 0.0 and r_right <= 0.0):
+            return
+        left_ring: list[int] = []
+        right_ring: list[int] = []
+        for k in range(n_sides):
+            ang = 2.0 * math.pi * k / n_sides
+            ca, sa = math.cos(ang), math.sin(ang)
+            # Viewing from +X: Y is up (+ca -> +sa), Z is left/right -> e1=(0,1,0), e2=(0,0,1), e1 x e2 = (+1,0,0)
+            left_ring.append(self.add_vert(x0, yc + r_left * ca, zc + r_left * sa))
+            right_ring.append(self.add_vert(x1, yc + r_right * ca, zc + r_right * sa))
+        for k in range(n_sides):
+            kn = (k + 1) % n_sides
+            self.add_face(group, mtl, left_ring[k], right_ring[k], right_ring[kn], left_ring[kn])
+        self.add_face(group, mtl, *right_ring)
+        self.add_face(group, mtl, *reversed(left_ring))
+
+    def add_swept_tube(
+        self,
+        group: str,
+        mtl: str,
+        pts: list[tuple[float, float, float]],
+        radius: float,
+        n_sides: int = 14,
+        cap_ends: bool = True,
+    ) -> None:
+        """Watertight circular tube swept along a 3D polyline (for curved spouts & flexible shower hoses)."""
+        if len(pts) < 2 or radius <= 0.0:
+            return
+        rings: list[list[int]] = []
+        prev_n = (0.0, 0.0, 1.0)
+        for i, (px, py, pz) in enumerate(pts):
+            if i == 0:
+                tx, ty, tz = pts[1][0] - px, pts[1][1] - py, pts[1][2] - pz
+            elif i == len(pts) - 1:
+                tx, ty, tz = px - pts[i - 1][0], py - pts[i - 1][1], pz - pts[i - 1][2]
+            else:
+                tx, ty, tz = pts[i + 1][0] - pts[i - 1][0], pts[i + 1][1] - pts[i - 1][1], pts[i + 1][2] - pts[i - 1][2]
+            tl = max(1e-6, math.sqrt(tx * tx + ty * ty + tz * tz))
+            tx, ty, tz = tx / tl, ty / tl, tz / tl
+
+            # Project previous normal perpendicular to tangent (parallel transport avoids twist!)
+            dot_tn = prev_n[0] * tx + prev_n[1] * ty + prev_n[2] * tz
+            nx, ny, nz = prev_n[0] - dot_tn * tx, prev_n[1] - dot_tn * ty, prev_n[2] - dot_tn * tz
+            nl = math.sqrt(nx * nx + ny * ny + nz * nz)
+            if nl < 1e-4:
+                ref = (1.0, 0.0, 0.0) if abs(tx) < 0.85 else (0.0, 1.0, 0.0)
+                nx = ty * ref[2] - tz * ref[1]
+                ny = tz * ref[0] - tx * ref[2]
+                nz = tx * ref[1] - ty * ref[0]
+                nl = max(1e-6, math.sqrt(nx * nx + ny * ny + nz * nz))
+            nx, ny, nz = nx / nl, ny / nl, nz / nl
+            prev_n = (nx, ny, nz)
+            # Binormal b = t x n
+            bx = ty * nz - tz * ny
+            by = tz * nx - tx * nz
+            bz = tx * ny - ty * nx
+
+            ring: list[int] = []
+            for k in range(n_sides):
+                ang = 2.0 * math.pi * k / n_sides
+                ca, sa = math.cos(ang), math.sin(ang)
+                vx = px + radius * (ca * nx + sa * bx)
+                vy = py + radius * (ca * ny + sa * by)
+                vz = pz + radius * (ca * nz + sa * bz)
+                ring.append(self.add_vert(vx, vy, vz))
+            rings.append(ring)
+
+        for i in range(len(rings) - 1):
+            ra, rb = rings[i], rings[i + 1]
+            for k in range(n_sides):
+                kn = (k + 1) % n_sides
+                self.add_face(group, mtl, ra[k], rb[k], rb[kn], ra[kn])
+        if cap_ends:
+            self.add_face(group, mtl, *reversed(rings[0]))
+            self.add_face(group, mtl, *rings[-1])
+
+    def add_uv_box(
+        self,
+        group: str,
+        mtl: str,
+        x0: float,
+        x1: float,
+        y0: float,
+        y1: float,
+        z0: float,
+        z1: float,
+        rep_u: float,
+        rep_v: float,
+    ) -> None:
+        """Box with explicit anisotropic world/local planar UV coordinates (rep_u cm horizontally, rep_v cm vertically)."""
+        if x1 <= x0 or y1 <= y0 or z1 <= z0:
+            return
+        v1 = self.add_vert(x0, y0, z0)
+        v2 = self.add_vert(x1, y0, z0)
+        v3 = self.add_vert(x1, y0, z1)
+        v4 = self.add_vert(x0, y0, z1)
+        v5 = self.add_vert(x0, y1, z0)
+        v6 = self.add_vert(x1, y1, z0)
+        v7 = self.add_vert(x1, y1, z1)
+        v8 = self.add_vert(x0, y1, z1)
+        ux0, ux1 = x0 / rep_u, x1 / rep_u
+        uy0, uy1 = y0 / rep_v, y1 / rep_v
+        uz0_u, uz1_u = z0 / rep_u, z1 / rep_u
+        uz0_v, uz1_v = z0 / rep_v, z1 / rep_v
+        txy00, txy10, txy11, txy01 = self.add_uv(ux0, uy0), self.add_uv(ux1, uy0), self.add_uv(ux1, uy1), self.add_uv(ux0, uy1)
+        tzy00, tzy10, tzy11, tzy01 = self.add_uv(uz0_u, uy0), self.add_uv(uz1_u, uy0), self.add_uv(uz1_u, uy1), self.add_uv(uz0_u, uy1)
+        txz00, txz10, txz11, txz01 = self.add_uv(ux0, uz0_v), self.add_uv(ux1, uz0_v), self.add_uv(ux1, uz1_v), self.add_uv(ux0, uz1_v)
+        self.add_uv_face(group, mtl, (v4, txy00), (v3, txy10), (v7, txy11), (v8, txy01))
+        self.add_uv_face(group, mtl, (v2, txy10), (v1, txy00), (v5, txy01), (v6, txy11))
+        self.add_uv_face(group, mtl, (v3, tzy10), (v2, tzy00), (v6, tzy01), (v7, tzy11))
+        self.add_uv_face(group, mtl, (v1, tzy00), (v4, tzy10), (v8, tzy11), (v5, tzy01))
+        self.add_uv_face(group, mtl, (v8, txz01), (v7, txz11), (v6, txz10), (v5, txz00))
+        self.add_uv_face(group, mtl, (v1, txz00), (v2, txz10), (v3, txz11), (v4, txz01))
+
     def add_pillowed_box(
         self,
         group: str,
@@ -480,6 +607,133 @@ class ObjBuilder:
             self.add_face(group, mtl, back_ring[k], back_ring[kn], front_ring[kn], front_ring[k])
         self.add_face(group, mtl, *front_ring)
         self.add_face(group, mtl, *reversed(back_ring))
+
+    def add_cylinder_x(
+        self,
+        group: str,
+        mtl: str,
+        yc: float,
+        zc: float,
+        r_left: float,
+        r_right: float,
+        x0: float,
+        x1: float,
+        n_sides: int = 18,
+    ) -> None:
+        """Horizontal cylinder or frustum along X (x0 < x1) with strict outward CCW winding."""
+        if x1 <= x0 or (r_left <= 0.0 and r_right <= 0.0):
+            return
+        left_ring: list[int] = []
+        right_ring: list[int] = []
+        for k in range(n_sides):
+            ang = 2.0 * math.pi * k / n_sides
+            ca, sa = math.cos(ang), math.sin(ang)
+            # Viewing from +X: Y is up (+ca -> +sa), Z is left/right -> e1=(0,1,0), e2=(0,0,1), e1 x e2 = (+1,0,0)
+            left_ring.append(self.add_vert(x0, yc + r_left * ca, zc + r_left * sa))
+            right_ring.append(self.add_vert(x1, yc + r_right * ca, zc + r_right * sa))
+        for k in range(n_sides):
+            kn = (k + 1) % n_sides
+            self.add_face(group, mtl, left_ring[k], right_ring[k], right_ring[kn], left_ring[kn])
+        self.add_face(group, mtl, *right_ring)
+        self.add_face(group, mtl, *reversed(left_ring))
+
+    def add_swept_tube(
+        self,
+        group: str,
+        mtl: str,
+        pts: list[tuple[float, float, float]],
+        radius: float,
+        n_sides: int = 14,
+        cap_ends: bool = True,
+    ) -> None:
+        """Watertight circular tube swept along a 3D polyline (for curved spouts & flexible shower hoses)."""
+        if len(pts) < 2 or radius <= 0.0:
+            return
+        rings: list[list[int]] = []
+        prev_n = (0.0, 0.0, 1.0)
+        for i, (px, py, pz) in enumerate(pts):
+            if i == 0:
+                tx, ty, tz = pts[1][0] - px, pts[1][1] - py, pts[1][2] - pz
+            elif i == len(pts) - 1:
+                tx, ty, tz = px - pts[i - 1][0], py - pts[i - 1][1], pz - pts[i - 1][2]
+            else:
+                tx, ty, tz = pts[i + 1][0] - pts[i - 1][0], pts[i + 1][1] - pts[i - 1][1], pts[i + 1][2] - pts[i - 1][2]
+            tl = max(1e-6, math.sqrt(tx * tx + ty * ty + tz * tz))
+            tx, ty, tz = tx / tl, ty / tl, tz / tl
+
+            # Project previous normal perpendicular to tangent (parallel transport avoids twist!)
+            dot_tn = prev_n[0] * tx + prev_n[1] * ty + prev_n[2] * tz
+            nx, ny, nz = prev_n[0] - dot_tn * tx, prev_n[1] - dot_tn * ty, prev_n[2] - dot_tn * tz
+            nl = math.sqrt(nx * nx + ny * ny + nz * nz)
+            if nl < 1e-4:
+                ref = (1.0, 0.0, 0.0) if abs(tx) < 0.85 else (0.0, 1.0, 0.0)
+                nx = ty * ref[2] - tz * ref[1]
+                ny = tz * ref[0] - tx * ref[2]
+                nz = tx * ref[1] - ty * ref[0]
+                nl = max(1e-6, math.sqrt(nx * nx + ny * ny + nz * nz))
+            nx, ny, nz = nx / nl, ny / nl, nz / nl
+            prev_n = (nx, ny, nz)
+            # Binormal b = t x n
+            bx = ty * nz - tz * ny
+            by = tz * nx - tx * nz
+            bz = tx * ny - ty * nx
+
+            ring: list[int] = []
+            for k in range(n_sides):
+                ang = 2.0 * math.pi * k / n_sides
+                ca, sa = math.cos(ang), math.sin(ang)
+                vx = px + radius * (ca * nx + sa * bx)
+                vy = py + radius * (ca * ny + sa * by)
+                vz = pz + radius * (ca * nz + sa * bz)
+                ring.append(self.add_vert(vx, vy, vz))
+            rings.append(ring)
+
+        for i in range(len(rings) - 1):
+            ra, rb = rings[i], rings[i + 1]
+            for k in range(n_sides):
+                kn = (k + 1) % n_sides
+                self.add_face(group, mtl, ra[k], rb[k], rb[kn], ra[kn])
+        if cap_ends:
+            self.add_face(group, mtl, *reversed(rings[0]))
+            self.add_face(group, mtl, *rings[-1])
+
+    def add_uv_box(
+        self,
+        group: str,
+        mtl: str,
+        x0: float,
+        x1: float,
+        y0: float,
+        y1: float,
+        z0: float,
+        z1: float,
+        rep_u: float,
+        rep_v: float,
+    ) -> None:
+        """Box with explicit anisotropic world/local planar UV coordinates (rep_u cm horizontally, rep_v cm vertically)."""
+        if x1 <= x0 or y1 <= y0 or z1 <= z0:
+            return
+        v1 = self.add_vert(x0, y0, z0)
+        v2 = self.add_vert(x1, y0, z0)
+        v3 = self.add_vert(x1, y0, z1)
+        v4 = self.add_vert(x0, y0, z1)
+        v5 = self.add_vert(x0, y1, z0)
+        v6 = self.add_vert(x1, y1, z0)
+        v7 = self.add_vert(x1, y1, z1)
+        v8 = self.add_vert(x0, y1, z1)
+        ux0, ux1 = x0 / rep_u, x1 / rep_u
+        uy0, uy1 = y0 / rep_v, y1 / rep_v
+        uz0_u, uz1_u = z0 / rep_u, z1 / rep_u
+        uz0_v, uz1_v = z0 / rep_v, z1 / rep_v
+        txy00, txy10, txy11, txy01 = self.add_uv(ux0, uy0), self.add_uv(ux1, uy0), self.add_uv(ux1, uy1), self.add_uv(ux0, uy1)
+        tzy00, tzy10, tzy11, tzy01 = self.add_uv(uz0_u, uy0), self.add_uv(uz1_u, uy0), self.add_uv(uz1_u, uy1), self.add_uv(uz0_u, uy1)
+        txz00, txz10, txz11, txz01 = self.add_uv(ux0, uz0_v), self.add_uv(ux1, uz0_v), self.add_uv(ux1, uz1_v), self.add_uv(ux0, uz1_v)
+        self.add_uv_face(group, mtl, (v4, txy00), (v3, txy10), (v7, txy11), (v8, txy01))
+        self.add_uv_face(group, mtl, (v2, txy10), (v1, txy00), (v5, txy01), (v6, txy11))
+        self.add_uv_face(group, mtl, (v3, tzy10), (v2, tzy00), (v6, tzy01), (v7, tzy11))
+        self.add_uv_face(group, mtl, (v1, tzy00), (v4, tzy10), (v8, tzy11), (v5, tzy01))
+        self.add_uv_face(group, mtl, (v8, txz01), (v7, txz11), (v6, txz10), (v5, txz00))
+        self.add_uv_face(group, mtl, (v1, txz00), (v2, txz10), (v3, txz11), (v4, txz01))
 
     def _add_handle_horiz(self, xc: float, yc: float, z_front: float, length: float = 18.0) -> None:
         hl = min(length, 22.0) / 2.0
@@ -1810,9 +2064,28 @@ def build_luminaire_obj(
         return b.to_bytes()
 
     if kind == "light_downlight_rd":
-        # Directional round recessed downlight De_Li-EN_RD (white trim + anti-glare baffle -> ~89 deg cone)
+        # Directional round recessed downlight De_Li-EN_RD (white trim + anti-glare gimbal baffle)
         r_out = min(hx, hz)
         r_in = min(r_out - 0.55, 2.65)
+        if tilt_deg > 0.5:
+            b.add_box("sweethome3d_window_pane", "glasstransparent", -hx, -hx + 0.06, 0.0, 0.06, -hz, -hz + 0.06)
+            b.add_box("sweethome3d_window_pane", "glasstransparent", hx - 0.06, hx, height - 0.06, height, hz - 0.06, hz)
+            b.add_open_tube_y("trim_ring", "white", "trim_inner", "white", 0.0, 0.0, r_in, r_out, 0.0, min(1.2, height * 0.28), 0.9, n_sides=20)
+            b.add_aimed_open_tube(
+                "inner_collar",
+                "charcoal",
+                "baffle",
+                "black",
+                0.0,
+                min(height - 0.75, 4.00),
+                -0.45,
+                math.radians(tilt_deg),
+                3.12,
+                2.15,
+                2.65,
+                n_sides=16,
+            )
+            return b.to_bytes()
         b.add_open_tube_y("trim_ring", "white", "baffle", "black", 0.0, 0.0, r_in, r_out, 0.0, height, height - 0.35, n_sides=16)
         return b.to_bytes()
 
@@ -1894,7 +2167,7 @@ def build_luminaire_obj(
         b.add_box("sweethome3d_window_pane", "glasstransparent", hx - 0.08, hx, height - 0.08, height, hz - 0.08, hz)
         z_lip = 0.60
         b.add_box("cove_ceiling_shelf", "white", -hx, hx, 0.0, 0.55, -hz, z_lip)
-        b.add_box("brass_lip_edge", "bronze", -hx, hx, 0.12, 0.72, z_lip - 0.25, z_lip + 0.02)
+        b.add_box("cove_lip_edge", "white", -hx, hx, 0.0, 0.72, z_lip - 0.25, z_lip + 0.02)
         b.add_box("cove_rear_wall", "white", -hx, hx, 0.55, height - 0.45, -hz, -hz + 0.55)
         b.add_box("brass_rear_reflector", "bronze", -hx + 0.1, hx - 0.1, 0.90, height - 0.60, -hz + 0.55, -hz + 0.85)
         b.add_box("led_strip", "bone", -hx + 0.3, hx - 0.3, 1.25, 1.85, -0.15, 0.25)
@@ -3311,6 +3584,72 @@ def _add_world_y_prism(
     b.add_face(grp, mtl, v1, v2, v3, v4)  # -Z_up   (Bottom)
 
 
+def _add_world_uv_y_prism(
+    b: ObjBuilder,
+    grp: str,
+    mtl: str,
+    xa: float,
+    xb: float,
+    ya: float,
+    yb: float,
+    z0a: float,
+    z0b: float,
+    z1a: float,
+    z1b: float,
+    rep_u: float = 120.0,
+    rep_v: float = 120.0,
+) -> None:
+    """Watertight world-space (x_plan, z_up, y_plan) prism with world-aligned planar UVs (zero skew on sloped tops!)."""
+    if xb <= xa + 0.02 or yb <= ya + 0.02:
+        return
+    if z1a <= z0a + 0.02 and z1b <= z0b + 0.02:
+        return
+    z1a_c = max(z0a + 0.05, z1a)
+    z1b_c = max(z0b + 0.05, z1b)
+    v1 = b.add_vert(xa, z0a, ya)
+    v2 = b.add_vert(xb, z0a, ya)
+    v3 = b.add_vert(xb, z0b, yb)
+    v4 = b.add_vert(xa, z0b, yb)
+    v5 = b.add_vert(xa, z1a_c, ya)
+    v6 = b.add_vert(xb, z1a_c, ya)
+    v7 = b.add_vert(xb, z1b_c, yb)
+    v8 = b.add_vert(xa, z1b_c, yb)
+
+    # +Y_plan (South, y=yb) & -Y_plan (North, y=ya): u = x / rep_u, v = z / rep_v
+    ts1 = b.add_uv(xa / rep_u, z0b / rep_v)
+    ts2 = b.add_uv(xb / rep_u, z0b / rep_v)
+    ts3 = b.add_uv(xb / rep_u, z1b_c / rep_v)
+    ts4 = b.add_uv(xa / rep_u, z1b_c / rep_v)
+    b.add_uv_face(grp, mtl, (v4, ts1), (v3, ts2), (v7, ts3), (v8, ts4))
+
+    tn1 = b.add_uv(xb / rep_u, z0a / rep_v)
+    tn2 = b.add_uv(xa / rep_u, z0a / rep_v)
+    tn3 = b.add_uv(xa / rep_u, z1a_c / rep_v)
+    tn4 = b.add_uv(xb / rep_u, z1a_c / rep_v)
+    b.add_uv_face(grp, mtl, (v2, tn1), (v1, tn2), (v5, tn3), (v6, tn4))
+
+    # +X_plan (East, x=xb) & -X_plan (West, x=xa): u = y / rep_u, v = z / rep_v
+    te1 = b.add_uv(yb / rep_u, z0b / rep_v)
+    te2 = b.add_uv(ya / rep_u, z0a / rep_v)
+    te3 = b.add_uv(ya / rep_u, z1a_c / rep_v)
+    te4 = b.add_uv(yb / rep_u, z1b_c / rep_v)
+    b.add_uv_face(grp, mtl, (v3, te1), (v2, te2), (v6, te3), (v7, te4))
+
+    tw1 = b.add_uv(ya / rep_u, z0a / rep_v)
+    tw2 = b.add_uv(yb / rep_u, z0b / rep_v)
+    tw3 = b.add_uv(yb / rep_u, z1b_c / rep_v)
+    tw4 = b.add_uv(ya / rep_u, z1a_c / rep_v)
+    b.add_uv_face(grp, mtl, (v1, tw1), (v4, tw2), (v8, tw3), (v5, tw4))
+
+    # +Z_up (Top shelf) & -Z_up (Bottom): u = x / rep_u, v = y / rep_v
+    tt1 = b.add_uv(xa / rep_u, yb / rep_v)
+    tt2 = b.add_uv(xb / rep_u, yb / rep_v)
+    tt3 = b.add_uv(xb / rep_u, ya / rep_v)
+    tt4 = b.add_uv(xa / rep_u, ya / rep_v)
+    b.add_uv_face(grp, mtl, (v8, tt1), (v7, tt2), (v6, tt3), (v5, tt4))
+    b.add_uv_face(grp, mtl, (v1, tt4), (v2, tt3), (v3, tt2), (v4, tt1))
+
+
 def build_bath_vorwand_120_obj(
     x_front: float,
     x_wall: float,
@@ -3319,9 +3658,8 @@ def build_bath_vorwand_120_obj(
     ledge_height: float,
     roof_cfg: dict[str, Any],
 ) -> tuple[bytes, float, float, float, float, float, float] | None:
-    """Build 120 cm high bathroom pre-wall box-out ('Abkofferung 120 cm') flush with the left Gaubenwand.
-
-    Automatically bevels its South end beneath the 40.36-deg sloped ceiling so it never pierces the roof.
+    """Build 120 cm high bathroom pre-wall box-out ('Abkofferung 120 cm, Ostwand unter Spiegel') tiled in
+    60x60 cm Neogres ('sand_stone') with fine brushed stainless corner edge profile ('silver').
     """
     xa, xb = min(x_front, x_wall), max(x_front, x_wall)
     ya, yb = min(y_north, y_south), max(y_north, y_south)
@@ -3333,17 +3671,18 @@ def build_bath_vorwand_120_obj(
     def z_ceil(yv: float) -> float:
         return apex - main_tan * abs(yv - ridge_y)
 
-    # Breakpoint where Z = ledge_height hits the 40.36-deg roof slope
     dy_hit = (apex - ledge_height) / main_tan
     y_hit = (ridge_y + dy_hit) if qg_side == "north" else (ridge_y - dy_hit)
 
-    b = ObjBuilder(f"Bad Abkofferung H={ledge_height} cm ({xa}..{xb}, {ya}..{yb})")
+    b = ObjBuilder(f"Bad Abkofferung H={ledge_height} cm ({xa}..{xb}, {ya}..{yb}) mit Neogres 60x60 Fliesen")
     ys = sorted({ya, yb} | ({round(y_hit, 3)} if ya + 0.5 < y_hit < yb - 0.5 else set()))
     for i in range(len(ys) - 1):
         y0, y1 = ys[i], ys[i + 1]
         zt0 = min(ledge_height, z_ceil(y0) - 0.1)
         zt1 = min(ledge_height, z_ceil(y1) - 0.1)
-        _add_world_y_prism(b, "vorwand_120", "white", xa, xb, y0, y1, 0.0, 0.0, zt0, zt1)
+        _add_world_uv_y_prism(b, "vorwand_120_tiles", "sand_stone", xa, xb, y0, y1, 0.0, 0.0, zt0, zt1, 120.0, 120.0)
+        if abs(zt0 - ledge_height) < 0.25 and abs(zt1 - ledge_height) < 0.25:
+            b.add_box("vorwand_edge_trim", "silver", xa - 0.04, xa + 0.22, ledge_height - 0.22, ledge_height + 0.02, y0, y1)
 
     return _finalize_world_mesh(b)
 
@@ -3609,16 +3948,16 @@ def build_riffelglas_shower_obj(
     glass_y0 = tray_h
     glass_y1 = height - 3.5
 
-    # 1. Ultra-flat flush mineral-cast shower tray + brushed stainless linear wall drain ('Duschrinne')
+    # 1. Ultra-flat 3.0 cm LAUFEN PRO Marbond white-matte shower tray + lateral white-matte stainless siphon cover (Pos. 109)
     b.add_box("shower_tray", "white", -hx, hx, 0.0, tray_h - 0.35, -hz, hz)
-    # Perimeter slim threshold rim (leaving central shallow basin & linear drain slot along West wall)
     rim_w = 3.5
     b.add_box("tray_rim_s", "white", -hx, hx, tray_h - 0.35, tray_h, hz - rim_w, hz)
     b.add_box("tray_rim_e", "white", hx - rim_w, hx, tray_h - 0.35, tray_h, -hz, hz - rim_w)
     b.add_box("tray_rim_n", "white", -hx, hx - rim_w, tray_h - 0.35, tray_h, -hz, -hz + rim_w)
     b.add_box("tray_rim_w", "white", -hx, -hx + 2.2, tray_h - 0.35, tray_h, -hz + rim_w, hz - rim_w)
-    b.add_box("drain_slot_dark", "charcoal", -hx + 2.4, -hx + 6.8, tray_h - 0.35, tray_h - 0.12, -hz + 9.0, hz - 9.0)
-    b.add_box("drain_grate", "silver", -hx + 2.8, -hx + 6.4, tray_h - 0.10, tray_h + 0.02, -hz + 9.5, hz - 9.5)
+    # Lateral drain recess + LAUFEN PRO Marbond white-matte stainless siphon cover ('LF Siphonabdeck. Edelstahl weiß matt')
+    b.add_box("drain_slot_dark", "charcoal", -hx + 2.6, -hx + 8.8, tray_h - 0.35, tray_h - 0.12, -8.5, 8.5)
+    b.add_box("drain_cover_marbond_white", "white", -hx + 3.0, -hx + 8.4, tray_h - 0.10, tray_h + 0.04, -8.1, 8.1)
 
     # 1b. Interior shower cabin wall tiles (60x60 cm plans/greige.jpg via 'sand_stone') on West (-X) & North (-Z) walls
     # Explicit box-projected UV coordinates (120 cm = 2x2 60x60 cm tile repeat) fix horizontal UV stretching on the West (-X) wall!
@@ -3782,19 +4121,79 @@ def build_riffelglas_shower_obj(
     b.add_cylinder_y("handle_outer", "silver", hx + 2.0, z_hdl, 0.85, 0.85, 83.0, 129.0, n_sides=12)
     b.add_cylinder_y("handle_inner", "silver", hx - 3.2, z_hdl, 0.85, 0.85, 83.0, 129.0, n_sides=12)
 
-    # 5. Thermostatic Rain-Shower Column mounted on West tiled shaft wall (-X, centered at Z = 0)
-    b.add_cylinder_z("thermostat_bar", "silver", -hx + tile_th + 5.3, 108.0, 1.85, -13.5, 13.5, n_sides=12)
-    b.add_box("wall_rosette_l", "silver", -hx + tile_th, -hx + tile_th + 4.8, 106.0, 110.0, -10.0, -6.0)
-    b.add_box("wall_rosette_r", "silver", -hx + tile_th, -hx + tile_th + 4.8, 106.0, 110.0, 6.0, 10.0)
-    b.add_cylinder_y("riser_pipe", "silver", -hx + tile_th + 4.6, 0.0, 0.95, 0.95, 109.5, 203.0, n_sides=10)
-    b.add_box("riser_bracket", "silver", -hx + tile_th, -hx + tile_th + 4.6, 178.0, 180.0, -1.0, 1.0)
-    b.add_box("overhead_arm", "silver", -hx + tile_th + 4.0, -hx + 38.0, 201.6, 203.4, -1.1, 1.1)
-    # Slim 26 cm overhead rain showerhead
-    b.add_cylinder_y("rain_head", "silver", -hx + 35.0, 0.0, 13.0, 13.0, 199.4, 200.8, n_sides=18)
-    b.add_cylinder_y("rain_joint", "silver", -hx + 35.0, 0.0, 1.8, 1.8, 200.8, 202.0, n_sides=10)
-    # Hand shower bracket + sleek cylindrical hand shower wand
-    b.add_box("hand_slider", "silver", -hx + 4.0, -hx + 8.2, 136.0, 139.0, 0.8, 4.8)
-    b.add_cylinder_y("hand_wand", "silver", -hx + 7.2, 4.2, 1.15, 1.45, 132.0, 152.0, n_sides=10)
+    # 5. New Concealed GROHE Shower System (Nachtrag HLS Pos. 109) on West tiled shaft wall (xw = -hx + tile_th):
+    #    - GROHE Essence Unterputz-Brausemischer Chrom for Rapido SmartBox (Ø 15.8 cm round wall plate, 3 outlets)
+    #    - GROHE Rainshower Wandanschlussbogen (38 cm arm) + GROHE Euphoria 260 SmartControl Kopfbrause (Ø 26 cm, 3 sprays)
+    #    - GROHE Rainshower 130 SmartActive Brausestangenset (60 cm glide bar, Chrom) + round wall outlet elbow + hose
+    #    - KEUCO Eckschwammkorb Chrom (extra tief, abnehmbar) in NW tiled corner
+    xw = -hx + tile_th
+    # 5a. GROHE Essence concealed mixer (centered at Z = 0, Y = 110 cm)
+    b.add_cylinder_x("grohe_essence_up_plate", "silver", 110.0, 0.0, 7.9, 7.9, xw, xw + 0.95, n_sides=28)
+    # Upper 2/3-way diverter push-button & trim ring
+    b.add_cylinder_x("grohe_essence_diverter", "silver", 114.2, 0.0, 1.45, 1.45, xw + 0.95, xw + 2.35, n_sides=18)
+    # Lower cylindrical Essence mixer cartridge + slim cylindrical pin lever
+    b.add_cylinder_x("grohe_essence_body", "silver", 107.2, 0.0, 2.25, 2.25, xw + 0.95, xw + 6.2, n_sides=22)
+    b.add_cylinder_x("grohe_essence_cap", "silver", 107.2, 0.0, 2.25, 1.65, xw + 6.2, xw + 6.9, n_sides=22)
+    b.add_cylinder_y("grohe_essence_lever", "silver", xw + 5.3, 0.0, 0.52, 0.45, 98.0, 106.0, n_sides=14)
+
+    # 5b. GROHE Rainshower wall shower arm (Y = 203.2 cm, Z = 0) + Euphoria 260 SmartControl Ø 26 cm head
+    b.add_cylinder_x("rainshower_arm_rosette", "silver", 203.2, 0.0, 3.25, 3.25, xw, xw + 0.85, n_sides=22)
+    arm_pts = [
+        (xw + 0.8, 203.2, 0.0),
+        (xw + 32.0, 203.2, 0.0),
+        (xw + 35.8, 202.7, 0.0),
+        (xw + 37.6, 201.4, 0.0),
+        (xw + 38.0, 199.8, 0.0),
+    ]
+    b.add_swept_tube("rainshower_wall_arm", "silver", arm_pts, radius=1.15, n_sides=16)
+    b.add_cylinder_y("euphoria_ball_joint", "silver", xw + 38.0, 0.0, 1.6, 1.9, 198.4, 200.0, n_sides=16)
+    # Contoured stepped Euphoria 260 chrome dome + white/grey 3-zone spray disc + central chrome SmartControl dial
+    b.add_cylinder_y("euphoria_260_dome_top", "silver", xw + 38.0, 0.0, 12.6, 6.5, 197.7, 198.6, n_sides=32)
+    b.add_cylinder_y("euphoria_260_rim", "silver", xw + 38.0, 0.0, 13.0, 12.6, 197.0, 197.7, n_sides=32)
+    b.add_cylinder_y("euphoria_260_spray_plate", "white", xw + 38.0, 0.0, 12.3, 12.3, 196.75, 197.0, n_sides=32)
+    b.add_cylinder_y("euphoria_260_smartcontrol_dial", "silver", xw + 38.0, 0.0, 1.95, 2.05, 196.15, 196.8, n_sides=20)
+
+    # 5c. GROHE Rainshower 130 SmartActive 600 mm glide bar set (offset South at Z = +19.5 cm)
+    zs = 19.5
+    for ym in (115.0, 175.0):
+        b.add_cylinder_x("rainshower_bar_mount", "silver", ym, zs, 1.35, 1.35, xw, xw + 4.8, n_sides=16)
+    b.add_cylinder_y("rainshower_glide_bar_600", "silver", xw + 4.4, zs, 1.05, 1.05, 113.5, 176.5, n_sides=16)
+    b.add_box("rainshower_slider", "silver", xw + 3.2, xw + 8.4, 141.5, 145.5, zs - 1.8, zs + 3.2)
+    # Cylindrical handshower grip + Ø 13.0 cm round flat SmartActive spray head
+    b.add_cylinder_y("rainshower_130_handle", "silver", xw + 7.6, zs + 2.4, 1.25, 1.40, 139.0, 152.5, n_sides=16)
+    b.add_cylinder_x("rainshower_130_head_back", "silver", 157.5, zs + 2.4, 6.5, 6.1, xw + 6.8, xw + 8.5, n_sides=26)
+    b.add_cylinder_x("rainshower_130_head_face", "white", 157.5, zs + 2.4, 6.0, 6.0, xw + 8.5, xw + 8.85, n_sides=26)
+    # Round Rainshower wall outlet elbow (Y = 98 cm, Z = +19.5 cm) + smooth catenary chrome shower hose
+    b.add_cylinder_x("rainshower_outlet_rosette", "silver", 98.0, zs, 2.9, 2.9, xw, xw + 0.8, n_sides=20)
+    b.add_cylinder_x("rainshower_outlet_body", "silver", 98.0, zs, 1.5, 1.4, xw + 0.8, xw + 4.4, n_sides=16)
+    hose_pts = [
+        (xw + 3.5, 96.8, zs),
+        (xw + 3.9, 90.0, zs + 0.5),
+        (xw + 4.8, 84.5, zs + 1.3),
+        (xw + 6.1, 86.0, zs + 2.0),
+        (xw + 7.1, 96.0, zs + 2.3),
+        (xw + 7.5, 116.0, zs + 2.4),
+        (xw + 7.6, 139.2, zs + 2.4),
+    ]
+    b.add_swept_tube("rainshower_chrome_hose", "silver", hose_pts, radius=0.72, n_sides=12)
+
+    # 5d. KEUCO deep chrome corner sponge basket ('KEUCO Eckschwammkorb chrom, extra tief') in NW corner (-hx, -hz)
+    zn = -hz + tile_th
+    basket_arc = [
+        (xw + 0.2, 0.0, zn + 17.5),
+        (xw + 5.5, 0.0, zn + 16.5),
+        (xw + 11.2, 0.0, zn + 12.8),
+        (xw + 15.5, 0.0, zn + 7.2),
+        (xw + 17.5, 0.0, zn + 0.2),
+    ]
+    for yb_rail, rad_r in ((121.0, 0.42), (126.8, 0.48)):
+        r_pts = [(px, yb_rail, pz) for px, _, pz in basket_arc]
+        b.add_swept_tube("keuco_corner_basket_rim", "silver", r_pts, radius=rad_r, n_sides=10)
+    b.add_box("keuco_basket_back_w", "silver", xw, xw + 0.7, 120.6, 127.2, zn + 0.4, zn + 17.4)
+    b.add_box("keuco_basket_back_n", "silver", xw + 0.4, xw + 17.4, 120.6, 127.2, zn, zn + 0.7)
+    for px, _, pz in basket_arc[1:-1]:
+        b.add_cylinder_y("keuco_basket_strut", "silver", px, pz, 0.28, 0.28, 121.0, 126.8, n_sides=8)
+        b.add_swept_tube("keuco_basket_floor", "silver", [(xw + 0.6, 120.9, zn + 0.6), (px, 120.9, pz)], radius=0.26, n_sides=8)
 
     return b.to_bytes()
 
@@ -4556,45 +4955,38 @@ def build_wc_abkofferung_obj(
     x_east: float,
     y_front: float,
     y_back: float,
-    height: float = 130.0,
+    height: float = 110.0,
 ) -> tuple[bytes, float, float, float, float, float, float] | None:
-    """Build 130 cm high WC pre-wall box-out ('Abkofferung WC H=130 cm') between WC bowl and exterior facade.
-
-    Front vertical face (y_front) and top horizontal shelf (Z=height) are clad in matte small vertical
-    stick mosaic tiles ('usemtl sand_stone' -> vertical_staebchen_tile) with a fine rectified edge trim bead.
+    """Build 110 cm high WC pre-wall box-out ('Abkofferung WC') clad on front & top with Skygres Bianco
+    7.5x15x1 cm matte vertical stoneware tiles ('sand_stone', 90x60 cm world-aligned UV repeat).
     """
     xa, xb = min(x_west, x_east), max(x_west, x_east)
     ya, yb = min(y_front, y_back), max(y_front, y_back)
     if xb <= xa + 1.0 or yb <= ya + 1.0 or height <= 5.0:
         return None
 
-    b = ObjBuilder(f"WC Abkofferung H={height} cm ({xa}..{xb}, {ya}..{yb}) mit Staebchenfliesen oben & frontal")
-    tile_t = 0.8
-    # Core drywall/masonry substructure
+    b = ObjBuilder(f"WC Abkofferung H={height} cm ({xa}..{xb}, {ya}..{yb}) mit Skygres Bianco 7,5x15 cm Fliesen")
+    tile_t = 1.0
     b.add_box("wc_vorwand_core", "white", xa, xb, 0.0, height - tile_t, ya + tile_t, yb)
-    # Front vertical Staebchenfliesen cladding (Z = 0 .. height - 0.25 cm, y in [ya .. ya + tile_t])
-    b.add_box("wc_vorwand_tile_front", "sand_stone", xa, xb, 0.0, height - 0.22, ya, ya + tile_t)
-    # Top horizontal Staebchenfliesen shelf cladding (Z = height - tile_t .. height, y in [ya + 0.22 .. yb])
-    b.add_box("wc_vorwand_tile_top", "sand_stone", xa, xb, height - tile_t, height, ya + 0.22, yb)
-    # Fine brushed tile corner profile ('Fliesenabschlussprofil', 2.2 x 2.2 mm) along top-front edge
+    b.add_uv_box("wc_vorwand_tile_front", "sand_stone", xa, xb, 0.0, height - 0.22, ya, ya + tile_t, 90.0, 60.0)
+    b.add_uv_box("wc_vorwand_tile_top", "sand_stone", xa, xb, height - tile_t, height, ya + 0.22, yb, 90.0, 60.0)
     b.add_box("wc_vorwand_edge_trim", "silver", xa, xb, height - 0.24, height, ya, ya + 0.24)
     return _finalize_world_mesh(b)
 
 
 def build_wc_tile_splashback_obj(
     width: float = 90.0,
-    depth: float = 0.8,
+    depth: float = 1.0,
     height: float = 120.0,
 ) -> bytes:
-    """Build 90 x 120 x 0.8 cm matte vertical Staebchenfliesen wall zone around the 50 cm WC washbasin
-    (20 cm lateral overhang left & right, floor Z=0 up to Z=120 cm).
+    """Build Skygres Bianco Matte Wand 7.5x15x1 cm tiled wall zone around the 50 cm WC washbasin
+    with exact 90.0 x 60.0 cm anisotropic planar UVs.
     """
-    b = ObjBuilder(f"WC Waschtisch Staebchenfliesen ({width}x{depth}x{height} cm)")
+    b = ObjBuilder(f"WC Waschtisch Skygres Bianco 7,5x15 cm ({width}x{depth}x{height} cm)")
     hx = width / 2.0
     hz = depth / 2.0
     trim = 0.22
-    b.add_box("wc_basin_tiles", "sand_stone", -hx + trim, hx - trim, 0.0, height - trim, -hz, hz)
-    # Neat perimeter tile edge trim ('Fliesenabschlussschiene') along top & lateral outer edges
+    b.add_uv_box("wc_basin_tiles", "sand_stone", -hx + trim, hx - trim, 0.0, height - trim, -hz, hz, 90.0, 60.0)
     b.add_box("tile_trim_top", "silver", -hx, hx, height - trim, height, -hz, hz)
     b.add_box("tile_trim_l", "silver", -hx, -hx + trim, 0.0, height - trim, -hz, hz)
     b.add_box("tile_trim_r", "silver", hx - trim, hx, 0.0, height - trim, -hz, hz)
@@ -4875,6 +5267,171 @@ def build_parquet_baseboards_berlin_obj(
                     b.add_face(f"berlin_cap_{r_tag}", "white", *cap_b)
 
     return _finalize_world_mesh(b)
+
+
+def build_grohe_essence_4hole_bath_obj(
+    width: float = 60.0,
+    depth: float = 24.0,
+    height: float = 22.0,
+) -> bytes:
+    """Build GROHE Essence 4-Loch-Fliesenrandkombination Chrom (Nachtrag HLS Pos. 108, Art. 19578001).
+
+    Mounted on top of the tiled Fliesenrand bench behind the freestanding DuraSenja bathtub (+Z faces over the tub):
+      1. x = -21 cm: GROHE Essence single-lever bath mixer (beveled Ø 6.0 cm escutcheon, Ø 4.4 cm cylinder, pin lever)
+      2. x =  -7 cm: GROHE Essence rotary/pull diverter knob
+      3. x =  +7 cm: GROHE Essence curved tubular swan-neck bath spout overhanging +Z into the bathtub
+      4. x = +21 cm: GROHE Euphoria Cosmopolitan Stick cylindrical chrome handshower in deck grommet
+    """
+    b = ObjBuilder(f"GROHE Essence 4-Loch-Fliesenrandkombination Chrom ({width}x{depth}x{height} cm)")
+    z_deck = -5.5  # Deck mount centerline on tiled rim; spout reaches forward to +12.0 cm (+hz)
+
+    def add_escutcheon(tag: str, xc: float, r_outer: float = 3.0) -> None:
+        b.add_cylinder_y(f"{tag}_rosette_base", "silver", xc, z_deck, r_outer, r_outer - 0.15, 0.0, 0.45, n_sides=24)
+        b.add_cylinder_y(f"{tag}_rosette_top", "silver", xc, z_deck, r_outer - 0.15, r_outer - 0.55, 0.45, 0.80, n_sides=24)
+
+    # 1. Single-lever mixer (-21 cm)
+    xm = -21.0
+    add_escutcheon("mixer", xm, 3.0)
+    b.add_cylinder_y("mixer_body", "silver", xm, z_deck, 2.15, 2.15, 0.80, 10.6, n_sides=24)
+    b.add_cylinder_y("mixer_cap", "silver", xm, z_deck, 2.15, 1.55, 10.6, 11.4, n_sides=24)
+    # Slim horizontal/angled Essence cylindrical pin lever pointing forward-left
+    lever_pts = [(xm, 9.6, z_deck + 1.4), (xm - 2.2, 10.2, z_deck + 9.8)]
+    b.add_swept_tube("mixer_pin_lever", "silver", lever_pts, radius=0.46, n_sides=14)
+
+    # 2. Diverter knob (-7 cm)
+    xd = -7.0
+    add_escutcheon("diverter", xd, 2.85)
+    b.add_cylinder_y("diverter_stem", "silver", xd, z_deck, 1.45, 1.45, 0.80, 4.2, n_sides=20)
+    b.add_cylinder_y("diverter_knob", "silver", xd, z_deck, 1.85, 1.85, 4.2, 6.8, n_sides=22)
+
+    # 3. Curved tubular GROHE Essence bath spout (+7 cm, arching forward to z = +12.0 cm over DuraSenja rim)
+    xs = 7.0
+    add_escutcheon("spout", xs, 3.0)
+    spout_pts: list[tuple[float, float, float]] = [
+        (xs, 0.8, z_deck),
+        (xs, 9.5, z_deck),
+        (xs, 13.5, z_deck + 0.4),
+    ]
+    # Smooth 180-deg arch of radius 8.5 cm from z = z_deck (+0.4) forward to z = +11.8 cm
+    zc_arch = 0.5 * ((z_deck + 0.4) + 11.8)
+    rz_arch = 0.5 * (11.8 - (z_deck + 0.4))
+    for k in range(1, 11):
+        th = math.pi * (1.0 - 0.88 * (k / 10.0))
+        pz = zc_arch + rz_arch * math.cos(th)
+        py = 13.5 + 7.2 * math.sin(th)
+        spout_pts.append((xs, py, pz))
+    b.add_swept_tube("essence_curved_spout", "silver", spout_pts, radius=1.38, n_sides=18)
+    # Recessed dark aerator screen at spout tip
+    tip_x, tip_y, tip_z = spout_pts[-1]
+    b.add_cylinder_y("spout_aerator", "black", tip_x, tip_z - 0.15, 1.10, 1.10, tip_y - 0.25, tip_y + 0.1, n_sides=16)
+
+    # 4. Euphoria Cosmopolitan Stick handshower (+21 cm) resting vertically in deck hose grommet
+    xh = 21.0
+    add_escutcheon("handshower", xh, 2.8)
+    b.add_cylinder_y("hose_collar", "silver", xh, z_deck, 1.55, 1.32, 0.80, 3.6, n_sides=20)
+    b.add_cylinder_y("stick_wand_body", "silver", xh, z_deck, 1.30, 1.30, 3.6, 21.4, n_sides=22)
+    b.add_box("stick_nozzle_plate", "charcoal", xh - 0.92, xh + 0.92, 13.2, 20.8, z_deck + 1.12, z_deck + 1.38)
+
+    return b.to_bytes()
+
+
+def build_flur_voute_brass_strip_obj() -> tuple[bytes, float, float, float, float, float, float]:
+    """Build the continuous straight 6.0 cm wide polished brass strip ('6 cm breiter polierter Messingstreifen')
+    along the entire straightened North wall of the Flur (y = 532.6 cm, x = 487.2 .. 1457.9 cm) right at the
+    Wi-VO_GI-ME ceiling light cove (Z = 251.0 .. 257.0 cm visible band + cove throat return).
+    """
+    b = ObjBuilder("Durchgehender polierter Messingstreifen 6 cm an Flur-Nordwand Lichtvoute Wi-VO_GI-ME")
+    z0 = 251.0          # Full 6.0 cm vertical polished brass band visible on North wall right below 257 cm cove lip
+    z_cove_top = 259.5  # Continues 2.5 cm up inside cove throat + horizontal top flange per MWL Wi-VO_GI-ME detail
+    th = 0.28           # Proud of plaster wall face by 2.8 mm (zero Z-fighting)
+    flange_d = 2.6      # Top L-profile horizontal return into cove throat per MWL Wi-VO_GI-ME cross-section
+
+    b.add_box("brass_strip_flur_north", "bronze", 487.20, 1457.90, z0, z_cove_top, 532.60, 532.60 + th)
+    b.add_box("brass_flange_flur_north", "bronze", 487.20, 1457.90, z_cove_top - 0.22, z_cove_top, 532.60, 532.60 + flange_d)
+
+    return _finalize_world_mesh(b)
+
+
+def build_bad_neogres_wall_tiles_obj(
+    roof_cfg: dict[str, Any],
+) -> tuple[bytes, float, float, float, float, float, float]:
+    """Build 60x60 cm Neogres wall tiling ('plans/neogres.png', 120x120 cm 2x2 rotated UV grid) in Bad:
+      1. Westwand links neben der Dachschräge zwischen Dusche/Schacht und Dachschräge bzw. Badewanne
+         (x = 1058.0, y = 765.6 .. 951.0, Z = 0 .. min(237.0, z_slope(y)), plus HLS-Schacht Südseite y = 765.6).
+      2. Südwand unter Fenster in Gaube Bad (x = 1242.7 .. 1367.7, y = 959.1, Z = 0 .. 98.0 cm + Gaubenlaibung).
+      3. Südwand hinter Badewanne ohne Dachschräge (x = 1058.0 .. 1242.7, y = 951.0, Z = 0 .. 98.2 cm) inkl.
+         gefliester H=59.0 cm Fliesenrand-Konsole für die GROHE Essence 4-Loch-Wannenrandarmatur.
+      (Ostwand unter Spiegel wird direkt über build_bath_vorwand_120_obj mit derselben 120 cm Neogres-UV befliest.)
+    """
+    ridge_y = float(roof_cfg.get("ridge_y", 513.0))
+    apex = float(roof_cfg.get("apex_theoretical_cm", 470.5))
+    main_tan = float(roof_cfg.get("main_slope_tan", 0.85))
+    cap_z = 237.0
+
+    def z_slope(yv: float) -> float:
+        return apex - main_tan * abs(yv - ridge_y)
+
+    y_cap_hit = round(ridge_y + (apex - cap_z) / main_tan, 3)  # ~787.706 cm
+    z_knee_south = round(z_slope(951.0), 2)                     # ~98.20 cm (bottom of 40.36° Dachschräge)
+    th = 0.60
+
+    b = ObjBuilder("Bad Wandfliesen Neogres 60x60 cm (Westwand, Suedwand unter Fenster & hinter Badewanne)")
+
+    # 1a. West wall between HLS shaft/shower (y = 765.6) and South kneewall/bathtub (y = 951.0) right up to 40.36° Dachschräge
+    w_ys = [765.6, y_cap_hit, 951.0] if 766.0 < y_cap_hit < 950.5 else [765.6, 951.0]
+    for i in range(len(w_ys) - 1):
+        y0, y1 = w_ys[i], w_ys[i + 1]
+        zt0 = min(cap_z, z_slope(y0) - 0.08)
+        zt1 = min(cap_z, z_slope(y1) - 0.08)
+        _add_world_uv_y_prism(b, "bad_tiles_west_wall", "sand_stone", 1058.0, 1058.0 + th, y0, y1, 0.0, 0.0, zt0, zt1, 120.0, 120.0)
+
+    # 1b. HLS shaft South return face (y = 765.6, x = 1058.0 .. 1090.2, Z = 0 .. 237.0) connecting West wall to Riffelglas shower
+    _add_world_uv_y_prism(b, "bad_tiles_shaft_south", "sand_stone", 1058.0, 1090.2, 765.6, 765.6 + th, 0.0, 0.0, cap_z, cap_z, 120.0, 120.0)
+
+    # 2. South wall under Bad Gaube window (x = 1242.7 .. 1367.7, y = 959.1, Z = 0 .. 98.0 cm) + 7.9 cm West Gaube step
+    _add_world_uv_y_prism(b, "bad_tiles_south_window", "sand_stone", 1242.7, 1367.7, 959.1 - th, 959.1, 0.0, 0.0, 98.0, 98.0, 120.0, 120.0)
+    _add_world_uv_y_prism(b, "bad_tiles_gaube_step_w", "sand_stone", 1242.7, 1242.7 + th, 951.0 - th, 959.1, 0.0, 0.0, 98.0, 98.0, 120.0, 120.0)
+    b.add_box("bad_tiles_window_trim", "silver", 1242.7, 1367.7, 97.78, 98.02, 959.1 - th - 0.02, 959.1)
+
+    # 3a. South kneewall behind DuraSenja bathtub WITHOUT Dachschräge (x = 1058.0 .. 1242.7, y = 951.0, Z = 0 .. 98.2 cm)
+    _add_world_uv_y_prism(
+        b,
+        "bad_tiles_south_behind_tub",
+        "sand_stone",
+        1058.0 + th,
+        1242.7,
+        951.0 - th,
+        951.0,
+        0.0,
+        0.0,
+        z_knee_south,
+        z_knee_south,
+        120.0,
+        120.0,
+    )
+    b.add_box("bad_tiles_south_knee_trim", "silver", 1058.0 + th, 1242.7, z_knee_south - 0.22, z_knee_south + 0.02, 951.0 - th - 0.02, 951.0)
+
+    # 3b. Tiled Fliesenrand-Konsole (H = 59.0 cm, y = 925.5 .. 950.4 cm) behind DuraSenja tub for GROHE Essence 4-hole rim mixer
+    ledge_h = 59.0
+    _add_world_uv_y_prism(
+        b,
+        "bad_tiles_tub_fliesenrand",
+        "sand_stone",
+        1058.0 + th,
+        1242.7,
+        925.5,
+        951.0 - th,
+        0.0,
+        0.0,
+        ledge_h,
+        ledge_h,
+        120.0,
+        120.0,
+    )
+    b.add_box("bad_tiles_fliesenrand_trim", "silver", 1058.0 + th, 1242.7, ledge_h - 0.22, ledge_h + 0.02, 925.48, 925.72)
+
+    return _finalize_world_mesh(b)
+
 
 
 

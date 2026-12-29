@@ -19,6 +19,7 @@ from lxml import etree
 from .models_3d import (
     adapt_slim_black_pendant_obj,
     build_atelier_window_obj,
+    build_bad_neogres_wall_tiles_obj,
     build_bath_vorwand_120_obj,
     build_builtin_bookcase_obj,
     build_cosima_module_obj,
@@ -29,6 +30,8 @@ from .models_3d import (
     build_dormer_niche_fill_obj,
     build_double_bed_obj,
     build_exterior_main_roof_obj,
+    build_flur_voute_brass_strip_obj,
+    build_grohe_essence_4hole_bath_obj,
     build_gruenderzeit_wardrobe_obj,
     build_ikea_pax_kassette_obj,
     build_ikea_pax_wood_obj,
@@ -73,8 +76,10 @@ from .textures import (
     generate_herringbone_oak_with_fries_png,
     generate_light_oak_wood_png,
     generate_loggia_wood_cladding_png,
+    generate_neogres_60x60_tile_png,
     generate_oak_wood_png,
     generate_petrol_corduroy_png,
+    generate_skygres_bianco_tile_png,
     generate_terrace_wood_deck_png,
     generate_vertical_staebchen_tile_png,
 )
@@ -1569,12 +1574,17 @@ def build_home_xml(
                 png_b, tw, th = generate_brushed_steel_png()
             elif tex_key == "vertical_staebchen_tile":
                 png_b, tw, th = generate_vertical_staebchen_tile_png()
+            elif tex_key == "skygres_bianco_75x15":
+                png_b, tw, th = generate_skygres_bianco_tile_png()
+            elif tex_key == "neogres_60x60":
+                png_b, tw, th = generate_neogres_60x60_tile_png()
             else:
                 raise ValueError(f"Unknown custom material texture key: {tex_key}")
             material_tex_cache[tex_key] = (bundler.register_raw(png_b), tw, th)
         return material_tex_cache[tex_key]
 
     def _emit_furniture_item(parent_el: etree._Element, fx: dict[str, Any]) -> None:
+        assets_models_dir = Path(__file__).resolve().parent / "assets" / "models"
         kind = str(fx.get("kind", "radiator"))
         angle = math.radians(float(fx.get("angle_deg", 0.0)))
         width_val = float(fx["width"])
@@ -1584,9 +1594,13 @@ def build_home_xml(
             side = "left" if kind.endswith("_left") else "right"
             depth_val = float(fx.get("depth", 123.0))
             height_val = float(fx.get("height", 66.0))
-            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            cosima_asset = assets_models_dir / f"bolia_cosima_{side}.obj"
+            mkey = (f"{kind}_hp", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
             if mkey not in custom_mesh_cache:
-                raw_obj = build_cosima_module_obj(side=side, width=width_val, depth=depth_val, height=height_val)
+                if cosima_asset.is_file():
+                    raw_obj = cosima_asset.read_bytes()
+                else:
+                    raw_obj = build_cosima_module_obj(side=side, width=width_val, depth=depth_val, height=height_val)
                 custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
             model_id, model_size = custom_mesh_cache[mkey]
             fx_el = etree.SubElement(
@@ -2391,6 +2405,79 @@ def build_home_xml(
             )
             vw_color_ff = _normalize_hex(fx.get("color_hex", f"#{RAL_9016_HEX}"), prefix="FF")
             etree.SubElement(fx_el, "material", name="white", color=vw_color_ff, shininess="0.0")
+            etree.SubElement(fx_el, "material", name="silver", color="FFD2CEC4", shininess="0.18")
+            mat_ng = etree.SubElement(fx_el, "material", name="sand_stone", shininess="0.0")
+            t_ng, tw_ng, th_ng = _get_material_tex("neogres_60x60")
+            etree.SubElement(
+                mat_ng,
+                "texture",
+                name="Wandfliese Bad Neogres 60x60 cm (plans/neogres.png)",
+                width=_fmt_float(tw_ng),
+                height=_fmt_float(th_ng),
+                image=t_ng,
+            )
+            return
+
+        if kind == "bad_neogres_wall_tiles":
+            bt_res = build_bad_neogres_wall_tiles_obj(roof_cfg)
+            raw_bt, bcx, bcy, b_min_z, bw_w, bw_d, bw_h = bt_res
+            model_id = bundler.register_raw(raw_bt)
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Wandfliesen Bad Neogres 60×60 cm (Westwand, Südwand unter Fenster & hinter Badewanne)")),
+                creator="Bad-Fliesen 3D (plans/neogres.png)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(len(raw_bt)),
+                x=_fmt_float(bcx),
+                y=_fmt_float(bcy),
+                elevation=_fmt_float(b_min_z),
+                angle="0.0",
+                width=_fmt_float(bw_w),
+                depth=_fmt_float(bw_d),
+                height=_fmt_float(bw_h),
+                movable="false",
+            )
+            etree.SubElement(fx_el, "material", name="silver", color="FFD2CEC4", shininess="0.18")
+            mat_ng = etree.SubElement(fx_el, "material", name="sand_stone", shininess="0.0")
+            t_ng, tw_ng, th_ng = _get_material_tex("neogres_60x60")
+            etree.SubElement(
+                mat_ng,
+                "texture",
+                name="Wandfliese Bad Neogres 60x60 cm (plans/neogres.png)",
+                width=_fmt_float(tw_ng),
+                height=_fmt_float(th_ng),
+                image=t_ng,
+            )
+            return
+
+        if kind == "flur_voute_brass_strip":
+            bs_res = build_flur_voute_brass_strip_obj()
+            raw_bs, fcx, fcy, f_min_z, fw_w, fw_d, fw_h = bs_res
+            model_id = bundler.register_raw(raw_bs)
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Polierter Messingstreifen 6 cm an Flur-Nordwand Lichtvoute Wi-VO_GI-ME")),
+                creator="Markus Widmann Licht Wi-VO_GI-ME 3D",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(len(raw_bs)),
+                x=_fmt_float(fcx),
+                y=_fmt_float(fcy),
+                elevation=_fmt_float(f_min_z),
+                angle="0.0",
+                width=_fmt_float(fw_w),
+                depth=_fmt_float(fw_d),
+                height=_fmt_float(fw_h),
+                movable="false",
+            )
+            etree.SubElement(fx_el, "material", name="bronze", color="FFE8BE5A", shininess="0.95")
             return
 
         if kind == "modern_washbasin_vanity":
@@ -2630,11 +2717,11 @@ def build_home_xml(
             etree.SubElement(fx_el, "material", name="white", color=wall_white_ff, shininess="0.0")
             etree.SubElement(fx_el, "material", name="silver", color="FFD2CEC4", shininess="0.08")
             mat_st = etree.SubElement(fx_el, "material", name="sand_stone", shininess="0.0")
-            t_st, tw_st, th_st = _get_material_tex("vertical_staebchen_tile")
+            t_st, tw_st, th_st = _get_material_tex("skygres_bianco_75x15")
             etree.SubElement(
                 mat_st,
                 "texture",
-                name="Matte kleine senkrechte Stäbchenfliesen",
+                name="11800007 Skygres Bianco Matte Wand 7,5x15x1 cm (plans/skygres_bianco.png)",
                 width=_fmt_float(tw_st),
                 height=_fmt_float(th_st),
                 image=t_st,
@@ -2642,7 +2729,7 @@ def build_home_xml(
             return
 
         if kind == "wc_tile_splashback":
-            depth_val = float(fx.get("depth", 0.8))
+            depth_val = float(fx.get("depth", 1.0))
             height_val = float(fx.get("height", 120.0))
             mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
             if mkey not in custom_mesh_cache:
@@ -2654,8 +2741,8 @@ def build_home_xml(
                 "pieceOfFurniture",
                 id=str(fx["id"]),
                 level="level_dg",
-                name=str(fx.get("label", "Fliesenspiegel WC-Waschtisch (matte senkrechte Stäbchenfliesen 90×120 cm)")),
-                creator="Fliesen WC 3D",
+                name=str(fx.get("label", "Fliesenspiegel WC-Waschtisch Skygres Bianco Matte Wand 7,5×15×1 cm")),
+                creator="Fliesen WC 3D (plans/skygres_bianco.png)",
                 model=model_id,
                 icon=_get_custom_icon(),
                 modelSize=str(model_size),
@@ -2670,11 +2757,11 @@ def build_home_xml(
             )
             etree.SubElement(fx_el, "material", name="silver", color="FFD2CEC4", shininess="0.08")
             mat_st = etree.SubElement(fx_el, "material", name="sand_stone", shininess="0.0")
-            t_st, tw_st, th_st = _get_material_tex("vertical_staebchen_tile")
+            t_st, tw_st, th_st = _get_material_tex("skygres_bianco_75x15")
             etree.SubElement(
                 mat_st,
                 "texture",
-                name="Matte kleine senkrechte Stäbchenfliesen",
+                name="11800007 Skygres Bianco Matte Wand 7,5x15x1 cm (plans/skygres_bianco.png)",
                 width=_fmt_float(tw_st),
                 height=_fmt_float(th_st),
                 image=t_st,
@@ -3026,6 +3113,52 @@ def build_home_xml(
             etree.SubElement(fx_el, "material", name="white", color="FFF8F8F5", shininess="0.04")
             return
 
+        if kind == "ehrenkind_hausbett_lille":
+            depth_val = float(fx.get("depth", 101.5))
+            height_val = float(fx.get("height", 151.0))
+            mkey = (kind, 0.0, 0.0, 0.0)
+            if mkey not in custom_mesh_cache:
+                raw_obj = (assets_models_dir / "ehrenkind_hausbett_lille_betthimmel.obj").read_bytes()
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Ehrenkind Panorama-Hausbett Lille mit Betthimmel-Set (90×200 cm, Kiefer natur)")),
+                creator="Ehrenkind Panorama-Hausbett Lille 3D & CC-BY Bedding",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            mat_pine = etree.SubElement(fx_el, "material", name="tan", shininess="0.04")
+            t_lo, tw_lo, th_lo = _get_material_tex("light_oak_wood")
+            etree.SubElement(
+                mat_pine,
+                "texture",
+                name="Massivholz Kiefer natur geschliffen (matt)",
+                width=_fmt_float(tw_lo),
+                height=_fmt_float(th_lo),
+                image=t_lo,
+            )
+            etree.SubElement(fx_el, "material", name="silver", color="FFF7F5F0", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="bone", color="FFEFE9DD", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="sand_stone", color="FFD8C8BC", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="white", color="FFEFE7DE", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="bronze", color="FFC58870", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="navy_blue", color="FFCBB8AA", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="dkblue", color="FFF5F2EB", shininess="0.0")
+            return
+
         if kind == "ikea_kura_baldachin":
             depth_val = float(fx.get("depth", 99.0))
             height_val = float(fx.get("height", 165.0))
@@ -3107,12 +3240,15 @@ def build_home_xml(
             etree.SubElement(fx_el, "material", name="overflow_slot_dark", color="FF1E2023", shininess="0.05")
             return
 
-        if kind == "durasenja_floor_tap":
+        if kind in ("durasenja_floor_tap", "grohe_essence_4hole_bath"):
             depth_val = float(fx.get("depth", 24.0))
-            height_val = float(fx.get("height", 88.0))
-            mkey = (kind, 0.0, 0.0, 0.0)
+            height_val = float(fx.get("height", 22.0 if kind == "grohe_essence_4hole_bath" else 88.0))
+            mkey = (kind, round(width_val, 2), round(depth_val, 2), round(height_val, 2))
             if mkey not in custom_mesh_cache:
-                raw_obj = (assets_models_dir / "durasenja_floor_tap_ccby.obj").read_bytes()
+                if kind == "grohe_essence_4hole_bath":
+                    raw_obj = build_grohe_essence_4hole_bath_obj(width=width_val, depth=depth_val, height=height_val)
+                else:
+                    raw_obj = (assets_models_dir / "durasenja_floor_tap_ccby.obj").read_bytes()
                 custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
             model_id, model_size = custom_mesh_cache[mkey]
             fx_el = etree.SubElement(
@@ -3120,9 +3256,8 @@ def build_home_xml(
                 "pieceOfFurniture",
                 id=str(fx["id"]),
                 level="level_dg",
-                name=str(fx.get("label", "Freistehende Stand-Wannenarmatur mit Handbrause (Chrom)")),
-                creator="Scopia (Sweet Home 3D CC-BY 3.0)",
-                license="CC-BY 3.0",
+                name=str(fx.get("label", "GROHE Essence 4-Loch-Fliesenrandkombination mit Wanneneinlauf & Stab-Handbrause (Chrom)")),
+                creator="GROHE Essence 3D (Nachtrag HLS Pos. 108)",
                 model=model_id,
                 icon=_get_custom_icon(),
                 modelSize=str(model_size),
@@ -3135,10 +3270,9 @@ def build_home_xml(
                 height=_fmt_float(height_val),
                 movable="false",
             )
-            etree.SubElement(fx_el, "material", name="chrome_tap", color="FFD4D8DE", shininess="0.86")
-            etree.SubElement(fx_el, "material", name="chrome_hose", color="FFC4C8CE", shininess="0.72")
-            etree.SubElement(fx_el, "material", name="nozzle_grey", color="FF7A8086", shininess="0.15")
-            etree.SubElement(fx_el, "material", name="drain_dark", color="FF1E2023", shininess="0.05")
+            etree.SubElement(fx_el, "material", name="silver", color="FFDCE0E6", shininess="0.90")
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF6E737A", shininess="0.18")
+            etree.SubElement(fx_el, "material", name="black", color="FF1E2023", shininess="0.06")
             return
 
         if kind == "riffelglas_shower":

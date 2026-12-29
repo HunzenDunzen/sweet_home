@@ -66,7 +66,7 @@ surfaces:
     stave_width_cm: 10.0
     stave_length_cm: 50.0
     fries_width_cm: 14.0
-    inlay_width_cm: 1.5
+    inlay_width_cm: 0.85
     herringbone_rotation_deg: 90
   floor_wet_rooms:
     type: chicco_greige_30x30
@@ -270,7 +270,7 @@ walls:
   x_start: 1043.0
   y_start: 958.5
   x_end: 1043.0
-  y_end: 663.0
+  y_end: 660.9
   thickness: 30.0
   height: 330.0
   height_at_end: 343.0
@@ -290,7 +290,7 @@ walls:
   x_start: 743.0
   y_start: 959.4
   x_end: 743.0
-  y_end: 663.0
+  y_end: 660.9
   thickness: 30.0
   height: 330.0
   height_at_end: 343.0
@@ -298,14 +298,14 @@ walls:
   comment: Treppenhaus Westwand zum WC
 - id: w_stair_south
   x_start: 1043.0
-  y_start: 663.0
+  y_start: 660.9
   x_end: 743.0
-  y_end: 663.0
-  thickness: 30.0
+  y_end: 660.9
+  thickness: 34.2
   height: 343.0
   height_at_end: 343.0
   kind: stairwell_masonry
-  comment: Treppenhaus Nordwand zum Flur (mit Wohnungseingangstür)
+  comment: Treppenhaus Nordwand zum Flur (begradigt auf Flur-Südflucht y=643,8 cm, mit Wohnungseingangstür)
 - id: w_nw_1
   x_start: 1771.0
   y_start: 958.7
@@ -678,14 +678,14 @@ walls:
   comment: Wand Bad / Flur mit Türe D (bis Dachschräge H=359,5 cm)
 - id: w_bad_flur_thin
   x_start: 1201.0
-  y_start: 655.1
-  x_end: 1043.0
-  y_end: 655.1
-  thickness: 7.5
-  height: 353.0
-  height_at_end: 353.0
+  y_start: 651.3
+  x_end: 1058.0
+  y_end: 651.3
+  thickness: 15.0
+  height: 359.5
+  height_at_end: 359.5
   kind: interior_drywall
-  comment: Dünne Wand unter Dusche (7,5 cm, H=353,0 cm)
+  comment: Wand unter Dusche zum Flur (begradigt fluchtgleich auf Flur-Südwand y=643,8 cm, H=359,5 cm)
 - id: w_bad_shaft
   x_start: 1074.1
   y_start: 765.6
@@ -708,24 +708,24 @@ walls:
   comment: Flurwand Nord zu Kind 1 & Schlafen mit Türe A & B bündig bis Firstdecke (H=466,2 cm)
 - id: w_spine_mid
   x_start: 896.0
-  y_start: 515.6
+  y_start: 518.1
   x_end: 626.6
-  y_end: 515.6
-  thickness: 24.0
+  y_end: 518.1
+  thickness: 29.0
   height: 466.2
   height_at_end: 466.2
   kind: interior_masonry
-  comment: Tragende Mittelwand im Firstbereich (H=466,2 cm, Schnitt C-C)
+  comment: Tragende Mittelwand im Firstbereich (begradigt auf Flur-Nordflucht y=532,6 cm, H=466,2 cm)
 - id: w_chimney_center
   x_start: 626.6
-  y_start: 497.7
-  x_end: 479.7
-  y_end: 497.7
-  thickness: 60.0
+  y_start: 500.15
+  x_end: 487.2
+  y_end: 500.15
+  thickness: 64.9
   height: 457.5
   height_at_end: 457.5
   kind: chimney
-  comment: Zentraler 3-zügiger Kaminblock beim Kaminofen (H=457,5 cm)
+  comment: Zentraler 3-zügiger Kaminblock beim Kaminofen (begradigt auf Flur-Nordflucht y=532,6 cm, H=457,5 cm)
 - id: w_kind1_schlafen_n
   x_start: 1313.5
   y_start: 525.1
@@ -780,32 +780,32 @@ walls:
   x_start: 617.8
   y_start: 959.4
   x_end: 617.8
-  y_end: 652.8
+  y_end: 652.05
   thickness: 15.0
   height: 98.0
   height_at_end: 358.5
   kind: interior_drywall
   comment: Trennwand WC / priv. Arbeiten unter 40,36° Dachschräge (98 -> 358,5 cm)
 - id: w_wc_arb_flur
-  x_start: 743.0
-  y_start: 652.8
+  x_start: 728.0
+  y_start: 652.05
   x_end: 501.0
-  y_end: 652.8
-  thickness: 15.0
-  height: 358.5
-  height_at_end: 358.5
+  y_end: 652.05
+  thickness: 16.5
+  height: 359.5
+  height_at_end: 359.5
   kind: interior_drywall
-  comment: Wand WC & priv. Arbeiten zum Flur mit Türe E & C (H=358,5 cm)
+  comment: Wand WC & priv. Arbeiten zum Flur mit Türe E & C (begradigt auf Flur-Südflucht y=643,8 cm, H=359,5 cm)
 - id: w_arb_elv_flur
   x_start: 501.0
-  y_start: 655.6
+  y_start: 654.825
   x_end: 382.1
-  y_end: 655.6
-  thickness: 20.5
-  height: 358.5
-  height_at_end: 358.5
+  y_end: 654.825
+  thickness: 22.05
+  height: 359.5
+  height_at_end: 359.5
   kind: interior_drywall
-  comment: Verstärkte Wand El. V (20,5 cm, H=358,5 cm)
+  comment: Verstärkte Wand El. V (begradigt auf Flur-Südflucht y=643,8 cm, H=359,5 cm)
 - id: w_chimney_east
   x_start: 352.1
   y_start: 768.2
@@ -838,14 +838,14 @@ walls:
   comment: Terrassenwand Nord mit Terrassentür (H=286,0 cm)
 - id: w_flur_wohnen_n
   x_start: 479.7
-  y_start: 655.6
+  y_start: 643.8
   x_end: 479.7
   y_end: 513.0
   thickness: 15.0
-  height: 358.6
+  height: 359.5
   height_at_end: 470.8
   kind: interior_drywall
-  comment: Trennwand Flur / Wohnen Südteil mit Türe G exakt bündig unter 40,36° Dachschräge (358,6 -> 470,8 cm)
+  comment: Trennwand Flur / Wohnen Südteil mit Türe G exakt bündig unter 40,36° Dachschräge (359,5 -> 470,8 cm)
 - id: w_flur_wohnen_s
   x_start: 479.7
   y_start: 513.0
@@ -861,11 +861,11 @@ doors:
   label: Türe Bestand (Wohnungseingang)
   kind: front_door
   x: 813.1
-  y: 663.0
+  y: 660.9
   width: 90.0
   height: 208.5
   elevation: 0.0
-  wall_thickness: 30.0
+  wall_thickness: 34.2
   wall_orientation: horizontal
   hinge: east
   swing_towards: north
@@ -912,11 +912,11 @@ doors:
   label: Türe C
   kind: interior_door
   x: 551.3
-  y: 652.8
+  y: 652.05
   width: 88.0
   height: 208.5
   elevation: 0.0
-  wall_thickness: 15.0
+  wall_thickness: 16.5
   wall_orientation: horizontal
   hinge: east
   swing_towards: south
@@ -946,11 +946,11 @@ doors:
   label: Türe E
   kind: interior_door
   x: 676.4
-  y: 652.8
+  y: 652.05
   width: 76.0
   height: 208.5
   elevation: 0.0
-  wall_thickness: 15.0
+  wall_thickness: 16.5
   wall_orientation: horizontal
   hinge: west
   swing_towards: south
@@ -1326,35 +1326,19 @@ rooms:
   floor_material: Parkett Fischgrät mit Fries, Eiche massiv
   ceiling_mode: flat
   ceiling_height: 257.0
-  area_plan_living_m2: 13.9
+  area_plan_living_m2: 10.8
   points:
   - [1457.9, 643.8]
-  - [1201.0, 643.8]
-  - [1201.0, 651.3]
-  - [1058.0, 651.3]
-  - [1058.0, 648.0]
-  - [728.0, 648.0]
-  - [728.0, 645.3]
-  - [487.2, 645.3]
-  - [487.2, 527.7]
-  - [626.6, 527.7]
-  - [626.6, 527.6]
-  - [896.0, 527.6]
-  - [896.0, 532.6]
+  - [487.2, 643.8]
+  - [487.2, 532.6]
   - [1457.9, 532.6]
   flat_zones:
-  - x_min: 896.0
+  - x_min: 487.2
     x_max: 1457.9
     y_min: 532.6
     y_max: 540.9
     height_cm: 263.5
-    comment: Deckenrand-Voutennut Ostabschnitt Flur Nordseite (Wi-VO_GI-ME, wandgerichtet)
-  - x_min: 487.2
-    x_max: 896.0
-    y_min: 527.6
-    y_max: 535.9
-    height_cm: 263.5
-    comment: Deckenrand-Voutennut Westabschnitt Flur Nordseite (Wi-VO_GI-ME, wandgerichtet)
+    comment: Durchgehende gerade Deckenrand-Voutennut über gesamte Flur-Nordseite (Wi-VO_GI-ME, wandgerichtet)
 - id: room_wohnen
   name: Wohnen / Essen / Kochen
   floor_material: Parkett Fischgrät mit Fries, Eiche massiv
@@ -1386,8 +1370,8 @@ rooms:
   - [626.6, 467.7]
   - [472.2, 467.7]
   - [472.2, 513.0]
-  - [472.2, 645.3]
-  - [382.1, 645.3]
+  - [472.2, 643.8]
+  - [382.1, 643.8]
   - [382.1, 634.2]
   - [322.1, 634.2]
 fixtures:
@@ -1403,19 +1387,41 @@ fixtures:
   elevation: 0.0
   angle_deg: 180
 - id: fix_bad_wanne_armatur
-  kind: durasenja_floor_tap
-  label: Freistehende Stand-Wannenarmatur mit Handbrause für DuraSenja
+  kind: grohe_essence_4hole_bath
+  label: GROHE Essence 4-Loch-Fliesenrandkombination mit Wanneneinlauf & Stab-Handbrause, Chrom (Nachtrag HLS Pos. 108)
   room: Bad
-  x: 1153.0
-  y: 928.0
-  width: 23.0
+  x: 1155.0
+  y: 926.5
+  width: 60.0
   depth: 24.0
-  height: 88.0
-  elevation: 0.0
+  height: 22.0
+  elevation: 59.0
   angle_deg: 180
+- id: fix_bad_wandfliesen_neogres
+  kind: bad_neogres_wall_tiles
+  label: Wandfliesen Bad 60×60 cm Neogres (Westwand, Südwand unter Fenster & hinter Badewanne inkl. Fliesenrand, plans/neogres.png)
+  room: Bad
+  x: 1212.8
+  y: 862.4
+  width: 309.7
+  depth: 193.5
+  height: 237.0
+  elevation: 0.0
+  angle_deg: 0
+- id: fix_flur_voute_messingstreifen
+  kind: flur_voute_brass_strip
+  label: Durchgehender polierter Messingstreifen 6 cm oben an begradigter Flur-Nordwand an der Lichtvoute Wi-VO_GI-ME
+  room: Flur
+  x: 972.55
+  y: 533.9
+  width: 970.7
+  depth: 2.6
+  height: 6.0
+  elevation: 253.5
+  angle_deg: 0
 - id: fix_bad_dusche
   kind: riffelglas_shower
-  label: Duschkabine aus Riffelglas 100×100 cm mit 60×60 cm Greige-Wandfliesen (plans/riffelglas.jpg & plans/greige.jpg)
+  label: Duschkabine aus Riffelglas 100×100 cm mit GROHE Essence UP + Euphoria 260 SmartControl + Rainshower 130 & 60×60 cm Greige-Wandfliesen
   room: Bad
   x: 1140.2
   y: 708.9
@@ -1426,7 +1432,7 @@ fixtures:
   angle_deg: 0
 - id: fix_bad_abkofferung_120
   kind: bath_vorwand_120
-  label: Abkofferung / Vorwandinstallation Bad H=120 cm (bündig an linke Gaubenwand angeschlossen, RAL 9016 matt)
+  label: Abkofferung / Vorwandinstallation Bad H=120 cm unter Spiegel (gefliest mit 60×60 cm Neogres, plans/neogres.png)
   room: Bad
   x: 1383.85
   y: 848.15
@@ -1494,7 +1500,7 @@ fixtures:
   kind: towel_radiator
   label: Sprossen-Handtuchheizkörper mit Handtüchern (60×138 cm, Online-3D-Modell)
   room: Bad
-  x: 1063.25
+  x: 1063.85
   y: 806.0
   width: 60.0
   depth: 10.5
@@ -1503,7 +1509,7 @@ fixtures:
   angle_deg: 270
 - id: fix_wc_abkofferung_130
   kind: wc_abkofferung_130
-  label: WC-Abkofferung H=110 cm bis Außenfassade (20 cm niedriger, oben & frontal mit matten senkrechten Stäbchenfliesen)
+  label: WC-Abkofferung H=110 cm bis Außenfassade (oben & frontal mit Skygres Bianco Matte Wand 7,5×15×1 cm, plans/skygres_bianco.png)
   room: WC
   x: 676.65
   y: 929.4
@@ -1540,12 +1546,12 @@ fixtures:
   angle_deg: 180
 - id: fix_wc_fliesenspiegel_waschtisch
   kind: wc_tile_splashback
-  label: Matte kleine senkrechte Stäbchenfliesen um WC-Waschbecken (bündig bis Holzbalken Nord, 20 cm Überstand Süd, H=120 cm)
+  label: Skygres Bianco Matte Wand 7,5×15×1 cm (11800007, Steingut 1. Sortierung, plans/skygres_bianco.png) um WC-Waschbecken (H=120 cm)
   room: WC
-  x: 727.6
-  y: 783.78
-  width: 78.45
-  depth: 0.8
+  x: 727.5
+  y: 778.78
+  width: 88.45
+  depth: 1.0
   height: 120.0
   elevation: 0.0
   angle_deg: 90
@@ -1813,15 +1819,15 @@ fixtures:
 - id: fix_holzbalken_wc
   kind: timber_post
   wood_tone: light
-  label: Senkrechter Bestands-Holzbalken hell 15×15 cm (Stütze Mittelpfette Ostwand WC)
+  label: Senkrechter Bestands-Holzbalken hell 15×15 cm (Stütze Mittelpfette Ostwand WC, 10 cm Richtung Norden geschoben)
   room: WC
   x: 720.5
-  y: 737.0
+  y: 727.0
   width: 15.0
   depth: 15.0
   elevation: 0.0
   angle_deg: 0
-  comment: Senkrechte Bestands-Holzstütze (15×15 cm, helles Holz) an der Ostwand im WC gemäß Grundriss
+  comment: Senkrechte Bestands-Holzstütze (15×15 cm, helles Holz) an der Ostwand im WC (10 cm Richtung Norden auf y=727,0 cm geschoben)
 - id: fix_holzbalken_bad
   kind: dark_timber_post
   wood_tone: dark
@@ -1936,7 +1942,7 @@ furniture_groups:
     drawers_bottom: 4
     hinge_side: right
 - id: group_schlafen_kinderbetten
-  name: Schlafzimmer – 2 Kinderbetten (TICAA Hochbett mit Rutsche + IKEA KURA mit Baldachin) & 2× IKEA TROFAST Raumteiler unter den Dachschrägen (Online-3D-Modelle)
+  name: Schlafzimmer – 2 Kinderbetten (TICAA Hochbett mit Rutsche + Ehrenkind Panorama-Hausbett Lille mit Betthimmel-Set) & 2× IKEA TROFAST Raumteiler unter den Dachschrägen
   items:
   - id: fix_bett_ticaa_rutsche
     kind: ticaa_hochbett_rutsche
@@ -1949,15 +1955,16 @@ furniture_groups:
     height: 114.0
     elevation: 0.0
     angle_deg: 270
-  - id: fix_bett_kura_baldachin
-    kind: ikea_kura_baldachin
-    label: IKEA KURA Kinderbett mit Baldachin (90×200 cm, Kiefer natur/weiß, Ostwand)
+  - id: fix_bett_ehrenkind_lille
+    kind: ehrenkind_hausbett_lille
+    label: Ehrenkind Panorama-Hausbett Lille mit Betthimmel-Set & Wimpelkette (90×200 cm, Naturholz Kiefer, Ostwand)
+    source_url: https://www.ehrenkind.de/products/betthimmel-set-panorama-hausbett-lille
     room: Schlafen
-    x: 1256.5
+    x: 1255.2
     y: 375.0
-    width: 209.0
-    depth: 99.0
-    height: 165.0
+    width: 211.0
+    depth: 101.5
+    height: 151.0
     elevation: 0.0
     angle_deg: 90
   - id: fix_schlafen_trofast_west
@@ -2143,15 +2150,26 @@ furniture_groups:
     angle_deg: 180
   - id: fix_wc_addstoris_haken
     kind: hansgrohe_addstoris_s_doppelhaken
-    label: hansgrohe AddStoris S Handtuchhaken doppelt, weiß matt (41785700)
+    label: hansgrohe AddStoris S Handtuchhaken doppelt links neben WC-Waschbecken (1), weiß matt (41785700)
     room: WC
-    x: 627.15
-    y: 768.0
+    x: 725.15
+    y: 746.0
     width: 6.8
     depth: 3.69
     height: 3.0
-    elevation: 104.0
-    angle_deg: 270
+    elevation: 105.0
+    angle_deg: 90
+  - id: fix_wc_addstoris_haken_2
+    kind: hansgrohe_addstoris_s_doppelhaken
+    label: hansgrohe AddStoris S Handtuchhaken doppelt links neben WC-Waschbecken (2), weiß matt (41785700)
+    room: WC
+    x: 725.15
+    y: 751.5
+    width: 6.8
+    depth: 3.69
+    height: 3.0
+    elevation: 95.0
+    angle_deg: 90
   - id: fix_wc_seifenspender_beige
     kind: designfabrik_seifenspender_beige
     label: Designfabrik Hamburg Glas-Seifenspender Wandmontage ohne Bohren, Beige (250 ml, am WC-Waschbecken)
@@ -2215,7 +2233,7 @@ furniture_groups:
     label: hansgrohe AddStoris S Handtuchhaken doppelt an Dusche, weiß matt (41785700)
     room: Bad
     x: 1074.10
-    y: 767.45
+    y: 768.05
     width: 6.8
     depth: 3.69
     height: 3.0

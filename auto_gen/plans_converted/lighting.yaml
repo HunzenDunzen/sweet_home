@@ -55,7 +55,8 @@ luminaire_catalog:
     beam_angle_deg: 45
     cct_k: 2700K / Tunable White
     cri: '>90'
-    application: 'Abgehängte Decke Flur (10 Strahler: DG-A-A1 bis DG-A-A6)'
+    application: 'Abgehängte Decke Flur (10 Strahler: DG-A-A1 bis DG-A-A6, jeweils leicht 18° nach links bzw. rechts an die
+      begradigten Flurwände gerichtet)'
   We_Du-PL:
     title: Gerichteter Deckeneinbaustrahler We_Du-PL (1-fach quadratisch)
     overview_pages:
@@ -162,13 +163,13 @@ luminaire_catalog:
     application: Indirekte Grundbeleuchtung auf Balken / Firstpfette / H-Träger (Schlafen, Kind 1, Kind 2, Wohnen)
 lighting_groups:
 - id: group_light_flur
-  name: 'Beleuchtung Flur (DG-A: 10× gerichtete Downlights De_Li-EN_RD & Messing-Voute Wi-VO_GI-ME)'
+  name: 'Beleuchtung Flur (DG-A: 10× leicht zu den Seitenwänden gerichtete Downlights De_Li-EN_RD & durchgehende Messing-Voute Wi-VO_GI-ME)'
   items:
   - id: light_dg_a_a1_w
     code: DG-A-A1
     kind: light_downlight_rd
     product_type: De_Li-EN_RD
-    label: DG-A-A1 Ost – Gerichteter Einbaustrahler Flur (Ø84mm)
+    label: DG-A-A1 Ost – Gerichteter Einbaustrahler Flur (Ø84mm, 18° an Südwand gerichtet)
     room: Flur
     mount: ceiling_recessed
     x: 1397.5
@@ -177,11 +178,13 @@ lighting_groups:
     depth: 8.4
     height: 9.3
     power: 0.14
+    angle_deg: 0
+    tilt_deg: 18.0
   - id: light_dg_a_a1_e
     code: DG-A-A1
     kind: light_downlight_rd
     product_type: De_Li-EN_RD
-    label: DG-A-A1 West – Gerichteter Einbaustrahler Flur (Ø84mm)
+    label: DG-A-A1 West – Gerichteter Einbaustrahler Flur (Ø84mm, 18° an Nordwand gerichtet)
     room: Flur
     mount: ceiling_recessed
     x: 1377.6
@@ -190,11 +193,13 @@ lighting_groups:
     depth: 8.4
     height: 9.3
     power: 0.14
+    angle_deg: 180
+    tilt_deg: 18.0
   - id: light_dg_a_a2
     code: DG-A-A2
     kind: light_downlight_rd
     product_type: De_Li-EN_RD
-    label: DG-A-A2 – Gerichteter Einbaustrahler Flur (Ø84mm)
+    label: DG-A-A2 – Gerichteter Einbaustrahler Flur (Ø84mm, 18° an Nordwand gerichtet)
     room: Flur
     mount: ceiling_recessed
     x: 1224.5
@@ -203,11 +208,13 @@ lighting_groups:
     depth: 8.4
     height: 9.3
     power: 0.2
+    angle_deg: 180
+    tilt_deg: 18.0
   - id: light_dg_a_a3_w
     code: DG-A-A3
     kind: light_downlight_rd
     product_type: De_Li-EN_RD
-    label: DG-A-A3 Ost – Gerichteter Einbaustrahler Flur (Ø84mm)
+    label: DG-A-A3 Ost – Gerichteter Einbaustrahler Flur (Ø84mm, 18° an Südwand gerichtet)
     room: Flur
     mount: ceiling_recessed
     x: 1071.5
@@ -216,11 +223,13 @@ lighting_groups:
     depth: 8.4
     height: 9.3
     power: 0.14
+    angle_deg: 0
+    tilt_deg: 18.0
   - id: light_dg_a_a3_e
     code: DG-A-A3
     kind: light_downlight_rd
     product_type: De_Li-EN_RD
-    label: DG-A-A3 West – Gerichteter Einbaustrahler Flur (Ø84mm)
+    label: DG-A-A3 West – Gerichteter Einbaustrahler Flur (Ø84mm, 18° an Nordwand gerichtet)
     room: Flur
     mount: ceiling_recessed
     x: 1051.6
@@ -229,11 +238,13 @@ lighting_groups:
     depth: 8.4
     height: 9.3
     power: 0.14
+    angle_deg: 180
+    tilt_deg: 18.0
   - id: light_dg_a_a4_w
     code: DG-A-A4
     kind: light_downlight_rd
     product_type: De_Li-EN_RD
-    label: DG-A-A4 Ost – Gerichteter Einbaustrahler Flur (Ø84mm)
+    label: DG-A-A4 Ost – Gerichteter Einbaustrahler Flur (Ø84mm, 18° an Nordwand gerichtet)
     room: Flur
     mount: ceiling_recessed
     x: 871.7
@@ -242,11 +253,13 @@ lighting_groups:
     depth: 8.4
     height: 9.3
     power: 0.14
+    angle_deg: 180
+    tilt_deg: 18.0
   - id: light_dg_a_a4_e
     code: DG-A-A4
     kind: light_downlight_rd
     product_type: De_Li-EN_RD
-    label: DG-A-A4 West – Gerichteter Einbaustrahler Flur (Ø84mm)
+    label: DG-A-A4 West – Gerichteter Einbaustrahler Flur (Ø84mm, 18° an Südwand gerichtet)
     room: Flur
     mount: ceiling_recessed
     x: 851.6
@@ -255,11 +268,13 @@ lighting_groups:
     depth: 8.4
     height: 9.3
     power: 0.14
+    angle_deg: 0
+    tilt_deg: 18.0
   - id: light_dg_a_a5
     code: DG-A-A5
     kind: light_downlight_rd
     product_type: De_Li-EN_RD
-    label: DG-A-A5 – Gerichteter Einbaustrahler Flur (Ø84mm)
+    label: DG-A-A5 – Gerichteter Einbaustrahler Flur (Ø84mm, 18° an Nordwand gerichtet)
     room: Flur
     mount: ceiling_recessed
     x: 707.4
@@ -268,11 +283,13 @@ lighting_groups:
     depth: 8.4
     height: 9.3
     power: 0.2
+    angle_deg: 180
+    tilt_deg: 18.0
   - id: light_dg_a_a6_w
     code: DG-A-A6
     kind: light_downlight_rd
     product_type: De_Li-EN_RD
-    label: DG-A-A6 Ost – Gerichteter Einbaustrahler Flur (Ø84mm)
+    label: DG-A-A6 Ost – Gerichteter Einbaustrahler Flur (Ø84mm, 18° an Nordwand gerichtet)
     room: Flur
     mount: ceiling_recessed
     x: 563.1
@@ -281,11 +298,13 @@ lighting_groups:
     depth: 8.4
     height: 9.3
     power: 0.14
+    angle_deg: 180
+    tilt_deg: 18.0
   - id: light_dg_a_a6_e
     code: DG-A-A6
     kind: light_downlight_rd
     product_type: De_Li-EN_RD
-    label: DG-A-A6 West – Gerichteter Einbaustrahler Flur (Ø84mm)
+    label: DG-A-A6 West – Gerichteter Einbaustrahler Flur (Ø84mm, 18° an Südwand gerichtet)
     room: Flur
     mount: ceiling_recessed
     x: 543.2
@@ -294,11 +313,13 @@ lighting_groups:
     depth: 8.4
     height: 9.3
     power: 0.14
+    angle_deg: 0
+    tilt_deg: 18.0
   - id: light_dg_a_b1_w
     code: DG-A-B1
     kind: light_voute_brass
     product_type: Wi-VO_GI-ME + Tr-LL_FL8_PRE
-    label: DG-A-B1 Ost – Messing-Lichtvoute Flur Nordwand Ostabschnitt (5,62 m, Richtung Wand strahlend)
+    label: DG-A-B1 Ost – Messing-Lichtvoute Flur Nordwand Ostabschnitt (5,62 m, fluchtgleich Richtung Wand strahlend)
     room: Flur
     mount: cove_recessed
     x: 1176.85
@@ -314,12 +335,12 @@ lighting_groups:
     code: DG-A-B1
     kind: light_voute_brass
     product_type: Wi-VO_GI-ME + Tr-LL_FL8_PRE
-    label: DG-A-B1 West – Messing-Lichtvoute Flur Nordwand Westabschnitt (4,09 m, Richtung Wand strahlend)
+    label: DG-A-B1 West – Messing-Lichtvoute Flur Nordwand Westabschnitt (4,09 m, fluchtgleich Richtung Wand strahlend)
     room: Flur
     mount: cove_recessed
-    x: 691.7
-    y: 531.75
-    width: 408.6
+    x: 691.6
+    y: 536.75
+    width: 408.8
     depth: 8.2
     height: 6.2
     elevation: 257.0
