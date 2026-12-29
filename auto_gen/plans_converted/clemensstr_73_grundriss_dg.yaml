@@ -465,17 +465,7 @@ walls:
   height: 110.0
   height_at_end: 110.0
   kind: terrace_parapet
-  comment: Brüstung Dachterrasse Süd (mind. 1,10 m lt. Schnitt C-C)
-- id: w_terrasse_east
-  x_start: 96.5
-  y_start: 983.0
-  x_end: 96.5
-  y_end: 737.8
-  thickness: 15.0
-  height: 110.0
-  height_at_end: 286.0
-  kind: exterior_insulated
-  comment: Terrassenwand West mit Holzverkleidung (110 -> 286,0 cm)
+  comment: Brüstung Dachterrasse Süd (mind. 1,10 m lt. Schnitt C-C, erweitert bis Verlängerung Küchenwand x=15/30 cm)
 - id: w_sw_1
   x_start: 1771.0
   y_start: 68.3
@@ -1289,13 +1279,15 @@ rooms:
 - id: room_terrasse
   name: Terrasse
   floor_material: Holzrost
+  floor_elevation_cm: 10.0
+  roof_overhang_east_x_cm: 104.0
   ceiling_mode: open
-  area_plan_living_m2: 2.3
-  area_plan_floor_m2: 4.5
+  area_plan_living_m2: 3.1
+  area_plan_floor_m2: 6.3
   points:
   - [313.2, 968.0]
-  - [104.0, 968.0]
-  - [104.0, 745.3]
+  - [30.0, 968.0]
+  - [30.0, 745.3]
   - [313.2, 745.3]
 - id: room_kind1
   name: Kind 1
@@ -1511,7 +1503,7 @@ fixtures:
   angle_deg: 270
 - id: fix_wc_abkofferung_130
   kind: wc_abkofferung_130
-  label: WC-Abkofferung H=130 cm bis Außenfassade (oben & frontal mit matten kleinen senkrechten Stäbchenfliesen)
+  label: WC-Abkofferung H=110 cm bis Außenfassade (20 cm niedriger, oben & frontal mit matten senkrechten Stäbchenfliesen)
   room: WC
   x: 676.65
   y: 929.4
@@ -1521,12 +1513,12 @@ fixtures:
   y_back: 951.9
   width: 102.7
   depth: 45.0
-  height: 130.0
+  height: 110.0
   elevation: 0.0
   angle_deg: 180
 - id: fix_wc_toilet
   kind: modern_wall_wc_bowl_only
-  label: Modernes Wand-WC vor 130cm-Abkofferung (WC bleibt an bisheriger Position)
+  label: Modernes Wand-WC vor 110cm-Abkofferung (WC bleibt an bisheriger Position)
   room: WC
   x: 676.6
   y: 880.4
@@ -1537,14 +1529,14 @@ fixtures:
   angle_deg: 180
 - id: fix_wc_drueckerplatte_oben
   kind: wc_top_flush_plate
-  label: Klospülung / WC-Drückerplatte auf der Oberseite der 130cm-Abkofferung
+  label: Klospülung / WC-Drückerplatte auf der Oberseite der 110cm-Abkofferung
   room: WC
   x: 676.6
   y: 917.5
   width: 23.6
   depth: 15.4
   height: 0.95
-  elevation: 130.0
+  elevation: 110.0
   angle_deg: 180
 - id: fix_wc_fliesenspiegel_waschtisch
   kind: wc_tile_splashback
@@ -1907,7 +1899,7 @@ furniture_groups:
     drawers_bottom: 4
     hinge_side: right
 - id: group_schlafen_kinderbetten
-  name: Schlafzimmer – 2 Kinderbetten (TICAA Hochbett mit Rutsche + IKEA KURA mit Baldachin, Online-3D-Modelle)
+  name: Schlafzimmer – 2 Kinderbetten (TICAA Hochbett mit Rutsche + IKEA KURA mit Baldachin) & 2× IKEA TROFAST Raumteiler unter den Dachschrägen (Online-3D-Modelle)
   items:
   - id: fix_bett_ticaa_rutsche
     kind: ticaa_hochbett_rutsche
@@ -1931,6 +1923,30 @@ furniture_groups:
     height: 165.0
     elevation: 0.0
     angle_deg: 90
+  - id: fix_schlafen_trofast_west
+    kind: ikea_trofast_93x44x91
+    label: IKEA TROFAST Aufbewahrung mit Boxen, Raumteiler Kiefer weiß gebeizt / weiß (93×44×91 cm, Dachschräge West)
+    source_url: https://www.ikea.com/de/de/p/trofast-aufbewahrung-mit-boxen-raumteiler-kiefer-weiss-gebeizt-hell-weiss-s19612571/
+    room: Schlafen
+    x: 854.8
+    y: 99.8
+    width: 93.14
+    depth: 44.02
+    height: 90.57
+    elevation: 0.0
+    angle_deg: 0
+  - id: fix_schlafen_trofast_mitte
+    kind: ikea_trofast_93x44x91
+    label: IKEA TROFAST Aufbewahrung mit Boxen, Raumteiler Kiefer weiß gebeizt / weiß (93×44×91 cm, Dachschräge Mitte zwischen Gauben)
+    source_url: https://www.ikea.com/de/de/p/trofast-aufbewahrung-mit-boxen-raumteiler-kiefer-weiss-gebeizt-hell-weiss-s19612571/
+    room: Schlafen
+    x: 1086.5
+    y: 99.8
+    width: 93.14
+    depth: 44.02
+    height: 90.57
+    elevation: 0.0
+    angle_deg: 0
 - id: group_arbeiten_buero
   name: Arbeitszimmer (priv. Arbeiten) – Schreibtisch mit Bürodrehstuhl & kleines Bücherregal (Online-3D-Modelle)
   items:
@@ -1968,8 +1984,20 @@ furniture_groups:
     elevation: 0.0
     angle_deg: 90
 - id: group_loggia_bistro
-  name: Loggia (Terrasse) – Runder Bistro-Marmortisch Ø 76 cm mit 4 passenden französischen Bistrostühlen (Online-3D-Modelle)
+  name: Loggia (Terrasse, Boden +10 cm) – Eingebaute Holzbank unter Dachüberstand & Bistro-Marmortisch Ø 76 cm mit 4 Stühlen
   items:
+  - id: fix_loggia_holzbank
+    kind: loggia_holzbank
+    label: Eingebaute Holzbank Lärche geölt unter Dachüberstand (220,3×72,8×82 cm, Sitzhöhe 45 cm, Loggia Westseite)
+    room: Terrasse
+    x: 67.6
+    y: 856.65
+    width: 220.3
+    depth: 72.8
+    height: 82.0
+    seat_height_cm: 45.0
+    elevation: 10.0
+    angle_deg: 270
   - id: fix_loggia_bistrotisch
     kind: loggia_bistro_marble_table
     label: Bistro-Marmortisch Ø 76 cm mit Messingeinfassung & Schmiedeeisen-Gestell (Online-3D-Modell)
@@ -1979,7 +2007,7 @@ furniture_groups:
     width: 76.0
     depth: 76.0
     height: 73.0
-    elevation: 0.0
+    elevation: 10.0
     angle_deg: 0
   - id: fix_loggia_bistrostuhl_nw
     kind: loggia_bistro_chair
@@ -1990,7 +2018,7 @@ furniture_groups:
     width: 44.0
     depth: 46.5
     height: 82.0
-    elevation: 0.0
+    elevation: 10.0
     angle_deg: 315
     slat_color_hex: '#556B58'
   - id: fix_loggia_bistrostuhl_ne
@@ -2002,7 +2030,7 @@ furniture_groups:
     width: 44.0
     depth: 46.5
     height: 82.0
-    elevation: 0.0
+    elevation: 10.0
     angle_deg: 45
     slat_color_hex: '#556B58'
   - id: fix_loggia_bistrostuhl_se
@@ -2014,7 +2042,7 @@ furniture_groups:
     width: 44.0
     depth: 46.5
     height: 82.0
-    elevation: 0.0
+    elevation: 10.0
     angle_deg: 135
     slat_color_hex: '#556B58'
   - id: fix_loggia_bistrostuhl_sw
@@ -2026,6 +2054,133 @@ furniture_groups:
     width: 44.0
     depth: 46.5
     height: 82.0
-    elevation: 0.0
+    elevation: 10.0
     angle_deg: 225
     slat_color_hex: '#556B58'
+- id: group_wc_addstoris
+  name: WC – hansgrohe AddStoris Toiletten- & Waschtischelemente weiß matt (Q mit Ablage, Doppelhaken, Ersatzrolle, Abfalleimer, Bürste)
+  items:
+  - id: fix_wc_addstoris_ablage
+    kind: hansgrohe_addstoris_q_ablage
+    label: hansgrohe AddStoris Q Papierrollenhalter mit Ablage, weiß matt (41772700)
+    room: WC
+    x: 722.08
+    y: 860.0
+    width: 15.0
+    depth: 11.85
+    height: 12.8
+    elevation: 68.0
+    angle_deg: 90
+  - id: fix_wc_addstoris_ersatzrolle
+    kind: hansgrohe_addstoris_s_ersatzrollenhalter
+    label: hansgrohe AddStoris S Ersatzpapierrollenhalter, weiß matt (41786700)
+    room: WC
+    x: 721.50
+    y: 886.0
+    width: 11.2
+    depth: 13.0
+    height: 14.6
+    elevation: 68.0
+    angle_deg: 90
+  - id: fix_wc_addstoris_abfalleimer
+    kind: hansgrohe_addstoris_abfalleimer
+    label: hansgrohe AddStoris Abfalleimer / Treteimer 3 l, weiß matt (41775700)
+    room: WC
+    x: 714.60
+    y: 834.0
+    width: 17.2
+    depth: 22.4
+    height: 26.5
+    elevation: 0.0
+    angle_deg: 90
+  - id: fix_wc_addstoris_buerste
+    kind: hansgrohe_addstoris_s_buerstenhalter
+    label: hansgrohe AddStoris S Toilettenbürstenhalter Wandmontage, weiß matt (41782700)
+    room: WC
+    x: 630.61
+    y: 886.0
+    width: 9.32
+    depth: 10.61
+    height: 37.6
+    elevation: 16.0
+    angle_deg: 270
+  - id: fix_wc_addstoris_haken
+    kind: hansgrohe_addstoris_s_doppelhaken
+    label: hansgrohe AddStoris S Handtuchhaken doppelt, weiß matt (41785700)
+    room: WC
+    x: 725.35
+    y: 740.0
+    width: 6.8
+    depth: 3.69
+    height: 3.0
+    elevation: 100.0
+    angle_deg: 90
+- id: group_bad_addstoris
+  name: Bad – hansgrohe AddStoris Toiletten- & Badelemente weiß matt (Q mit Ablage, 2× Doppelhaken, Ersatzrolle, Abfalleimer, Bürste)
+  items:
+  - id: fix_bad_addstoris_ablage
+    kind: hansgrohe_addstoris_q_ablage
+    label: hansgrohe AddStoris Q Papierrollenhalter mit Ablage, weiß matt (41772700)
+    room: Bad
+    x: 1361.78
+    y: 857.0
+    width: 15.0
+    depth: 11.85
+    height: 12.8
+    elevation: 68.0
+    angle_deg: 90
+  - id: fix_bad_addstoris_abfalleimer
+    kind: hansgrohe_addstoris_abfalleimer
+    label: hansgrohe AddStoris Abfalleimer / Treteimer 3 l, weiß matt (41775700)
+    room: Bad
+    x: 1354.50
+    y: 857.0
+    width: 17.2
+    depth: 22.4
+    height: 26.5
+    elevation: 0.0
+    angle_deg: 90
+  - id: fix_bad_addstoris_buerste
+    kind: hansgrohe_addstoris_s_buerstenhalter
+    label: hansgrohe AddStoris S Toilettenbürstenhalter Wandmontage, weiß matt (41782700)
+    room: Bad
+    x: 1362.39
+    y: 928.0
+    width: 9.32
+    depth: 10.61
+    height: 37.6
+    elevation: 16.0
+    angle_deg: 90
+  - id: fix_bad_addstoris_ersatzrolle
+    kind: hansgrohe_addstoris_s_ersatzrollenhalter
+    label: hansgrohe AddStoris S Ersatzpapierrollenhalter, weiß matt (41786700)
+    room: Bad
+    x: 1361.20
+    y: 928.0
+    width: 11.2
+    depth: 13.0
+    height: 14.6
+    elevation: 68.0
+    angle_deg: 90
+  - id: fix_bad_addstoris_haken_dusche
+    kind: hansgrohe_addstoris_s_doppelhaken
+    label: hansgrohe AddStoris S Handtuchhaken doppelt an Dusche, weiß matt (41785700)
+    room: Bad
+    x: 1074.10
+    y: 767.45
+    width: 6.8
+    depth: 3.69
+    height: 3.0
+    elevation: 162.0
+    angle_deg: 0
+  - id: fix_bad_addstoris_haken_waschtisch
+    kind: hansgrohe_addstoris_s_doppelhaken
+    label: hansgrohe AddStoris S Handtuchhaken doppelt am Waschtisch, weiß matt (41785700)
+    room: Bad
+    x: 1403.75
+    y: 735.5
+    width: 6.8
+    depth: 3.69
+    height: 3.0
+    elevation: 108.0
+    angle_deg: 90

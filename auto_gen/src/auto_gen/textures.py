@@ -516,6 +516,24 @@ def generate_chicco_greige_tile_png(
                 + arr_f[y1, x1] * fy * fx
             )
 
+            # Remove reddish/salmon cast ('zu viel Rotstich') from raw plans/greige.jpg (median RGB ~231, 218, 203)
+            # and calibrate to true architectural neutral stone Greige (~RGB 210, 208, 200) while preserving chip detail
+            r_raw = tile[..., 0]
+            g_raw = tile[..., 1]
+            b_raw = tile[..., 2]
+            rg_excess = np.maximum(np.float32(0.0), r_raw - g_raw)
+            r_cal = (r_raw - np.float32(0.82) * rg_excess) * np.float32(0.955)
+            g_cal = (g_raw - np.float32(0.08) * rg_excess) * np.float32(0.962)
+            b_cal = (b_raw + np.float32(0.20) * rg_excess) * np.float32(0.975)
+            tile = np.stack(
+                [
+                    np.clip(r_cal, 0.0, 255.0),
+                    np.clip(g_cal, 0.0, 255.0),
+                    np.clip(b_cal, 0.0, 255.0),
+                ],
+                axis=-1,
+            )
+
             # Build 2x2 grid (each quadrant = 30.0 cm x 30.0 cm) with 90° rotations so adjacent tiles never look cloned
             grid = np.zeros((2 * m, 2 * m, 3), dtype=np.float32)
             q00 = tile * np.float32(1.000)
@@ -555,9 +573,9 @@ def generate_chicco_greige_tile_png(
     lx = np.mod(xg, single_tile_cm)
     ly = np.mod(yg, single_tile_cm)
     is_grout = (lx < 0.10) | (lx > single_tile_cm - 0.10) | (ly < 0.10) | (ly > single_tile_cm - 0.10)
-    r = np.where(is_grout, np.float32(166.0), np.float32(204.0))
-    g = np.where(is_grout, np.float32(156.0), np.float32(193.0))
-    b = np.where(is_grout, np.float32(145.0), np.float32(180.0))
+    r = np.where(is_grout, np.float32(160.0), np.float32(206.0))
+    g = np.where(is_grout, np.float32(158.0), np.float32(204.0))
+    b = np.where(is_grout, np.float32(150.0), np.float32(195.0))
     rgb = np.stack([r, g, b], axis=-1).astype(np.uint8)
     return _encode_rgb_array_to_png(rgb), total_cm, total_cm
 
@@ -828,14 +846,14 @@ def generate_vertical_staebchen_tile_png(
         (u < jx * 1.9) | (u > (1.0 - jx * 1.9)) | (v < jy * 2.1) | (v > (1.0 - jy * 2.1))
     )
 
-    # Matte warm chalk-greige ceramic sticks (~RGB 218, 213, 204) + matte cement grout (~RGB 158, 152, 144)
-    r_st = np.float32(218.0) + relief * np.float32(0.98)
+    # Matte neutral chalk-greige ceramic sticks (~RGB 215, 213, 205) + matte cement grout (~RGB 155, 153, 146)
+    r_st = np.float32(215.0) + relief * np.float32(0.96)
     g_st = np.float32(213.0) + relief * np.float32(0.96)
-    b_st = np.float32(204.0) + relief * np.float32(0.93)
+    b_st = np.float32(205.0) + relief * np.float32(0.93)
 
-    r = np.where(is_grout, np.float32(158.0) + micro * 0.6, np.where(is_bevel, r_st * np.float32(0.90), r_st))
-    g = np.where(is_grout, np.float32(152.0) + micro * 0.6, np.where(is_bevel, g_st * np.float32(0.90), g_st))
-    b = np.where(is_grout, np.float32(144.0) + micro * 0.6, np.where(is_bevel, b_st * np.float32(0.90), b_st))
+    r = np.where(is_grout, np.float32(155.0) + micro * 0.6, np.where(is_bevel, r_st * np.float32(0.90), r_st))
+    g = np.where(is_grout, np.float32(153.0) + micro * 0.6, np.where(is_bevel, g_st * np.float32(0.90), g_st))
+    b = np.where(is_grout, np.float32(146.0) + micro * 0.6, np.where(is_bevel, b_st * np.float32(0.90), b_st))
 
     raw = np.stack([r, g, b], axis=-1)
     smoothed = np.clip(0.80 * raw + 0.20 * _box_blur_3x3(raw), 115.0, 246.0).astype(np.uint8)

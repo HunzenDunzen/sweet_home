@@ -35,6 +35,9 @@ from .models_3d import (
     build_kermi_x2_plan_radiator_obj,
     build_kitchen_unit_obj,
     build_leda_corna_ps_obj,
+    build_loggia_holzbank_obj,
+    build_loggia_raised_floor_obj,
+    build_loggia_roof_overhang_obj,
     build_loggia_wood_cladding_obj,
     build_luminaire_obj,
     build_midyou_barstool_obj,
@@ -1209,6 +1212,43 @@ def build_home_xml(
         )
         etree.SubElement(d_el, "material", name="bronze", color=cu_color_ff, shininess="0.32")
 
+    # 3D Raised Loggia Wooden Decking Floor (+10.0 cm higher than apartment floor)
+    loggia_floor_mesh = build_loggia_raised_floor_obj(plan)
+    if loggia_floor_mesh is not None:
+        raw_lf, lfx, lfy, lf_min_z, lfw, lfd, lfh = loggia_floor_mesh
+        lf_mid = bundler.register_raw(raw_lf)
+        lf_png, lf_tw, lf_th = generate_terrace_wood_deck_png()
+        lf_tex_id = bundler.register_raw(lf_png)
+        lf_el = etree.SubElement(
+            home,
+            "pieceOfFurniture",
+            id="arch_loggia_boden_10cm",
+            level="level_ceilings",
+            name="Loggia Holzrost-Boden (+10 cm höher, Lärche waagrecht)",
+            creator="Architektur 3D-Terrassenboden (+10 cm)",
+            model=lf_mid,
+            icon=arch_icon_id,
+            modelSize=str(len(raw_lf)),
+            x=_fmt_float(lfx),
+            y=_fmt_float(lfy),
+            elevation=_fmt_float(lf_min_z - roof_lvl_elev),
+            angle="0.0",
+            width=_fmt_float(lfw),
+            depth=_fmt_float(lfd),
+            height=_fmt_float(lfh),
+            movable="false",
+        )
+        mat_lf = etree.SubElement(lf_el, "material", name="tan", shininess="0.04")
+        etree.SubElement(
+            mat_lf,
+            "texture",
+            name="Holzrost Dachterrasse (+10 cm)",
+            width=_fmt_float(lf_tw),
+            height=_fmt_float(lf_th),
+            image=lf_tex_id,
+        )
+        etree.SubElement(lf_el, "material", name="charcoal", color="FF2B2622", shininess="0.0")
+
     # 3D Loggia Wood Cladding ('Terrassenwände mit Holzverkleidung') on all interior walls of Terrasse
     loggia_clad_mesh = build_loggia_wood_cladding_obj(plan)
     if loggia_clad_mesh is not None:
@@ -1244,6 +1284,44 @@ def build_home_xml(
             height=_fmt_float(lc_th),
             image=lc_tex_id,
         )
+
+    # 3D Sloped Loggia Roof Overhang ('Dachüberstand Loggia West', x = 30 .. 104 cm over recessed wooden bench)
+    loggia_overhang_mesh = build_loggia_roof_overhang_obj(plan)
+    if loggia_overhang_mesh is not None:
+        raw_lo, lox, loy, lo_min_z, low_w, low_d, low_h = loggia_overhang_mesh
+        lo_mid = bundler.register_raw(raw_lo)
+        lo_png, lo_tw, lo_th = generate_loggia_wood_cladding_png()
+        lo_tex_id = bundler.register_raw(lo_png)
+        lo_el = etree.SubElement(
+            home,
+            "pieceOfFurniture",
+            id="arch_loggia_dachueberstand",
+            level="level_ceilings",
+            name="Loggia Dachüberstand über Holzbank (Lärche-Untersicht & Kupfer-Ortgang)",
+            creator="Architektur 3D-Dachüberstand Loggia",
+            model=lo_mid,
+            icon=arch_icon_id,
+            modelSize=str(len(raw_lo)),
+            x=_fmt_float(lox),
+            y=_fmt_float(loy),
+            elevation=_fmt_float(lo_min_z - roof_lvl_elev),
+            angle="0.0",
+            width=_fmt_float(low_w),
+            depth=_fmt_float(low_d),
+            height=_fmt_float(low_h),
+            movable="false",
+        )
+        mat_lo = etree.SubElement(lo_el, "material", name="tan", shininess="0.04")
+        etree.SubElement(
+            mat_lo,
+            "texture",
+            name="Holz-Dachuntersicht Loggia Lärche waagrecht",
+            width=_fmt_float(lo_tw),
+            height=_fmt_float(lo_th),
+            image=lo_tex_id,
+        )
+        etree.SubElement(lo_el, "material", name="bronze", color=cu_color_ff, shininess="0.32")
+        etree.SubElement(lo_el, "material", name="redbrick", color=tile_color_ff, shininess="0.12")
 
     # 3D 8 cm White 'Modell Berlin' (Berliner Profil) Skirting Boards / Baseboards around all Parquet Rooms
     berlin_bb_mesh = build_parquet_baseboards_berlin_obj(plan, height_cm=8.0, depth_cm=1.8)
@@ -2346,6 +2424,126 @@ def build_home_xml(
                 etree.SubElement(fx_el, "material", name="plinth_feet", color="FFD6D4CE", shininess="0.15")
             return
 
+        if kind == "loggia_holzbank":
+            depth_val = float(fx.get("depth", 72.8))
+            height_val = float(fx.get("height", 82.0))
+            seat_h_val = float(fx.get("seat_height_cm", 45.0))
+            mkey = (f"{kind}_{round(seat_h_val, 1)}", round(width_val, 2), round(depth_val, 2), round(height_val, 2))
+            if mkey not in custom_mesh_cache:
+                raw_obj = build_loggia_holzbank_obj(
+                    width=width_val,
+                    depth=depth_val,
+                    height=height_val,
+                    seat_height=seat_h_val,
+                )
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            hb_png, hb_tw, hb_th = generate_loggia_wood_cladding_png()
+            hb_tex_id = bundler.register_raw(hb_png)
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Eingebaute Holzbank Loggia unter Dachüberstand (Lärche)")),
+                creator="Architektur 3D-Holzbank Loggia",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="false",
+            )
+            mat_hb = etree.SubElement(fx_el, "material", name="tan", shininess="0.04")
+            etree.SubElement(
+                mat_hb,
+                "texture",
+                name="Holzbank Lärche geölt (Loggia)",
+                width=_fmt_float(hb_tw),
+                height=_fmt_float(hb_th),
+                image=hb_tex_id,
+            )
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF2B2622", shininess="0.04")
+            return
+
+        if kind in (
+            "hansgrohe_addstoris_q_ablage",
+            "hansgrohe_addstoris_s_doppelhaken",
+            "hansgrohe_addstoris_s_ersatzrollenhalter",
+            "hansgrohe_addstoris_abfalleimer",
+            "hansgrohe_addstoris_s_buerstenhalter",
+        ):
+            hg_files = {
+                "hansgrohe_addstoris_q_ablage": (
+                    "hansgrohe_addstoris_q_ablage_41772700.obj",
+                    "hansgrohe AddStoris Q Papierrollenhalter mit Ablage, weiß matt (41772700)",
+                    11.85,
+                    12.8,
+                ),
+                "hansgrohe_addstoris_s_doppelhaken": (
+                    "hansgrohe_addstoris_s_doppelhaken_41785700.obj",
+                    "hansgrohe AddStoris S Handtuchhaken doppelt, weiß matt (41785700)",
+                    3.69,
+                    3.0,
+                ),
+                "hansgrohe_addstoris_s_ersatzrollenhalter": (
+                    "hansgrohe_addstoris_s_ersatzrollenhalter_41786700.obj",
+                    "hansgrohe AddStoris S Ersatzpapierrollenhalter, weiß matt (41786700)",
+                    13.0,
+                    14.6,
+                ),
+                "hansgrohe_addstoris_abfalleimer": (
+                    "hansgrohe_addstoris_abfalleimer_41775700.obj",
+                    "hansgrohe AddStoris Abfalleimer / Treteimer 3 l, weiß matt (41775700)",
+                    22.4,
+                    26.5,
+                ),
+                "hansgrohe_addstoris_s_buerstenhalter": (
+                    "hansgrohe_addstoris_s_buerstenhalter_41782700.obj",
+                    "hansgrohe AddStoris S Toilettenbürstenhalter Wandmontage, weiß matt (41782700)",
+                    10.61,
+                    37.6,
+                ),
+            }
+            hg_fname, hg_default_lbl, hg_def_d, hg_def_h = hg_files[kind]
+            depth_val = float(fx.get("depth", hg_def_d))
+            height_val = float(fx.get("height", hg_def_h))
+            mkey = (kind, 0.0, 0.0, 0.0)
+            if mkey not in custom_mesh_cache:
+                raw_obj = (assets_models_dir / hg_fname).read_bytes()
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", hg_default_lbl)),
+                creator="hansgrohe AddStoris 3D (weiß matt)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true" if kind == "hansgrohe_addstoris_abfalleimer" else "false",
+            )
+            hg_white_ff = _normalize_hex(fx.get("color_hex", "#F5F4F0"), prefix="FF")
+            etree.SubElement(fx_el, "material", name="white", color=hg_white_ff, shininess="0.03")
+            etree.SubElement(fx_el, "material", name="bone", color="FFFAF9F5", shininess="0.02")
+            etree.SubElement(fx_el, "material", name="tan", color="FFC4B299", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF26282B", shininess="0.06")
+            return
+
         if kind == "wc_abkofferung_130":
             x_w_a = float(fx.get("x_west", 625.3))
             x_e_a = float(fx.get("x_east", 728.0))
@@ -2725,6 +2923,51 @@ def build_home_xml(
             etree.SubElement(fx_el, "material", name="bone", color="FFE7E0D2", shininess="0.0")
             duvet_ff = _normalize_hex(fx.get("duvet_color_hex", "#6D8F82"), prefix="FF")
             etree.SubElement(fx_el, "material", name="dkblue", color=duvet_ff, shininess="0.0")
+            return
+
+        if kind == "ikea_trofast_93x44x91":
+            depth_val = float(fx.get("depth", 44.02))
+            height_val = float(fx.get("height", 90.57))
+            mkey = (kind, 0.0, 0.0, 0.0)
+            if mkey not in custom_mesh_cache:
+                raw_obj = (assets_models_dir / "ikea_trofast_93x44x91.obj").read_bytes()
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(
+                    fx.get(
+                        "label",
+                        "IKEA TROFAST Aufbewahrung mit Boxen, Raumteiler Kiefer weiß gebeizt / weiß (93×44×91 cm)",
+                    )
+                ),
+                creator="IKEA 3D (TROFAST s19612571)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            mat_tpine = etree.SubElement(fx_el, "material", name="tan", shininess="0.02")
+            t_tp, tw_tp, th_tp = _get_material_tex("light_oak_wood")
+            etree.SubElement(
+                mat_tpine,
+                "texture",
+                name="Kiefer weiß gebeizt hell matt (TROFAST)",
+                width=_fmt_float(tw_tp),
+                height=_fmt_float(th_tp),
+                image=t_tp,
+            )
+            etree.SubElement(fx_el, "material", name="white", color="FFF8F8F5", shininess="0.04")
             return
 
         if kind == "ikea_kura_baldachin":
@@ -3554,6 +3797,11 @@ def build_home_xml(
                 height_val = max(4.2, float(lt.get("height", 4.2)))
                 elev_val = float(lt.get("elevation", 218.0))
                 light_sources = [(0.5, 0.55, 2.45 / height_val)]
+            elif kind == "light_wall_mirror":
+                height_val = float(lt.get("height", 4.5))
+                elev_val = float(lt.get("elevation", 172.0))
+                # Two forward-offset opal-bar emitters clear of the mirror frame below for even basin & room illumination
+                light_sources = [(0.24, 0.92, 0.22), (0.76, 0.92, 0.22)]
             else:
                 height_val = float(lt.get("height", 10.0))
                 elev_val = float(lt.get("elevation", 180.0))
@@ -3691,6 +3939,41 @@ def build_home_xml(
         etree.SubElement(l_el, "material", name="black", color="FF0C0E10", shininess="0.0")
         etree.SubElement(l_el, "material", name="silver", color="FFD2D5DA", shininess="0.55")
         etree.SubElement(l_el, "material", name="bronze", color="FFD4AA46", shininess="0.62")
+
+        # Simulated ceiling-reflection diffuse bounce light ('Indirektes Decken-Streulicht') for shielded indirect
+        # Vi-QU door uplights: PhotoRenderer.Quality.LOW traces 0 diffuse GI bounces, so without this secondary
+        # ceiling-patch radiator the 1,527 lm upward wash onto the matte RAL-9016 ceiling would not illuminate the room.
+        if kind == "light_wall_viqu" and power_val > 0.01:
+            # Step 26 cm forward into the room (+Z_local = (-sin(angle), +cos(angle))) beneath the lit ceiling patch
+            bx = x_pos - math.sin(angle) * 26.0
+            by = y_pos + math.cos(angle) * 26.0
+            bz_ceil = eval_ceiling_height_at(bx, by, r_obj, roof_cfg, dormer_list)
+            default_bf = 0.65 if (bz_ceil - elev_val) <= 125.0 else 0.0
+            bounce_factor = float(lt.get("ceiling_bounce_factor", default_bf))
+            if bounce_factor > 0.01:
+                b_icon_id, b_model_id, b_model_size = bundler.register("lightSource")
+                bz_world = max(elev_val + 9.0, min(bz_ceil - 12.0, elev_val + 95.0))
+                b_el = etree.SubElement(
+                    home,
+                    "light",
+                    id=f"bounce_{lt['id']}",
+                    level="level_ceilings",
+                    catalogId="eTeks#lightSource",
+                    name=f"Indirekte Deckenreflexion {lt.get('code', lt['id'])}",
+                    creator="Physikalisches Decken-Streulicht (RAL 9016)",
+                    model=b_model_id,
+                    icon=b_icon_id,
+                    modelSize=str(b_model_size),
+                    x=_fmt_float(bx),
+                    y=_fmt_float(by),
+                    elevation=_fmt_float(bz_world - roof_lvl_elev),
+                    width="24.0",
+                    depth="24.0",
+                    height="24.0",
+                    power=_fmt_float(power_val * bounce_factor),
+                    movable="false",
+                )
+                etree.SubElement(b_el, "lightSource", x="0.5", y="0.5", z="0.5", color=light_color, diameter="0.65")
 
     for lt in plan.get("lights", []):
         _emit_light_item(home, lt)
@@ -3963,6 +4246,25 @@ def build_home_xml(
                 )
                 etree.SubElement(kp_el, "point", x=_fmt_float(p1[0]), y=_fmt_float(p1[1]))
                 etree.SubElement(kp_el, "point", x=_fmt_float(p2[0]), y=_fmt_float(p2[1]))
+
+    # 2D dashed Loggia roof overhang projection line ('Dachüberstand Loggia' over Holzbank)
+    terrasse_r = next((r for r in plan.get("rooms", []) if str(r.get("id", "")) == "room_terrasse"), None)
+    if terrasse_r is not None and "roof_overhang_east_x_cm" in terrasse_r:
+        t_pts = [(float(p[0]), float(p[1])) for p in terrasse_r.get("points", [])]
+        x_ov = float(terrasse_r["roof_overhang_east_x_cm"])
+        if len(t_pts) >= 4 and x_ov > min(p[0] for p in t_pts) + 4.0:
+            ov_el = etree.SubElement(
+                home,
+                "polyline",
+                id="poly_loggia_dachueberstand",
+                level="level_dg",
+                thickness="1.2",
+                dashStyle="DASH",
+                color="FF6B584C",
+                closedPath="false",
+            )
+            etree.SubElement(ov_el, "point", x=_fmt_float(x_ov), y=_fmt_float(min(p[1] for p in t_pts)))
+            etree.SubElement(ov_el, "point", x=_fmt_float(x_ov), y=_fmt_float(max(p[1] for p in t_pts)))
 
     # 2D dashed projection lines for overhead structural steel H-beams & X-crosses for Bestands-Holzbalken
     for fx in plan.get("fixtures", []):

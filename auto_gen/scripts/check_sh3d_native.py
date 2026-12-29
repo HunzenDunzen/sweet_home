@@ -110,8 +110,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--workers",
         type=int,
-        default=min(4, max(1, (os.cpu_count() or 4) // 4)),
-        help="Number of parallel JVM worker processes for multi-view 3D rendering (default: auto up to 4)",
+        default=1,
+        help="Number of parallel JVM worker processes (default: 1 persistent JVM using all 16/16 logical CPUs at 100%%)",
     )
     parser.add_argument("--sh3d-dir", default=None, help="Sweet Home 3D installation directory")
     parser.add_argument("--java", default=None, help="Path to Java 11+ executable")
@@ -205,15 +205,34 @@ def main(argv: list[str] | None = None) -> int:
     total_cpus = os.cpu_count() or 16
     active_workers = min(max_w, len(jobs))
     # Keep >= 1.5x NORM_PRIORITY Sunflow bucket threads across all logical processors (P + E + LP-E cores) so 100%
-    # of logical CPUs stay saturated even during scene transitions or when one worker finishes slightly earlier.
-    threads_per_jvm = total_cpus if active_workers == 1 else max(4, math.ceil((total_cpus * 1.5) / active_workers))
+    # of all 16 logical CPUs stay saturated even during scene transitions or when one worker finishes slightly earlier.
+    threads_per_jvm = (total_cpus + 2) if active_workers == 1 else max(6, math.ceil((total_cpus * 1.5) / active_workers))
 
-    def _run_job(job: tuple[str, str, str, str, str, str, str]) -> int:
+    def _boost_win32_process(proc: subprocess.Popen[bytes] | subprocess.Popen[str]) -> None:
+        if os.name != "nt":
+            return
+        try:
+            import ctypes
+
+            k32 = ctypes.windll.kernel32
+            buf = (ctypes.c_uint32 * 3)(1, 1, 0)  # ProcessPowerThrottling: EXECUTION_SPEED = OFF (High QoS, NORMAL_PRIORITY_CLASS)
+            k32.SetProcessInformation.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_uint32]
+            handle = int(proc._handle)  # type: ignore[attr-defined]
+            k32.SetProcessInformation(handle, 4, ctypes.byref(buf), ctypes.sizeof(buf))
+        except Exception:
+            pass
+
+    def _run_indexed_job(item: tuple[int, tuple[str, str, str, str, str, str, str]]) -> int:
+        wi, job = item
+        heap_mb = 3584 if active_workers == 1 else max(1536, 4096 // active_workers)
         cmd = [
             str(java_exe),
             "--enable-native-access=ALL-UNNAMED",
+            f"-Xmx{heap_mb}m",
             f"-XX:ActiveProcessorCount={total_cpus}",
             f"-Dsunflow.threads={threads_per_jvm}",
+            f"-Dsunflow.workerIndex={wi}",
+            f"-Dsunflow.workerCount={active_workers}",
             f"-Djava.library.path={lib_paths}",
             "-cp",
             classpath,
@@ -221,18 +240,19 @@ def main(argv: list[str] | None = None) -> int:
             str(sh3d_file),
             *job,
         ]
-        proc = subprocess.run(cmd, check=False)
-        return proc.returncode
+        proc = subprocess.Popen(cmd)
+        _boost_win32_process(proc)
+        return proc.wait()
 
     if active_workers == 1:
-        return _run_job(jobs[0])
+        return _run_indexed_job((0, jobs[0]))
 
     print(
         f"[INFO] Running {len(jobs)} Sweet Home 3D render shards across {active_workers} parallel JVM workers "
-        f"({threads_per_jvm} NORM_PRIORITY Sunflow threads/JVM across all {total_cpus} logical processors)..."
+        f"({threads_per_jvm} High-QoS NORM_PRIORITY Sunflow threads/JVM across all {total_cpus}/16 logical processors)..."
     )
     with concurrent.futures.ThreadPoolExecutor(max_workers=active_workers) as pool:
-        codes = list(pool.map(_run_job, jobs))
+        codes = list(pool.map(_run_indexed_job, enumerate(jobs)))
     return next((c for c in codes if c != 0), 0)
 
 

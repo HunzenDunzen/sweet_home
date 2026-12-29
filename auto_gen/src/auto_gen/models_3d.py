@@ -3012,8 +3012,8 @@ def build_exterior_main_roof_obj(
         cutouts: list[tuple[float, float, float, float]] = [
             # Stairwell core & 22° WC roof extension (South-center after 180° rotation)
             (618.0, 1071.0, 663.0, 1298.0),
-            # Roof terrace loggia (South-West after 180° rotation)
-            (81.0, 332.0, 736.0, 998.0),
+            # Roof terrace loggia open sky cutout (West roof x <= 104.0 remains as overhang over pushed-back wooden bench!)
+            (104.0, 332.0, 736.0, 998.0),
         ]
     else:
         y_min, y_max = 324.0, 1298.0
@@ -3931,14 +3931,46 @@ def adapt_slim_black_pendant_obj(raw_base_obj: bytes, target_height_cm: float) -
     return "\n".join(out_lines).encode("ascii")
 
 
+def build_loggia_raised_floor_obj(
+    plan: dict[str, Any],
+) -> tuple[bytes, float, float, float, float, float, float] | None:
+    """Build 3D raised wooden decking floor slab ('Holzrost Loggia +10 cm hoeher') inside the Loggia (Terrasse).
+
+    Raises the finished Loggia wooden floor level to `floor_elevation_cm` (default 10.0 cm above apartment parquet
+    at Z = 0.0 cm), leaving a crisp 2.0 cm threshold step below `door_terrasse` (`elevation = 12.0 cm`).
+    """
+    terrasse = next((r for r in plan.get("rooms", []) if str(r.get("id", "")) == "room_terrasse"), None)
+    if terrasse is None:
+        return None
+    floor_elev = float(terrasse.get("floor_elevation_cm", 10.0))
+    if floor_elev <= 0.1:
+        return None
+    pts = [(float(p[0]), float(p[1])) for p in terrasse.get("points", [])]
+    if len(pts) < 4:
+        return None
+
+    x_w = min(p[0] for p in pts)   # 104.0
+    x_e = max(p[0] for p in pts)   # 313.2
+    y_n = min(p[1] for p in pts)   # 745.3
+    y_s = max(p[1] for p in pts)   # 968.0
+
+    b = ObjBuilder(f"Loggia Holzrost Boden +{floor_elev:.1f} cm hoeher (Laerche)")
+    # Dark timber substructure / shadow base (0 .. floor_elev - 2.4 cm) + 2.4 cm horizontal larch decking top
+    sub_h = max(0.0, floor_elev - 2.4)
+    if sub_h > 0.2:
+        b.add_box("loggia_deck_substructure", "charcoal", x_w, x_e, 0.0, sub_h, y_n, y_s)
+    b.add_box("loggia_deck_planks", "tan", x_w, x_e, sub_h, floor_elev, y_n, y_s)
+    return _finalize_world_mesh(b)
+
+
 def build_loggia_wood_cladding_obj(
     plan: dict[str, Any],
 ) -> tuple[bytes, float, float, float, float, float, float] | None:
     """Build 3D wooden wall & parapet cladding ('Terrassenwaende mit Holzverkleidung') inside the Loggia (Terrasse).
 
     Clads all four interior Loggia wall surfaces (West sloped wall, East sloped wall, North terrace-door wall with
-    exact cutout around door_terrasse, and South parapet inner wall + wooden parapet/cheek coping caps) without
-    affecting adjacent Kitchen or Arbeitszimmer interior plaster walls.
+    exact cutout around door_terrasse, and South parapet inner wall + wooden parapet/cheek coping caps) starting cleanly
+    at the raised Loggia floor elevation (`floor_elevation_cm`, default +10.0 cm) without affecting adjacent interior rooms.
     """
     terrasse = next((r for r in plan.get("rooms", []) if str(r.get("id", "")) == "room_terrasse"), None)
     if terrasse is None:
@@ -3947,10 +3979,12 @@ def build_loggia_wood_cladding_obj(
     if len(pts) < 4:
         return None
 
-    x_w = min(p[0] for p in pts)   # 104.0 (inner West face of Loggia)
+    z_floor = max(0.0, float(terrasse.get("floor_elevation_cm", 10.0)))
+    x_w = min(p[0] for p in pts)   # 30.0 (pushed-back inner West face aligned with Kitchen West wall!)
     x_e = max(p[0] for p in pts)   # 313.2 (inner East face of Loggia)
     y_n = min(p[1] for p in pts)   # 745.3 (inner North face of Loggia)
     y_s = max(p[1] for p in pts)   # 968.0 (inner South parapet face of Loggia)
+    x_overhang = float(terrasse.get("roof_overhang_east_x_cm", 104.0))
 
     # Sloped Loggia side walls run from H=286.0 cm at y=737.8 down to H=110.0 cm parapet at y=983.0
     y_wall_n, h_wall_n = 737.8, 286.0
@@ -3971,7 +4005,7 @@ def build_loggia_wood_cladding_obj(
     cl_t = 1.2  # 1.2 cm solid larch wood cladding thickness
     b = ObjBuilder("Loggia Terrassenwaende mit Holzverkleidung (Laerche)")
 
-    # 1. West Loggia wall cladding (x in [x_w .. x_w + cl_t], y in [y_n .. y_s], sloped top)
+    # 1. West Loggia wall cladding (x in [x_w .. x_w + cl_t], y in [y_n .. y_s], sloped top beneath roof overhang)
     _add_world_y_prism(
         b,
         "loggia_clad_west",
@@ -3980,8 +4014,8 @@ def build_loggia_wood_cladding_obj(
         x_w + cl_t,
         y_n,
         y_s,
-        0.0,
-        0.0,
+        z_floor,
+        z_floor,
         z_loggia_top(y_n),
         z_loggia_top(y_s),
     )
@@ -3995,30 +4029,32 @@ def build_loggia_wood_cladding_obj(
         x_e + 0.05,
         y_n,
         y_s,
-        0.0,
-        0.0,
+        z_floor,
+        z_floor,
         z_loggia_top(y_n),
         z_loggia_top(y_s),
     )
 
-    # 3. South parapet inner wood cladding (y in [y_s - cl_t .. y_s + 0.05], H = 0 .. 110 cm) + top wooden coping board
-    b.add_box("loggia_clad_south", "tan", x_w + cl_t, x_e - cl_t, 0.0, h_wall_s, y_s - cl_t, y_s + 0.05)
-    b.add_box("loggia_coping_south", "tan", x_w - 15.0, x_e + 18.5, h_wall_s, h_wall_s + 2.0, y_s - cl_t - 0.8, y_wall_s + 15.0)
+    # 3. South parapet inner wood cladding (y in [y_s - cl_t .. y_s + 0.05], H = z_floor .. 110 cm) + top wooden coping board
+    b.add_box("loggia_clad_south", "tan", x_w + cl_t, x_e - cl_t, z_floor, h_wall_s, y_s - cl_t, y_s + 0.05)
+    coping_x0 = max(x_w - 15.0, x_overhang - 0.5) if x_overhang > x_w + 5.0 else (x_w - 15.0)
+    b.add_box("loggia_coping_south", "tan", coping_x0, x_e + 18.5, h_wall_s, h_wall_s + 2.0, y_s - cl_t - 0.8, y_wall_s + 15.0)
 
-    # Sloped wooden coping caps along West & East Loggia wing walls
-    _add_world_y_prism(
-        b,
-        "loggia_coping_west",
-        "tan",
-        x_w - 15.2,
-        x_w + cl_t + 0.6,
-        y_wall_n,
-        y_s,
-        z_loggia_top(y_wall_n),
-        z_loggia_top(y_s),
-        z_loggia_top(y_wall_n) + 1.8,
-        z_loggia_top(y_s) + 1.8,
-    )
+    # Sloped wooden coping cap along open East Loggia wing wall (West wall is covered by the sloped roof overhang!)
+    if x_overhang <= x_w + 5.0:
+        _add_world_y_prism(
+            b,
+            "loggia_coping_west",
+            "tan",
+            x_w - 15.2,
+            x_w + cl_t + 0.6,
+            y_wall_n,
+            y_s,
+            z_loggia_top(y_wall_n),
+            z_loggia_top(y_s),
+            z_loggia_top(y_wall_n) + 1.8,
+            z_loggia_top(y_s) + 1.8,
+        )
     _add_world_y_prism(
         b,
         "loggia_coping_east",
@@ -4035,16 +4071,186 @@ def build_loggia_wood_cladding_obj(
 
     # 4. North Loggia wall wood cladding around door_terrasse (threshold strip, side piers, upper lintel fascia)
     zn_top = z_loggia_top(y_n)
-    if d_z0 > 0.2:
-        b.add_box("loggia_clad_north_bot", "tan", x_w + cl_t, x_e - cl_t, 0.0, d_z0, y_n - 0.05, y_n + cl_t)
+    if d_z0 > z_floor + 0.2:
+        b.add_box("loggia_clad_north_bot", "tan", x_w + cl_t, x_e - cl_t, z_floor, d_z0, y_n - 0.05, y_n + cl_t)
     if dx0 > x_w + cl_t + 0.3:
-        b.add_box("loggia_clad_north_pier_w", "tan", x_w + cl_t, dx0, d_z0, d_z1, y_n - 0.05, y_n + cl_t)
+        b.add_box("loggia_clad_north_pier_w", "tan", x_w + cl_t, dx0, max(z_floor, d_z0), d_z1, y_n - 0.05, y_n + cl_t)
     if x_e - cl_t > dx1 + 0.3:
-        b.add_box("loggia_clad_north_pier_e", "tan", dx1, x_e - cl_t, d_z0, d_z1, y_n - 0.05, y_n + cl_t)
+        b.add_box("loggia_clad_north_pier_e", "tan", dx1, x_e - cl_t, max(z_floor, d_z0), d_z1, y_n - 0.05, y_n + cl_t)
     if zn_top > d_z1 + 0.3:
         b.add_box("loggia_clad_north_lintel", "tan", x_w + cl_t, x_e - cl_t, d_z1, zn_top, y_n - 0.05, y_n + cl_t)
 
     return _finalize_world_mesh(b)
+
+
+def build_loggia_roof_overhang_obj(
+    plan: dict[str, Any],
+) -> tuple[bytes, float, float, float, float, float, float] | None:
+    """Build 3D sloped roof overhang ('Dachueberstand Loggia West', x = 30.0 .. 104.0 cm) over the recessed wooden bench.
+
+    When the West Loggia wall is pushed back to the Kitchen West wall line (x = 30.0 cm), the main roof remains at its
+    previous Loggia opening line (x = 104.0 cm) as a protective sloped overhang over the built-in wooden bench.
+    Placed on `level_ceilings` so the horizontal larch wood soffit & copper verge fascia are visible in all 3D views.
+    """
+    terrasse = next((r for r in plan.get("rooms", []) if str(r.get("id", "")) == "room_terrasse"), None)
+    if terrasse is None:
+        return None
+    pts = [(float(p[0]), float(p[1])) for p in terrasse.get("points", [])]
+    if len(pts) < 4:
+        return None
+    x_w = min(p[0] for p in pts)  # 30.0
+    y_n = min(p[1] for p in pts)  # 745.3
+    y_s = max(p[1] for p in pts)  # 968.0
+    x_over = float(terrasse.get("roof_overhang_east_x_cm", 104.0))
+    if x_over <= x_w + 4.0:
+        return None
+
+    y_wall_n, h_wall_n = 737.8, 286.0
+    y_wall_s, h_wall_s = 983.0, 110.0
+
+    def z_soffit(yv: float) -> float:
+        t = max(0.0, min(1.0, (yv - y_wall_n) / (y_wall_s - y_wall_n)))
+        return h_wall_n + t * (h_wall_s - h_wall_n)
+
+    b = ObjBuilder(f"Loggia Dachueberstand ueber Holzbank (x={x_w:.1f}..{x_over:.1f} cm)")
+    soffit_t = 3.2
+    roof_deck_t = 15.5
+    fascia_w = 2.6
+
+    zn_s = z_soffit(y_n)
+    zs_s = z_soffit(y_s)
+    # 1. Horizontal larch wood soffit ('tan' -> loggia_wood_cladding) visible from inside the Loggia & bench alcove
+    _add_world_y_prism(
+        b,
+        "overhang_wood_soffit",
+        "tan",
+        x_w,
+        x_over,
+        y_n - 0.5,
+        y_s + 0.5,
+        zn_s - soffit_t,
+        zs_s - soffit_t,
+        zn_s,
+        zs_s,
+    )
+    # 2. Structural roof overhang slab & copper standing-seam verge fascia ('bronze') along x = x_over
+    _add_world_y_prism(
+        b,
+        "overhang_roof_slab",
+        "redbrick",
+        0.0,
+        x_over - fascia_w,
+        y_wall_n,
+        y_wall_s + 15.0,
+        z_soffit(y_wall_n),
+        z_soffit(y_wall_s + 15.0),
+        z_soffit(y_wall_n) + roof_deck_t,
+        z_soffit(y_wall_s + 15.0) + roof_deck_t,
+    )
+    _add_world_y_prism(
+        b,
+        "overhang_copper_verge",
+        "bronze",
+        x_over - fascia_w,
+        x_over + 0.8,
+        y_wall_n,
+        y_wall_s + 15.0,
+        z_soffit(y_wall_n) - soffit_t - 0.8,
+        z_soffit(y_wall_s + 15.0) - soffit_t - 0.8,
+        z_soffit(y_wall_n) + roof_deck_t + 1.2,
+        z_soffit(y_wall_s + 15.0) + roof_deck_t + 1.2,
+    )
+    # South eaves fascia closing the front of the overhang above the 110 cm South parapet
+    b.add_box(
+        "overhang_south_eaves",
+        "bronze",
+        0.0,
+        x_over + 0.8,
+        h_wall_s - 2.0,
+        z_soffit(y_wall_s + 15.0) + roof_deck_t + 1.2,
+        y_s + 0.4,
+        y_wall_s + 15.2,
+    )
+    return _finalize_world_mesh(b)
+
+
+def build_loggia_holzbank_obj(
+    width: float = 220.3,
+    depth: float = 72.8,
+    height: float = 82.0,
+    seat_height: float = 45.0,
+) -> bytes:
+    """Build built-in oiled larch wooden bench ('Holzbank Loggia') filling the recessed overhang alcove.
+
+    Local OBJ convention (at angle_deg = 270 on West Loggia wall):
+      - X in [-width/2 .. +width/2]: longitudinal span along the West wall (North-South, ~220.3 cm)
+      - Y in [0 .. height]: height above raised +10 cm Loggia floor (seat at Y = 45.0 cm, backrest top at Y = 82.0 cm)
+      - Z in [-depth/2 .. +depth/2]: -Z against West wood-clad wall (x=31.2), +Z facing East into Loggia (x=104.0)
+    """
+    b = ObjBuilder(f"Eingebaute Loggia-Holzbank Laerche ({width:.1f}x{depth:.1f}x{height:.1f} cm)")
+    hx = width / 2.0
+    hz = depth / 2.0
+
+    plank_t = 3.8
+    apron_z = hz - 3.2  # 3.2 cm floating shadow nose overhang at front edge
+
+    # 1. Recessed dark substructure frame + horizontal larch front apron slats ('wie Boden/Wand waagrecht')
+    b.add_box("bench_subframe", "charcoal", -hx + 1.5, hx - 1.5, 0.0, seat_height - plank_t, -hz + 0.5, apron_z - 1.4)
+    n_apron_rows = 3
+    apron_h = seat_height - plank_t - 1.2  # leave 1.2 cm shadow gap above Loggia deck
+    row_step = apron_h / n_apron_rows
+    for r_idx in range(n_apron_rows):
+        ay0 = 1.2 + r_idx * row_step + 0.3
+        ay1 = 1.2 + (r_idx + 1) * row_step - 0.3
+        b.add_box(f"bench_apron_{r_idx}", "tan", -hx + 0.2, hx - 0.2, ay0, ay1, apron_z - 1.4, apron_z)
+
+    # 2. Longitudinal solid larch bench seat planks (6 slats across 72.8 cm depth with crisp 0.75 cm shadow grooves)
+    n_seat_slats = 6
+    gap_z = 0.75
+    slat_d = (depth - (n_seat_slats - 1) * gap_z) / n_seat_slats
+    for s_idx in range(n_seat_slats):
+        sz0 = -hz + s_idx * (slat_d + gap_z)
+        sz1 = sz0 + slat_d
+        b.add_box(f"bench_seat_slat_{s_idx}", "tan", -hx, hx, seat_height - plank_t, seat_height, sz0, sz1)
+
+    # Front rounded/chamfered bullnose trim strip along +hz
+    b.add_box("bench_front_nose", "tan", -hx, hx, seat_height - plank_t - 1.8, seat_height - plank_t, hz - 2.4, hz)
+
+    # 3. Ergonomic slightly reclined 2-slat larch backrest along rear wall (-hz .. -hz + 7.5 cm, Y = 45 .. 82 cm)
+    if height > seat_height + 12.0:
+        for bx_post in (-hx + 18.0, -hx * 0.33, hx * 0.33, hx - 18.0):
+            b.add_z_slanted_prism(
+                "backrest_post",
+                "charcoal",
+                bx_post - 1.6,
+                bx_post + 1.6,
+                seat_height,
+                height - 1.5,
+                -hz + 3.2,
+                -hz + 5.8,
+                -hz + 0.4,
+                -hz + 3.0,
+            )
+        for b_idx, (by0, by1, bz_f0, bz_f1) in enumerate(
+            (
+                (seat_height + 6.5, seat_height + 20.5, -hz + 5.2, -hz + 4.1),
+                (seat_height + 22.5, height, -hz + 3.9, -hz + 2.6),
+            )
+        ):
+            b.add_z_slanted_prism(
+                f"backrest_slat_{b_idx}",
+                "tan",
+                -hx + 0.3,
+                hx - 0.3,
+                by0,
+                by1,
+                bz_f0 - 2.2,
+                bz_f0,
+                bz_f1 - 2.2,
+                bz_f1,
+            )
+
+    return b.to_bytes()
 
 
 def build_gruenderzeit_wardrobe_obj(

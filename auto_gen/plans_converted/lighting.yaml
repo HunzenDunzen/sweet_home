@@ -327,7 +327,7 @@ lighting_groups:
     light_color_hex: '#F9CE74'
     power: 0.085
 - id: group_light_wc
-  name: 'Beleuchtung WC (DG-B: Wandleuchte Vi-QU über Tür nach oben an die Decke gerichtet & Spiegelleuchte)'
+  name: 'Beleuchtung WC (DG-B: Wandleuchte Vi-QU über Tür nach oben an die Decke gerichtet mit Deckenreflexion & Spiegelleuchte)'
   items:
   - id: light_dg_b_a1
     code: DG-B-A1
@@ -341,9 +341,10 @@ lighting_groups:
     width: 16.0
     depth: 16.0
     height: 4.2
-    elevation: 218.0
+    elevation: 220.5
     angle_deg: 0
-    power: 0.20
+    power: 0.28
+    ceiling_bounce_factor: 0.80
   - id: light_dg_b_spiegel
     code: DG-B-W1
     kind: light_wall_mirror
@@ -358,7 +359,7 @@ lighting_groups:
     height: 4.5
     elevation: 172.0
     angle_deg: 90
-    power: 0.06
+    power: 0.17
 - id: group_light_arbeiten
   name: 'Beleuchtung priv. Arbeiten (DG-C: Stromschiene & 2× gerichtete Gaubenstrahler Dot 28)'
   items:
@@ -408,28 +409,28 @@ lighting_groups:
     angle_deg: 90
     tilt_deg: 16.0
 - id: group_light_terrasse
-  name: 'Beleuchtung Dachterrasse / Loggia (DG-D: 2× Außenwandleuchten auf Holzverkleidung h=1,60m)'
+  name: 'Beleuchtung Dachterrasse / Loggia (DG-D: 2× Außenwandleuchten auf Holzverkleidung h=1,60m über +10cm Loggia-Boden)'
   items:
   - id: light_dg_d_a1
     code: DG-D-A1
     kind: light_wall_exterior
     product_type: Außenwandleuchte Terrasse West (h=1,60m)
-    label: DG-D-A1 – Außenwandleuchte Loggia West auf Holzverkleidung (h=1,60m)
+    label: DG-D-A1 – Außenwandleuchte Loggia West auf zurückversetzter Holzverkleidung über Holzbank (h=1,60m über Loggia-Boden)
     room: Terrasse
     mount: wall
-    x: 109.7
+    x: 35.7
     y: 760.0
     width: 12.0
     depth: 9.0
     height: 14.0
-    elevation: 160.0
+    elevation: 170.0
     angle_deg: 270
     power: 0.05
   - id: light_dg_d_a2
     code: DG-D-A2
     kind: light_wall_exterior
     product_type: Außenwandleuchte Terrasse Ost (h=1,60m)
-    label: DG-D-A2 – Außenwandleuchte Loggia Ost auf Holzverkleidung (h=1,60m)
+    label: DG-D-A2 – Außenwandleuchte Loggia Ost auf Holzverkleidung (h=1,60m über Loggia-Boden)
     room: Terrasse
     mount: wall
     x: 307.5
@@ -437,7 +438,7 @@ lighting_groups:
     width: 12.0
     depth: 9.0
     height: 14.0
-    elevation: 160.0
+    elevation: 170.0
     angle_deg: 90
     power: 0.05
 - id: group_light_wohnen
@@ -699,14 +700,15 @@ lighting_groups:
     label: DG-F-A1 Ost – Wandleuchte Vi-QU über Türe B (160×160×38mm, nach oben an die Decke gerichtet)
     room: Schlafen
     mount: wall
-    x: 1077.4
+    x: 1091.1
     y: 509.6
     width: 16.0
     depth: 16.0
     height: 4.2
-    elevation: 218.0
+    elevation: 222.0
     angle_deg: 180
-    power: 0.14
+    power: 0.24
+    ceiling_bounce_factor: 0.0
   - id: light_dg_f_a1_e
     code: DG-F-A1
     kind: light_wall_viqu
@@ -714,14 +716,15 @@ lighting_groups:
     label: DG-F-A1 West – Wandleuchte Vi-QU über Türe B (160×160×38mm, nach oben an die Decke gerichtet)
     room: Schlafen
     mount: wall
-    x: 1056.5
+    x: 1043.1
     y: 509.6
     width: 16.0
     depth: 16.0
     height: 4.2
-    elevation: 218.0
+    elevation: 222.0
     angle_deg: 180
-    power: 0.14
+    power: 0.24
+    ceiling_bounce_factor: 0.0
   - id: light_dg_f_b1_w
     code: DG-F-B1
     kind: light_dot28
@@ -1015,14 +1018,15 @@ lighting_groups:
     label: DG-J-A1 Ost – Wandleuchte Vi-QU über Türe D (160×160×38mm, nach oben an die Decke gerichtet)
     room: Bad
     mount: wall
-    x: 1261.0
+    x: 1264.0
     y: 666.8
     width: 16.0
     depth: 16.0
     height: 4.2
-    elevation: 218.0
+    elevation: 219.5
     angle_deg: 0
     power: 0.20
+    ceiling_bounce_factor: 0.60
   - id: light_dg_j_a1_e
     code: DG-J-A1
     kind: light_wall_viqu
@@ -1030,14 +1034,15 @@ lighting_groups:
     label: DG-J-A1 West – Wandleuchte Vi-QU über Türe D (160×160×38mm, nach oben an die Decke gerichtet)
     room: Bad
     mount: wall
-    x: 1239.8
+    x: 1237.2
     y: 666.8
     width: 16.0
     depth: 16.0
     height: 4.2
-    elevation: 218.0
+    elevation: 219.5
     angle_deg: 0
     power: 0.20
+    ceiling_bounce_factor: 0.60
   - id: light_dg_j_b1
     code: DG-J-B1
     kind: light_wall_mirror

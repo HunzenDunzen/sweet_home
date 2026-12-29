@@ -103,7 +103,7 @@ def main() -> int:
             pass
 
     only_ids: set[int] | None = None
-    max_workers = min(4, max(1, (os.cpu_count() or 4) // 4))
+    max_workers = 2
     for arg in sys.argv[1:]:
         if arg.startswith("--only="):
             only_ids = {int(x) for x in arg.split("=", 1)[1].split(",") if x.strip()}
@@ -148,11 +148,21 @@ def main() -> int:
             if not rep.ok:
                 raise ValueError(f"Validation failed for {v_yaml_path}: {rep.errors}")
             v_sh3d_path.parent.mkdir(parents=True, exist_ok=True)
-            with zipfile.ZipFile(v_sh3d_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            tmp_zip = v_sh3d_path.with_suffix(".sh3d.tmp")
+            with zipfile.ZipFile(tmp_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
                 zf.writestr("Home.xml", xml_bytes)
                 zf.writestr("ContentDigests", bundler.build_content_digests())
                 for ename, raw_b in bundler.entries.items():
                     zf.writestr(ename, raw_b)
+            import time
+            for attempt in range(5):
+                try:
+                    os.replace(tmp_zip, v_sh3d_path)
+                    break
+                except OSError:
+                    if attempt == 4:
+                        raise
+                    time.sleep(0.25)
         finally:
             bundler.close()
 
@@ -180,7 +190,7 @@ def main() -> int:
 
     total_cpus = os.cpu_count() or 16
     active_workers = min(max_workers, len(proposal_blocks))
-    threads_per_jvm = total_cpus if active_workers == 1 else max(4, math.ceil((total_cpus * 1.5) / active_workers))
+    threads_per_jvm = (total_cpus + 2) if active_workers == 1 else max(6, math.ceil((total_cpus * 1.5) / active_workers))
     spec_files: list[Path] = []
     for wi in range(active_workers):
         shard_blocks = proposal_blocks[wi::active_workers]
@@ -188,12 +198,31 @@ def main() -> int:
         sf.write_text("\n".join(line for blk in shard_blocks for line in blk) + "\n", encoding="utf-8")
         spec_files.append(sf)
 
-    def _run_shard(sf: Path) -> int:
+    def _boost_win32_process(proc: subprocess.Popen[bytes] | subprocess.Popen[str]) -> None:
+        if os.name != "nt":
+            return
+        try:
+            import ctypes
+
+            k32 = ctypes.windll.kernel32
+            buf = (ctypes.c_uint32 * 3)(1, 1, 0)
+            k32.SetProcessInformation.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_uint32]
+            handle = int(proc._handle)  # type: ignore[attr-defined]
+            k32.SetProcessInformation(handle, 4, ctypes.byref(buf), ctypes.sizeof(buf))
+        except Exception:
+            pass
+
+    def _run_shard(item: tuple[int, Path]) -> int:
+        wi, sf = item
+        heap_mb = 3584 if active_workers == 1 else max(1536, 4096 // active_workers)
         cmd = [
             str(java_exe),
             "--enable-native-access=ALL-UNNAMED",
+            f"-Xmx{heap_mb}m",
             f"-XX:ActiveProcessorCount={total_cpus}",
             f"-Dsunflow.threads={threads_per_jvm}",
+            f"-Dsunflow.workerIndex={wi}",
+            f"-Dsunflow.workerCount={active_workers}",
             f"-Djava.library.path={lib_paths}",
             "-cp",
             classpath,
@@ -201,20 +230,22 @@ def main() -> int:
             str(sf),
         ]
         try:
-            return subprocess.run(cmd, check=False).returncode
+            proc = subprocess.Popen(cmd)
+            _boost_win32_process(proc)
+            return proc.wait()
         finally:
             if sf.is_file():
                 sf.unlink()
 
     if active_workers == 1:
-        return _run_shard(spec_files[0])
+        return _run_shard((0, spec_files[0]))
 
     print(
         f"[INFO] Rendering {len(proposal_blocks)} proposals across {active_workers} parallel JVM workers "
-        f"({threads_per_jvm} NORM_PRIORITY Sunflow threads/JVM across all {total_cpus} logical processors)..."
+        f"({threads_per_jvm} High-QoS NORM_PRIORITY Sunflow threads/JVM across all {total_cpus}/16 logical processors)..."
     )
     with concurrent.futures.ThreadPoolExecutor(max_workers=active_workers) as pool:
-        codes = list(pool.map(_run_shard, spec_files))
+        codes = list(pool.map(_run_shard, enumerate(spec_files)))
     return next((c for c in codes if c != 0), 0)
 
 
