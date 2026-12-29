@@ -1076,20 +1076,222 @@ def build_keuco_royal_lumos_90(
     w.write(out_path)
 
 
+# ==============================================================================
+# 4. MASS-SPIEGELSCHRANK UNTER 40.36° DACHSCHRAEGE MIT UMLAUFENDEM LED-RAHMEN
+# ==============================================================================
+
+def _add_extruded_xy_poly(
+    w: SmoothObjWriter,
+    group: str,
+    mtl: str,
+    poly_xy: list[tuple[float, float]],
+    z0: float,
+    z1: float,
+    rep_cm: float = 80.0,
+) -> None:
+    """Extrude a convex CCW 2D polygon `(x, y)` in XY along `Z = z0 .. z1` with crisp outward normals & UVs."""
+    n = len(poly_xy)
+    if n < 3:
+        return
+    # Ensure CCW winding in XY so front (+Z) face has outward normal (0, 0, +1)
+    area2 = sum(poly_xy[i][0] * poly_xy[(i + 1) % n][1] - poly_xy[(i + 1) % n][0] * poly_xy[i][1] for i in range(n))
+    pts = list(poly_xy) if area2 > 0 else list(reversed(poly_xy))
+
+    flist = w.faces.setdefault((group, mtl), [])
+    # Front (+Z) fan of quads/tris & Back (-Z)
+    nf = len(w.norms) + 1
+    w.norms.append((0.0, 0.0, 1.0))
+    nb = len(w.norms) + 1
+    w.norms.append((0.0, 0.0, -1.0))
+
+    front_ring = []
+    back_ring = []
+    for px, py in pts:
+        vf = len(w.verts) + 1
+        w.verts.append((px, py, z1))
+        tf = len(w.uvs) + 1
+        w.uvs.append((px / rep_cm, py / rep_cm))
+        front_ring.append((vf, tf, nf))
+
+        vb = len(w.verts) + 1
+        w.verts.append((px, py, z0))
+        tb = len(w.uvs) + 1
+        w.uvs.append((px / rep_cm, py / rep_cm))
+        back_ring.append((vb, tb, nb))
+
+    for i in range(1, n - 1):
+        flist.append([front_ring[0], front_ring[i], front_ring[i + 1]])
+        flist.append([back_ring[0], back_ring[i + 1], back_ring[i]])
+
+    # Perimeter side quads
+    for i in range(n):
+        j = (i + 1) % n
+        x0, y0 = pts[i]
+        x1, y1 = pts[j]
+        dx, dy = x1 - x0, y1 - y0
+        elen = math.hypot(dx, dy)
+        if elen < 1e-6:
+            continue
+        # Outward 2D normal for CCW edge (dx, dy) is (dy, -dx) / elen
+        ns = len(w.norms) + 1
+        w.norms.append((dy / elen, -dx / elen, 0.0))
+        quad_pts = [(x0, y0, z0), (x1, y1, z0), (x1, y1, z1), (x0, y0, z1)]
+        uv_pts = [(0.0, z0 / rep_cm), (elen / rep_cm, z0 / rep_cm), (elen / rep_cm, z1 / rep_cm), (0.0, z1 / rep_cm)]
+        trip = []
+        for (qx, qy, qz), (uu, vv) in zip(quad_pts, uv_pts):
+            vi = len(w.verts) + 1
+            w.verts.append((qx, qy, qz))
+            ti = len(w.uvs) + 1
+            w.uvs.append((uu, vv))
+            trip.append((vi, ti, ns))
+        flist.append(trip)
+
+
+def _add_extruded_ring_strip(
+    w: SmoothObjWriter,
+    group: str,
+    mtl: str,
+    outer_ccw: list[tuple[float, float]],
+    inner_ccw: list[tuple[float, float]],
+    z0: float,
+    z1: float,
+) -> None:
+    """Build a closed N-sided frame/ring (`outer_ccw[i] -> inner_ccw[i]` quads) extruded from `z0` to `z1`."""
+    n = len(outer_ccw)
+    for i in range(n):
+        j = (i + 1) % n
+        quad = [outer_ccw[i], outer_ccw[j], inner_ccw[j], inner_ccw[i]]
+        _add_extruded_xy_poly(w, group, mtl, quad, z0, z1)
+
+
+def _inset_pentagon(
+    x_l: float,
+    x_r: float,
+    y_b: float,
+    y_t: float,
+    x_knee: float,
+    slope_tan: float,
+    inset: float,
+) -> list[tuple[float, float]]:
+    """Inset the 5-vertex CCW sloped cabinet pentagon `(x_l, y_b) -> (x_r, y_b) -> (x_r, y_r) -> (x_knee, y_t) -> (x_l, y_t)`
+    by perpendicular distance `inset` on all 5 edges!
+     Sloped top-right line satisfies: `slope_tan * x + y = slope_tan * x_knee + y_t = C0`.
+     Moving inward by perpendicular distance `inset` shifts `C = C0 - inset * sqrt(1 + slope_tan^2)`.
+    """
+    c0 = slope_tan * x_knee + y_t
+    c_in = c0 - inset * math.hypot(1.0, slope_tan)
+    xl = x_l + inset
+    xr = x_r - inset
+    yb = y_b + inset
+    yt = y_t - inset
+    xk_in = (c_in - yt) / slope_tan
+    yr_in = c_in - slope_tan * xr
+    return [
+        (xl, yb),
+        (xr, yb),
+        (xr, max(yb + 0.4, yr_in)),
+        (xk_in, yt),
+        (xl, yt),
+    ]
+
+
+def build_sloped_led_mirror_cabinet(
+    out_path: Path,
+    width: float = 170.0,   # y_world = 746.0 .. 916.0 cm (centered at y = 831.0 cm)
+    height: float = 83.8,   # Z_world = 120.2 .. 204.0 cm (2.2 cm clean shadow reveal under 40.36° Dachschräge!)
+    depth: float = 33.8,    # x_world = 1366.2 .. 1400.0 cm (flush with Gaubenwand x = 1367.7 cm!)
+    slope_tan: float = 0.85,
+) -> None:
+    """Build `bad_spiegelschrank_dachschraege_led.obj`: custom built-in bathroom mirror cabinet extending right under
+    the 40.36° Dachschräge with a continuous 5-sided wrap-around glowing satin-opal LED perimeter light frame
+    ('Spiegelschrank der unter die Dachschräge geht, mit umlaufendem Lichtrahmen') and 3 crystal mirror doors.
+    """
+    w = SmoothObjWriter(
+        "Mass-Spiegelschrank Bad unter 40.36-Grad-Dachschraege mit umlaufendem 5-seitigem LED-Lichtrahmen (170x83.8 cm)"
+    )
+    hx = 0.5 * width    # 85.0 cm (-85 -> y=746.0, +85 -> y=916.0; washbasin center y=798.0 is at x_local = -33.0!)
+    hz = 0.5 * depth    # 16.9 cm (+15.4 = Gaubenwand x=1367.7, +16.9 = front bezel x=1366.2, -16.9 = rear wall x=1400.0)
+    z_gaube = hz - 1.5  # +15.4 cm
+    x_knee = -7.06      # y_world = 823.94 cm where Z=204.0 meets (z_slope(y) - 2.2 cm)
+
+    p_outer = _inset_pentagon(-hx, hx, 0.0, height, x_knee, slope_tan, 0.0)
+    p_bezel_in = _inset_pentagon(-hx, hx, 0.0, height, x_knee, slope_tan, 0.36)
+    p_led_in = _inset_pentagon(-hx, hx, 0.0, height, x_knee, slope_tan, 0.36 + 1.90)
+    p_trim_in = _inset_pentagon(-hx, hx, 0.0, height, x_knee, slope_tan, 0.36 + 1.90 + 0.24)
+
+    # 1. Enclosed rear built-in corpus sitting on the 120 cm Neogres-tiled Abkofferung right under the 40.36° roof slope
+    p_corpus = _inset_pentagon(-hx, hx, 0.0, height, x_knee, slope_tan, 0.08)
+    _add_extruded_xy_poly(w, "sloped_cab_corpus", "white", p_corpus, -hz, z_gaube)
+    _add_extruded_xy_poly(w, "sloped_cab_backing", "charcoal", p_trim_in, z_gaube, hz - 0.30)
+
+    # 2. Outer 3.6 mm & inner 2.4 mm silver-anodized extruded aluminum perimeter frame (`alu_frame`)
+    _add_extruded_ring_strip(w, "alu_frame", "silver", p_outer, p_bezel_in, z_gaube, hz)
+    _add_extruded_ring_strip(w, "alu_frame", "silver", p_led_in, p_trim_in, z_gaube + 0.20, hz - 0.10)
+
+    # 3. Continuous 5-sided wrap-around glowing satin-opal LED perimeter light frame (`g opal_led_rim`)!
+    _add_extruded_ring_strip(w, "opal_led_rim", "bone", p_bezel_in, p_led_in, z_gaube + 0.18, hz - 0.12)
+    # Recessed downward washbasin LED strip under the washbasin zone (`x_local = -78 .. +12`)
+    w.add_box("opal_led_rim", "bone", -78.0, 12.0, 0.0, 0.20, z_gaube - 1.8, z_gaube - 0.3)
+
+    # 4. Three crystal mirror doors (`g sweethome3d_window_mirror`) aligned with the 90 cm double-faucet washbasin:
+    #    - Joint 1 at x_local = -33.0 (y_world = 798.0 cm, exact centerline between the 2 washbasin faucets!)
+    #    - Joint 2 at x_local = +12.0 (y_world = 843.0 cm, exact South edge of the 90 cm washbasin!)
+    c_door = slope_tan * p_trim_in[3][0] + p_trim_in[3][1]
+    xl_d = p_trim_in[0][0] + 0.08
+    xr_d = p_trim_in[1][0] - 0.08
+    yb_d = p_trim_in[0][1] + 0.08
+    yt_d = p_trim_in[3][1] - 0.08
+    xk_d = (c_door - 0.10 - yt_d) / slope_tan
+
+    def y_top_at(xv: float) -> float:
+        return yt_d if xv <= xk_d else max(yb_d + 0.3, (c_door - 0.10) - slope_tan * xv)
+
+    j1 = -33.0  # y_world = 798.0 cm
+    j2 = +12.0  # y_world = 843.0 cm
+    gap = 0.15  # 3.0 mm crisp vertical shadow gap between mirror doors
+
+    # Door 1: Left rectangular mirror door `[xl_d .. j1 - gap]`
+    poly_d1 = [(xl_d, yb_d), (j1 - gap, yb_d), (j1 - gap, yt_d), (xl_d, yt_d)]
+    _add_extruded_xy_poly(w, "sweethome3d_window_mirror", "silver", poly_d1, hz - 0.30, hz - 0.05)
+
+    # Door 2: Center pentagonal mirror door `[j1 + gap .. j2 - gap]` (flat top turning into 40.36° slope at xk_d!)
+    poly_d2 = [
+        (j1 + gap, yb_d),
+        (j2 - gap, yb_d),
+        (j2 - gap, y_top_at(j2 - gap)),
+        (xk_d, yt_d),
+        (j1 + gap, yt_d),
+    ]
+    _add_extruded_xy_poly(w, "sweethome3d_window_mirror", "silver", poly_d2, hz - 0.30, hz - 0.05)
+
+    # Door 3: Right trapezoidal sloped mirror door `[j2 + gap .. xr_d]` extending deep under the 40.36° Dachschräge!
+    poly_d3 = [
+        (j2 + gap, yb_d),
+        (xr_d, yb_d),
+        (xr_d, y_top_at(xr_d)),
+        (j2 + gap, y_top_at(j2 + gap)),
+    ]
+    _add_extruded_xy_poly(w, "sweethome3d_window_mirror", "silver", poly_d3, hz - 0.30, hz - 0.05)
+
+    w.write(out_path)
+
+
 def main() -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     left_p = ASSETS_DIR / "bolia_cosima_left.obj"
     right_p = ASSETS_DIR / "bolia_cosima_right.obj"
     lille_p = ASSETS_DIR / "ehrenkind_hausbett_lille_betthimmel.obj"
     lumos_p = ASSETS_DIR / "keuco_royal_lumos_90.obj"
+    sloped_led_p = ASSETS_DIR / "bad_spiegelschrank_dachschraege_led.obj"
     kura_src = ASSETS_DIR / "ikea_kura_baldachin_ccby.obj"
 
     build_bolia_cosima_module("left", left_p)
     build_bolia_cosima_module("right", right_p)
     build_ehrenkind_hausbett_lille(lille_p, kura_src)
     build_keuco_royal_lumos_90(lumos_p)
+    build_sloped_led_mirror_cabinet(sloped_led_p)
 
-    for p in (left_p, right_p, lille_p, lumos_p):
+    for p in (left_p, right_p, lille_p, lumos_p, sloped_led_p):
         lines = p.read_text(encoding="ascii").splitlines()
         vs = [[float(x) for x in l.split()[1:4]] for l in lines if l.startswith("v ")]
         n_f = sum(1 for l in lines if l.startswith("f "))

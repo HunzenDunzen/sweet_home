@@ -26,6 +26,7 @@ from .models_3d import (
     build_dark_timber_post_obj,
     build_dff_reveal_led_obj,
     build_dining_chair_obj,
+    build_door_thresholds_obj,
     build_dormer_exterior_obj,
     build_dormer_niche_fill_obj,
     build_double_bed_obj,
@@ -1355,6 +1356,53 @@ def build_home_xml(
         )
         etree.SubElement(bb_el, "material", name="white", color=bb_white_ff, shininess="0.06")
         etree.SubElement(bb_el, "material", name="bone", color="FFDFDCD3", shininess="0.0")
+
+    # Doorway Floor Thresholds (seals the 15-34 cm wall-cutout floor gap between adjacent room floor polygons)
+    thresh_mesh = build_door_thresholds_obj(plan)
+    if thresh_mesh is not None:
+        raw_th, thcx, thcy, th_min_z, thw, thd, thh = thresh_mesh
+        th_mid = bundler.register_raw(raw_th)
+        th_oak_png, th_oak_w, th_oak_h = generate_oak_wood_png()
+        th_oak_id = bundler.register_raw(th_oak_png)
+        th_gr_png, th_gr_w, th_gr_h = generate_chicco_greige_tile_png()
+        th_gr_id = bundler.register_raw(th_gr_png)
+        th_el = etree.SubElement(
+            home,
+            "pieceOfFurniture",
+            id="arch_tuerschwellen",
+            level="level_dg",
+            name="Türschwellen Eiche geölt / Greige-Fliese unter Türdurchbrüchen",
+            creator="Boden-Schwellenanschluss 3D",
+            model=th_mid,
+            icon=arch_icon_id,
+            modelSize=str(len(raw_th)),
+            x=_fmt_float(thcx),
+            y=_fmt_float(thcy),
+            elevation=_fmt_float(th_min_z),
+            angle="0.0",
+            width=_fmt_float(thw),
+            depth=_fmt_float(thd),
+            height=_fmt_float(thh),
+            movable="false",
+        )
+        mat_th_oak = etree.SubElement(th_el, "material", name="tan", shininess="0.04")
+        etree.SubElement(
+            mat_th_oak,
+            "texture",
+            name="Türschwelle Eiche massiv geölt",
+            width=_fmt_float(th_oak_w),
+            height=_fmt_float(th_oak_h),
+            image=th_oak_id,
+        )
+        mat_th_gr = etree.SubElement(th_el, "material", name="sand_stone", shininess="0.0")
+        etree.SubElement(
+            mat_th_gr,
+            "texture",
+            name="Türschwelle Fliese Greige 30x30 cm",
+            width=_fmt_float(th_gr_w),
+            height=_fmt_float(th_gr_h),
+            image=th_gr_id,
+        )
 
     # Collect all ceiling_recessed lights so room ceilings include coplanar flush spotlight apertures
     all_plan_lights: list[dict[str, Any]] = list(plan.get("lights", []) or [])
@@ -3327,13 +3375,15 @@ def build_home_xml(
             )
             return
 
-        if kind == "keuco_royal_lumos_90":
+        if kind in ("keuco_royal_lumos_90", "sloped_led_mirror_cabinet"):
+            is_sloped_led = kind == "sloped_led_mirror_cabinet"
             depth_val = float(fx.get("depth", 33.8))
-            height_val = float(fx.get("height", 67.5))
+            height_val = float(fx.get("height", 83.8 if is_sloped_led else 67.5))
             elev_val = float(fx.get("elevation", 120.2))
             mkey = (kind, 0.0, 0.0, 0.0)
             if mkey not in custom_mesh_cache:
-                raw_obj = (assets_models_dir / "keuco_royal_lumos_90.obj").read_bytes()
+                obj_name = "bad_spiegelschrank_dachschraege_led.obj" if is_sloped_led else "keuco_royal_lumos_90.obj"
+                raw_obj = (assets_models_dir / obj_name).read_bytes()
                 custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
             model_id, model_size = custom_mesh_cache[mkey]
             fx_el = etree.SubElement(
@@ -3344,10 +3394,12 @@ def build_home_xml(
                 name=str(
                     fx.get(
                         "label",
-                        "KEUCO ROYAL LUMOS 14313 Wandeinbau-Spiegelschrank 90 cm mit umlaufendem LED-Randlicht & Ablagefach",
+                        "Maß-Spiegelschrank unter Dachschräge mit umlaufendem LED-Lichtrahmen"
+                        if is_sloped_led
+                        else "KEUCO ROYAL LUMOS 14313 Wandeinbau-Spiegelschrank 90 cm mit umlaufendem LED-Randlicht",
                     )
                 ),
-                creator="KEUCO ROYAL LUMOS 14313 (900x675 mm, sweethome3d_window_mirror + LED-Randlicht)",
+                creator="Maß-Dachschrägen-Spiegelschrank 3D (sweethome3d_window_mirror + umlaufender LED-Lichtrahmen)",
                 model=model_id,
                 icon=_get_custom_icon(),
                 modelSize=str(model_size),

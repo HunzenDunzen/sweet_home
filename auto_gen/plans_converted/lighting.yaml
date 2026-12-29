@@ -1030,7 +1030,7 @@ lighting_groups:
     y: 579.4
     power: 0.013
 - id: group_light_bad
-  name: 'Beleuchtung Bad (DG-J: 2× Vi-QU über Tür nach oben gerichtet, KEUCO ROYAL LUMOS Spiegelschrank-Randlicht & 4× gerichtete Dot 28 Wet IP44)'
+  name: 'Beleuchtung Bad (DG-J: 2× Vi-QU über Tür nach oben gerichtet, umlaufender LED-Lichtrahmen am Dachschrägen-Spiegelschrank & 4× gerichtete Dot 28 Wet IP44)'
   items:
   - id: light_dg_j_a1_w
     code: DG-J-A1
@@ -1067,18 +1067,18 @@ lighting_groups:
   - id: light_dg_j_b1
     code: DG-J-B1
     kind: light_mirror_cabinet_rim
-    product_type: KEUCO ROYAL LUMOS 14313 (90 cm, umlaufendes LED-Randlicht + Fach-/Waschtischbeleuchtung)
-    label: DG-J-B1 – Eingebautes umlaufendes LED-Randlicht & Waschtischbeleuchtung am KEUCO ROYAL LUMOS Spiegelschrank
+    product_type: Maß-Dachschrägen-Spiegelschrank mit umlaufendem 5-seitigem LED-Lichtrahmen & Waschtischbeleuchtung
+    label: DG-J-B1 – Umlaufender LED-Lichtrahmen & Waschtischbeleuchtung am Dachschrägen-Spiegelschrank Bad
     room: Bad
     mount: wall
     x: 1364.8
-    y: 798.0
-    width: 90.0
+    y: 814.0
+    width: 146.0
     depth: 4.0
-    height: 67.5
+    height: 78.0
     elevation: 120.2
     angle_deg: 90
-    power: 0.14
+    power: 0.16
   - id: light_dg_j_c1_w
     code: DG-J-C1
     kind: light_dot28

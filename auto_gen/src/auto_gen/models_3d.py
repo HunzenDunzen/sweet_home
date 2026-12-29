@@ -2162,15 +2162,11 @@ def build_luminaire_obj(
 
     if kind == "light_voute_brass":
         # Voute Wi-VO_GI-ME (wall-directed hallway ceiling cove light: 'leuchtet Richtung Wand, nicht Richtung Boden').
-        # At angle_deg=180 in Flur, +hz faces North toward the Flur North wall; -hz sits flush with the recessed cove step.
+        # Per MWL detail page 7/8: ceiling & LED-channel at y=540.9 are 100% matte white Gipskarton (ZERO brass on ceiling!);
+        # the brass reflector sheet sits strictly on the illuminated vertical North side wall (y=532.6).
         b.add_box("sweethome3d_window_pane", "glasstransparent", -hx, -hx + 0.08, 0.0, 0.08, -hz, -hz + 0.08)
         b.add_box("sweethome3d_window_pane", "glasstransparent", hx - 0.08, hx, height - 0.08, height, hz - 0.08, hz)
-        z_lip = 0.60
-        b.add_box("cove_ceiling_shelf", "white", -hx, hx, 0.0, 0.55, -hz, z_lip)
-        b.add_box("cove_lip_edge", "white", -hx, hx, 0.0, 0.72, z_lip - 0.25, z_lip + 0.02)
-        b.add_box("cove_rear_wall", "white", -hx, hx, 0.55, height - 0.45, -hz, -hz + 0.55)
-        b.add_box("brass_rear_reflector", "bronze", -hx + 0.1, hx - 0.1, 0.90, height - 0.60, -hz + 0.55, -hz + 0.85)
-        b.add_box("led_strip", "bone", -hx + 0.3, hx - 0.3, 1.25, 1.85, -0.15, 0.25)
+        b.add_box("cove_ceiling_lip", "white", -hx, hx, 0.0, 1.45, -hz, -hz + 0.45)
         return b.to_bytes()
 
     if kind == "light_linear_bapi":
@@ -5336,19 +5332,40 @@ def build_grohe_essence_4hole_bath_obj(
 
 
 def build_flur_voute_brass_strip_obj() -> tuple[bytes, float, float, float, float, float, float]:
-    """Build the continuous straight 6.0 cm wide polished brass strip ('6 cm breiter polierter Messingstreifen')
-    along the entire straightened North wall of the Flur (y = 532.6 cm, x = 487.2 .. 1457.9 cm) right at the
-    Wi-VO_GI-ME ceiling light cove (Z = 251.0 .. 257.0 cm visible band + cove throat return).
+    """Build the continuous straight vertical polished brass strip ('Messingblech an der Seitenwand die angestrahlt wird,
+    nicht an der Decke') strictly on the vertical North wall of the Flur (y = 532.60 cm, x = 487.2 .. 1457.9 cm)
+    at the Wi-VO_GI-ME light cove (Z = 251.5 .. 262.0 cm vertical wall band, zero horizontal ceiling flange).
     """
-    b = ObjBuilder("Durchgehender polierter Messingstreifen 6 cm an Flur-Nordwand Lichtvoute Wi-VO_GI-ME")
-    z0 = 251.0          # Full 6.0 cm vertical polished brass band visible on North wall right below 257 cm cove lip
-    z_cove_top = 259.5  # Continues 2.5 cm up inside cove throat + horizontal top flange per MWL Wi-VO_GI-ME detail
-    th = 0.28           # Proud of plaster wall face by 2.8 mm (zero Z-fighting)
-    flange_d = 2.6      # Top L-profile horizontal return into cove throat per MWL Wi-VO_GI-ME cross-section
+    b = ObjBuilder("Durchgehender senkrechter Messingstreifen an angestrahlter Flur-Nordwand Wi-VO_GI-ME")
+    z0 = 251.5          # Visible 5.5 cm below 257 cm ceiling plane + 5.0 cm inside the illuminated vertical cove wall
+    z1 = 262.0          # Purely vertical brass wall reflector on y = 532.60 cm (stops 1.5 cm below white 263.5 cm cove ceiling!)
+    th = 0.24           # Proud of vertical plaster wall face by 2.4 mm (zero Z-fighting, zero horizontal ceiling flange!)
 
-    b.add_box("brass_strip_flur_north", "bronze", 487.20, 1457.90, z0, z_cove_top, 532.60, 532.60 + th)
-    b.add_box("brass_flange_flur_north", "bronze", 487.20, 1457.90, z_cove_top - 0.22, z_cove_top, 532.60, 532.60 + flange_d)
+    b.add_box("brass_strip_flur_north", "bronze", 487.20, 1457.90, z0, z1, 532.60, 532.60 + th)
 
+    return _finalize_world_mesh(b)
+
+
+def build_door_thresholds_obj(plan: dict[str, Any]) -> tuple[bytes, float, float, float, float, float, float] | None:
+    """Build oiled-oak / greige-tile floor threshold plates (Z = -0.30 .. -0.01 cm) inside all doorway wall cutouts
+    so open or recessed doors never reveal the 360° HDRI sky void between adjacent room floor polygons."""
+    doors = [d for d in (plan.get("doors") or []) if float(d.get("elevation", 0.0)) < 1.0]
+    if not doors:
+        return None
+    b = ObjBuilder("Tuerschwellen Parkett Eiche / Greige-Fliese unter Wanddurchbruechen")
+    for d in doors:
+        xc = float(d["x"])
+        yc = float(d["y"])
+        hw = 0.5 * float(d["width"]) + 3.0
+        hth = 0.5 * float(d.get("wall_thickness", 15.0)) + 0.8
+        orient = str(d.get("wall_orientation", "horizontal")).lower()
+        connects = " ".join(str(c).lower() for c in (d.get("connects") or []))
+        is_wet = ("bad" in connects) or ("wc" in connects)
+        mtl = "sand_stone" if is_wet else "tan"
+        if orient == "horizontal":
+            _add_world_uv_y_prism(b, f"thresh_{d['id']}", mtl, xc - hw, xc + hw, yc - hth, yc + hth, -0.32, -0.32, -0.01, -0.01, 60.0, 60.0)
+        else:
+            _add_world_uv_y_prism(b, f"thresh_{d['id']}", mtl, xc - hth, xc + hth, yc - hw, yc + hw, -0.32, -0.32, -0.01, -0.01, 60.0, 60.0)
     return _finalize_world_mesh(b)
 
 

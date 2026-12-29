@@ -254,6 +254,8 @@ def run_blender_jobs(blender_exe: Path, spec: dict, jobs_json_path: Path) -> Non
     cmd = [
         str(blender_exe),
         "--background",
+        "--python-exit-code",
+        "1",
         "--python",
         str(worker_py),
         "--",

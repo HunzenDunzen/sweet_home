@@ -115,16 +115,22 @@ def configure_cycles_gpu(
 
     scene.cycles.caustics_reflective = False
     scene.cycles.caustics_refractive = False
-    scene.cycles.filter_glossy = 0.8
+    if hasattr(scene.cycles, "blur_glossy"):
+        scene.cycles.blur_glossy = 0.8
+    elif hasattr(scene.cycles, "filter_glossy"):
+        scene.cycles.filter_glossy = 0.8
     scene.cycles.sample_clamp_direct = 14.0
     scene.cycles.sample_clamp_indirect = 6.0
-    scene.cycles.light_sampling_threshold = 0.015
+    if hasattr(scene.cycles, "light_sampling_threshold"):
+        scene.cycles.light_sampling_threshold = 0.015
 
     # OpenImageDenoise with Albedo + Normal AOV guidance for crisp wood grain, herringbone & tile joints
     scene.cycles.use_denoising = True
     scene.cycles.denoiser = "OPENIMAGEDENOISE"
-    scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
-    scene.cycles.denoising_prefilter = denoise_prefilter
+    if hasattr(scene.cycles, "denoising_input_passes"):
+        scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+    if hasattr(scene.cycles, "denoising_prefilter"):
+        scene.cycles.denoising_prefilter = denoise_prefilter
     if hasattr(scene.cycles, "denoising_use_gpu"):
         scene.cycles.denoising_use_gpu = chosen_backend != "CPU"
 
@@ -149,7 +155,8 @@ def configure_cycles_gpu(
 def _build_arch_glass_shader(mat: bpy.types.Material, tint=(0.985, 0.994, 1.0, 1.0), smoked: bool = False) -> None:
     """Zero-noise architectural window/skylight glass:
     Shadow & diffuse GI rays pass straight through `Transparent BSDF`, while camera & glossy rays see crisp Fresnel reflections."""
-    mat.use_nodes = True
+    if mat.node_tree is None:
+        mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
 
@@ -188,7 +195,8 @@ def _build_arch_glass_shader(mat: bpy.types.Material, tint=(0.985, 0.994, 1.0, 1
 
 def _build_riffelglas_shader(mat: bpy.types.Material) -> None:
     """Crystal-clear refractive vertical-fluted Riffelglas for Bad shower cabin (16 mm vertical flutes, zero TIR darkening)."""
-    mat.use_nodes = True
+    if mat.node_tree is None:
+        mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
 
@@ -256,10 +264,10 @@ def _build_riffelglas_shader(mat: bpy.types.Material) -> None:
     nt.links.new(mix_final.outputs["Shader"], out.inputs["Surface"])
 
 
-def upgrade_materials_to_pbr() -> None:
+def upgrade_materials_to_pbr(enable_bevel: bool = True) -> None:
     """Convert all OBJ/MTL imported materials into realistic architectural PBR shaders."""
     for mat in list(bpy.data.materials):
-        if not mat.use_nodes or not mat.node_tree:
+        if not mat.node_tree:
             continue
         nm = mat.name.lower()
         nt = mat.node_tree
@@ -287,13 +295,14 @@ def upgrade_materials_to_pbr() -> None:
 
         # Helper to attach subtle micro-bump from existing diffuse image texture
         def attach_texture_bump(strength: float = 0.08, distance: float = 0.003, bevel_radius: float = 0.0) -> None:
-            if img_node is None and bevel_radius <= 0.0:
+            eff_bevel = bevel_radius if enable_bevel else 0.0
+            if img_node is None and eff_bevel <= 0.0:
                 return
             base_normal = None
-            if bevel_radius > 0.0:
+            if eff_bevel > 0.0:
                 bev = nt.nodes.new("ShaderNodeBevel")
                 bev.samples = 4
-                bev.inputs["Radius"].default_value = bevel_radius
+                bev.inputs["Radius"].default_value = eff_bevel
                 base_normal = bev.outputs["Normal"]
             if img_node is not None:
                 bump = nt.nodes.new("ShaderNodeBump")
@@ -339,10 +348,10 @@ def upgrade_materials_to_pbr() -> None:
         # Ma-ZE Japanese Washi paper dining lantern shade
         if "light_dg_e_e2" in nm and ("white" in nm or "bone" in nm or "paper" in nm or "shade" in nm):
             set_bsdf(bsdf, ("Base Color",), (0.99, 0.97, 0.92, 1.0))
-            set_bsdf(bsdf, ("Roughness",), 0.82)
+            set_bsdf(bsdf, ("Roughness",), 0.84)
             set_bsdf(bsdf, ("Transmission Weight", "Transmission"), 0.28)
             set_bsdf(bsdf, ("Emission Color", "Emission"), (1.0, 0.92, 0.76, 1.0))
-            set_bsdf(bsdf, ("Emission Strength",), 2.4)
+            set_bsdf(bsdf, ("Emission Strength",), 1.15)
             continue
 
         # Fireplace embers subtle glow
@@ -381,9 +390,10 @@ def upgrade_materials_to_pbr() -> None:
             attach_texture_bump(strength=0.0, bevel_radius=0.001)
             continue
         if nm == "pbr_polished_brass":
-            set_bsdf(bsdf, ("Base Color",), (0.88, 0.66, 0.20, 1.0))
-            set_bsdf(bsdf, ("Metallic",), 1.0)
-            set_bsdf(bsdf, ("Roughness",), 0.11)
+            # Brushed/polished architectural brass sheet ('Messingblech' on illuminated Flur North wall)
+            set_bsdf(bsdf, ("Base Color",), (0.86, 0.58, 0.14, 1.0))
+            set_bsdf(bsdf, ("Metallic",), 0.96)
+            set_bsdf(bsdf, ("Roughness",), 0.28)
             continue
         if nm == "pbr_dark_metal":
             set_bsdf(bsdf, ("Base Color",), (0.12, 0.13, 0.15, 1.0))
@@ -561,42 +571,134 @@ def upgrade_materials_to_pbr() -> None:
             attach_texture_bump(strength=0.0, bevel_radius=0.0012)
 
 
-def setup_world_daylight() -> None:
-    """Create crisp Munich architectural daylight (Nishita Sky + soft Sun) so windows, Gauben, Loggia & 7 DFF skylights glow naturally."""
+def setup_world_daylight() -> str:
+    """Create real 360-degree HDRI Munich/European daylight sky (`plans/clemensstr_73_sky_env_2k.hdr`) + soft directional
+    Sun for Clemensstr. 73 DG (with Nishita Sky fallback if HDRI file is absent)."""
     scene = bpy.context.scene
-    world = bpy.data.worlds.new("ArchDaylight")
+    world = bpy.data.worlds.new("ArchDaylightHDRI")
     scene.world = world
-    world.use_nodes = True
+    if world.node_tree is None:
+        world.use_nodes = True
     nt = world.node_tree
     nt.nodes.clear()
 
     out = nt.nodes.new("ShaderNodeOutputWorld")
+    repo_plans = Path(__file__).resolve().parents[1] / "plans"
+    hdri_path = repo_plans / "clemensstr_73_sky_env_2k.hdr"
+
+    if hdri_path.is_file():
+        tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+        mapping = nt.nodes.new("ShaderNodeMapping")
+        # Rotate 360° HDRI azimuth so 48°-elevation sun enters from South-Southwest (matching Clemensstr. 73 Munich compass!)
+        mapping.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(-118.0))
+        nt.links.new(tex_coord.outputs["Generated"], mapping.inputs["Vector"])
+
+        env_tex = nt.nodes.new("ShaderNodeTexEnvironment")
+        env_tex.image = bpy.data.images.load(str(hdri_path))
+        env_tex.interpolation = "Smart"
+        nt.links.new(mapping.outputs["Vector"], env_tex.inputs["Vector"])
+
+        # Camera & Glossy mirror/glass reflection rays see crisp unclipped 360° blue sky & cumulus clouds (Strength 1.05),
+        # while Diffuse/Shadow GI rays use balanced physical sky intensity (0.68) paired with Exterior_Sun!
+        bg_gi = nt.nodes.new("ShaderNodeBackground")
+        bg_gi.inputs["Strength"].default_value = 0.68
+        nt.links.new(env_tex.outputs["Color"], bg_gi.inputs["Color"])
+
+        bg_vis = nt.nodes.new("ShaderNodeBackground")
+        bg_vis.inputs["Strength"].default_value = 1.05
+        nt.links.new(env_tex.outputs["Color"], bg_vis.inputs["Color"])
+
+        lp = nt.nodes.new("ShaderNodeLightPath")
+        vis_or_gloss = nt.nodes.new("ShaderNodeMath")
+        vis_or_gloss.operation = "MAXIMUM"
+        nt.links.new(lp.outputs["Is Camera Ray"], vis_or_gloss.inputs[0])
+        nt.links.new(lp.outputs["Is Glossy Ray"], vis_or_gloss.inputs[1])
+
+        mix_bg = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(vis_or_gloss.outputs["Value"], mix_bg.inputs["Fac"])
+        nt.links.new(bg_gi.outputs["Background"], mix_bg.inputs[1])
+        nt.links.new(bg_vis.outputs["Background"], mix_bg.inputs[2])
+        nt.links.new(mix_bg.outputs["Shader"], out.inputs["Surface"])
+
+        # Supplemental crisp direct Sun shadow key aligned with HDRI sun azimuth (South-Southwest)
+        sun_data = bpy.data.lights.new("Exterior_Sun", type="SUN")
+        sun_data.energy = 1.85
+        sun_data.color = (1.0, 0.968, 0.915)
+        sun_data.angle = math.radians(2.6)
+        sun_obj = bpy.data.objects.new("Exterior_Sun", sun_data)
+        bpy.context.collection.objects.link(sun_obj)
+        sun_dir = Vector((0.32, 0.62, -0.72)).normalized()
+        sun_obj.rotation_euler = sun_dir.to_track_quat("-Z", "Y").to_euler()
+        return f"360-HDRI ({hdri_path.name})"
+
     bg = nt.nodes.new("ShaderNodeBackground")
     bg.inputs["Strength"].default_value = 0.55
-
     sky = nt.nodes.new("ShaderNodeTexSky")
     sky.sky_type = "NISHITA"
-    sky.sun_disc = False  # We add an explicit controllable SUN lamp for crisp soft shadows
+    sky.sun_disc = False
     sky.sun_elevation = math.radians(48.0)
     sky.sun_rotation = math.radians(28.0)
-    sky.altitude = 520.0  # Munich elevation (520 m)
-    sky.air_density = 1.1
-    sky.dust_density = 0.8
-    sky.ozone_density = 1.0
-
+    sky.altitude = 520.0
     nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
 
-    # Exterior Sun light (angled from South-Southwest so warm sun grazes Loggia & South rooms while North gets crisp sky)
     sun_data = bpy.data.lights.new("Exterior_Sun", type="SUN")
     sun_data.energy = 2.4
     sun_data.color = (1.0, 0.965, 0.91)
     sun_data.angle = math.radians(2.8)
     sun_obj = bpy.data.objects.new("Exterior_Sun", sun_data)
     bpy.context.collection.objects.link(sun_obj)
-    # Sun ray travels toward North-Northeast and downward
     sun_dir = Vector((0.32, 0.62, -0.72)).normalized()
     sun_obj.rotation_euler = sun_dir.to_track_quat("-Z", "Y").to_euler()
+    return "Nishita-Sky"
+
+
+def setup_compositor_glare(strength: float = 0.052, threshold: float = 1.45, size: float = 0.38) -> str:
+    """Enable subtle GPU Compositor camera bloom ('Subtiler Blender-Compositor-Glare') on bright LED rims & light coves.
+    Uses Blender 5.3+ native `scene.compositor_effects` (zero deprecation warnings) with Blender 4.x fallback."""
+    scene = bpy.context.scene
+    scene.render.use_compositing = True
+    if hasattr(scene.render, "compositor_device"):
+        scene.render.compositor_device = "GPU"
+
+    # Blender 5.2 / 5.3+ modern Compositor Effects pipeline
+    if hasattr(scene, "compositor_effects") and hasattr(bpy.ops.scene, "add_compositor_effect"):
+        bpy.ops.scene.add_compositor_effect()
+        bpy.ops.scene.new_compositor_effect_node_group()
+        ef = scene.compositor_effects[0]
+        ef.name = "SubtleArchBloom"
+        ng = ef.node_group
+        gi = next(n for n in ng.nodes if n.bl_idname == "NodeGroupInput")
+        go = next(n for n in ng.nodes if n.bl_idname == "NodeGroupOutput")
+        gl = ng.nodes.new("CompositorNodeGlare")
+        gl.inputs["Type"].default_value = "Bloom"
+        gl.inputs["Quality"].default_value = "High"
+        gl.inputs["Threshold"].default_value = float(threshold)
+        gl.inputs["Strength"].default_value = float(strength)
+        gl.inputs["Size"].default_value = float(size)
+        ng.links.clear()
+        ng.links.new(gi.outputs["Image"], gl.inputs["Image"])
+        ng.links.new(gl.outputs["Image"], go.inputs["Image"])
+        return "GPU-Bloom-5.3"
+
+    # Blender 4.x fallback
+    if hasattr(scene, "use_nodes"):
+        scene.use_nodes = True
+    nt = getattr(scene, "node_tree", None)
+    if nt is not None:
+        rl = next((n for n in nt.nodes if n.type == "R_LAYERS"), None) or nt.nodes.new("CompositorNodeRLayers")
+        comp = next((n for n in nt.nodes if n.type == "COMPOSITE"), None) or nt.nodes.new("CompositorNodeComposite")
+        gl = nt.nodes.new("CompositorNodeGlare")
+        if hasattr(gl, "glare_type"):
+            gl.glare_type = "FOG_GLOW"
+            gl.quality = "HIGH"
+            gl.threshold = float(threshold)
+            gl.mix = -0.85
+            gl.size = 7
+        nt.links.new(rl.outputs["Image"], gl.inputs["Image"])
+        nt.links.new(gl.outputs["Image"], comp.inputs["Image"])
+        return "FogGlow-4.x"
+    return "None"
 
 
 def _aim_light(obj: bpy.types.Object, direction: Vector) -> None:
@@ -620,9 +722,14 @@ def build_architectural_lights(lights_json_path: Path, lighting_yaml_map: dict[s
     coll = bpy.data.collections.new("ArchitecturalLights")
     bpy.context.scene.collection.children.link(coll)
 
-    # Prevent luminaire 3D housing meshes from self-occluding physical light emitters while keeping them 100% visible!
+    # Prevent luminaire 3D housing meshes from self-occluding physical light emitters, AND completely hide
+    # Sunflow-only `furn_shield_*` ray-blocker shells so they never occlude cove/spot lights in Cycles!
     for obj in bpy.data.objects:
-        if obj.name.startswith("luminaire_"):
+        if obj.name.startswith("furn_shield_"):
+            obj.hide_render = True
+            obj.hide_viewport = True
+            obj.visible_shadow = False
+        elif obj.name.startswith("luminaire_"):
             obj.visible_shadow = False
 
     count = 0
@@ -680,20 +787,20 @@ def build_architectural_lights(lights_json_path: Path, lighting_yaml_map: dict[s
             count += 1
             continue
 
-        # 2. Flur wall-grazing brass cove (`Wi-VO_GI-ME`, 5.62 m + 4.09 m along North Flur wall)
+        # 2. Flur wall-grazing brass cove (`Wi-VO_GI-ME`, 5.62 m + 4.09 m along North Flur wall):
+        #    LED channel sits tucked behind the matte-white 257 cm ceiling edge (y = 539.6 cm, Z = 258.6 cm) and aims
+        #    horizontally/downward onto the vertical brass sheet ('Messingblech an der Seitenwand') at y = 532.6 cm!
         if kind == "light_voute_brass":
             ldata = bpy.data.lights.new(f"BL_{lid}", type="AREA")
             ldata.shape = "RECTANGLE"
             ldata.size = max(0.25, 0.01 * w_cm * 0.96)
-            ldata.size_y = 0.04
-            ldata.color = (1.0, 0.78, 0.46)  # Warm golden brass reflection
-            ldata.energy = 4.6 * (0.01 * w_cm)
+            ldata.size_y = 0.028
+            ldata.color = (1.0, 0.80, 0.48)
+            ldata.energy = 5.4 * (0.01 * w_cm)
             lobj = bpy.data.objects.new(f"BL_{lid}", ldata)
             coll.objects.link(lobj)
-            # Recessed inside the 257..263.5 cm cove throat (Z = 258.5 cm) shining onto the 6 cm polished brass strip & North wall!
-            lobj.location = sh3d_pos_to_blender(x_cm, y_cm, elev_cm + 1.5)
-            aim = (horiz * 0.62 + Vector((0.0, 0.0, -0.78))).normalized()
-            # Keep rectangle long axis aligned East-West along the corridor!
+            lobj.location = sh3d_pos_to_blender(x_cm, y_cm + 2.8, elev_cm + 1.6)
+            aim = (horiz * 0.78 + Vector((0.0, 0.0, -0.62))).normalized()
             z_axis = -aim
             x_axis = Vector((1.0, 0.0, 0.0))
             y_axis = z_axis.cross(x_axis).normalized()
@@ -1008,8 +1115,10 @@ def main() -> None:
         use_split_groups=False,
     )
 
-    upgrade_materials_to_pbr()
-    setup_world_daylight()
+    fast_gi = bool(spec.get("fast_gi_mode", False))
+    upgrade_materials_to_pbr(enable_bevel=not fast_gi)
+    sky_mode = setup_world_daylight()
+    glare_mode = setup_compositor_glare()
     n_portals = build_daylight_portals(spec.get("daylight_portals", []))
     n_lights = build_architectural_lights(lights_json, lighting_yaml_map)
 
@@ -1017,7 +1126,7 @@ def main() -> None:
         samples=int(spec.get("samples", 96)),
         adaptive_threshold=float(spec.get("adaptive_threshold", 0.022)),
         denoise_prefilter=str(spec.get("denoise_prefilter", "ACCURATE")),
-        fast_gi_mode=bool(spec.get("fast_gi_mode", False)),
+        fast_gi_mode=fast_gi,
     )
 
     # Create render camera
@@ -1032,7 +1141,7 @@ def main() -> None:
     print(
         f"[BLENDER {bpy.app.version_string}] Scene ready in {time.perf_counter() - t0:.2f}s | "
         f"Objects: {len(bpy.data.objects)} | Materials: {len(bpy.data.materials)} | "
-        f"Physical lights: {n_lights} (+{n_portals} daylight portals) | Backend: {backend}",
+        f"Lights: {n_lights} (+{n_portals} portals) | Sky: {sky_mode} | Glare: {glare_mode} | Backend: {backend}",
         flush=True,
     )
 
