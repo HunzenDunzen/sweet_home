@@ -1848,18 +1848,6 @@ fixtures:
   elevation: 0.0
   angle_deg: 0
   comment: Doppelbett 1,80 m × 2,00 m direkt neben den senkrechten Bestands-Holzbalken (x = 1566,0 cm) geschoben, mit beidseitigem Zugang und freiem Abstand vor dem Nordwand-Heizkörper
-- id: fix_kind1_antikschrank
-  kind: gruenderzeit_wardrobe
-  label: Antiker Gründerzeit-Kleiderschrank Ostwand Kind 1 (geschätzt B=152/138 cm × T=62/55 cm × H=212 cm, plans/schrank.jpg)
-  room: Kind 1
-  x: 1725.0
-  y: 304.0
-  width: 152.0
-  depth: 62.0
-  height: 212.0
-  elevation: 0.0
-  angle_deg: 90
-  comment: Geschätzte Maße aus plans/schrank.jpg & schrank2.jpg (Korpus ca. 138×55 cm, über Kranzgesims ca. 152×62 cm, Gesamthöhe ca. 212 cm), bündig an der Ostwand (x = 1756,0 cm) unter der 40,36°-Dachschräge platziert
 furniture_groups:
 - id: group_kind1_pax
   name: Kind 1 – IKEA PAX Kleiderschrankwand weiß mit Kassettenfront & schwarzen Griffen (2× 100 cm Doppelelement + 2× 50 cm Einzelelement)
@@ -1938,8 +1926,20 @@ furniture_groups:
     drawers_bottom: 4
     hinge_side: right
 - id: group_schlafen_kinderbetten
-  name: Schlafzimmer – 2 Kinderbetten (TICAA Hochbett mit Rutsche + Ehrenkind Panorama-Hausbett Lille mit Betthimmel-Set) & 2× IKEA TROFAST Raumteiler unter den Dachschrägen
+  name: Schlafzimmer – Antiker Gründerzeit-Kleiderschrank, 2 Kinderbetten (TICAA Hochbett mit Rutsche + Ehrenkind Panorama-Hausbett Lille) & 2× IKEA TROFAST unter den Dachschrägen
   items:
+  - id: fix_schlafen_antikschrank
+    kind: gruenderzeit_wardrobe
+    label: Antiker Gründerzeit-Kleiderschrank Südwand Schlafzimmer (B=152/138 cm × T=62/55 cm × H=212 cm, plans/schrank.jpg)
+    room: Schlafen
+    x: 1215.0
+    y: 486.6
+    width: 152.0
+    depth: 62.0
+    height: 212.0
+    elevation: 0.0
+    angle_deg: 180
+    comment: Historischer Gründerzeitschrank aus Kind 1 an die hohe Südwand (y = 517,6 cm, H = 466 cm) östlich von Türe B umgezogen, mit > 1,02 m freier Türöffnungszone davor
   - id: fix_bett_ticaa_rutsche
     kind: ticaa_hochbett_rutsche
     label: TICAA Hochbett mit Rutsche (90×200 cm, Kiefer weiß, Westwand)
@@ -1957,7 +1957,7 @@ furniture_groups:
     source_url: https://www.ehrenkind.de/products/betthimmel-set-panorama-hausbett-lille
     room: Schlafen
     x: 1255.2
-    y: 375.0
+    y: 248.0
     width: 211.0
     depth: 101.5
     height: 151.0
@@ -2177,6 +2177,17 @@ furniture_groups:
     height: 16.5
     elevation: 96.0
     angle_deg: 90
+  - id: fix_wc_weidenkorb_klopapier
+    kind: wicker_toilet_paper_basket
+    label: Weidenkorb mit Klopapierrollen auf der Abkofferung neben dem WC-Fenster (29×26×25 cm)
+    room: WC
+    x: 706.5
+    y: 932.5
+    width: 29.0
+    depth: 26.0
+    height: 25.0
+    elevation: 110.0
+    angle_deg: 16
 - id: group_bad_addstoris
   name: Bad – hansgrohe AddStoris Toiletten- & Badelemente weiß matt (Q mit Ablage, 2× Doppelhaken, Ersatzrolle, Abfalleimer, Bürste)
   items:

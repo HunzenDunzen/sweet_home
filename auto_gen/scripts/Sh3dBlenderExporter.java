@@ -66,6 +66,13 @@ public class Sh3dBlenderExporter {
         if ((g.contains("fix_wc_spiegel_rund") || g.contains("fix_bad_spiegelschrank")) && g.contains("opal_led_rim")) {
             return "pbr_led_emitter_warm";
         }
+        if ((g.contains("luminaire_light_dg_j_c1_") || g.contains("luminaire_light_dg_j_c2_"))
+                && (g.contains("_baffle") || g.contains("_emitter"))) {
+            return "pbr_spot_optic_lit";
+        }
+        if (g.contains("luminaire_") && g.contains("_emitter")) {
+            return "pbr_led_emitter_warm";
+        }
         if (g.contains("fix_bad_spiegelschrank") && g.contains("alu_frame")) {
             return "pbr_brushed_alu";
         }
@@ -172,6 +179,8 @@ public class Sh3dBlenderExporter {
                 "Kd 0.96 0.98 0.98\nKs 0.85 0.85 0.85\nd 0.18\n" +
                 "\nnewmtl pbr_led_emitter_warm\n" +
                 "Kd 1.00 0.96 0.88\nKe 1.00 0.95 0.85\nd 1.0\n" +
+                "\nnewmtl pbr_spot_optic_lit\n" +
+                "Kd 1.00 0.95 0.85\nKe 1.00 0.90 0.72\nd 1.0\n" +
                 "\nnewmtl pbr_beige_frosted_glass\n" +
                 "Kd 0.84 0.81 0.77\nKs 0.35 0.35 0.35\nd 0.62\n" +
                 "\nnewmtl pbr_beige_matte_metal\n" +

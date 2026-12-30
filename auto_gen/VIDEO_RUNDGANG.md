@@ -11,15 +11,16 @@ Anleitung zur manuellen (On-Demand-)Erzeugung des vertikalen **`9:16`-Smartphone
 Im Projektordner `C:\repos\sweet_home\auto_gen` ausführen:
 
 ```powershell
-# Empfohlene hohe Qualität via Blender 4.3 Cycles GPU + OIDN (1080x1920, H.264 MP4, ca. 18–22 Min.):
+# 1. Standard-Rundgang via Blender 5.3 Cycles GPU + OIDN (1080x1920, 49,3 s @ 12 fps):
 uv run python scripts/render_blender.py --video
 
-# Alternativ direkt über die virtuelle Umgebung:
-.\.venv\Scripts\python.exe scripts\render_blender.py --video
+# 2. Zusätzliches ausführlicheres 40-Sekunden-Video durch ALLE 9 Räume (1080x1920, exakt 40,0 s @ 15 fps, 576x1024 / 24 Samples):
+uv run python scripts/render_blender.py --video --video-route detailed_40s
 ```
 
-Standard-Ausgabedatei:
-- **`plans_converted/rundgang_wohnung_handy.mp4`** (`1080 × 1920` Hochformat `9:16`, **100 % nativ mit Blender Cycles GPU + OpenImageDenoise gerenderte Einzelbilder ohne `minterpolate`**, `H.264 High Profile`, `CRF 24`, max. `4,2 Mbit/s`, `yuv420p`, `-movflags +faststart`, kompakte Dateigröße `~20–25 MB` für sofortiges Abspielen auf iPhone, Android, WhatsApp/Signal/Telegram).
+Ausgabedateien (`9:16` Full-HD `1080 × 1920`, `H.264 High Profile`, `CRF 24`, `yuv420p`, `+faststart`, ohne `minterpolate`):
+- **`plans_converted/rundgang_wohnung_handy.mp4`** (`49,3 s @ 12 fps`) – Standard-Wohnungsrundgang.
+- **`plans_converted/rundgang_wohnung_ausfuehrlich_40s.mp4`** (`40,0 s @ 15 fps`, `576 × 1024` / `24 Samples`) – **Ausführlicherer 40-Sekunden-Rundgang**, der zusätzlich direkt **in `priv. Arbeiten` und `WC` hineingeht** (Weidenkorb am Fenster, runder LED-Spiegel, `Skygres Bianco`), in der Küche den **Eichen-Dachschrägenschrank** nah zeigt, im Bad die **eingeschalteten Gauben- und Dusch-Spots** samt Dachschrägen-LED-Spiegelschrank einfängt, im Schlafzimmer den **umgezogenen historischen Gründerzeit-Schrank** und das **Ehrenkind-Hausbett `Lille`** zeigt und in `Kind 1` sowie `Kind 2` jeweils auch auf die `PAX`-Schrankwände schwenkt.
 
 ---
 
@@ -29,7 +30,8 @@ Standard-Ausgabedatei:
 |---|---:|---:|---:|---|---:|
 | `preview` | `450 × 800` | `16` + OIDN | `8 fps` (`390` Frames) | `1080 × 1920 @ 8 fps` | **ca. 8 – 10 Min.** |
 | `standard` | `540 × 960` | `20` + OIDN | `10 fps` (`488` Frames) | `1080 × 1920 @ 10 fps` | **ca. 14 – 17 Min.** |
-| `high` *(Default)* | `540 × 960` | `22` + OIDN | `12 fps` (`586` Frames) | `1080 × 1920 @ 12 fps` | **ca. 18 – 22 Min.** |
+| `high` *(Default Standard)* | `540 × 960` | `22` + OIDN | `12 fps` (`592` Frames) | `1080 × 1920 @ 12 fps` | **ca. 18 – 22 Min.** |
+| `detailed` *(Default 40s)* | `576 × 1024` | `24` + OIDN | `15 fps` (`600` Frames) | `1080 × 1920 @ 15 fps` | **ca. 22 – 26 Min.** |
 | `ultra` | `720 × 1280` | `32` + OIDN | `15 fps` (`732` Frames) | `1080 × 1920 @ 15 fps` | **ca. 40 – 50 Min.** |
 
 > **CPU-Fallback ohne Blender:** Das bisherige reine Sweet-Home-3D-Java/Sunflow-Skript [`scripts/render_walkthrough_video.py`](scripts/render_walkthrough_video.py) bleibt weiterhin als Fallback erhalten, während `WALKTHROUGH_KEYFRAMES` und `prepare_walkthrough_temp_sh3d()` von beiden Pipelines gemeinsam genutzt werden.

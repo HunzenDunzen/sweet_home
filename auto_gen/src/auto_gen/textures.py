@@ -1024,4 +1024,49 @@ def generate_neogres_60x60_tile_png(
     return generate_ceramic_tile_png(tile_cm=single_tile_cm, px_per_cm=4.0)
 
 
+def generate_wicker_weave_png(tile_cm: float = 16.0, px_per_cm: float = 24.0) -> tuple[bytes, float, float]:
+    """Generate a seamless natural woven willow/rattan basket texture ('Weidengeflecht') for the WC wicker basket."""
+    n = int(round(tile_cm * px_per_cm))
+    tau = np.float32(2.0 * math.pi)
+    t = (np.arange(n, dtype=np.float32) + 0.5) / np.float32(n)
+    tx, ty = np.meshgrid(t, t)
+
+    # 8 vertical willow stakes x 18 horizontal woven willow rods per 16 cm tile (~0.89 cm willow rod thickness)
+    n_stakes = 8.0
+    n_rods = 18.0
+    stake_idx = np.floor(tx * n_stakes).astype(np.int32)
+    rod_idx = np.floor(ty * n_rods).astype(np.int32)
+    u_cell = (tx * n_stakes) - stake_idx  # [0, 1) across one stake pitch
+    v_cell = (ty * n_rods) - rod_idx      # [0, 1) across one horizontal rod pitch
+
+    # Alternating over/under basketweave phase per (stake_idx + rod_idx) % 2
+    parity = ((stake_idx + rod_idx) % 2).astype(np.float32)
+    arch_phase = np.where(parity > 0.5, np.sin(math.pi * u_cell), 0.35 + 0.65 * np.cos(math.pi * (u_cell - 0.5)))
+
+    # Cylindrical cross-section of horizontal willow rod + deep shadow gap between rows
+    rod_profile = np.maximum(0.0, 1.0 - ((v_cell - 0.5) / 0.44) ** 2) ** 0.55
+    gap_mask = np.abs(v_cell - 0.5) > 0.43
+
+    # Vertical stake peeking through in the 'under' valleys
+    stake_profile = np.maximum(0.0, 1.0 - ((u_cell - 0.5) / 0.24) ** 2) ** 0.6
+    under_valley = (1.0 - parity) * np.exp(-(((u_cell - 0.5) / 0.26) ** 2))
+
+    # Natural rod-to-rod honey-tan willow bark variation + fine longitudinal wood fiber grain
+    rod_tone = (((rod_idx * 7 + stake_idx * 3) % 5) - 2.0) * 0.038
+    fiber = 0.032 * np.sin(tau * (ty * n_rods * 7.0 + 0.2 * np.sin(tau * tx * 4.0)))
+
+    shade = (0.52 + 0.50 * rod_profile * arch_phase + rod_tone + fiber).astype(np.float32)
+    shade = np.where(under_valley > 0.35, 0.46 + 0.42 * stake_profile + fiber * 0.6, shade)
+    shade = np.where(gap_mask, 0.22 + 0.16 * stake_profile, shade)
+    shade = np.clip(shade, 0.18, 1.22)
+
+    # Warm natural unbleached willow / rattan palette (~RGB 186, 146, 98)
+    r = 188.0 * shade + 10.0 * np.maximum(0.0, shade - 0.95)
+    g = 147.0 * shade + 7.0 * np.maximum(0.0, shade - 0.95)
+    b = 98.0 * shade + 4.0 * np.maximum(0.0, shade - 0.95)
+    rgb = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
+    return _encode_rgb_array_to_png(rgb), tile_cm, tile_cm
+
+
+
 

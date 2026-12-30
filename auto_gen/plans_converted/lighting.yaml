@@ -810,11 +810,11 @@ lighting_groups:
     code: DG-F-C1
     kind: light_wall_reading
     product_type: Leseleuchte Bett Nord (h=116cm)
-    label: DG-F-C1 – Wand-Leseleuchte Bett Nord (h=116cm)
+    label: DG-F-C1 – Wand-Leseleuchte Hausbett Nord (h=116cm)
     room: Schlafen
     mount: wall
     x: 1300.0
-    y: 183.5
+    y: 136.0
     width: 8.5
     depth: 12.0
     height: 11.0
@@ -825,11 +825,11 @@ lighting_groups:
     code: DG-F-C2
     kind: light_wall_reading
     product_type: Leseleuchte Bett Süd (h=116cm)
-    label: DG-F-C2 – Wand-Leseleuchte Bett Süd (h=116cm)
+    label: DG-F-C2 – Wand-Leseleuchte Hausbett Süd (h=116cm)
     room: Schlafen
     mount: wall
     x: 1300.0
-    y: 446.0
+    y: 362.0
     width: 8.5
     depth: 12.0
     height: 11.0
@@ -1083,7 +1083,7 @@ lighting_groups:
     code: DG-J-C1
     kind: light_dot28
     product_type: Be_Ge-DO_28_WA (Dot 28 Wet IP44)
-    label: DG-J-C1 Ost – Gerichteter Dusch-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)
+    label: DG-J-C1 Ost – Gerichteter Dusch-Einbaustrahler Dot 28 Wet IP44 (Ø28mm, eingeschaltet)
     room: Bad
     mount: ceiling_recessed
     x: 1170.2
@@ -1091,12 +1091,13 @@ lighting_groups:
     width: 4.2
     depth: 4.2
     height: 4.5
-    power: 0.14
+    power: 0.26
+    switched_on: true
   - id: light_dg_j_c1_e
     code: DG-J-C1
     kind: light_dot28
     product_type: Be_Ge-DO_28_WA (Dot 28 Wet IP44)
-    label: DG-J-C1 West – Gerichteter Dusch-Einbaustrahler Dot 28 Wet IP44 (Ø28mm)
+    label: DG-J-C1 West – Gerichteter Dusch-Einbaustrahler Dot 28 Wet IP44 (Ø28mm, eingeschaltet)
     room: Bad
     mount: ceiling_recessed
     x: 1157.6
@@ -1104,12 +1105,13 @@ lighting_groups:
     width: 4.2
     depth: 4.2
     height: 4.5
-    power: 0.14
+    power: 0.26
+    switched_on: true
   - id: light_dg_j_c2_w
     code: DG-J-C2
     kind: light_dot28
     product_type: Be_Ge-DO_28_WA (Dot 28 Wet IP44)
-    label: DG-J-C2 Ost – Gerichteter Gauben-Einbaustrahler Dot 28 Wet IP44 (Ø28mm) [16° geneigt Richtung östliche Gaubeninnenwand]
+    label: DG-J-C2 Ost – Gerichteter Gauben-Einbaustrahler Dot 28 Wet IP44 (Ø28mm, eingeschaltet) [20° geneigt Richtung östliche Gaubeninnenwand]
     room: Bad
     mount: ceiling_recessed
     x: 1311.7
@@ -1117,14 +1119,15 @@ lighting_groups:
     width: 4.2
     depth: 4.2
     height: 4.5
-    power: 0.16
+    power: 0.26
     angle_deg: 270
-    tilt_deg: 16.0
+    tilt_deg: 20.0
+    switched_on: true
   - id: light_dg_j_c2_e
     code: DG-J-C2
     kind: light_dot28
     product_type: Be_Ge-DO_28_WA (Dot 28 Wet IP44)
-    label: DG-J-C2 West – Gerichteter Gauben-Einbaustrahler Dot 28 Wet IP44 (Ø28mm) [16° geneigt Richtung westliche Gaubeninnenwand]
+    label: DG-J-C2 West – Gerichteter Gauben-Einbaustrahler Dot 28 Wet IP44 (Ø28mm, eingeschaltet) [20° geneigt Richtung westliche Gaubeninnenwand]
     room: Bad
     mount: ceiling_recessed
     x: 1298.7
@@ -1132,6 +1135,7 @@ lighting_groups:
     width: 4.2
     depth: 4.2
     height: 4.5
-    power: 0.16
+    power: 0.26
     angle_deg: 90
-    tilt_deg: 16.0
+    tilt_deg: 20.0
+    switched_on: true

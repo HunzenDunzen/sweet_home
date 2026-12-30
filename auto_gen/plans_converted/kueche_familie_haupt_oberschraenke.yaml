@@ -1,0 +1,408 @@
+# Alternative Küchenplanung Familie Haupt – Variante mit 3× Rahmenglas-Oberschränken statt Eiche-Wandregalbrett
+# Basierend auf: plans/Installationsplan Küche Familie Haupt.pdf (Seiten 1 & 2, Schüller SAA Salona K102L Weiß matt + Messinggriffe)
+# Verwendet für: Alternative Perspektive 2 (`plans_converted/renders_interior/02c_kueche_oberschraenke.png`)
+
+metadata:
+  name: Küche Familie Haupt – Schüller SAA Salona (Variante mit Rahmenglas-Oberschränken statt Regalbrett)
+  source_pdf: plans/Installationsplan Küche Familie Haupt.pdf
+  reference: Renate Denk-Haupt - MU11235 (Küchenheld München, KPS.MAX, 28.07.2026)
+  room: Wohnen / Essen / Kochen
+  units: cm
+  manufacturer: Schüller 2026
+  program: SAA Salona
+  front:
+    code: K102L
+    description: Weiß matt AFP (Anti-Fingerprint)
+    color_hex: '#F3F2EE'
+    shininess: 0.06
+  handle:
+    code: Messing
+    description: Bügelgriff Messing gebürstet
+    color_hex: '#D4AA46'
+    shininess: 0.68
+  worktop:
+    code: Dekton REM
+    description: Cosentino Dekton REM (Slab-Textur aus plans/slab.jpg)
+    texture: dekton_rem
+    texture_file: plans/slab.jpg
+    slab_width_cm: 321.6
+    color_hex: '#EAE4D8'
+    shininess: 0.14
+    thickness_cm: 4.0
+    work_height_cm: 94.0
+  plinth:
+    height_cm: 10.0
+    color_hex: '#E5E3DD'
+  anchor:
+    west_wall_x: 30.0
+    south_wall_y: 730.3
+  rotated_180: true
+furniture_groups:
+- id: group_kueche_wandzeile
+  name: Schüller Küche – Wandzeile West mit 3× Rahmenglas-Oberschränken (SAA Salona)
+  items:
+  - id: kueche_passleiste_nord
+    kind: kitchen_tall_filler
+    label: Passleiste Süd 5 cm
+    room: Wohnen / Essen / Kochen
+    x: 59.25
+    y: 727.8
+    width: 5.0
+    depth: 58.5
+    height: 238.0
+    elevation: 0.0
+    angle_deg: 270
+    front_color_hex: '#F3F2EE'
+    plinth_color_hex: '#E5E3DD'
+  - id: kueche_hs_30_apotheker
+    kind: kitchen_tall_cabinet
+    label: Hochschrank 30 cm (Apotheker/Vorrat)
+    room: Wohnen / Essen / Kochen
+    x: 59.25
+    y: 710.3
+    width: 30.0
+    depth: 58.5
+    height: 238.0
+    elevation: 0.0
+    angle_deg: 270
+    front_color_hex: '#F3F2EE'
+    handle_color_hex: '#D4AA46'
+    plinth_color_hex: '#E5E3DD'
+  - id: kueche_hs_60_vorrat
+    kind: kitchen_tall_cabinet
+    label: Hochschrank 60 cm (Vorrat)
+    room: Wohnen / Essen / Kochen
+    x: 59.25
+    y: 665.3
+    width: 60.0
+    depth: 58.5
+    height: 238.0
+    elevation: 0.0
+    angle_deg: 270
+    front_color_hex: '#F3F2EE'
+    handle_color_hex: '#D4AA46'
+    plinth_color_hex: '#E5E3DD'
+  - id: kueche_hs_60_backofen
+    kind: kitchen_tall_oven
+    label: Geräte-Hochschrank 60 cm (Backofen & Kompaktgerät)
+    room: Wohnen / Essen / Kochen
+    x: 59.25
+    y: 605.3
+    width: 60.0
+    depth: 58.5
+    height: 238.0
+    elevation: 0.0
+    angle_deg: 270
+    front_color_hex: '#F3F2EE'
+    handle_color_hex: '#D4AA46'
+    plinth_color_hex: '#E5E3DD'
+  - id: kueche_hs_75_kuehlschrank
+    kind: kitchen_tall_cabinet
+    label: Kühl-/Gefrier-Hochschrank 75 cm (inkl. Wangen)
+    room: Wohnen / Essen / Kochen
+    x: 59.25
+    y: 537.05
+    width: 76.5
+    depth: 58.5
+    height: 238.0
+    elevation: 0.0
+    angle_deg: 270
+    front_color_hex: '#F3F2EE'
+    handle_color_hex: '#D4AA46'
+    plinth_color_hex: '#E5E3DD'
+  - id: kueche_us_80_1
+    kind: kitchen_base_drawers
+    label: Auszugs-Unterschrank 80 cm
+    room: Wohnen / Essen / Kochen
+    x: 60.0
+    y: 458.8
+    width: 80.0
+    depth: 60.0
+    height: 90.0
+    omit_worktop: true
+    elevation: 0.0
+    angle_deg: 270
+    front_color_hex: '#F3F2EE'
+    handle_color_hex: '#D4AA46'
+    worktop_texture: dekton_rem
+    worktop_color_hex: '#EAE4D8'
+    plinth_color_hex: '#E5E3DD'
+  - id: kueche_us_80_kochfeld
+    kind: kitchen_base_cooktop
+    label: Kochstellen-Unterschrank 80 cm (Induktionskochfeld)
+    room: Wohnen / Essen / Kochen
+    x: 60.0
+    y: 378.8
+    width: 80.0
+    depth: 60.0
+    height: 94.65
+    omit_worktop: true
+    elevation: 0.0
+    angle_deg: 270
+    front_color_hex: '#F3F2EE'
+    handle_color_hex: '#D4AA46'
+    worktop_texture: dekton_rem
+    worktop_color_hex: '#EAE4D8'
+    plinth_color_hex: '#E5E3DD'
+  - id: kueche_us_80_3
+    kind: kitchen_base_drawers
+    label: Auszugs-Unterschrank 80 cm
+    room: Wohnen / Essen / Kochen
+    x: 60.0
+    y: 298.8
+    width: 80.0
+    depth: 60.0
+    height: 90.0
+    omit_worktop: true
+    elevation: 0.0
+    angle_deg: 270
+    front_color_hex: '#F3F2EE'
+    handle_color_hex: '#D4AA46'
+    worktop_texture: dekton_rem
+    worktop_color_hex: '#EAE4D8'
+    plinth_color_hex: '#E5E3DD'
+  - id: kueche_us_80_4
+    kind: kitchen_base_drawers
+    label: Auszugs-Unterschrank 80 cm Nord (inkl. Wange)
+    room: Wohnen / Essen / Kochen
+    x: 60.0
+    y: 218.0
+    width: 81.6
+    depth: 60.0
+    height: 90.0
+    omit_worktop: true
+    elevation: 0.0
+    angle_deg: 270
+    front_color_hex: '#F3F2EE'
+    handle_color_hex: '#D4AA46'
+    worktop_texture: dekton_rem
+    worktop_color_hex: '#EAE4D8'
+    plinth_color_hex: '#E5E3DD'
+  - id: kueche_os_glas_1
+    kind: kitchen_upper_glass
+    label: Rahmenglas-Oberschrank 80 cm Süd (2×40 cm, K102L Weiß matt & Messinggriffe)
+    room: Wohnen / Essen / Kochen
+    x: 49.6
+    y: 458.8
+    width: 80.0
+    depth: 39.2
+    height: 90.5
+    elevation: 147.5
+    angle_deg: 270
+    front_color_hex: '#F3F2EE'
+    handle_color_hex: '#D4AA46'
+  - id: kueche_os_glas_2
+    kind: kitchen_upper_glass
+    label: Rahmenglas-Oberschrank 80 cm Mitte (2×40 cm, K102L Weiß matt & Messinggriffe)
+    room: Wohnen / Essen / Kochen
+    x: 49.6
+    y: 378.8
+    width: 80.0
+    depth: 39.2
+    height: 90.5
+    elevation: 147.5
+    angle_deg: 270
+    front_color_hex: '#F3F2EE'
+    handle_color_hex: '#D4AA46'
+  - id: kueche_os_glas_3
+    kind: kitchen_upper_glass
+    label: Rahmenglas-Oberschrank 80 cm Nord (2×40 cm, K102L Weiß matt & Messinggriffe)
+    room: Wohnen / Essen / Kochen
+    x: 49.6
+    y: 298.8
+    width: 80.0
+    depth: 39.2
+    height: 90.5
+    elevation: 147.5
+    angle_deg: 270
+    front_color_hex: '#F3F2EE'
+    handle_color_hex: '#D4AA46'
+  - id: kueche_eichenschrank_schraege
+    kind: kitchen_sloped_oak_vitrine
+    label: Maßgefertigter Dachschrägen-Geschirr- & Vitrinenschrank Eiche massiv geölt (123,2×50,0 cm, H=79,8→184,5 cm)
+    room: Wohnen / Essen / Kochen
+    x: 55.0
+    body_x: 55.0
+    y: 115.4
+    body_y: 115.4
+    width: 123.2
+    depth: 50.0
+    body_depth: 50.0
+    height: 184.5
+    height_low: 79.8
+    elevation: 0.0
+    angle_deg: 270
+    wood_texture: oak_wood
+    handle_color_hex: '#D4AA46'
+    porcelain_color_hex: '#F8F7F3'
+  - id: kueche_wandzeile_arbeitsplatte
+    kind: kitchen_wall_worktop
+    label: Durchgängige Arbeitsplatte Küchenzeile Cosentino Dekton REM (321,6×60,0×4,0 cm)
+    room: Wohnen / Essen / Kochen
+    x: 60.0
+    y: 338.0
+    width: 321.6
+    depth: 60.0
+    height: 4.0
+    elevation: 90.0
+    angle_deg: 270
+    worktop_texture: dekton_rem
+    worktop_color_hex: '#EAE4D8'
+  - id: kueche_nischenrueckwand_dekton_rem
+    kind: kitchen_backsplash
+    label: Nischenrückwand Cosentino Dekton REM bündig bis Unterkante Oberschränke (321,6×53,5 cm, H=94–147,5 cm)
+    room: Wohnen / Essen / Kochen
+    x: 30.9
+    y: 338.0
+    width: 321.6
+    depth: 1.8
+    height: 53.5
+    elevation: 94.0
+    angle_deg: 270
+    worktop_texture: dekton_rem
+    worktop_color_hex: '#EAE4D8'
+- id: group_kueche_insel
+  name: Schüller Küche – Spüleninsel mit Sitztheke (203×119 cm)
+  items:
+  - id: kueche_insel_us_60_nord
+    kind: kitchen_base_drawers
+    label: Insel-Unterschrank Süd 60 cm
+    room: Wohnen / Essen / Kochen
+    x: 222.75
+    y: 510.5
+    width: 61.6
+    depth: 58.5
+    height: 90.0
+    omit_worktop: true
+    elevation: 0.0
+    angle_deg: 90
+    front_color_hex: '#F3F2EE'
+    handle_color_hex: '#D4AA46'
+    worktop_texture: dekton_rem
+    worktop_color_hex: '#EAE4D8'
+    plinth_color_hex: '#E5E3DD'
+  - id: kueche_insel_spuele_80
+    kind: kitchen_island_sink
+    label: Insel-Spülenschrank 80 cm mit Unterbauspüle
+    room: Wohnen / Essen / Kochen
+    x: 222.75
+    y: 439.7
+    width: 80.0
+    depth: 58.5
+    height: 90.0
+    omit_worktop: true
+    elevation: 0.0
+    angle_deg: 90
+    front_color_hex: '#F3F2EE'
+    handle_color_hex: '#D4AA46'
+    worktop_texture: dekton_rem
+    worktop_color_hex: '#EAE4D8'
+    plinth_color_hex: '#E5E3DD'
+  - id: kueche_insel_armatur_edelstahl
+    kind: kitchen_faucet_brushed_steel
+    label: Schlanke Küchenarmatur aus gebürstetem Edelstahl (Ø 20 mm Hochbogenarmatur, Online-3D-Modell)
+    room: Wohnen / Essen / Kochen
+    x: 240.0
+    y: 439.7
+    width: 8.53
+    depth: 14.17
+    height: 28.63
+    elevation: 94.0
+    angle_deg: 90
+  - id: kueche_insel_gsm_60
+    kind: kitchen_base_dishwasher
+    label: Vollintegrierter Geschirrspüler GSM 60 cm (16A)
+    room: Wohnen / Essen / Kochen
+    x: 222.75
+    y: 368.9
+    width: 61.6
+    depth: 58.5
+    height: 90.0
+    omit_worktop: true
+    elevation: 0.0
+    angle_deg: 90
+    front_color_hex: '#F3F2EE'
+    handle_color_hex: '#D4AA46'
+    worktop_texture: dekton_rem
+    worktop_color_hex: '#EAE4D8'
+    plinth_color_hex: '#E5E3DD'
+  - id: kueche_insel_rueck_80
+    kind: kitchen_base_cabinet
+    label: Insel-Rückseitenschrank 80 cm (inkl. Installationsschacht)
+    room: Wohnen / Essen / Kochen
+    x: 282.0
+    y: 500.5
+    width: 81.6
+    depth: 60.0
+    height: 90.0
+    omit_worktop: true
+    elevation: 0.0
+    angle_deg: 270
+    front_color_hex: '#F3F2EE'
+    handle_color_hex: '#D4AA46'
+    worktop_texture: dekton_rem
+    worktop_color_hex: '#EAE4D8'
+    plinth_color_hex: '#E5E3DD'
+  - id: kueche_insel_theke_120
+    kind: kitchen_island_overhang
+    label: Insel-Sitztheke 120 cm (Unterbau & weiße Seitenwange matt)
+    room: Wohnen / Essen / Kochen
+    x: 282.0
+    y: 398.9
+    width: 121.6
+    depth: 60.0
+    height: 90.0
+    omit_worktop: true
+    elevation: 0.0
+    angle_deg: 270
+    front_color_hex: '#F3F2EE'
+    worktop_texture: dekton_rem
+    worktop_color_hex: '#EAE4D8'
+  - id: kueche_insel_arbeitsplatte
+    kind: kitchen_island_worktop
+    label: Durchgängige Insel-Arbeitsplatte Cosentino Dekton REM (203,2×118,5×4,0 cm)
+    room: Wohnen / Essen / Kochen
+    x: 252.75
+    y: 439.7
+    width: 203.2
+    depth: 118.5
+    height: 4.0
+    elevation: 90.0
+    angle_deg: 90
+    worktop_texture: dekton_rem
+    worktop_color_hex: '#EAE4D8'
+- id: group_kueche_barhocker
+  name: Kücheninsel – 2× Barhocker Webstoff Braun / Eisen (Online-3D-Modell)
+  items:
+  - id: kueche_barhocker_nord
+    kind: midyou_barstool
+    label: Barhocker Webstoff Braun / Eisen (Süd, Online-3D-Modell)
+    room: Wohnen / Essen / Kochen
+    source_url: https://www.xxxlutz.de/p/mid-you-barhocker-webstoff-braun-eisen-002381037301
+    sku: 002381037301
+    x: 318.0
+    y: 428.4
+    width: 44.0
+    depth: 46.0
+    height: 86.0
+    elevation: 0.0
+    angle_deg: 90
+    fabric_texture: brown_woven_fabric
+    fabric_color_hex: '#704F3A'
+    frame_color_hex: '#1A1C1E'
+  - id: kueche_barhocker_sued
+    kind: midyou_barstool
+    label: Barhocker Webstoff Braun / Eisen (Nord, Online-3D-Modell)
+    room: Wohnen / Essen / Kochen
+    source_url: https://www.xxxlutz.de/p/mid-you-barhocker-webstoff-braun-eisen-002381037301
+    sku: 002381037301
+    x: 318.0
+    y: 372.4
+    width: 44.0
+    depth: 46.0
+    height: 86.0
+    elevation: 0.0
+    angle_deg: 90
+    fabric_texture: brown_woven_fabric
+    fabric_color_hex: '#704F3A'
+    frame_color_hex: '#1A1C1E'

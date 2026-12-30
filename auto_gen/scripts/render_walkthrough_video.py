@@ -71,12 +71,12 @@ WALKTHROUGH_KEYFRAMES: list[tuple[float, float, float, float, float, float, floa
     (30.9, 1255.0, 734.0, 144.0, 1175.0, 890.0, 106.0, 76.0),
     (32.3, 1272.0, 742.0, 144.0, 1380.0, 850.0, 122.0, 76.0),
     (33.5, 1250.6, 651.3, 145.0, 1110.0, 495.0, 140.0, 73.0),
-    # 8. Cross Flur into Schlafzimmer through open Door B (1067.1, 525.1) -> TROFAST, TICAA & Ehrenkind Hausbett Lille!
+    # 8. Cross Flur into Schlafzimmer through open Door B (1067.1, 525.1) -> TROFAST, TICAA, Ehrenkind Lille & Gruenderzeitschrank!
     (34.6, 1135.0, 586.0, 146.0, 1060.0, 390.0, 132.0, 73.0),
     (35.7, 1067.1, 525.1, 145.0, 1025.0, 210.0, 112.0, 75.0),
     (37.3, 1122.0, 355.0, 142.0, 965.0, 115.0, 84.0, 76.0),
-    (38.8, 1118.0, 232.0, 138.0, 1030.0, 100.0, 78.0, 77.0),
-    (40.1, 1115.0, 295.0, 140.0, 1255.0, 375.0, 92.0, 76.0),
+    (38.8, 1118.0, 232.0, 138.0, 1255.0, 248.0, 92.0, 77.0),
+    (40.1, 1105.0, 315.0, 141.0, 1215.0, 486.0, 118.0, 76.0),
     (41.3, 1067.1, 525.1, 145.0, 1340.0, 575.0, 144.0, 73.0),
     # 9. Cross Flur into Kind 1 through open Door A (1387.3, 525.1): double bed next to dark beam & antique wardrobe
     (42.4, 1265.0, 586.0, 146.0, 1435.0, 420.0, 136.0, 73.0),
@@ -86,6 +86,66 @@ WALKTHROUGH_KEYFRAMES: list[tuple[float, float, float, float, float, float, floa
     # 10. Finale through open Door F (1465.4, 588.4) into Kind 2 (light-wood PAX with 4 drawers & South Gaube)
     (47.5, 1495.0, 598.0, 145.0, 1620.0, 560.0, 132.0, 75.0),
     (49.3, 1538.0, 668.0, 144.0, 1565.0, 915.0, 122.0, 76.0),
+]
+
+# Detailed 40.0s walkthrough trajectory ('ausführlicheres 40s Video') entering ALL 9 rooms and showcasing every
+# architectural & interior detail (including entering priv. Arbeiten & WC with wicker basket, Bad with switched-on
+# Gaube & shower spots + sloped LED mirror cabinet, Kitchen sloped oak vitrine, and Schlafzimmer with moved
+# Gruenderzeit wardrobe + Ehrenkind Hausbett Lille):
+DETAILED_40S_KEYFRAMES: list[tuple[float, float, float, float, float, float, float, float]] = [
+    # 1. Flur Eingang -> Messing-Lichtvoute an der Nordwand, 18°-Spots & Gründerzeittüren (0.0 – 2.8s)
+    (0.0, 845.0, 588.0, 147.0, 510.0, 548.0, 172.0, 75.0),
+    (2.0, 479.7, 587.0, 147.0, 260.0, 560.0, 136.0, 75.0),
+    (2.8, 345.0, 578.0, 148.0, 205.0, 720.0, 130.0, 75.0),
+    # 2. Loggia / Terrasse (+10 cm Holzrost, Dachüberstand, eingebaute Holzbank & Bistro-Set) (2.8 – 6.0s)
+    (3.7, 238.0, 665.0, 150.0, 180.0, 860.0, 122.0, 76.0),
+    (4.8, 252.0, 764.0, 156.0, 85.0, 862.0, 118.0, 79.0),
+    (6.0, 204.0, 736.0, 152.0, 160.0, 470.0, 134.0, 76.0),
+    # 3. Küche im Detail (Spüleninsel, Dekton REM, beleuchtete Regal-Deko & Eiche-Dachschrägenschrank) (6.0 – 10.6s)
+    (6.9, 245.0, 615.0, 150.0, 135.0, 425.0, 134.0, 77.0),
+    (8.0, 378.0, 520.0, 150.0, 105.0, 415.0, 136.0, 78.0),
+    (9.3, 368.0, 335.0, 148.0, 52.0, 338.0, 142.0, 76.0),
+    (10.6, 166.0, 262.0, 140.0, 55.0, 118.0, 124.0, 77.0),
+    # 4. Essbereich (SKOGSTA), 6×4 Jansen-Atelierfenster, DB-703-Träger & Wohnzimmer (Cosima Cord, Regal, Ofen) (10.6 – 16.3s)
+    (12.0, 425.0, 305.0, 148.0, 365.0, 55.0, 150.0, 78.0),
+    (13.5, 468.0, 175.0, 146.0, 725.0, 265.0, 108.0, 78.0),
+    (14.8, 410.0, 435.0, 147.0, 665.0, 445.0, 134.0, 76.0),
+    (15.6, 392.0, 584.0, 147.0, 520.0, 588.0, 140.0, 74.0),
+    (16.3, 479.7, 587.0, 147.0, 551.3, 690.0, 136.0, 74.0),
+    # 5. priv. Arbeiten – Eintritt in das Arbeitszimmer (Schreibtisch, Gaube, Juramarmor-Fensterbrett & Regal) (16.3 – 19.6s)
+    (17.1, 551.3, 652.0, 146.0, 475.0, 880.0, 122.0, 76.0),
+    (18.2, 522.0, 725.0, 145.0, 415.0, 870.0, 118.0, 79.0),
+    (19.0, 551.3, 652.0, 146.0, 620.0, 600.0, 140.0, 74.0),
+    (19.6, 612.0, 594.0, 146.0, 676.4, 710.0, 134.0, 74.0),
+    # 6. WC – Eintritt in den Raum (runder LED-Spiegel, Skygres Bianco, 110cm-Vorwand & Weidenkorb am Fenster) (19.6 – 23.0s)
+    (20.3, 676.4, 652.0, 146.0, 695.0, 835.0, 126.0, 77.0),
+    (21.5, 664.0, 718.0, 145.0, 702.0, 880.0, 118.0, 80.0),
+    (22.4, 676.4, 652.0, 146.0, 880.0, 592.0, 144.0, 74.0),
+    (23.0, 760.0, 590.0, 147.0, 1150.0, 590.0, 146.0, 74.0),
+    # 7. Bad im Detail (eingeschaltete Dusch- & Gauben-Spots, Riffelglas-Dusche, DuraSenja & LED-Spiegelschrank) (23.0 – 28.5s)
+    (23.9, 1155.0, 592.0, 147.0, 1250.6, 685.0, 140.0, 74.0),
+    (24.7, 1250.6, 652.0, 145.0, 1130.0, 735.0, 142.0, 79.0),
+    (25.9, 1248.0, 748.0, 144.0, 1215.0, 915.0, 126.0, 79.0),
+    (27.1, 1254.0, 768.0, 144.0, 1375.0, 835.0, 142.0, 79.0),
+    (28.0, 1250.6, 652.0, 145.0, 1130.0, 555.0, 142.0, 74.0),
+    (28.5, 1160.0, 586.0, 146.0, 1067.1, 490.0, 138.0, 74.0),
+    # 8. Schlafzimmer (2× TROFAST, TICAA-Rutschbett, Ehrenkind-Hausbett Lille & umgezogener Gründerzeit-Schrank) (28.5 – 33.8s)
+    (29.2, 1067.1, 525.1, 145.0, 995.0, 130.0, 118.0, 78.0),
+    (30.2, 1098.0, 405.0, 143.0, 1245.0, 235.0, 110.0, 78.0),
+    (31.3, 1138.0, 225.0, 140.0, 1240.0, 320.0, 116.0, 79.0),
+    (32.5, 1135.0, 248.0, 141.0, 1165.0, 495.0, 132.0, 79.0),
+    (33.2, 1095.0, 415.0, 143.0, 1120.0, 535.0, 140.0, 75.0),
+    (33.8, 1067.1, 525.1, 145.0, 1300.0, 575.0, 142.0, 74.0),
+    # 9. Kind 1 (Doppelbett am dunklen Holzbalken, Nordgaube & Schwenk auf 3,00 m PAX-Kassettenfront-Wand) (33.8 – 37.0s)
+    (34.5, 1245.0, 586.0, 146.0, 1387.3, 510.0, 140.0, 74.0),
+    (35.1, 1387.3, 525.1, 145.0, 1525.0, 175.0, 118.0, 78.0),
+    (36.1, 1378.0, 352.0, 143.0, 1615.0, 475.0, 134.0, 80.0),
+    (37.0, 1387.3, 525.1, 145.0, 1465.4, 588.4, 140.0, 74.0),
+    # 10. Kind 2 (heller Holzbalken, Südgaube & Schwenk auf hellen Holz-PAX mit 4 Schubladen) (37.0 – 40.0s)
+    (37.5, 1425.0, 588.0, 145.0, 1545.0, 680.0, 132.0, 75.0),
+    (38.0, 1465.4, 588.4, 145.0, 1565.0, 910.0, 124.0, 77.0),
+    (39.0, 1555.0, 725.0, 143.0, 1630.0, 760.0, 128.0, 78.0),
+    (40.0, 1560.0, 815.0, 142.0, 1665.0, 545.0, 132.0, 78.0),
 ]
 
 QUALITY_PRESETS: dict[str, tuple[int, int, int, int, int]] = {
@@ -220,9 +280,14 @@ def prepare_walkthrough_temp_sh3d(src_sh3d: Path, dst_sh3d: Path) -> None:
             zout.writestr(name, raw)
 
 
-def generate_camera_frames(fps: int, time_scale: float = 1.0) -> list[tuple[float, float, float, float, float, float]]:
+def generate_camera_frames(
+    fps: int,
+    time_scale: float = 1.0,
+    route: str = "standard",
+) -> list[tuple[float, float, float, float, float, float]]:
     """Interpolate smooth (x, y, z, yaw_deg, pitch_deg, fov_deg) smartphone camera trajectory."""
-    kf = np.asarray(WALKTHROUGH_KEYFRAMES, dtype=np.float64)
+    src_kf = DETAILED_40S_KEYFRAMES if route == "detailed_40s" else WALKTHROUGH_KEYFRAMES
+    kf = np.asarray(src_kf, dtype=np.float64)
     t_nodes = kf[:, 0] * time_scale
     total_dur = float(t_nodes[-1])
     n_frames = max(2, int(round(total_dur * fps)))

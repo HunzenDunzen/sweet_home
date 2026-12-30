@@ -1276,6 +1276,153 @@ def build_sloped_led_mirror_cabinet(
     w.write(out_path)
 
 
+# ==============================================================================
+# 5. WEIDENKORB MIT KLOPAPIERROLLEN (WC NEBEN DEM FENSTER, 29 x 26 x 25 CM)
+# ==============================================================================
+
+def _add_toilet_paper_roll(
+    w: SmoothObjWriter,
+    idx: int,
+    center: tuple[float, float, float],
+    tilt_x_deg: float = 0.0,
+    tilt_z_deg: float = 0.0,
+    yaw_deg: float = 0.0,
+    r_outer: float = 5.7,
+    r_core_out: float = 2.15,
+    r_core_in: float = 1.92,
+    roll_h: float = 9.8,
+) -> None:
+    """Add a realistic 3D toilet paper roll (soft quilted white paper cylinder, layered end faces, kraft cardboard tube
+    & dark hollow core interior) at `center` with arbitrary 3D orientation."""
+    rx = math.radians(tilt_x_deg)
+    rz = math.radians(tilt_z_deg)
+    ry = math.radians(yaw_deg)
+    cx, sx = math.cos(rx), math.sin(rx)
+    cz, sz = math.cos(rz), math.sin(rz)
+    cy, sy = math.cos(ry), math.sin(ry)
+
+    def _xf(px: np.ndarray, py: np.ndarray, pz: np.ndarray) -> np.ndarray:
+        # Rotate around X, then Z, then Y, and translate to center
+        y1 = py * cx - pz * sx
+        z1 = py * sx + pz * cx
+        x2 = px * cz - y1 * sz
+        y2 = px * sz + y1 * cz
+        x3 = x2 * cy + z1 * sy + center[0]
+        y3 = y2 + center[1]
+        z3 = -x2 * sy + z1 * cy + center[2]
+        return np.stack([x3, y3, z3], axis=-1)
+
+    n_th = 32
+    n_h = 10
+    th = np.linspace(0.0, 2.0 * math.pi, n_th)
+    ys = np.linspace(-0.5 * roll_h, 0.5 * roll_h, n_h)
+    tg, yg = np.meshgrid(th, ys, indexing="ij")
+
+    # Subtle soft-tissue plumpness & gentle paper sheet edge bevel
+    edge_soft = 1.0 - 0.028 * (np.abs(yg) / (0.5 * roll_h)) ** 4
+    r_paper = r_outer * edge_soft * (1.0 + 0.008 * np.sin(3.0 * tg))
+    pos_out = _xf(r_paper * np.cos(tg), yg, r_paper * np.sin(tg))
+    uv_out = np.stack([(r_outer * tg) / 16.0, (yg + 0.5 * roll_h) / 16.0], axis=-1)
+    w.add_grid_patch(f"tp_roll_{idx}_outer", "white", pos_out, uv_out, flip_winding=True)
+
+    # Top & bottom annular paper end faces (`r_core_out .. r_outer`) with subtle concentric ply rings
+    rs = np.linspace(r_core_out, r_outer * 0.972, 8)
+    tg_e, rg_e = np.meshgrid(th, rs, indexing="ij")
+    ply_ripple = 0.06 * np.sin(rg_e * 9.0)
+    for sign_y, tag in ((1.0, "top"), (-1.0, "bot")):
+        ye = sign_y * (0.5 * roll_h - 0.05) + sign_y * ply_ripple
+        pos_end = _xf(rg_e * np.cos(tg_e), ye, rg_e * np.sin(tg_e))
+        uv_end = np.stack([rg_e * np.cos(tg_e) / 12.0, rg_e * np.sin(tg_e) / 12.0], axis=-1)
+        w.add_grid_patch(f"tp_roll_{idx}_end_{tag}", "bone", pos_end, uv_end, flip_winding=(sign_y < 0))
+
+        # Kraft cardboard core rim (`r_core_in .. r_core_out`) protruding 0.8 mm cleanly inside paper roll
+        rs_c = np.linspace(r_core_in, r_core_out, 3)
+        tg_c, rg_c = np.meshgrid(th, rs_c, indexing="ij")
+        yc = np.full_like(rg_c, sign_y * (0.5 * roll_h + 0.03))
+        pos_crim = _xf(rg_c * np.cos(tg_c), yc, rg_c * np.sin(tg_c))
+        uv_crim = np.stack([tg_c / (2.0 * math.pi), (rg_c - r_core_in) / 2.0], axis=-1)
+        w.add_grid_patch(f"tp_roll_{idx}_corerim_{tag}", "bronze", pos_crim, uv_crim, flip_winding=(sign_y < 0))
+
+    # Inner kraft cardboard cylinder wall (`r_core_in`, facing inward toward center axis!)
+    ys_c = np.linspace(-0.5 * roll_h, 0.5 * roll_h, 5)
+    tg_in, yg_in = np.meshgrid(th, ys_c, indexing="ij")
+    pos_cin = _xf(r_core_in * np.cos(tg_in), yg_in, r_core_in * np.sin(tg_in))
+    uv_cin = np.stack([tg_in / math.pi, (yg_in + 0.5 * roll_h) / 10.0], axis=-1)
+    w.add_grid_patch(f"tp_roll_{idx}_core_inner", "bronze", pos_cin, uv_cin, flip_winding=False)
+
+    # Dark recessed shadow disk mid-way inside tube so hollow center reads dark & deep
+    rs_d = np.linspace(0.02, r_core_in * 0.98, 3)
+    tg_d, rg_d = np.meshgrid(th, rs_d, indexing="ij")
+    pos_dark = _xf(rg_d * np.cos(tg_d), np.zeros_like(rg_d), rg_d * np.sin(tg_d))
+    w.add_grid_patch(f"tp_roll_{idx}_core_shadow", "charcoal", pos_dark, np.zeros((*rg_d.shape, 2)), flip_winding=False)
+
+
+def build_wicker_toilet_paper_basket(out_path: Path) -> None:
+    """Build `wicker_toilet_paper_basket.obj` (woven natural willow Weidenkorb filled with 6 toilet paper rolls)."""
+    w = SmoothObjWriter("Geflochtener Weidenkorb mit Klopapierrollen (29x26x25 cm)")
+    rep_cm = 16.0
+    h_basket = 17.8
+
+    # 1. Woven oval flared willow basket wall (outer & inner surfaces with 3D basketweave relief)
+    n_u = 64
+    n_v = 28
+    th = np.linspace(0.0, 2.0 * math.pi, n_u)
+    vf = np.linspace(0.0, 1.0, n_v)
+    tg, vg = np.meshgrid(th, vf, indexing="ij")
+
+    # Gentle organic flare from oval base (rx=10.4, rz=9.2) to wider top opening (rx=13.8, rz=12.3)
+    flare = vg**0.78
+    rx_mid = 10.4 + 3.4 * flare
+    rz_mid = 9.2 + 3.1 * flare
+    py = vg * h_basket
+
+    # 3D woven willow relief: 20 vertical stakes around perimeter x 16 horizontal willow rows
+    weave_3d = 0.24 * np.sin(16.0 * math.pi * vg) * np.cos(20.0 * tg) + 0.14 * np.cos(32.0 * math.pi * vg)
+    wall_half_th = 0.55
+
+    for sign_w, tag, flip_w in ((1.0, "outer", True), (-1.0, "inner", False)):
+        rx_s = rx_mid + sign_w * (wall_half_th + weave_3d * 0.7)
+        rz_s = rz_mid + sign_w * (wall_half_th + weave_3d * 0.7)
+        pos_w = np.stack([rx_s * np.cos(tg), py, rz_s * np.sin(tg)], axis=-1)
+        perim_approx = 12.2 * tg
+        uv_w = np.stack([perim_approx / rep_cm, py / rep_cm], axis=-1)
+        w.add_grid_patch(f"wicker_wall_{tag}", "tan", pos_w, uv_w, flip_winding=flip_w)
+
+    # Woven basket floor disk
+    rs_b = np.linspace(0.1, 1.0, 8)
+    tg_b, rg_b = np.meshgrid(th, rs_b, indexing="ij")
+    pos_bot = np.stack([10.4 * rg_b * np.cos(tg_b), np.full_like(rg_b, 0.7), 9.2 * rg_b * np.sin(tg_b)], axis=-1)
+    uv_bot = np.stack([10.4 * rg_b * np.cos(tg_b) / rep_cm, 9.2 * rg_b * np.sin(tg_b) / rep_cm], axis=-1)
+    w.add_grid_patch("wicker_floor_in", "tan", pos_bot, uv_bot, flip_winding=False)
+    pos_bot_out = pos_bot.copy()
+    pos_bot_out[..., 1] = 0.0
+    w.add_grid_patch("wicker_floor_out", "tan", pos_bot_out, uv_bot, flip_winding=True)
+
+    # 2. Thick braided willow rope top rim (`Y = h_basket`) + two arched braided side carry handles!
+    rim_pts = np.stack([13.85 * np.cos(th), np.full_like(th, h_basket + 0.35), 12.35 * np.sin(th)], axis=-1)
+    w.add_tube_along_curve("wicker_braided_rim", "tan", rim_pts, radius=0.92, n_sides=12, rep_cm=rep_cm)
+
+    for sign_x, htag in ((-1.0, "left"), (1.0, "right")):
+        s_h = np.linspace(-1.0, 1.0, 22)
+        ang_h = (0.0 if sign_x > 0 else math.pi) + s_h * 0.34
+        hx_c = 13.95 * np.cos(ang_h)
+        hz_c = 12.45 * np.sin(ang_h)
+        hy_c = (h_basket + 0.4) + 3.6 * np.cos(0.5 * math.pi * s_h) ** 1.2
+        w.add_tube_along_curve(f"wicker_handle_{htag}", "tan", np.stack([hx_c, hy_c, hz_c], axis=-1), radius=0.68, n_sides=10, rep_cm=rep_cm)
+
+    # 3. Six fluffy white toilet paper rolls stacked naturally inside & peeking above the woven willow basket
+    # Lower layer tucked cleanly inside basket base
+    _add_toilet_paper_roll(w, 1, center=(-3.5, 6.6, -1.5), tilt_x_deg=4.0, tilt_z_deg=-3.0, yaw_deg=15.0, r_outer=5.3)
+    _add_toilet_paper_roll(w, 2, center=(3.6, 6.6, 1.4), tilt_x_deg=-4.0, tilt_z_deg=5.0, yaw_deg=-20.0, r_outer=5.3)
+    # Upper visible layer peeking proudly above the 18.2 cm braided rim (showing both upright & tilted cores!)
+    _add_toilet_paper_roll(w, 3, center=(-4.8, 15.8, 2.5), tilt_x_deg=16.0, tilt_z_deg=12.0, yaw_deg=24.0, r_outer=5.5)
+    _add_toilet_paper_roll(w, 4, center=(4.7, 16.0, -2.2), tilt_x_deg=-14.0, tilt_z_deg=-15.0, yaw_deg=-18.0, r_outer=5.5)
+    _add_toilet_paper_roll(w, 5, center=(0.4, 17.6, 3.8), tilt_x_deg=64.0, tilt_z_deg=10.0, yaw_deg=16.0, r_outer=5.5)
+    _add_toilet_paper_roll(w, 6, center=(-0.3, 18.3, -4.0), tilt_x_deg=-22.0, tilt_z_deg=8.0, yaw_deg=42.0, r_outer=5.5)
+
+    w.write(out_path)
+
+
 def main() -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     left_p = ASSETS_DIR / "bolia_cosima_left.obj"
@@ -1283,6 +1430,7 @@ def main() -> None:
     lille_p = ASSETS_DIR / "ehrenkind_hausbett_lille_betthimmel.obj"
     lumos_p = ASSETS_DIR / "keuco_royal_lumos_90.obj"
     sloped_led_p = ASSETS_DIR / "bad_spiegelschrank_dachschraege_led.obj"
+    basket_p = ASSETS_DIR / "wicker_toilet_paper_basket.obj"
     kura_src = ASSETS_DIR / "ikea_kura_baldachin_ccby.obj"
 
     build_bolia_cosima_module("left", left_p)
@@ -1290,8 +1438,9 @@ def main() -> None:
     build_ehrenkind_hausbett_lille(lille_p, kura_src)
     build_keuco_royal_lumos_90(lumos_p)
     build_sloped_led_mirror_cabinet(sloped_led_p)
+    build_wicker_toilet_paper_basket(basket_p)
 
-    for p in (left_p, right_p, lille_p, lumos_p, sloped_led_p):
+    for p in (left_p, right_p, lille_p, lumos_p, sloped_led_p, basket_p):
         lines = p.read_text(encoding="ascii").splitlines()
         vs = [[float(x) for x in l.split()[1:4]] for l in lines if l.startswith("v ")]
         n_f = sum(1 for l in lines if l.startswith("f "))

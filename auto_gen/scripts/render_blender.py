@@ -20,6 +20,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import os
@@ -28,13 +29,22 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 from pathlib import Path
 
 import imageio_ffmpeg
 import yaml
 
 REPO_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_DIR / "src"))
 sys.path.insert(0, str(REPO_DIR / "scripts"))
+from auto_gen.yaml_to_sh3d import (  # noqa: E402
+    AssetBundler,
+    build_home_xml,
+    find_furniture_jar,
+    load_merged_plan,
+    serialize_home_xml,
+)
 from check_sh3d_native import find_java_exe, find_sh3d_dir  # noqa: E402
 from render_walkthrough_video import (  # noqa: E402
     generate_camera_frames,
@@ -42,16 +52,17 @@ from render_walkthrough_video import (  # noqa: E402
 )
 
 DEFAULT_BLENDER_CANDIDATES = [
-    Path(r"C:\tools\Blender\blender-4.3.2-windows-x64\blender.exe"),
+    Path(r"C:\tools\Blender\blender-5.3.1-windows-x64\blender.exe"),
+    Path(r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"),
     Path(r"C:\Program Files\Blender Foundation\Blender 4.3\blender.exe"),
-    Path(r"C:\Program Files\Blender Foundation\Blender 4.2\blender.exe"),
 ]
 
 # Exact 15 interior gallery camera definitions matching Sh3dNativeCheck.java:
 # (filename, x_cm, y_cm, z_cm, yaw_deg, pitch_deg, hfov_deg)
 INTERIOR_GALLERY_VIEWS: list[tuple[str, float, float, float, float, float, float]] = [
     ("01_wohnen_gesamt.png", 141.0, 60.0, 148.0, 316.0, 1.5, 92.0),
-    ("02_kueche_dekton_rem.png", 431.0, 278.0, 152.0, 67.0, 4.0, 84.0),
+    ("02_kueche_dekton_rem.png", 431.0, 278.0, 152.0, 74.0, 4.0, 92.0),
+    ("02b_kueche_eichenschrank.png", 168.0, 258.0, 136.0, 138.0, 5.0, 82.0),
     ("03_wohnzimmer_atelierfenster.png", 402.0, 483.0, 152.0, 182.0, 1.5, 94.0),
     ("04_schlafen_gauben.png", 1067.0, 505.0, 145.0, 180.0, 1.0, 96.0),
     ("04b_schlafen_kinderbetten.png", 1175.0, 105.0, 136.0, 16.0, 4.0, 98.0),
@@ -72,6 +83,7 @@ VIDEO_PRESETS: dict[str, tuple[int, int, int, int]] = {
     "preview": (450, 800, 8, 16),
     "standard": (540, 960, 10, 20),
     "high": (540, 960, 12, 22),
+    "detailed": (576, 1024, 15, 24),
     "ultra": (720, 1280, 15, 32),
 }
 
@@ -352,29 +364,146 @@ def render_photos(
             }
         )
 
-    if not views:
+    alt_fname = "02c_kueche_oberschraenke.png"
+    want_alt_kueche = not tokens or any(alt_fname.startswith(t) or f"_{t}" in alt_fname for t in tokens)
+
+    if not views and not want_alt_kueche:
         print("[WARN] No views matched filter.")
         return
 
     plan_yaml = sh3d_file.with_suffix(".yaml")
     daylight_portals = extract_daylight_portals(plan_yaml)
-    spec = {
-        "obj_path": str(obj_file),
-        "lights_json": str(lights_json),
-        "lighting_yaml_map": lighting_map,
-        "daylight_portals": daylight_portals,
-        "width": width,
-        "height": height,
-        "samples": samples,
-        "adaptive_threshold": 0.02,
-        "denoise_prefilter": "ACCURATE",
-        "fast_gi_mode": False,
-        "save_blend_path": str(sh3d_file.with_suffix(".blend")),
-        "views": views,
-    }
+    if views:
+        spec = {
+            "obj_path": str(obj_file),
+            "lights_json": str(lights_json),
+            "lighting_yaml_map": lighting_map,
+            "daylight_portals": daylight_portals,
+            "width": width,
+            "height": height,
+            "samples": samples,
+            "adaptive_threshold": 0.02,
+            "denoise_prefilter": "ACCURATE",
+            "fast_gi_mode": False,
+            "save_blend_path": str(sh3d_file.with_suffix(".blend")),
+            "views": views,
+        }
+        t0 = time.perf_counter()
+        run_blender_jobs(blender_exe, spec, cache_dir / "photo_jobs.json")
+        print(f"[DONE] Rendered {len(views)} architectural Blender photos in {time.perf_counter() - t0:.1f}s.")
+
+    if want_alt_kueche:
+        render_alt_kitchen_oberschraenke_photo(
+            plan_yaml=plan_yaml,
+            out_png=interior_dir / alt_fname,
+            blender_exe=blender_exe,
+            sh3d_dir=sh3d_dir,
+            java_exe=java_exe,
+            lighting_map=lighting_map,
+            daylight_portals=daylight_portals,
+            width=width,
+            height=height,
+            samples=samples,
+        )
+
+
+def render_alt_kitchen_oberschraenke_photo(
+    plan_yaml: Path,
+    out_png: Path,
+    blender_exe: Path,
+    sh3d_dir: Path,
+    java_exe: Path,
+    lighting_map: dict[str, dict],
+    daylight_portals: list[dict],
+    width: int = 1200,
+    height: int = 826,
+    samples: int = 96,
+) -> None:
+    """Render alternative Perspective 2 (`02c_kueche_oberschraenke.png`) with the 3 Schüller framed-glass upper cabinets
+    (`kueche_os_glas_1..3`) instead of the oak wall shelf (`kueche_wandregal_eiche`)."""
+    alt_kitchen_yaml = plan_yaml.parent / "kueche_familie_haupt_oberschraenke.yaml"
+    if not alt_kitchen_yaml.is_file():
+        return
+
     t0 = time.perf_counter()
-    run_blender_jobs(blender_exe, spec, cache_dir / "photo_jobs.json")
-    print(f"[DONE] Rendered {len(views)} architectural Blender photos in {time.perf_counter() - t0:.1f}s.")
+    base_plan = load_merged_plan(plan_yaml)
+    alt_kueche_data = yaml.safe_load(alt_kitchen_yaml.read_text(encoding="utf-8")) or {}
+    replace_kitchen_groups = {
+        "group_kueche_wandzeile",
+        "group_kueche_insel",
+        "group_kueche_barhocker",
+        "group_kueche_regal_deko",
+    }
+    plan = copy.deepcopy(base_plan)
+    plan["furniture_groups"] = [
+        g for g in plan.get("furniture_groups", []) if g.get("id") not in replace_kitchen_groups
+    ] + copy.deepcopy(alt_kueche_data.get("furniture_groups", []))
+
+    alt_lighting_map = copy.deepcopy(lighting_map)
+    for grp in plan.get("lighting_groups", []):
+        new_items = []
+        for it in grp.get("items", []):
+            if it.get("id") == "light_dg_e_regal_deko_spot":
+                alt_lighting_map.pop("light_dg_e_regal_deko_spot", None)
+                continue
+            if it.get("id") == "light_dg_e_kueche_led":
+                it = dict(it)
+                it["label"] = "DG-E-K1 – Unterbau-LED-Streifen unter den 3 Rahmenglas-Oberschränken (2,36m)"
+                it["x"] = 47.0
+                it["y"] = 378.8
+                it["width"] = 236.0
+                it["elevation"] = 147.3
+                alt_lighting_map["light_dg_e_kueche_led"] = dict(it)
+            new_items.append(it)
+        grp["items"] = new_items
+
+    with tempfile.TemporaryDirectory(prefix="sh3d_alt_kueche_", ignore_cleanup_errors=True) as tmp_str:
+        tmp_dir = Path(tmp_str)
+        alt_sh3d = tmp_dir / "alt_kueche_oberschraenke.sh3d"
+        bundler = AssetBundler(find_furniture_jar())
+        try:
+            home_el = build_home_xml(plan=plan, bundler=bundler, home_name=alt_sh3d.name)
+            xml_bytes = serialize_home_xml(home_el)
+            with zipfile.ZipFile(alt_sh3d, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr("Home.xml", xml_bytes)
+                zf.writestr("ContentDigests", bundler.build_content_digests())
+                for entry_name, raw_bytes in bundler.entries.items():
+                    zf.writestr(entry_name, raw_bytes)
+        finally:
+            bundler.close()
+
+        alt_cache = tmp_dir / "blender_cache"
+        obj_file, lights_json = export_sh3d_to_blender_cache(
+            alt_sh3d, alt_cache, sh3d_dir, java_exe, force=True
+        )
+        out_png.parent.mkdir(parents=True, exist_ok=True)
+        # Exact Perspective 2 (`02_kueche_dekton_rem.png`) camera for 1:1 comparison:
+        spec = {
+            "obj_path": str(obj_file),
+            "lights_json": str(lights_json),
+            "lighting_yaml_map": alt_lighting_map,
+            "daylight_portals": daylight_portals,
+            "width": width,
+            "height": height,
+            "samples": samples,
+            "adaptive_threshold": 0.02,
+            "denoise_prefilter": "ACCURATE",
+            "fast_gi_mode": False,
+            "views": [
+                {
+                    "output": str(out_png),
+                    "mode": "interior",
+                    "x": 431.0,
+                    "y": 278.0,
+                    "z": 152.0,
+                    "yaw_deg": 74.0,
+                    "pitch_deg": 4.0,
+                    "fov_deg": 92.0,
+                }
+            ],
+        }
+        run_blender_jobs(blender_exe, spec, tmp_dir / "alt_kueche_job.json")
+    print(f"[DONE] Rendered alternative Perspective 2 ({out_png.name}) in {time.perf_counter() - t0:.1f}s.")
 
 
 def render_walkthrough_video(
@@ -386,18 +515,20 @@ def render_walkthrough_video(
     lighting_map: dict[str, dict],
     quality: str = "high",
     time_scale: float = 1.0,
+    route: str = "standard",
 ) -> None:
     rw, rh, fps, samples = VIDEO_PRESETS[quality]
-    frames = generate_camera_frames(fps=fps, time_scale=time_scale)
+    frames = generate_camera_frames(fps=fps, time_scale=time_scale, route=route)
     n_frames = len(frames)
     dur_s = n_frames / float(fps)
 
     print("=" * 84)
-    print("Blender 4.3 Cycles GPU Smartphone Walkthrough Video (9:16 Full-HD 1080x1920)")
+    print("Blender 5.3 Cycles GPU Smartphone Walkthrough Video (9:16 Full-HD 1080x1920)")
     print(f"  Source .sh3d   : {sh3d_file}")
     print(f"  Output .mp4    : {out_mp4}")
+    print(f"  Camera route   : {route} ({dur_s:.2f} s)")
     print(f"  Quality preset : {quality} (Cycles GPU {rw}x{rh} @ {fps} fps, {samples} samples + OIDN -> 1080x1920)")
-    print(f"  Frames         : {n_frames} native frames ({dur_s:.1f} s, NO minterpolate optical-flow)")
+    print(f"  Frames         : {n_frames} native frames ({dur_s:.2f} s, NO minterpolate optical-flow)")
     print("=" * 84)
 
     t0 = time.perf_counter()
@@ -497,15 +628,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force-export", action="store_true", help="Force re-exporting .sh3d to .blender_cache")
     parser.add_argument("--video", action="store_true", help="Render 9:16 Full-HD smartphone walkthrough video via Blender")
     parser.add_argument(
+        "--video-route",
+        choices=("standard", "detailed_40s"),
+        default="standard",
+        help="Walkthrough camera route: 'standard' (49.3s) or 'detailed_40s' (40.0s entering all 9 rooms in detail)",
+    )
+    parser.add_argument(
         "--video-output",
-        default="plans_converted/rundgang_wohnung_handy.mp4",
-        help="Output walkthrough MP4 path (default: plans_converted/rundgang_wohnung_handy.mp4)",
+        default=None,
+        help="Output walkthrough MP4 path (defaults to rundgang_wohnung_handy.mp4 or rundgang_wohnung_ausfuehrlich_40s.mp4)",
     )
     parser.add_argument(
         "--video-quality",
-        choices=("preview", "standard", "high", "ultra"),
-        default="high",
-        help="Walkthrough video quality preset (default: high)",
+        choices=("preview", "standard", "high", "detailed", "ultra"),
+        default=None,
+        help="Walkthrough video quality preset (default: 'detailed' for detailed_40s, else 'high')",
     )
     parser.add_argument("--time-scale", type=float, default=1.0, help="Walkthrough duration multiplier (default: 1.0)")
     parser.add_argument("--blender", default=None, help="Path to Blender 4.2+ executable")
@@ -541,7 +678,14 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     if args.video:
-        out_mp4 = (REPO_DIR / args.video_output).resolve() if not Path(args.video_output).is_absolute() else Path(args.video_output).resolve()
+        default_mp4 = (
+            "plans_converted/rundgang_wohnung_ausfuehrlich_40s.mp4"
+            if args.video_route == "detailed_40s"
+            else "plans_converted/rundgang_wohnung_handy.mp4"
+        )
+        vid_out_str = args.video_output or default_mp4
+        vid_qual = args.video_quality or ("detailed" if args.video_route == "detailed_40s" else "high")
+        out_mp4 = (REPO_DIR / vid_out_str).resolve() if not Path(vid_out_str).is_absolute() else Path(vid_out_str).resolve()
         render_walkthrough_video(
             sh3d_file=sh3d_file,
             out_mp4=out_mp4,
@@ -549,8 +693,9 @@ def main(argv: list[str] | None = None) -> int:
             sh3d_dir=sh3d_dir,
             java_exe=java_exe,
             lighting_map=lighting_map,
-            quality=args.video_quality,
+            quality=vid_qual,
             time_scale=args.time_scale,
+            route=args.video_route,
         )
 
     return 0

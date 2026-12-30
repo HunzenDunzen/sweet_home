@@ -51,6 +51,7 @@ from .models_3d import (
     build_skogsta_table_obj,
     build_sloped_beam_bapi_obj,
     build_sloped_mirror_cabinet_obj,
+    build_sloped_oak_vitrine_cabinet_obj,
     build_spotlight_shield_obj,
     build_steel_h_beam_lower_obj,
     build_stone_windowsill_obj,
@@ -83,6 +84,7 @@ from .textures import (
     generate_skygres_bianco_tile_png,
     generate_terrace_wood_deck_png,
     generate_vertical_staebchen_tile_png,
+    generate_wicker_weave_png,
 )
 
 DEFAULT_WALL_HEIGHT_CM = 257.0
@@ -1626,6 +1628,8 @@ def build_home_xml(
                 png_b, tw, th = generate_skygres_bianco_tile_png()
             elif tex_key == "neogres_60x60":
                 png_b, tw, th = generate_neogres_60x60_tile_png()
+            elif tex_key == "wicker_weave":
+                png_b, tw, th = generate_wicker_weave_png()
             else:
                 raise ValueError(f"Unknown custom material texture key: {tex_key}")
             material_tex_cache[tex_key] = (bundler.register_raw(png_b), tw, th)
@@ -1689,6 +1693,70 @@ def build_home_xml(
                 etree.SubElement(fx_el, "material", name="navy_blue", color=fab_hex, shininess=fab_shine)
             etree.SubElement(fx_el, "material", name="dkblue", color=seam_hex, shininess="0.0")
             etree.SubElement(fx_el, "material", name="charcoal", color="FF1E2022", shininess="0.06")
+            return
+
+        if kind == "kitchen_sloped_oak_vitrine":
+            body_depth = float(fx.get("body_depth", fx.get("depth", 50.0)))
+            height_high = float(fx.get("height", 184.5))
+            height_low = float(fx.get("height_low", 79.8))
+            mkey = (
+                kind,
+                round(width_val, 2),
+                round(body_depth, 2),
+                round(height_high, 2),
+                round(height_low, 2),
+            )
+            if mkey not in custom_mesh_cache:
+                raw_obj, tot_depth = build_sloped_oak_vitrine_cabinet_obj(
+                    width=width_val,
+                    body_depth=body_depth,
+                    height_high=height_high,
+                    height_low=height_low,
+                )
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj), tot_depth)
+            model_id, model_size, tot_depth = custom_mesh_cache[mkey]
+            # Shift center outward by half the handle projection so back face stays flush with wall
+            extra_front = 0.5 * (tot_depth - body_depth)
+            eff_x = float(fx.get("body_x", fx["x"])) - math.sin(angle) * extra_front
+            eff_y = float(fx.get("body_y", fx["y"])) + math.cos(angle) * extra_front
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(
+                    fx.get(
+                        "label",
+                        "Maßgefertigter Dachschrägen-Geschirr- & Vitrinenschrank Eiche massiv geölt (unten Holztüren, oben Glastüren)",
+                    )
+                ),
+                creator="Schreinereinbau Eiche massiv geölt (procedural)",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(eff_x),
+                y=_fmt_float(eff_y),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(tot_depth),
+                height=_fmt_float(height_high),
+                movable="true",
+            )
+            mat_oak = etree.SubElement(fx_el, "material", name="tan", shininess="0.0")
+            t_oak, tw_o, th_o = _get_material_tex("oak_wood")
+            etree.SubElement(
+                mat_oak,
+                "texture",
+                name="Eiche massiv geölt",
+                width=_fmt_float(tw_o),
+                height=_fmt_float(th_o),
+                image=t_oak,
+            )
+            handle_ff = _normalize_hex(fx.get("handle_color_hex", "#D4AA46"), prefix="FF")
+            porcelain_ff = _normalize_hex(fx.get("porcelain_color_hex", "#F8F7F3"), prefix="FF")
+            etree.SubElement(fx_el, "material", name="bronze", color=handle_ff, shininess="0.68")
+            etree.SubElement(fx_el, "material", name="white", color=porcelain_ff, shininess="0.24")
             return
 
         if kind.startswith("kitchen_") and kind != "kitchen_faucet_brushed_steel":
@@ -3373,6 +3441,49 @@ def build_home_xml(
                 height=_fmt_float(th_rg),
                 image=t_rg,
             )
+            return
+
+        if kind == "wicker_toilet_paper_basket":
+            depth_val = float(fx.get("depth", 26.0))
+            height_val = float(fx.get("height", 25.0))
+            mkey = (kind, 0.0, 0.0, 0.0)
+            if mkey not in custom_mesh_cache:
+                raw_obj = (assets_models_dir / "wicker_toilet_paper_basket.obj").read_bytes()
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "Weidenkorb mit Klopapierrollen (neben WC-Fenster)")),
+                creator="Weidengeflecht-Korb 3D mit Toilettenpapierrollen",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            mat_wk = etree.SubElement(fx_el, "material", name="tan", shininess="0.03")
+            t_wk, tw_wk, th_wk = _get_material_tex("wicker_weave")
+            etree.SubElement(
+                mat_wk,
+                "texture",
+                name="Weidengeflecht natur handgeflochten",
+                width=_fmt_float(tw_wk),
+                height=_fmt_float(th_wk),
+                image=t_wk,
+            )
+            etree.SubElement(fx_el, "material", name="white", color="FFFAF8F3", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="bone", color="FFF0ECE2", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="bronze", color="FFB48D62", shininess="0.0")
+            etree.SubElement(fx_el, "material", name="charcoal", color="FF2C2620", shininess="0.0")
             return
 
         if kind in ("keuco_royal_lumos_90", "sloped_led_mirror_cabinet"):

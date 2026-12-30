@@ -1050,8 +1050,12 @@ def build_kitchen_unit_obj(
         return b.to_bytes()
 
     if kind in ("kitchen_upper_glass", "kitchen_countertop_cabinet"):
-        # Framed glass upper cabinet (2 doors) or countertop cabinet (lower solid doors + upper glass doors)
-        z_f0, z_f1 = hz - front_th, hz
+        # Framed glass upper cabinet (2 doors) or countertop cabinet (lower solid doors + upper glass doors).
+        # Reserve 2.2 cm in front of door face within [-hz..+hz] for brushed-brass handles so corpus back (-hz)
+        # sits 100% flush on the wall without Sweet Home 3D bounding-box scaling drift.
+        handle_proj = 2.2
+        z_f1 = hz - handle_proj
+        z_f0 = z_f1 - front_th
         wall_th = 1.8
 
         def add_glass_section(y_bot: float, y_top: float) -> None:
@@ -1061,11 +1065,23 @@ def build_kitchen_unit_obj(
             b.add_box("corpus", "white", -hx + wall_th, hx - wall_th, y_bot, y_bot + wall_th, -hz, z_f0)
             b.add_box("corpus", "white", -hx + wall_th, hx - wall_th, y_top - wall_th, y_top, -hz, z_f0)
             b.add_box("corpus", "white", -hx + wall_th, hx - wall_th, y_bot + wall_th, y_top - wall_th, -hz, -hz + 1.5)
-            # 2 interior shelves
+            # 2 interior shelves + subtle stacked white porcelain dinnerware & glasses visible behind glass doors
+            shelf_ys: list[float] = [y_bot + wall_th]
             for frac in (0.34, 0.67):
                 sy = y_bot + frac * (y_top - y_bot)
                 b.add_box("shelf", "white", -hx + wall_th, hx - wall_th, sy - 0.8, sy + 0.8, -hz + 1.5, z_f0 - 2.0)
-            # 2 framed glass doors (left: [-hx+gap .. -gap], right: [+gap .. hx-gap])
+                shelf_ys.append(sy + 0.8)
+            z_dish = 0.5 * (-hz + 1.5 + z_f0 - 2.0)
+            if len(shelf_ys) >= 3 and width >= 60.0:
+                # Bottom shelf: 2 neat stacks of white porcelain plates
+                b.add_cylinder_y("porcelain_plates", "white", -19.0, z_dish, 10.5, 11.2, shelf_ys[0], shelf_ys[0] + 5.2, n_sides=18)
+                b.add_cylinder_y("porcelain_bowls", "white", 18.0, z_dish, 6.2, 8.8, shelf_ys[0], shelf_ys[0] + 6.5, n_sides=16)
+                # Middle shelf: 4 clear crystal tumblers + porcelain bowls
+                for gx in (-25.0, -16.5, -8.0):
+                    b.add_cylinder_y("sweethome3d_window_pane", "glasstransparent", gx, z_dish, 3.1, 3.6, shelf_ys[1], shelf_ys[1] + 10.5, n_sides=14)
+                b.add_cylinder_y("porcelain_cups", "white", 17.5, z_dish, 7.5, 8.0, shelf_ys[1], shelf_ys[1] + 4.4, n_sides=16)
+
+            # 2 framed glass doors (left: [-hx+gap .. -gap], right: [+gap .. hx-gap]) + brushed-brass vertical handles
             stile = 4.2
             for dx0, dx1 in ((-hx + gap, -gap), (gap, hx - gap)):
                 b.add_box("frame", "white", dx0, dx0 + stile, y_bot + gap, y_top - gap, z_f0, z_f1)
@@ -1086,6 +1102,8 @@ def build_kitchen_unit_obj(
                     z_f0 + 0.6,
                     z_f1 - 0.6,
                 )
+            b._add_handle_vert(-2.3, y_bot + 13.0, z_f1 - 0.4, length=15.0)
+            b._add_handle_vert(2.3, y_bot + 13.0, z_f1 - 0.4, length=15.0)
 
         if kind == "kitchen_upper_glass":
             add_glass_section(0.0, height)
@@ -1095,14 +1113,539 @@ def build_kitchen_unit_obj(
             b.add_box("corpus", "white", -hx, hx, 0.0, split_y, -hz, z_f0)
             b.add_box("front", "white", -hx + gap, -gap, gap, split_y - gap, z_f0, z_f1)
             b.add_box("front", "white", gap, hx - gap, gap, split_y - gap, z_f0, z_f1)
-            b._add_handle_vert(-3.0, split_y - 12.0, z_f1, length=15.0)
-            b._add_handle_vert(3.0, split_y - 12.0, z_f1, length=15.0)
+            b._add_handle_vert(-3.0, split_y - 12.0, z_f1 - 0.4, length=15.0)
+            b._add_handle_vert(3.0, split_y - 12.0, z_f1 - 0.4, length=15.0)
             add_glass_section(split_y, height)
         return b.to_bytes()
 
     # Generic fallback box
     b.add_box("corpus", "white", -hx, hx, 0.0, height, -hz, hz)
     return b.to_bytes()
+
+
+def build_sloped_oak_vitrine_cabinet_obj(
+    width: float = 123.2,
+    body_depth: float = 50.0,
+    height_high: float = 184.5,
+    height_low: float = 79.8,
+) -> tuple[bytes, float]:
+    """Build a bespoke solid oiled-oak kitchen cabinet fitted under the 40.36-deg North-West roof slope
+    ('Schrank aus Eichenholz in der Nord-West-Ecke unter der Dachschräge, ca. 50 cm tief').
+
+    Layout (viewing front face +Z from East dining area toward West wall, at angle_deg=270):
+      - Left (-X, South, adjoining Schüller kitchen row at y=177.0 cm): high side H = height_high (~184.5 cm).
+      - Right (+X, North, meeting 80 cm Kniestock at y=53.8 cm): low side H = height_low (~79.8 cm).
+      - Continuous 40.36-deg sloped solid-oak top cap & recessed 10.0 cm solid-oak plinth matching kitchen row.
+      - 3 vertical bays (~42.0 + 42.0 + 39.2 cm), ALL doors hinged on their Left/South (high) side so every
+        door swings freely 90+ deg into the room without colliding with the descending roof slope:
+          * Lower section (Y = 10.0 .. 90.0 cm in Bays 1 & 2, plus full sloped Bay 3 into Kniestock corner):
+            closed solid oiled-oak doors with interior oak shelves & stacked porcelain dinnerware ('Geschirr').
+          * Upper section (Y = 90.2 cm .. 40.36-deg sloped top in Bays 1 & 2):
+            2 trapezoidal oiled-oak framed clear-glass vitrine doors ('oben Eiche-Glastüren') showcasing
+            interior oak shelves stocked with crystal wine glasses, champagne flutes, tumblers & carafe ('Gläser').
+      - Slim brushed-brass bar handles ('bronze') matching the Schüller kitchen hardware.
+
+    Returns (obj_bytes, total_obj_depth_cm) where total_obj_depth_cm = body_depth + 2.2 cm handle projection,
+    centered symmetrically so body_depth occupies [-total_d/2 .. +total_d/2 - 2.2] with zero SH3D scaling drift.
+    """
+    b = ObjBuilder(
+        f"Sloped Oiled-Oak Kitchen Dish & Vitrine Cabinet ({width}x{body_depth} cm, H={height_low}->{height_high} cm)"
+    )
+    hx = width / 2.0
+    handle_proj = 2.2
+    tot_depth = body_depth + handle_proj
+    hz_tot = tot_depth / 2.0
+
+    z_back = -hz_tot
+    z_door_f = z_back + body_depth
+    door_t = 2.0
+    z_corp_f = z_door_f - door_t
+    z_door_b = z_corp_f + 0.12
+
+    plinth_h = 10.0
+    side_t = 2.0
+    div_t = 1.8
+    back_t = 1.6
+    split_y = 90.0
+
+    slope_dy = height_low - height_high  # negative (~ -104.7 cm across 123.2 cm)
+    slope_angle = math.atan2(abs(slope_dy), max(1e-3, width))
+    cos_s = math.cos(slope_angle)
+    sin_s = math.sin(slope_angle)
+    top_board_vy = side_t / max(0.35, cos_s)  # ~2.62 cm vertical thickness for true 2.0 cm perpendicular board
+
+    def h_top(xv: float) -> float:
+        return height_high + ((xv + hx) / max(1e-3, width)) * slope_dy
+
+    def h_in(xv: float) -> float:
+        return h_top(xv) - top_board_vy
+
+    rep = 110.0  # matches generate_oak_wood_png(tile_cm=110.0), where wood grain runs along U!
+
+    def add_oak_prism(
+        group: str,
+        mtl: str,
+        x0: float,
+        x1: float,
+        yb0: float,
+        yb1: float,
+        yt0: float,
+        yt1: float,
+        z0: float,
+        z1: float,
+        grain: str = "vertical",
+        u_off: float = 0.0,
+        v_off: float = 0.0,
+    ) -> None:
+        """Watertight planar-quad trapezoidal prism with physical grain-aligned UVs."""
+        if x1 <= x0 + 0.02 or z1 <= z0 + 0.02 or (yt0 - yb0) <= 0.05 or (yt1 - yb1) <= 0.05:
+            return
+        pts = [
+            (x0, yb0, z0),  # 0: v1 L-bot-back
+            (x1, yb1, z0),  # 1: v2 R-bot-back
+            (x1, yb1, z1),  # 2: v3 R-bot-front
+            (x0, yb0, z1),  # 3: v4 L-bot-front
+            (x0, yt0, z0),  # 4: v5 L-top-back
+            (x1, yt1, z0),  # 5: v6 R-top-back
+            (x1, yt1, z1),  # 6: v7 R-top-front
+            (x0, yt0, z1),  # 7: v8 L-top-front
+        ]
+        v_idx = [b.add_vert(*p) for p in pts]
+
+        def uv_xy(px: float, py: float) -> int:
+            if grain == "vertical":
+                return b.add_uv(py / rep + u_off, px / rep + v_off)
+            if grain == "sloped":
+                s_c = px * cos_s - py * sin_s
+                n_c = px * sin_s + py * cos_s
+                return b.add_uv(s_c / rep + u_off, n_c / rep + v_off)
+            return b.add_uv(px / rep + u_off, py / rep + v_off)
+
+        def uv_zy(pz: float, py: float) -> int:
+            if grain == "vertical":
+                return b.add_uv(py / rep + u_off, pz / rep + v_off)
+            return b.add_uv(pz / rep + u_off, py / rep + v_off)
+
+        def uv_xz(px: float, py: float, pz: float) -> int:
+            if grain == "sloped":
+                s_c = px * cos_s - py * sin_s
+                return b.add_uv(s_c / rep + u_off, pz / rep + v_off)
+            return b.add_uv(px / rep + u_off, pz / rep + v_off)
+
+        # Front (+Z): 3, 2, 6, 7
+        b.add_uv_face(
+            group,
+            mtl,
+            (v_idx[3], uv_xy(x0, yb0)),
+            (v_idx[2], uv_xy(x1, yb1)),
+            (v_idx[6], uv_xy(x1, yt1)),
+            (v_idx[7], uv_xy(x0, yt0)),
+        )
+        # Back (-Z): 1, 0, 4, 5
+        b.add_uv_face(
+            group,
+            mtl,
+            (v_idx[1], uv_xy(x1, yb1)),
+            (v_idx[0], uv_xy(x0, yb0)),
+            (v_idx[4], uv_xy(x0, yt0)),
+            (v_idx[5], uv_xy(x1, yt1)),
+        )
+        # Right (+X): 2, 1, 5, 6
+        b.add_uv_face(
+            group,
+            mtl,
+            (v_idx[2], uv_zy(z1, yb1)),
+            (v_idx[1], uv_zy(z0, yb1)),
+            (v_idx[5], uv_zy(z0, yt1)),
+            (v_idx[6], uv_zy(z1, yt1)),
+        )
+        # Left (-X): 0, 3, 7, 4
+        b.add_uv_face(
+            group,
+            mtl,
+            (v_idx[0], uv_zy(z0, yb0)),
+            (v_idx[3], uv_zy(z1, yb0)),
+            (v_idx[7], uv_zy(z1, yt0)),
+            (v_idx[4], uv_zy(z0, yt0)),
+        )
+        # Top (+Y): 7, 6, 5, 4
+        b.add_uv_face(
+            group,
+            mtl,
+            (v_idx[7], uv_xz(x0, yt0, z1)),
+            (v_idx[6], uv_xz(x1, yt1, z1)),
+            (v_idx[5], uv_xz(x1, yt1, z0)),
+            (v_idx[4], uv_xz(x0, yt0, z0)),
+        )
+        # Bottom (-Y): 0, 1, 2, 3
+        b.add_uv_face(
+            group,
+            mtl,
+            (v_idx[0], uv_xz(x0, yb0, z0)),
+            (v_idx[1], uv_xz(x1, yb1, z0)),
+            (v_idx[2], uv_xz(x1, yb1, z1)),
+            (v_idx[3], uv_xz(x0, yb0, z1)),
+        )
+
+    # 1. Outer solid oiled-oak carcass (non-overlapping panels -> zero Z-fighting!)
+    x_in_l = -hx + side_t
+    x_in_r = hx - side_t
+    z_in_b = z_back + back_t
+
+    # Recessed 10 cm solid-oak plinth (4.5 cm toe-kick recess matching adjacent Schüller kitchen)
+    add_oak_prism("oak_plinth", "tan", x_in_l, x_in_r, 0.0, 0.0, plinth_h, plinth_h, z_back, z_corp_f - 3.5, grain="horizontal", u_off=0.11, v_off=0.05)
+    # Left (high, South) & Right (low, North) full-height vertical oak side walls
+    add_oak_prism("oak_side_high", "tan", -hx, x_in_l, 0.0, 0.0, h_in(-hx), h_in(x_in_l), z_back, z_corp_f, grain="vertical", u_off=0.04, v_off=0.12)
+    add_oak_prism("oak_side_low", "tan", x_in_r, hx, 0.0, 0.0, h_in(x_in_r), h_in(hx), z_back, z_corp_f, grain="vertical", u_off=0.28, v_off=0.41)
+    # Continuous 40.36-deg sloped solid-oak top cap board overhanging flush with door fronts (z_back .. z_door_f)
+    add_oak_prism("oak_sloped_top", "tan", -hx, hx, h_in(-hx), h_in(hx), h_top(-hx), h_top(hx), z_back, z_door_f, grain="sloped", u_off=0.19, v_off=0.23)
+    # Bottom horizontal corpus floor above plinth
+    y_floor_top = plinth_h + side_t
+    add_oak_prism("oak_bottom_panel", "tan", x_in_l, x_in_r, plinth_h, plinth_h, y_floor_top, y_floor_top, z_back, z_corp_f, grain="horizontal", u_off=0.35, v_off=0.14)
+    # Solid oiled-oak back panel (visible inside the glass vitrines!)
+    add_oak_prism("oak_back_panel", "tan", x_in_l, x_in_r, y_floor_top, y_floor_top, h_in(x_in_l), h_in(x_in_r), z_back, z_in_b, grain="vertical", u_off=0.52, v_off=0.08)
+
+    # 2. Internal vertical dividers creating 3 bays (~42.0 cm + 42.0 cm + 39.2 cm)
+    bay1_w = round(width * 0.341, 2)  # ~42.01 cm
+    bay2_w = round(width * 0.341, 2)  # ~42.01 cm
+    xd1 = -hx + bay1_w
+    xd2 = xd1 + bay2_w
+    d_half = div_t * 0.5
+
+    add_oak_prism(
+        "oak_divider_1",
+        "tan",
+        xd1 - d_half,
+        xd1 + d_half,
+        y_floor_top,
+        y_floor_top,
+        h_in(xd1 - d_half),
+        h_in(xd1 + d_half),
+        z_in_b,
+        z_corp_f - 0.15,
+        grain="vertical",
+        u_off=0.63,
+        v_off=0.27,
+    )
+    add_oak_prism(
+        "oak_divider_2",
+        "tan",
+        xd2 - d_half,
+        xd2 + d_half,
+        y_floor_top,
+        y_floor_top,
+        h_in(xd2 - d_half),
+        h_in(xd2 + d_half),
+        z_in_b,
+        z_corp_f - 0.15,
+        grain="vertical",
+        u_off=0.77,
+        v_off=0.49,
+    )
+
+    # 3. Interior horizontal oak shelves (lower dish shelves + upper vitrine shelves)
+    shelf_t = 1.8
+    z_shelf_f = z_corp_f - 1.4
+    # Main 90 cm division board separating lower closed dish cupboards from upper glass vitrines in Bays 1 & 2
+    add_oak_prism("oak_mid_deck_b1", "tan", x_in_l, xd1 - d_half, split_y - shelf_t, split_y - shelf_t, split_y, split_y, z_in_b, z_corp_f - 0.15, grain="horizontal", u_off=0.14, v_off=0.33)
+    add_oak_prism("oak_mid_deck_b2", "tan", xd1 + d_half, xd2 - d_half, split_y - shelf_t, split_y - shelf_t, split_y, split_y, z_in_b, z_corp_f - 0.15, grain="horizontal", u_off=0.42, v_off=0.33)
+
+    # Intermediate lower dish shelves at Y = 49.0 cm across all 3 bays
+    y_dish_sh = 49.0
+    for idx_s, (sx0, sx1) in enumerate(((x_in_l, xd1 - d_half), (xd1 + d_half, xd2 - d_half), (xd2 + d_half, x_in_r))):
+        add_oak_prism(
+            f"oak_dish_shelf_{idx_s + 1}",
+            "tan",
+            sx0,
+            sx1,
+            y_dish_sh - shelf_t,
+            y_dish_sh - shelf_t,
+            y_dish_sh,
+            y_dish_sh,
+            z_in_b,
+            z_shelf_f,
+            grain="horizontal",
+            u_off=0.21 * (idx_s + 1),
+            v_off=0.55,
+        )
+
+    # Upper vitrine shelf in Bay 1 at Y = 122.0 cm (full width of Bay 1, 24+ cm clear below sloped ceiling on right, 60 cm on left)
+    y_vit_sh1 = 122.0
+    if h_in(xd1 - d_half) > y_vit_sh1 + 14.0:
+        add_oak_prism(
+            "oak_vitrine_shelf_b1",
+            "tan",
+            x_in_l,
+            xd1 - d_half,
+            y_vit_sh1 - 1.6,
+            y_vit_sh1 - 1.6,
+            y_vit_sh1,
+            y_vit_sh1,
+            z_in_b,
+            z_shelf_f - 0.4,
+            grain="horizontal",
+            u_off=0.31,
+            v_off=0.67,
+        )
+
+    # 4. Turned 3D Glassware ('Gläser') & Stacked Porcelain Dinnerware ('Geschirr') inside shelves
+    def add_lathe_item(group: str, mtl: str, xc: float, y_base: float, zc: float, profile: list[tuple[float, float]], n_seg: int = 16) -> None:
+        """Closed surface of revolution around vertical axis (xc, zc) from (radius, dy) profile points."""
+        rings: list[list[int]] = []
+        for rad, dy in profile:
+            r_clamped = max(0.04, rad)
+            ring: list[int] = []
+            for k in range(n_seg):
+                ang = 2.0 * math.pi * k / n_seg
+                ring.append(b.add_vert(xc + r_clamped * math.cos(ang), y_base + dy, zc - r_clamped * math.sin(ang)))
+            rings.append(ring)
+        # Bottom cap
+        b.add_face(group, mtl, *reversed(rings[0]))
+        for i in range(len(rings) - 1):
+            ra, rb = rings[i], rings[i + 1]
+            for k in range(n_seg):
+                kn = (k + 1) % n_seg
+                b.add_face(group, mtl, ra[k], ra[kn], rb[kn], rb[k])
+        # Top cap (inner bowl floor)
+        b.add_face(group, mtl, *rings[-1])
+
+    def add_wine_glass(tag: str, xc: float, y_base: float, zc: float, h_tot: float = 20.5, r_bowl: float = 3.9) -> None:
+        s = h_tot / 20.5
+        prof = [
+            (3.2, 0.0),
+            (3.2, 0.30),
+            (0.42, 0.65),
+            (0.32, 8.8 * s),
+            (1.4, 9.8 * s),
+            (r_bowl, 13.6 * s),
+            (r_bowl * 0.84, 20.5 * s),
+            (max(0.5, r_bowl * 0.84 - 0.18), 20.5 * s),
+            (max(0.5, r_bowl - 0.20), 13.6 * s),
+            (0.55, 10.2 * s),
+        ]
+        add_lathe_item(f"sweethome3d_window_pane_glass_{tag}", "glasstransparent", xc, y_base, zc, prof, n_seg=14)
+
+    def add_champagne_flute(tag: str, xc: float, y_base: float, zc: float, h_tot: float = 23.0) -> None:
+        s = h_tot / 23.0
+        prof = [
+            (2.9, 0.0),
+            (2.9, 0.28),
+            (0.36, 0.60),
+            (0.28, 9.8 * s),
+            (1.1, 11.2 * s),
+            (2.35, 15.5 * s),
+            (2.05, 23.0 * s),
+            (1.88, 23.0 * s),
+            (2.15, 15.5 * s),
+            (0.45, 11.6 * s),
+        ]
+        add_lathe_item(f"sweethome3d_window_pane_flute_{tag}", "glasstransparent", xc, y_base, zc, prof, n_seg=14)
+
+    def add_tumbler(tag: str, xc: float, y_base: float, zc: float, h_tot: float = 10.2, r_top: float = 3.7) -> None:
+        prof = [
+            (r_top * 0.86, 0.0),
+            (r_top, h_tot),
+            (r_top - 0.22, h_tot),
+            (r_top * 0.86 - 0.24, 1.25),
+        ]
+        add_lathe_item(f"sweethome3d_window_pane_tumbler_{tag}", "glasstransparent", xc, y_base, zc, prof, n_seg=14)
+
+    def add_carafe(tag: str, xc: float, y_base: float, zc: float) -> None:
+        prof = [
+            (4.4, 0.0),
+            (5.3, 5.5),
+            (4.6, 11.5),
+            (2.3, 17.5),
+            (3.2, 23.5),
+            (2.95, 23.5),
+            (2.05, 17.5),
+            (4.3, 11.5),
+            (4.9, 5.5),
+            (3.8, 1.2),
+        ]
+        add_lathe_item(f"sweethome3d_window_pane_carafe_{tag}", "glasstransparent", xc, y_base, zc, prof, n_seg=16)
+
+    def add_plate_stack(tag: str, xc: float, y_base: float, zc: float, r_plate: float = 12.2, count: int = 5) -> None:
+        for p_i in range(count):
+            yb_p = y_base + p_i * 1.45
+            prof = [
+                (r_plate * 0.54, 0.0),
+                (r_plate * 0.62, 0.45),
+                (r_plate, 1.55),
+                (r_plate - 0.35, 1.75),
+                (r_plate * 0.58, 0.72),
+            ]
+            add_lathe_item(f"porcelain_plates_{tag}_{p_i}", "white", xc, yb_p, zc, prof, n_seg=16)
+
+    def add_bowl_stack(tag: str, xc: float, y_base: float, zc: float, r_bowl: float = 7.4, count: int = 3) -> None:
+        for b_i in range(count):
+            yb_b = y_base + b_i * 2.6
+            prof = [
+                (r_bowl * 0.45, 0.0),
+                (r_bowl * 0.85, 2.2),
+                (r_bowl, 4.6),
+                (r_bowl - 0.32, 4.6),
+                (r_bowl * 0.78, 2.3),
+                (r_bowl * 0.38, 0.55),
+            ]
+            add_lathe_item(f"porcelain_bowls_{tag}_{b_i}", "white", xc, yb_b, zc, prof, n_seg=16)
+
+    # Populate upper glass vitrines (Bays 1 & 2) with crystal glassware & porcelain bowls
+    zc_front_row = 6.5
+    zc_back_row = -6.5
+    if x_in_l + 30.0 < xd1 - d_half:
+        bx1_mid = 0.5 * (x_in_l + xd1 - d_half)
+        # Bay 1 lower vitrine shelf (Y = 90.0 cm): tumblers + fine porcelain bowls + glass carafe
+        add_carafe("b1_carafe", bx1_mid - 11.5, split_y + 0.02, zc_back_row + 2.0)
+        for gi, gx_off in enumerate((-2.5, 6.5, 14.0)):
+            add_tumbler(f"b1_tumb_f{gi}", bx1_mid + gx_off, split_y + 0.02, zc_front_row)
+            add_tumbler(f"b1_tumb_b{gi}", bx1_mid + gx_off, split_y + 0.02, zc_back_row - 1.5, h_tot=11.5, r_top=3.5)
+        add_bowl_stack("b1_vit_bowls", bx1_mid - 11.5, split_y + 0.02, zc_front_row + 1.0, r_bowl=6.6, count=3)
+
+        # Bay 1 upper vitrine shelf (Y = 122.0 cm): champagne flutes on tall left + red/white wine glasses
+        if h_in(xd1 - d_half) > y_vit_sh1 + 22.0:
+            for fi, fx_off in enumerate((-13.5, -6.0)):
+                add_champagne_flute(f"b1_flute_f{fi}", bx1_mid + fx_off, y_vit_sh1 + 0.02, zc_front_row)
+                add_champagne_flute(f"b1_flute_b{fi}", bx1_mid + fx_off, y_vit_sh1 + 0.02, zc_back_row)
+            for wi, wx_off in enumerate((3.0, 12.0)):
+                add_wine_glass(f"b1_wine_f{wi}", bx1_mid + wx_off, y_vit_sh1 + 0.02, zc_front_row, h_tot=20.5, r_bowl=4.0)
+                add_wine_glass(f"b1_wine_b{wi}", bx1_mid + wx_off, y_vit_sh1 + 0.02, zc_back_row, h_tot=19.0, r_bowl=3.6)
+
+    if xd1 + d_half + 26.0 < xd2 - d_half:
+        bx2_mid = 0.5 * (xd1 + d_half + xd2 - d_half)
+        # Bay 2 vitrine floor (Y = 90.0 cm, clear height 56 cm on left -> 20.5 cm on right): wine glasses left, low tumblers right
+        for wi, wx_off in enumerate((-12.5, -3.5)):
+            add_wine_glass(f"b2_wine_f{wi}", bx2_mid + wx_off, split_y + 0.02, zc_front_row, h_tot=19.5, r_bowl=3.8)
+            add_wine_glass(f"b2_wine_b{wi}", bx2_mid + wx_off, split_y + 0.02, zc_back_row, h_tot=18.5, r_bowl=3.5)
+        for ti, tx_off in enumerate((5.5, 13.5)):
+            add_tumbler(f"b2_tumb_f{ti}", bx2_mid + tx_off, split_y + 0.02, zc_front_row, h_tot=9.6, r_top=3.8)
+            add_tumbler(f"b2_tumb_b{ti}", bx2_mid + tx_off, split_y + 0.02, zc_back_row, h_tot=9.6, r_top=3.8)
+
+    # Populate interior lower dish shelves (behind closed oak doors) with stacked dinner plates & soup bowls
+    for idx_b, (sx0, sx1) in enumerate(((x_in_l, xd1 - d_half), (xd1 + d_half, xd2 - d_half), (xd2 + d_half, x_in_r))):
+        b_mid = 0.5 * (sx0 + sx1)
+        add_plate_stack(f"low_dinner_{idx_b}", b_mid - 7.0, y_floor_top + 0.02, 1.5, r_plate=12.4, count=6)
+        add_bowl_stack(f"low_bowls_{idx_b}", b_mid + 9.5, y_floor_top + 0.02, 2.0, r_bowl=7.8, count=4)
+        add_plate_stack(f"mid_dessert_{idx_b}", b_mid - 6.5, y_dish_sh + 0.02, 1.5, r_plate=9.8, count=6)
+        add_bowl_stack(f"mid_salad_{idx_b}", b_mid + 8.5, y_dish_sh + 0.02, 1.5, r_bowl=7.2, count=3)
+
+    # 5. Doors & Brushed-Brass Handles
+    #    - Lower Bays 1 & 2 (Y = 10.25 .. 89.80 cm): 2 closed solid oiled-oak doors ('unten geschlossene Eichenholztüren')
+    #    - Upper Bays 1 & 2 (Y = 90.20 .. sloped top - 0.30 cm): 2 trapezoidal oak-framed clear-glass vitrine doors ('oben Eiche-Glastüren')
+    #    - Bay 3 (Y = 10.25 .. sloped top - 0.30 cm): 1 closed sloped solid oiled-oak door into the 80 cm Kniestock corner
+    gap = 0.24
+    door_top_clear = 0.30
+
+    def add_brass_handle_v(xc: float, yc: float, length: float = 14.0) -> None:
+        hl = 0.5 * length
+        b.add_box("handle", "bronze", xc - 0.55, xc + 0.55, yc - hl, yc - hl + 1.1, z_door_f, z_door_f + 1.6)
+        b.add_box("handle", "bronze", xc - 0.55, xc + 0.55, yc + hl - 1.1, yc + hl, z_door_f, z_door_f + 1.6)
+        b.add_box("handle", "bronze", xc - 0.55, xc + 0.55, yc - hl, yc + hl, z_door_f + 1.4, z_door_f + handle_proj)
+
+    def add_trapezoid_glass_door(idx_d: int, dx0: float, dx1: float, y_bot: float) -> None:
+        stile = 4.0
+        stile_top_vy = stile / max(0.35, cos_s)
+        ix0, ix1 = dx0 + stile, dx1 - stile
+        iy_bot = y_bot + stile
+
+        def yt_outer(xv: float) -> float:
+            return h_in(xv) - door_top_clear
+
+        def yt_inner(xv: float) -> float:
+            return yt_outer(xv) - stile_top_vy
+
+        uo = 0.19 * idx_d
+        # Left vertical oak stile
+        add_oak_prism(f"vitrine_stile_l_{idx_d}", "tan", dx0, ix0, y_bot, y_bot, yt_outer(dx0), yt_outer(ix0), z_door_b, z_door_f, grain="vertical", u_off=uo, v_off=0.12)
+        # Right vertical oak stile
+        add_oak_prism(f"vitrine_stile_r_{idx_d}", "tan", ix1, dx1, y_bot, y_bot, yt_outer(ix1), yt_outer(dx1), z_door_b, z_door_f, grain="vertical", u_off=uo + 0.13, v_off=0.31)
+        # Bottom horizontal oak rail (between stiles)
+        add_oak_prism(f"vitrine_rail_bot_{idx_d}", "tan", ix0, ix1, y_bot, y_bot, iy_bot, iy_bot, z_door_b, z_door_f, grain="horizontal", u_off=uo + 0.27, v_off=0.09)
+        # Sloped 40.36-deg top oak rail (between stiles, wood grain running along the 40.36-deg slope!)
+        add_oak_prism(
+            f"vitrine_rail_top_{idx_d}",
+            "tan",
+            ix0,
+            ix1,
+            yt_inner(ix0),
+            yt_inner(ix1),
+            yt_outer(ix0),
+            yt_outer(ix1),
+            z_door_b,
+            z_door_f,
+            grain="sloped",
+            u_off=uo + 0.41,
+            v_off=0.22,
+        )
+        # Clear architectural glass pane inset into oak glazing rebate
+        if ix1 > ix0 + 1.0 and min(yt_inner(ix0), yt_inner(ix1)) > iy_bot + 1.0:
+            add_oak_prism(
+                f"sweethome3d_window_pane_vitrine_{idx_d}",
+                "glasstransparent",
+                ix0,
+                ix1,
+                iy_bot,
+                iy_bot,
+                yt_inner(ix0),
+                yt_inner(ix1),
+                z_door_b + 0.65,
+                z_door_f - 0.65,
+                grain="vertical",
+            )
+        # Vertical brushed-brass bar handle on right (opening) stile, hinged on left (high) stile
+        h_right_stile = yt_outer(dx1) - y_bot
+        hlen = min(12.0, max(7.0, h_right_stile - 9.0))
+        yc_h = min(y_bot + 11.5, y_bot + 0.5 * h_right_stile)
+        add_brass_handle_v(dx1 - 0.5 * stile, yc_h, length=hlen)
+
+    # Bay 1 & Bay 2 doors
+    bay_spans = [
+        (-hx + gap, xd1 - gap),
+        (xd1 + gap, xd2 - gap),
+        (xd2 + gap, hx - gap),
+    ]
+    for b_idx in (0, 1):
+        bx0, bx1 = bay_spans[b_idx]
+        # Lower solid oiled-oak dish door (Y = 10.25 .. 89.76 cm)
+        add_oak_prism(
+            f"oak_lower_door_{b_idx + 1}",
+            "tan",
+            bx0,
+            bx1,
+            plinth_h + gap,
+            plinth_h + gap,
+            split_y - gap,
+            split_y - gap,
+            z_door_b,
+            z_door_f,
+            grain="vertical",
+            u_off=0.23 * (b_idx + 1),
+            v_off=0.18 * (b_idx + 1),
+        )
+        add_brass_handle_v(bx1 - 2.0, split_y - 13.5, length=14.0)
+        # Upper trapezoidal oak-framed glass vitrine door
+        add_trapezoid_glass_door(b_idx + 1, bx0, bx1, split_y + gap)
+
+    # Bay 3 (North Kniestock corner): closed sloped solid oiled-oak door (Y = 10.25 .. 110.2 / 76.9 cm)
+    bx3_0, bx3_1 = bay_spans[2]
+    add_oak_prism(
+        "oak_sloped_corner_door_3",
+        "tan",
+        bx3_0,
+        bx3_1,
+        plinth_h + gap,
+        plinth_h + gap,
+        h_in(bx3_0) - door_top_clear,
+        h_in(bx3_1) - door_top_clear,
+        z_door_b,
+        z_door_f,
+        grain="vertical",
+        u_off=0.69,
+        v_off=0.44,
+    )
+    add_brass_handle_v(bx3_1 - 4.5, 58.0, length=12.0)
+
+    return b.to_bytes(), tot_depth
 
 
 def build_wooden_sideboard_obj(
@@ -5033,16 +5576,16 @@ def build_parquet_baseboards_berlin_obj(
     all_fx: list[dict[str, Any]] = list(plan.get("fixtures", []) or [])
     for grp in plan.get("furniture_groups", []) or []:
         all_fx.extend(grp.get("items", []) or [])
-    builtin_prefixes = ("kitchen_tall_", "kitchen_base_", "builtin_bookcase", "ikea_pax_", "radiator_step")
+    builtin_prefixes = ("kitchen_tall_", "kitchen_base_", "kitchen_sloped_", "builtin_bookcase", "ikea_pax_", "radiator_step")
     for fx in all_fx:
         fk = str(fx.get("kind", ""))
         if not fk.startswith(builtin_prefixes):
             continue
         if float(fx.get("elevation", 0.0)) > 1.5:
             continue
-        fx_x, fx_y = float(fx["x"]), float(fx["y"])
+        fx_x, fx_y = float(fx.get("body_x", fx["x"])), float(fx.get("body_y", fx["y"]))
         fw = float(fx["width"])
-        fd = float(fx.get("depth", 60.0))
+        fd = float(fx.get("body_depth", fx.get("depth", 60.0)))
         ang_rad = math.radians(float(fx.get("angle_deg", 0.0)))
         ca, sa = abs(math.cos(ang_rad)), abs(math.sin(ang_rad))
         hx_w = 0.5 * (fw * ca + fd * sa)

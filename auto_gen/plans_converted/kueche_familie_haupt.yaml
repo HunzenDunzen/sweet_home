@@ -218,6 +218,24 @@ furniture_groups:
     worktop_texture: dekton_rem
     worktop_color_hex: '#EAE4D8'
     plinth_color_hex: '#E5E3DD'
+  - id: kueche_eichenschrank_schraege
+    kind: kitchen_sloped_oak_vitrine
+    label: Maßgefertigter Dachschrägen-Geschirr- & Vitrinenschrank Eiche massiv geölt (123,2×50,0 cm, H=79,8→184,5 cm, unten Eichenholztüren für Geschirr, oben Eiche-Glastüren für Gläser)
+    room: Wohnen / Essen / Kochen
+    x: 55.0
+    body_x: 55.0
+    y: 115.4
+    body_y: 115.4
+    width: 123.2
+    depth: 50.0
+    body_depth: 50.0
+    height: 184.5
+    height_low: 79.8
+    elevation: 0.0
+    angle_deg: 270
+    wood_texture: oak_wood
+    handle_color_hex: '#D4AA46'
+    porcelain_color_hex: '#F8F7F3'
   - id: kueche_wandzeile_arbeitsplatte
     kind: kitchen_wall_worktop
     label: Durchgängige Arbeitsplatte Küchenzeile Cosentino Dekton REM (321,6×60,0×4,0 cm)

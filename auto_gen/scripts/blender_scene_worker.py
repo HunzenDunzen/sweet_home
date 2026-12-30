@@ -111,7 +111,7 @@ def configure_cycles_gpu(
         scene.cycles.diffuse_bounces = 4
         scene.cycles.glossy_bounces = 4
         scene.cycles.transmission_bounces = 8
-        scene.cycles.transparent_max_bounces = 8
+        scene.cycles.transparent_max_bounces = 24
 
     scene.cycles.caustics_reflective = False
     scene.cycles.caustics_refractive = False
@@ -177,11 +177,19 @@ def _build_arch_glass_shader(mat: bpy.types.Material, tint=(0.985, 0.994, 1.0, 1
     glossy.inputs["Color"].default_value = (0.95, 0.98, 1.0, 1.0)
     glossy.inputs["Roughness"].default_value = 0.015
 
+    # Suppress backface Fresnel Total Internal Reflection (>41.1 deg) on non-refracting thin-box glass panes & curved stemware!
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
     fresnel = nt.nodes.new("ShaderNodeFresnel")
-    fresnel.inputs["IOR"].default_value = 1.52
+    fresnel.inputs["IOR"].default_value = 1.46
+
+    fres_mask = nt.nodes.new("ShaderNodeMix")
+    fres_mask.data_type = "FLOAT"
+    fres_mask.inputs["B"].default_value = 0.015
+    nt.links.new(geom.outputs["Backfacing"], fres_mask.inputs["Factor"])
+    nt.links.new(fresnel.outputs["Fac"], fres_mask.inputs["A"])
 
     mix_cam = nt.nodes.new("ShaderNodeMixShader")
-    nt.links.new(fresnel.outputs["Fac"], mix_cam.inputs["Fac"])
+    nt.links.new(fres_mask.outputs["Result"], mix_cam.inputs["Fac"])
     nt.links.new(trans_cam.outputs["BSDF"], mix_cam.inputs[1])
     nt.links.new(glossy.outputs["BSDF"], mix_cam.inputs[2])
 
@@ -337,7 +345,13 @@ def upgrade_materials_to_pbr(enable_bevel: bool = True) -> None:
             set_bsdf(bsdf, ("Roughness",), 0.006)
             continue
 
-        # 3. Emissive warm-white LED rims & luminaire emitters
+        # 3. Emissive warm-white LED rims, switched-on recessed spot optics & luminaire emitters
+        if nm == "pbr_spot_optic_lit":
+            set_bsdf(bsdf, ("Base Color",), (1.0, 0.96, 0.88, 1.0))
+            set_bsdf(bsdf, ("Roughness",), 0.22)
+            set_bsdf(bsdf, ("Emission Color", "Emission"), (1.0, 0.90, 0.72, 1.0))
+            set_bsdf(bsdf, ("Emission Strength",), 32.0)
+            continue
         if nm == "pbr_led_emitter_warm" or "emitter" in nm or "opal_bar" in nm or "opal_led" in nm:
             set_bsdf(bsdf, ("Base Color",), (1.0, 0.97, 0.90, 1.0))
             set_bsdf(bsdf, ("Roughness",), 0.35)
@@ -536,10 +550,10 @@ def upgrade_materials_to_pbr(enable_bevel: bool = True) -> None:
             set_bsdf(bsdf, ("Roughness",), 0.38)
             continue
 
-        # 10. Ceramic washbasins, shower tray & bathtub
-        if ("waschtisch" in nm and "rectangle09" in nm) or ("dusche" in nm and "tray" in nm):
-            set_bsdf(bsdf, ("Roughness",), 0.16)
-            set_bsdf(bsdf, ("Coat Weight", "Clearcoat"), 0.30)
+        # 10. Ceramic washbasins, shower tray, bathtub & glazed porcelain dishes inside oak vitrine
+        if ("waschtisch" in nm and "rectangle09" in nm) or ("dusche" in nm and "tray" in nm) or "porcelain_" in nm:
+            set_bsdf(bsdf, ("Roughness",), 0.14 if "porcelain_" in nm else 0.16)
+            set_bsdf(bsdf, ("Coat Weight", "Clearcoat"), 0.35 if "porcelain_" in nm else 0.30)
             continue
 
         # 11. Matte Stone, Tiles & Timber (Dekton REM, Jura marble, Nero Assoluto, Greige 60×60, Stäbchenfliesen, Wood)
@@ -550,6 +564,11 @@ def upgrade_materials_to_pbr(enable_bevel: bool = True) -> None:
                 attach_roughness_variation(0.58, 0.82, invert=True)
                 set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.32)
                 attach_texture_bump(strength=0.075, distance=0.0025, bevel_radius=0.0012)
+            elif any(k in nm for k in ("eichenschrank", "wandregal_eiche", "tuerschwellen")):
+                # Satin-oiled solid oak bespoke kitchen cabinet & wall shelf matching oiled herringbone oak parquet
+                attach_roughness_variation(0.46, 0.68, invert=True)
+                set_bsdf(bsdf, ("Specular IOR Level", "Specular"), 0.35)
+                attach_texture_bump(strength=0.08, distance=0.0025, bevel_radius=0.0015)
             else:
                 # Matte solid timber beams, SKOGSTA acacia table, PAX light wood, Gründerzeit chalk-paint wardrobe, Loggia larch
                 attach_roughness_variation(0.70, 0.86, invert=True)
@@ -756,13 +775,21 @@ def build_architectural_lights(lights_json_path: Path, lighting_yaml_map: dict[s
         # 1. Recessed / surface directional ceiling & Gaube spots (`Dot 28`, `De_Li-EN_RD`, `We_Du-PL`)
         if kind in ("light_dot28", "light_downlight_rd", "light_downlight_sq"):
             tilt_deg = float(yinfo.get("tilt_deg") or 0.0)
+            is_bad_switched = bool(yinfo.get("switched_on")) or (kind == "light_dot28" and yinfo.get("room") == "Bad")
             ldata = bpy.data.lights.new(f"BL_{lid}", type="SPOT")
-            ldata.color = rgb
+            ldata.color = (1.0, 0.84, 0.62) if is_bad_switched else rgb
             if kind == "light_dot28":
-                ldata.energy = 11.5
-                ldata.spot_size = math.radians(62.0)
-                ldata.spot_blend = 0.52
-                ldata.shadow_soft_size = 0.03
+                if is_bad_switched:
+                    # Explicitly switched-on Bad spots (2× in Bad Gaube + 2× over Riffelglas shower cabin)
+                    ldata.energy = 48.0 if lid.startswith("light_dg_j_c1_") else 46.0
+                    ldata.spot_size = math.radians(60.0 if lid.startswith("light_dg_j_c1_") else 66.0)
+                    ldata.spot_blend = 0.35
+                    ldata.shadow_soft_size = 0.028
+                else:
+                    ldata.energy = 11.5
+                    ldata.spot_size = math.radians(62.0)
+                    ldata.spot_blend = 0.52
+                    ldata.shadow_soft_size = 0.03
             elif kind == "light_downlight_rd":
                 ldata.energy = 15.0
                 ldata.spot_size = math.radians(72.0)
@@ -781,6 +808,9 @@ def build_architectural_lights(lights_json_path: Path, lighting_yaml_map: dict[s
             if tilt_deg > 0.1:
                 tr = math.radians(tilt_deg)
                 aim = horiz * math.sin(tr) + Vector((0.0, 0.0, -math.cos(tr)))
+            elif lid.startswith("light_dg_j_c1_"):
+                # Shower spots: slight 10° aim toward tiled North/West shower corner & GROHE Euphoria 260 overhead shower
+                aim = Vector((-0.10, 0.14, -0.985))
             else:
                 aim = Vector((0.0, 0.0, -1.0))
             _aim_light(lobj, aim)
