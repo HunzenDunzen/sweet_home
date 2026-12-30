@@ -40,6 +40,7 @@ from .models_3d import (
     build_kitchen_unit_obj,
     build_leda_corna_ps_obj,
     build_loggia_holzbank_obj,
+    build_loggia_pergola_obj,
     build_loggia_raised_floor_obj,
     build_loggia_roof_overhang_obj,
     build_loggia_wood_cladding_obj,
@@ -1330,6 +1331,37 @@ def build_home_xml(
         )
         etree.SubElement(lo_el, "material", name="bronze", color=cu_color_ff, shininess="0.32")
         etree.SubElement(lo_el, "material", name="redbrick", color=tile_color_ff, shininess="0.12")
+
+    # 3D Matte DB 703 Steel Pergola, U-shaped 40 mm Guardrail ('Absturzsicherung'), 20 cm Steel Cables & Schlingpflanze
+    loggia_pergola_mesh = build_loggia_pergola_obj(plan)
+    if loggia_pergola_mesh is not None:
+        raw_lp, lpx, lpy, lp_min_z, lpw, lpd, lph = loggia_pergola_mesh
+        lp_mid = bundler.register_raw(raw_lp)
+        lp_el = etree.SubElement(
+            home,
+            "pieceOfFurniture",
+            id="arch_loggia_pergola_db703",
+            level="level_ceilings",
+            name="Loggia Pergola & U-Absturzsicherung (40×40 mm Stahl DB 703 matt, 20 cm Stahlseile & Schlingpflanze)",
+            creator="Architektur 3D-Metallbau DB 703 & Begrünung",
+            model=lp_mid,
+            icon=arch_icon_id,
+            modelSize=str(len(raw_lp)),
+            x=_fmt_float(lpx),
+            y=_fmt_float(lpy),
+            elevation=_fmt_float(lp_min_z - roof_lvl_elev),
+            angle="0.0",
+            width=_fmt_float(lpw),
+            depth=_fmt_float(lpd),
+            height=_fmt_float(lph),
+            movable="false",
+        )
+        etree.SubElement(lp_el, "material", name="charcoal", color="FF484B4E", shininess="0.08")
+        etree.SubElement(lp_el, "material", name="silver", color="FFC4C9CE", shininess="0.52")
+        etree.SubElement(lp_el, "material", name="tan", color="FF5E4833", shininess="0.04")
+        etree.SubElement(lp_el, "material", name="dkblue", color="FF325C2A", shininess="0.10")
+        etree.SubElement(lp_el, "material", name="navy_blue", color="FF528239", shininess="0.12")
+        etree.SubElement(lp_el, "material", name="bone", color="FFF8F5EA", shininess="0.08")
 
     # 3D 8 cm White 'Modell Berlin' (Berliner Profil) Skirting Boards / Baseboards around all Parquet Rooms
     berlin_bb_mesh = build_parquet_baseboards_berlin_obj(plan, height_cm=8.0, depth_cm=1.8)
@@ -3924,6 +3956,40 @@ def build_home_xml(
             etree.SubElement(fx_el, "material", name="charcoal", color="FF2E3338", shininess="0.0")
             etree.SubElement(fx_el, "material", name="black", color="FF181A1C", shininess="0.08")
             etree.SubElement(fx_el, "material", name="silver", color="FFC8CDD2", shininess="0.58")
+            return
+
+        if kind == "ikea_malm_6_wickelkommode":
+            depth_val = float(fx.get("depth", 77.8))
+            height_val = float(fx.get("height", 91.21))
+            mkey = (kind, 0.0, 0.0, 0.0)
+            if mkey not in custom_mesh_cache:
+                raw_obj = (assets_models_dir / "ikea_malm_6_wickelkommode.obj").read_bytes()
+                custom_mesh_cache[mkey] = (bundler.register_raw(raw_obj), len(raw_obj))
+            model_id, model_size = custom_mesh_cache[mkey]
+            fx_el = etree.SubElement(
+                parent_el,
+                "pieceOfFurniture",
+                id=str(fx["id"]),
+                level="level_dg",
+                name=str(fx.get("label", "IKEA MALM Kommode mit 6 Schubladen (160×48×78 cm) & Wickelaufsatz")),
+                creator="IKEA MALM 604.035.84 (3D GLB) + Wickelaufsatz",
+                model=model_id,
+                icon=_get_custom_icon(),
+                modelSize=str(model_size),
+                x=_fmt_float(float(fx["x"])),
+                y=_fmt_float(float(fx["y"])),
+                elevation=_fmt_float(elevation),
+                angle=_fmt_float(angle),
+                width=_fmt_float(width_val),
+                depth=_fmt_float(depth_val),
+                height=_fmt_float(height_val),
+                movable="true",
+            )
+            white_ff = _normalize_hex(fx.get("color_hex", "#F4F3EF"), prefix="FF")
+            etree.SubElement(fx_el, "material", name="white", color=white_ff, shininess="0.04")
+            etree.SubElement(fx_el, "material", name="bone", color="FFEBE5D8", shininess="0.02")
+            etree.SubElement(fx_el, "material", name="tan", color="FFC49A68", shininess="0.04")
+            etree.SubElement(fx_el, "material", name="silver", color="FFC8CDD2", shininess="0.48")
             return
 
         if kind == "small_bookshelf":

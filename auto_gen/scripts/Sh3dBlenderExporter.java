@@ -79,6 +79,14 @@ public class Sh3dBlenderExporter {
         if (g.contains("flur_voute_messingstreifen")) {
             return "pbr_polished_brass";
         }
+        if (g.contains("arch_loggia_pergola_db703")) {
+            if (g.contains("steel_cable")) return "pbr_stainless_cable";
+            if (g.contains("vine_leaf_fresh")) return "pbr_vine_foliage_fresh";
+            if (g.contains("vine_leaf_dark")) return "pbr_vine_foliage_dark";
+            if (g.contains("vine_blossom")) return "pbr_vine_blossom";
+            if (g.contains("vine_stem") || g.contains("vine_soil")) return "pbr_vine_wood";
+            if (g.contains("__db703_")) return "pbr_db703_matt";
+        }
         if (g.contains("fix_bad_wanne_armatur") && origMtl.startsWith("silver")) {
             return "pbr_polished_chrome";
         }
@@ -196,7 +204,19 @@ public class Sh3dBlenderExporter {
                 "\nnewmtl pbr_cotton_voile\n" +
                 "Kd 0.94 0.91 0.87\nKs 0.05 0.05 0.05\nd 0.86\n" +
                 "\nnewmtl pbr_brushed_alu\n" +
-                "Kd 0.82 0.84 0.86\nKs 0.85 0.86 0.88\nd 1.0\n";
+                "Kd 0.82 0.84 0.86\nKs 0.85 0.86 0.88\nd 1.0\n" +
+                "\nnewmtl pbr_db703_matt\n" +
+                "Kd 0.28 0.29 0.31\nKs 0.22 0.23 0.24\nd 1.0\n" +
+                "\nnewmtl pbr_stainless_cable\n" +
+                "Kd 0.78 0.80 0.82\nKs 0.88 0.89 0.90\nd 1.0\n" +
+                "\nnewmtl pbr_vine_wood\n" +
+                "Kd 0.36 0.28 0.19\nKs 0.05 0.05 0.05\nd 1.0\n" +
+                "\nnewmtl pbr_vine_foliage_dark\n" +
+                "Kd 0.19 0.36 0.16\nKs 0.12 0.14 0.11\nd 1.0\n" +
+                "\nnewmtl pbr_vine_foliage_fresh\n" +
+                "Kd 0.32 0.51 0.22\nKs 0.14 0.16 0.12\nd 1.0\n" +
+                "\nnewmtl pbr_vine_blossom\n" +
+                "Kd 0.97 0.96 0.91\nKs 0.08 0.08 0.08\nd 1.0\n";
             try (Writer mw = new OutputStreamWriter(new FileOutputStream(mtlFile, true), StandardCharsets.UTF_8)) {
                 mw.write(extraMtl);
             }

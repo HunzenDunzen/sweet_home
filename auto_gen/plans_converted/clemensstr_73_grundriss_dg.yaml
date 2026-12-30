@@ -1282,6 +1282,14 @@ rooms:
   floor_elevation_cm: 10.0
   roof_overhang_east_x_cm: 104.0
   ceiling_mode: open
+  pergola:
+    steel_profile_mm: 40
+    finish: DB 703 Eisenglimmer matt
+    rear_mount: unter_dachansatz
+    front_posts: innenseite_bruestung_links_rechts
+    outer_guardrail: u_foermig_40mm_aussenseite_bruestung
+    cable_spacing_cm: 20.0
+    climbing_plant: true
   area_plan_living_m2: 3.1
   area_plan_floor_m2: 6.3
   points:
@@ -1926,7 +1934,7 @@ furniture_groups:
     drawers_bottom: 4
     hinge_side: right
 - id: group_schlafen_kinderbetten
-  name: Schlafzimmer – Antiker Gründerzeit-Kleiderschrank, 2 Kinderbetten (TICAA Hochbett mit Rutsche + Ehrenkind Panorama-Hausbett Lille) & 2× IKEA TROFAST unter den Dachschrägen
+  name: Schlafzimmer – Antiker Gründerzeit-Kleiderschrank, IKEA MALM Kommode (6 Schubladen) mit Wickelaufsatz, 2 Kinderbetten & 2× IKEA TROFAST
   items:
   - id: fix_schlafen_antikschrank
     kind: gruenderzeit_wardrobe
@@ -1940,12 +1948,25 @@ furniture_groups:
     elevation: 0.0
     angle_deg: 180
     comment: Historischer Gründerzeitschrank aus Kind 1 an die hohe Südwand (y = 517,6 cm, H = 466 cm) östlich von Türe B umgezogen, mit > 1,02 m freier Türöffnungszone davor
+  - id: fix_schlafen_malm_wickelkommode
+    kind: ikea_malm_6_wickelkommode
+    label: IKEA MALM Kommode mit 6 Schubladen weiß (160×48×78 cm, 604.035.84) mit Wickelaufsatz & Wickelauflage (Südwand West)
+    source_url: https://www.ikea.com/us/en/p/malm-6-drawer-dresser-white-60403584/
+    room: Schlafen
+    x: 895.0
+    y: 478.7
+    width: 160.34
+    depth: 77.80
+    height: 91.21
+    elevation: 0.0
+    angle_deg: 180
+    color_hex: '#F4F3EF'
   - id: fix_bett_ticaa_rutsche
     kind: ticaa_hochbett_rutsche
     label: TICAA Hochbett mit Rutsche (90×200 cm, Kiefer weiß, Westwand)
     room: Schlafen
     x: 907.0
-    y: 355.0
+    y: 262.0
     width: 207.0
     depth: 212.0
     height: 114.0

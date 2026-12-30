@@ -75,7 +75,7 @@ INTERIOR_GALLERY_VIEWS: list[tuple[str, float, float, float, float, float, float
     ("08_flur.png", 1431.0, 589.0, 145.0, 90.0, 1.0, 84.0),
     ("09_arbeiten.png", 485.0, 676.0, 144.0, 2.0, 5.0, 96.0),
     ("10_wc.png", 674.0, 676.0, 146.0, 358.0, 8.0, 96.0),
-    ("11_loggia_holzverkleidung.png", 296.0, 756.0, 156.0, 39.0, 7.5, 102.0),
+    ("11_loggia_holzverkleidung.png", 296.0, 756.0, 148.0, 39.0, 1.8, 104.0),
 ]
 
 VIDEO_PRESETS: dict[str, tuple[int, int, int, int]] = {

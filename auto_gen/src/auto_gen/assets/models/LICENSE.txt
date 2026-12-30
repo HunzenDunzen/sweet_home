@@ -25,4 +25,5 @@ Third-party 3D models bundled from https://www.sweethome3d.com/freeModels.jsp:
 - decor_sculptural_vase_ccby.obj: adapted from ruffledVase.obj by Sweet Home 3D Contributors (CC-BY 3.0 / Free Art License)
 - decor_bonsai_plant_ccby.obj: adapted from bonsai-tree.obj by Scopia (CC-BY 3.0)
 - ikea_trofast_93x44x91.obj: converted from IKEA TROFAST room-divider 3D model s19612571 (93×44×91 cm, white-stained pine / 9 white boxes, private planning use)
+- ikea_malm_6_wickelkommode.obj: converted from official IKEA MALM 6-drawer dresser 3D model 604.035.84 (160×48×78 cm, white) with custom Wickelaufsatz & cushioned Wickelauflage (private planning use)
 - hansgrohe_addstoris_q_ablage_41772700.obj, hansgrohe_addstoris_s_doppelhaken_41785700.obj, hansgrohe_addstoris_s_ersatzrollenhalter_41786700.obj, hansgrohe_addstoris_abfalleimer_41775700.obj, hansgrohe_addstoris_s_buerstenhalter_41782700.obj: matte-white hansgrohe AddStoris Q / S bathroom & WC accessories adapted from bathroom-tissue.obj by Kator Legaz, poubelleInox.obj by Sweet Home 3D Contributors, and com_bath.obj by Scopia (CC-BY 3.0 / Public Domain, private planning use)

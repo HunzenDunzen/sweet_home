@@ -5198,6 +5198,288 @@ def build_loggia_roof_overhang_obj(
     return _finalize_world_mesh(b)
 
 
+def build_loggia_pergola_obj(
+    plan: dict[str, Any],
+) -> tuple[bytes, float, float, float, float, float, float] | None:
+    """Build 3D matte DB 703 steel Pergola, outer U-shaped 40 mm guardrail ('Absturzsicherung'), 20 cm tensioned
+    stainless steel cables, and climbing vine ('Schlingpflanze') over the open Loggia / Balkon (`room_terrasse`).
+
+    Architectural specifications:
+      - Rear attachment ('hinten unter dem Dachansatz befestigt'): anchored at y = 746.5 cm (North larch-clad apartment
+        wall) at Z = 268.0..272.0 cm right below the 280.6 cm roof onset, clear above the 233.0 cm terrace door.
+      - Front columns ('vorne auf schmalen Stahlstützen quadratisch, 40mm Kantenlänge, senkrecht links und rechts auf
+        der Innenseite der Brüstung'): two vertical 4.0 x 4.0 cm square steel posts on the inner face of the South
+        parapet (y in [962.8..966.8 cm]), left (East: x in [307.8..311.8 cm]) and right (West edge of open balcony
+        beside the roof overhang: x in [105.2..109.2 cm]), rising from the +10 cm Loggia deck to Z = 272.0 cm.
+      - Outer guardrail ('auf der Außenseite der Brüstung verläuft die Absturzsicherung, U-förmig 40mm Stahl, an den
+        Stützen befestigt'): 4.0 x 4.0 cm U-shaped steel bar attached to both posts at Z = 124.0..128.0 cm (16 cm above
+        the 112 cm wooden parapet coping), projecting across the parapet and running along the exterior face
+        (y in [1001.5..1005.5 cm]).
+      - Finish: all 40x40 mm steel components in matte DB 703 micaceous iron oxide ('DB703 Eisenglimmer matt').
+      - Overhead trellis & greenery ('oben in der Loggia dünne Stahlseile 20cm Abstand, überwachsen mit Schlingpflanze'):
+        tensioned thin stainless steel cables at exact 20.0 cm spacing (Z = 270.0 cm) overgrown with organic twining
+        vine stems and ~680 natural 3D folded leaves & blossoms.
+    """
+    import random
+
+    terrasse = next((r for r in plan.get("rooms", []) if str(r.get("id", "")) == "room_terrasse"), None)
+    if terrasse is None:
+        return None
+    pts = [(float(p[0]), float(p[1])) for p in terrasse.get("points", [])]
+    if len(pts) < 4:
+        return None
+
+    z_floor = max(0.0, float(terrasse.get("floor_elevation_cm", 10.0)))
+    x_e = max(p[0] for p in pts)  # 313.2
+    y_n = min(p[1] for p in pts)  # 745.3
+    y_s = max(p[1] for p in pts)  # 968.0
+    x_over = float(terrasse.get("roof_overhang_east_x_cm", 104.0))
+
+    cl_t = 1.2
+    y_rear = y_n + cl_t          # 746.5 (inner North wall face)
+    y_par_in = y_s - cl_t        # 966.8 (inner South parapet face)
+    y_par_out = 983.0 + 15.0     # 998.0 (outer South parapet masonry/coping face)
+
+    st = 4.0  # 40 mm square steel edge length (4.0 cm)
+    # Right (West) post next to roof overhang verge (104.8 cm) & Left (East) post next to East cladding (312.0 cm)
+    xr0, xr1 = x_over + 1.2, x_over + 1.2 + st     # [105.2 .. 109.2]
+    xl0, xl1 = x_e - cl_t - 0.2 - st, x_e - cl_t - 0.2  # [307.8 .. 311.8]
+    yp0, yp1 = y_par_in - st, y_par_in             # [962.8 .. 966.8] (on inner side of parapet!)
+
+    z_perg0, z_perg1 = 268.0, 272.0  # 40 mm top frame right under the 280.6 cm roof onset ('unter dem Dachansatz')
+    z_guard0, z_guard1 = 124.0, 128.0  # 40 mm U-guardrail ('Absturzsicherung', 16 cm above 112 cm coping)
+    yu_out0, yu_out1 = y_par_out + 3.5, y_par_out + 3.5 + st  # [1001.5 .. 1005.5] outside parapet!
+
+    # Note: In world-mesh ObjBuilder (`_finalize_world_mesh`), ObjBuilder (x, y, z) = (x_world, z_world_up, y_world_plan)!
+    b = ObjBuilder("Loggia Pergola DB703 matt (40mm Stahl), U-Absturzsicherung, 20cm Stahlseile & Schlingpflanze")
+
+    # 1. Two vertical 40x40 mm square steel posts on the inner side of the parapet + base & parapet brackets
+    for tag, x0, x1 in (("right", xr0, xr1), ("left", xl0, xl1)):
+        b.add_box(f"db703_post_{tag}", "charcoal", x0, x1, z_floor, z_perg0, yp0, yp1)
+        # Base mounting plate on +10 cm Loggia deck & mid-height parapet tie plate
+        b.add_box(f"db703_base_{tag}", "charcoal", x0 - 1.4, x1 + 1.4, z_floor, z_floor + 0.6, yp0 - 1.4, yp1)
+        b.add_box(f"db703_tie_{tag}", "charcoal", x0 - 1.0, x1 + 1.0, 94.0, 98.0, yp1 - 0.2, yp1 + 0.3)
+
+    # 2. Horizontal 40x40 mm Pergola frame anchored under rear roof onset (y_rear) and supported on front posts
+    # Left & right longitudinal side beams
+    b.add_box("db703_beam_right", "charcoal", xr0, xr1, z_perg0, z_perg1, y_rear, yp1)
+    b.add_box("db703_beam_left", "charcoal", xl0, xl1, z_perg0, z_perg1, y_rear, yp1)
+    # Front crossbeam over the two vertical posts
+    b.add_box("db703_beam_front", "charcoal", xr0, xl1, z_perg0, z_perg1, yp0, yp1)
+    # Rear wall ledger beam ('hinten unter dem Dachansatz befestigt') + 3 wall anchor consoles
+    b.add_box("db703_beam_rear", "charcoal", xr1, xl0, z_perg0, z_perg1, y_rear, y_rear + st)
+    for wx_c in (0.5 * (xr0 + xr1), 0.5 * (xr1 + xl0), 0.5 * (xl0 + xl1)):
+        b.add_box("db703_wall_shoe", "charcoal", wx_c - 3.6, wx_c + 3.6, z_perg0 - 1.8, z_perg1 + 1.8, y_rear - 0.1, y_rear + 0.8)
+
+    # 3. U-shaped 40x40 mm DB 703 steel Absturzsicherung on the OUTSIDE of the parapet, attached to both posts!
+    b.add_box("db703_uguard_arm_right", "charcoal", xr0, xr1, z_guard0, z_guard1, yp1, yu_out1)
+    b.add_box("db703_uguard_arm_left", "charcoal", xl0, xl1, z_guard0, z_guard1, yp1, yu_out1)
+    b.add_box("db703_uguard_front_outer", "charcoal", xr1, xl0, z_guard0, z_guard1, yu_out0, yu_out1)
+
+    # 4. Thin tensioned stainless steel cables at exact 20.0 cm spacing ('oben in der Loggia dünne Stahlseile 20cm Abstand')
+    z_cable = 0.5 * (z_perg0 + z_perg1)  # 270.0 cm
+    cable_ys: list[float] = []
+    yc_cur = y_rear + st + 16.0  # 766.5 -> 786.5 -> ... -> 946.5 (10 cables @ 20.0 cm!)
+    while yc_cur <= yp0 - 12.0:
+        cable_ys.append(yc_cur)
+        # Main Ø 3.8 mm transverse tensioned stainless cable + end turnbuckle tensioners ('Spannhülsen')
+        b.add_cylinder_x("steel_cable_trans", "silver", z_cable, yc_cur, 0.19, 0.19, xr1, xl0, n_sides=8)
+        b.add_cylinder_x("steel_cable_turnbuckle", "silver", z_cable, yc_cur, 0.45, 0.45, xr1, xr1 + 3.2, n_sides=8)
+        b.add_cylinder_x("steel_cable_turnbuckle", "silver", z_cable, yc_cur, 0.45, 0.45, xl0 - 3.2, xl0, n_sides=8)
+        yc_cur += 20.0
+
+    cable_xs: list[float] = []
+    xc_cur = xr1 + 19.8  # 129.0 -> 149.0 -> ... -> 289.0 (9 longitudinal wires @ 20.0 cm!)
+    while xc_cur <= xl0 - 14.0:
+        cable_xs.append(xc_cur)
+        b.add_cylinder_z("steel_cable_long", "silver", xc_cur, z_cable, 0.14, y_rear + st, yp0, n_sides=8)
+        xc_cur += 20.0
+
+    # 5. Climbing vine ('überwachsen mit einer Schlingpflanze'):
+    #    Compact DB 703 corner planter box tucked beside the left post + organic twining woody stems & 3D folded foliage
+    px0, px1 = xl1 - 28.0, xl1 - 0.5
+    py0, py1 = yp0 - 28.5, yp0 - 0.5
+    pz1 = z_floor + 30.0
+    pw_t = 1.6
+    b.add_box("db703_vine_planter_b", "charcoal", px0, px1, z_floor, z_floor + 2.0, py0, py1)
+    b.add_box("db703_vine_planter_n", "charcoal", px0, px1, z_floor + 2.0, pz1, py0, py0 + pw_t)
+    b.add_box("db703_vine_planter_s", "charcoal", px0, px1, z_floor + 2.0, pz1, py1 - pw_t, py1)
+    b.add_box("db703_vine_planter_w", "charcoal", px0, px0 + pw_t, z_floor + 2.0, pz1, py0 + pw_t, py1 - pw_t)
+    b.add_box("db703_vine_planter_e", "charcoal", px1 - pw_t, px1, z_floor + 2.0, pz1, py0 + pw_t, py1 - pw_t)
+    b.add_box("vine_soil", "tan", px0 + pw_t, px1 - pw_t, pz1 - 3.5, pz1 - 1.5, py0 + pw_t, py1 - pw_t)
+
+    rng = random.Random(20261230)
+
+    def add_folded_leaf(
+        lx: float,
+        lz_up: float,
+        ly_plan: float,
+        yaw_r: float,
+        pitch_r: float,
+        roll_r: float,
+        length_cm: float,
+        width_cm: float,
+        fresh: bool,
+    ) -> None:
+        """Add a single-sided 3D V-folded pointed-ovate botanical leaf (2 quads = 4 tris, zero coplanar z-fighting)."""
+        # Local leaf axes: +L along midrib, +-W across blade, +N upward normal with 24-deg V-fold
+        cy, sy = math.cos(yaw_r), math.sin(yaw_r)
+        cp, sp = math.cos(pitch_r), math.sin(pitch_r)
+        cr, sr = math.cos(roll_r), math.sin(roll_r)
+
+        def to_world(u_l: float, v_w: float, h_n: float) -> int:
+            # Roll around L
+            vw1 = v_w * cr - h_n * sr
+            hn1 = v_w * sr + h_n * cr
+            # Pitch around W
+            ul2 = u_l * cp - hn1 * sp
+            hn2 = u_l * sp + hn1 * cp
+            # Yaw in horizontal plane (X_world, Y_plan)
+            wx = lx + ul2 * cy - vw1 * sy
+            wy = ly_plan + ul2 * sy + vw1 * cy
+            wz = lz_up + hn2
+            return b.add_vert(wx, wz, wy)
+
+        hw = 0.5 * width_cm
+        dihedral = 0.22 * hw
+        v_base = to_world(0.0, 0.0, 0.0)
+        v_mid = to_world(0.46 * length_cm, 0.0, -0.06 * length_cm)
+        v_tip = to_world(length_cm, 0.0, -0.22 * length_cm)
+        v_l1 = to_world(0.32 * length_cm, -0.82 * hw, dihedral)
+        v_l2 = to_world(0.68 * length_cm, -0.64 * hw, 0.7 * dihedral - 0.08 * length_cm)
+        v_r1 = to_world(0.32 * length_cm, +0.82 * hw, dihedral)
+        v_r2 = to_world(0.68 * length_cm, +0.64 * hw, 0.7 * dihedral - 0.08 * length_cm)
+
+        grp = "vine_leaf_fresh" if fresh else "vine_leaf_dark"
+        mtl = "navy_blue" if fresh else "dkblue"
+        b.add_face(grp, mtl, v_base, v_mid, v_l2, v_l1)
+        b.add_face(grp, mtl, v_mid, v_tip, v_l2)
+        b.add_face(grp, mtl, v_base, v_r1, v_r2, v_mid)
+        b.add_face(grp, mtl, v_mid, v_r2, v_tip)
+
+    def add_blossom(bx: float, bz_up: float, by_plan: float) -> None:
+        """Small 5-petal cream-white climbing jasmine/clematis blossom cluster."""
+        vc = b.add_vert(bx, bz_up - 0.3, by_plan)
+        for k in range(5):
+            a0 = 2.0 * math.pi * k / 5.0 + rng.uniform(-0.1, 0.1)
+            v1 = b.add_vert(bx + 1.5 * math.cos(a0 - 0.28), bz_up - 0.7, by_plan + 1.5 * math.sin(a0 - 0.28))
+            v2 = b.add_vert(bx + 2.5 * math.cos(a0), bz_up - 1.1, by_plan + 2.5 * math.sin(a0))
+            v3 = b.add_vert(bx + 1.5 * math.cos(a0 + 0.28), bz_up - 0.7, by_plan + 1.5 * math.sin(a0 + 0.28))
+            b.add_face("vine_blossom", "bone", vc, v1, v2, v3)
+
+    # 5a. Two braided climbing vine trunks spiraling up the left (East) 40x40 mm vertical steel post onto the Pergola
+    px_post = 0.5 * (xl0 + xl1)
+    py_post = 0.5 * (yp0 + yp1)
+    for strand_idx, phase in enumerate((0.0, math.pi)):
+        trunk_pts: list[tuple[float, float, float]] = []
+        n_st = 28
+        for i in range(n_st + 1):
+            t = i / n_st
+            zz = (pz1 - 2.0) + t * (z_cable - (pz1 - 2.0))
+            ang = phase + t * 5.2 * math.pi
+            rad = 3.1 if t > 0.08 else (5.5 - 30.0 * t)
+            cx_p = (0.5 * (px0 + px1)) * (1.0 - min(1.0, t * 5.0)) + px_post * min(1.0, t * 5.0)
+            cy_p = (0.5 * (py0 + py1)) * (1.0 - min(1.0, t * 5.0)) + py_post * min(1.0, t * 5.0)
+            vx = min(x_e - cl_t - 0.8, cx_p + rad * math.cos(ang))
+            vy = cy_p + rad * math.sin(ang)
+            trunk_pts.append((vx, zz, vy))
+            if i >= 4 and (i % 2 == 0 or t > 0.62):
+                n_lv = 2 if t < 0.65 else 3
+                for _ in range(n_lv):
+                    lyaw = ang + rng.uniform(-1.1, 1.1)
+                    lpitch = rng.uniform(0.15, 0.75)
+                    lroll = rng.uniform(-0.55, 0.55)
+                    add_folded_leaf(
+                        vx + rng.uniform(-1.5, 1.5),
+                        zz + rng.uniform(-2.0, 2.0),
+                        vy + rng.uniform(-1.5, 1.5),
+                        lyaw,
+                        lpitch,
+                        lroll,
+                        rng.uniform(5.8, 8.8),
+                        rng.uniform(3.4, 5.2),
+                        fresh=(rng.random() < 0.38),
+                    )
+        b.add_swept_tube(f"vine_stem_trunk_{strand_idx}", "tan", trunk_pts, radius=0.68 - 0.14 * strand_idx, n_sides=7)
+
+    # 5b. Overhead twining vine runners creeping across the 20 cm steel cables + trailing leafy tendrils!
+    runner_specs = [
+        # (start_x, start_y, end_x, end_y, amp_y, freq, radius, leaf_density)
+        (xl0, 946.5, 118.0, 946.5, 4.5, 4.5, 0.48, 34),
+        (xl0, 926.5, 114.0, 906.5, 8.0, 4.0, 0.46, 36),
+        (296.0, 946.5, 255.0, 766.5, 9.5, 3.8, 0.45, 34),
+        (285.0, 906.5, 126.0, 866.5, 11.0, 4.2, 0.42, 36),
+        (270.0, 886.5, 132.0, 826.5, 10.0, 3.6, 0.40, 34),
+        (252.0, 846.5, 122.0, 786.5, 9.0, 3.8, 0.36, 30),
+        (225.0, 926.5, 168.0, 768.0, 10.5, 3.5, 0.38, 32),
+        (195.0, 946.5, 118.0, 886.5, 7.5, 3.0, 0.35, 24),
+    ]
+    for r_idx, (sx, sy, ex, ey, amp, freq, r_stem, n_clusters) in enumerate(runner_specs):
+        r_pts: list[tuple[float, float, float]] = []
+        n_seg = 26
+        dx, dy = ex - sx, ey - sy
+        plen = max(1.0, math.hypot(dx, dy))
+        nx_p, ny_p = -dy / plen, dx / plen
+        for i in range(n_seg + 1):
+            t = i / n_seg
+            wave = amp * math.sin(t * freq * math.pi + r_idx * 0.9)
+            zz = z_cable + 1.15 * math.cos(t * freq * 2.2 * math.pi + r_idx)
+            px = max(xr1 + 2.0, min(xl0 - 2.0, sx + t * dx + wave * nx_p))
+            py = max(y_rear + st + 3.0, min(yp0 - 2.0, sy + t * dy + wave * ny_p))
+            r_pts.append((px, zz, py))
+        b.add_swept_tube(f"vine_stem_runner_{r_idx}", "tan", r_pts, radius=r_stem, n_sides=6)
+
+        # Populate rich 3D leaf clusters & occasional hanging tendrils along each overhead runner
+        for c_i in range(n_clusters):
+            tc = (c_i + rng.uniform(0.1, 0.9)) / n_clusters
+            seg_f = tc * n_seg
+            s0 = min(n_seg - 1, int(seg_f))
+            frac = seg_f - s0
+            bx = r_pts[s0][0] * (1.0 - frac) + r_pts[s0 + 1][0] * frac
+            bz = r_pts[s0][1] * (1.0 - frac) + r_pts[s0 + 1][1] * frac
+            by = r_pts[s0][2] * (1.0 - frac) + r_pts[s0 + 1][2] * frac
+
+            for _ in range(2):
+                add_folded_leaf(
+                    bx + rng.uniform(-5.5, 5.5),
+                    bz + rng.uniform(-2.8, 2.4),
+                    by + rng.uniform(-5.5, 5.5),
+                    rng.uniform(0.0, 2.0 * math.pi),
+                    rng.uniform(-0.25, 0.65),
+                    rng.uniform(-0.60, 0.60),
+                    rng.uniform(6.2, 9.8),
+                    rng.uniform(3.8, 5.8),
+                    fresh=(rng.random() < 0.44),
+                )
+            if rng.random() < 0.16:
+                add_blossom(bx + rng.uniform(-3.5, 3.5), bz - rng.uniform(0.8, 2.5), by + rng.uniform(-3.5, 3.5))
+
+            # Hanging trailing vine shoots ('herabhängende Ranken', 9..19 cm below the cables)
+            if c_i % 5 == 2:
+                drop_h = rng.uniform(9.5, 18.5)
+                t_pts = [
+                    (bx, bz - 0.3, by),
+                    (bx + rng.uniform(-2.2, 2.2), bz - 0.5 * drop_h, by + rng.uniform(-2.2, 2.2)),
+                    (bx + rng.uniform(-3.5, 3.5), bz - drop_h, by + rng.uniform(-3.5, 3.5)),
+                ]
+                b.add_swept_tube(f"vine_stem_tendril_{r_idx}_{c_i}", "tan", t_pts, radius=0.18, n_sides=5)
+                for tp_idx, (tx, tz, ty) in enumerate(t_pts[1:]):
+                    for _ in range(2):
+                        add_folded_leaf(
+                            tx + rng.uniform(-1.8, 1.8),
+                            tz + rng.uniform(-1.2, 1.5),
+                            ty + rng.uniform(-1.8, 1.8),
+                            rng.uniform(0.0, 2.0 * math.pi),
+                            rng.uniform(0.35, 0.95),
+                            rng.uniform(-0.5, 0.5),
+                            rng.uniform(5.2, 7.6),
+                            rng.uniform(3.2, 4.6),
+                            fresh=(tp_idx == 1 or rng.random() < 0.6),
+                        )
+
+    return _finalize_world_mesh(b)
+
+
 def build_loggia_holzbank_obj(
     width: float = 220.3,
     depth: float = 72.8,

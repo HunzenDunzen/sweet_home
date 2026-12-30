@@ -414,6 +414,47 @@ def upgrade_materials_to_pbr(enable_bevel: bool = True) -> None:
             set_bsdf(bsdf, ("Metallic",), 0.65)
             set_bsdf(bsdf, ("Roughness",), 0.38)
             continue
+        if nm == "pbr_db703_matt":
+            # DB 703 Eisenglimmer matt powder-coated 40x40 mm Pergola & U-guardrail steel
+            set_bsdf(bsdf, ("Base Color",), (0.078, 0.082, 0.088, 1.0))
+            set_bsdf(bsdf, ("Metallic",), 0.56)
+            set_bsdf(bsdf, ("Roughness",), 0.54)
+            attach_texture_bump(strength=0.0, bevel_radius=0.0014)
+            continue
+        if nm == "pbr_stainless_cable":
+            set_bsdf(bsdf, ("Base Color",), (0.76, 0.79, 0.82, 1.0))
+            set_bsdf(bsdf, ("Metallic",), 0.95)
+            set_bsdf(bsdf, ("Roughness",), 0.22)
+            continue
+        if nm == "pbr_vine_wood":
+            set_bsdf(bsdf, ("Base Color",), (0.11, 0.075, 0.045, 1.0))
+            set_bsdf(bsdf, ("Metallic",), 0.0)
+            set_bsdf(bsdf, ("Roughness",), 0.88)
+            continue
+        if nm in ("pbr_vine_foliage_dark", "pbr_vine_foliage_fresh"):
+            # True Cycles two-sided botanical leaf shader: Principled BSDF (top cuticle + diffuse) mixed with
+            # `ShaderNodeBsdfTranslucent` so overhead sunlight glows vibrant chlorophyll-green through the undersides!
+            is_fresh = nm.endswith("_fresh")
+            nt.nodes.clear()
+            out_n = nt.nodes.new("ShaderNodeOutputMaterial")
+            p_leaf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+            set_bsdf(p_leaf, ("Base Color",), (0.16, 0.42, 0.08, 1.0) if is_fresh else (0.085, 0.27, 0.055, 1.0))
+            set_bsdf(p_leaf, ("Roughness",), 0.38 if is_fresh else 0.44)
+            set_bsdf(p_leaf, ("Specular IOR Level", "Specular"), 0.35)
+            transl = nt.nodes.new("ShaderNodeBsdfTranslucent")
+            transl.inputs["Color"].default_value = (0.34, 0.66, 0.12, 1.0) if is_fresh else (0.20, 0.48, 0.08, 1.0)
+            mix_l = nt.nodes.new("ShaderNodeMixShader")
+            mix_l.inputs["Fac"].default_value = 0.44 if is_fresh else 0.38
+            nt.links.new(p_leaf.outputs["BSDF"], mix_l.inputs[1])
+            nt.links.new(transl.outputs["BSDF"], mix_l.inputs[2])
+            nt.links.new(mix_l.outputs["Shader"], out_n.inputs["Surface"])
+            continue
+        if nm == "pbr_vine_blossom":
+            set_bsdf(bsdf, ("Base Color",), (0.96, 0.94, 0.86, 1.0))
+            set_bsdf(bsdf, ("Metallic",), 0.0)
+            set_bsdf(bsdf, ("Roughness",), 0.62)
+            set_bsdf(bsdf, ("Subsurface Weight", "Subsurface"), 0.35)
+            continue
 
         # 5. Room floors (oiled herringbone oak parquet vs matte Chicco Greige tiles vs Larch Loggia deck)
         if nm.startswith("room_"):
